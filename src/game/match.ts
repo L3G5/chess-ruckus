@@ -200,7 +200,7 @@ export class Match {
     const score=!out?'*':!out.winner?'1/2-1/2':out.winner===(out.board===0?'w':'b')?'1-0':'0-1'
     const who=(board:BoardId,color:Color)=>this.human(board,color)?
       (this.local||this.online?(this.bughouse?(board?'B ':'A '):'')+(color==='w'?'White':'Black'):'Player'):'CPU'
-    const tags=['[Event "Chess Ruckus"]','[Site "Browser"]', '[Date "'+new Date().toISOString().slice(0,10).replaceAll('-','.')+'"]','[Round "1"]',
+    const tags=['[Event "Chess Ruckus"]','[Site "Browser"]', '[Date "'+new Date().toISOString().slice(0,10).replaceAll('-','.')+'"]','[Round "'+(this.online?this.options.round??1:1)+'"]',
       '[White "'+who(0,'w')+'"]','[Black "'+who(0,'b')+'"]','[Result "'+score+'"]']
     if(this.options.variant==='chess960') tags.push('[Variant "Chess960"]','[SetUp "1"]','[FEN "'+toFen(this.initial[0])+'"]')
     if(this.bughouse) tags.push('[Variant "Bughouse"]','[WhiteB "'+who(1,'w')+'"]','[BlackB "'+who(1,'b')+'"]')

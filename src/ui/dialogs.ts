@@ -360,7 +360,7 @@ export class Dialogs {
         if(seats.includes(seat))r.act({type:action.startsWith('seat-')?'seat':'release',seat})
       }
       if(action==='leave'){
-        if(!r.playing&&(!r.host||!r.frame||r.frame.online.length<2)){
+        if(r.problem==='closed'||!r.playing&&(!r.host||!r.frame||r.frame.online.length<2)){
           this.returnToGame()
           g.leaveRoom()
           this.show('new')
@@ -417,7 +417,7 @@ export class Dialogs {
     }
     if(action==='giveup'){
       this.close()
-      if(r?.frame){r.act({type:'resign',round:r.frame.round});return}
+      if(r?.frame){if(r.complete)r.act({type:'resign',round:r.frame.round});else this.showRoom();return}
       g.match.resign()
       g.hud.update(g.match)
       g.sound.cue('mate')
@@ -437,7 +437,7 @@ export class Dialogs {
       this.close()
       if(r?.frame){
         this.showRoom()
-        r.act({type:'again',round:r.frame.round})
+        if(r.complete)r.act({type:'again',round:r.frame.round})
       }else g.begin(o,g.photos)
     }
     if(action==='download') this.download()
@@ -474,7 +474,7 @@ export class Dialogs {
       `<div>${thumb(s.piece,g.options.style,g.photos.get(s.piece.id))}<p><strong>${escapeHTML(s.name)}</strong>${escapeHTML(s.text)}</p></div>`
     ).join('')+'</div>':''
     this.frame(title,`<div class="ending">${sample('k',g.options.style,o.winner)}<h3>${result}</h3><p>${explanation}</p></div>${encore}`,
-      (m.online?button('Room','Users','room','simple',true):button('New game','Plus','new','simple',true))+button('Moves','ScrollText','moves','simple',true)+mainButton('Rematch','again','RotateCcw'))
+      (m.online?button('Room','Users','room','simple',true):button('New game','Plus','new','simple',true))+button('Moves','ScrollText','moves','simple',true)+(m.online&&!this.game.room?.complete?'':mainButton('Rematch','again','RotateCcw')))
   }
 
   private download() {

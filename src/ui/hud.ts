@@ -177,6 +177,7 @@ export class Hud {
     $<HTMLButtonElement>('[data-do="undo"]').disabled=!match.canUndo
     $('[data-do="room"]').classList.toggle('rejoin',match.disconnected)
     const resign=$<HTMLButtonElement>('[data-do="resign"]')
+    resign.disabled=match.online&&!outcome&&(match.disconnected||match.waiting)
     if(resign.dataset.ended!==String(!!outcome)) {
       resign.dataset.ended=String(!!outcome)
       const label=outcome?'Result':'Resign'

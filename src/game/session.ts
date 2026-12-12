@@ -134,7 +134,7 @@ export class Session {
       if(room.playing&&f&&room.record){
         if(!this.round||this.round!==f.round){
           const previous=this.round?this.options:preferences
-          const settings={...previous,...optionsFor(f.rules,f.you)}
+          const settings={...previous,...optionsFor(f.rules,f.you),round:f.round}
           const initial=startingBoards(settings)
           const pictures=this.round?this.photos:recastPhotos(photos,fresh,initial[0])
           this.round=f.round
@@ -293,6 +293,9 @@ export class Session {
     this.partner.clear(m.positions[m.away],this.options,this.photos)
     this.partner.stage.orient(seatView(m.side(m.away)==='b'))
     this.input.startAs(m.movable)
+    // Undo holds back an away bot so the group can still redo. Choosing
+    // that board to play on resumes its turn.
+    if(!this.jobs[m.view])this.plan(m.view,650)
     this.repaint()
     this.input.refreshCursor()
   }
@@ -551,6 +554,7 @@ export class Session {
   }
 
   command(action:string) {
+    if(action==='resign'&&this.match.online&&!this.match.outcome&&(!this.room?.complete||this.match.waiting))return
     if(action==='resign'&&this.match.outcome) {
       this.handledResult=true
       this.endingAt=0

@@ -10,6 +10,7 @@ export type GameOptions = {
   lineup?:Lineup
   /** The board on which the player has their permanent seat. */
   seatBoard?:0|1
+  round?:number
   variant:Variant
   index:number
   side:Color

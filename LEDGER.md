@@ -139,3 +139,5 @@ I played [real browser matches](work/multiplayer/online.mjs) through the public 
 
 ### Simultaneous promotion
 A four-client review found a dropped promotion when the other board moved while the choice was open. I narrowed the waiting condition to unplayed moves on the player's own board and to results. On a second run all four clients saw bxa8=Q with a single press. I also kept pending handoffs, board switches and results through settings changes. A local four-player result labels the winning board after you switch to the other one.
+
+The independent playthrough found two more edge cases. Switching to B after an early takeback now wakes up its bot, and a guest whose host closes the room can still study the record without a misleading Resign button. BPGN and PGN now count rematches. A second browser pass confirmed the fixes.

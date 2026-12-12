@@ -55,11 +55,17 @@ function seatName(s:Seat,two:boolean){
 }
 export function roomPanel(r:Room){
   const f=r.frame
+  if(r.problem==='closed'){
+    return {
+      body:'<p class="room-status">'+issues.closed+'</p><p class="tip">This game is read-only. You can still replay the moves or save the record.</p>',
+      actions:button('Leave room','X','leave','simple',true)+(r.playing?action('Back to game','cancel'):''),
+    }
+  }
   const copy=button('Copy invite','Copy','invite','action',true)
   const body:string[]=[]
   body.push('<div class="invite"><div><small>Room code</small><strong>'+pretty(r.code)+'</strong></div>'+copy+'</div>')
   body.push('<p class="room-status" role="status">'+roomMessage(r)+'</p>')
-  if(!r.complete&&(r.problemLost||['unreachable','missing','webRTC','inuse'].includes(r.signal))&&r.problem!=='closed'){
+  if(!r.complete&&(r.problemLost||['unreachable','missing','webRTC','inuse'].includes(r.signal))){
     body.push('<div class="repair">'+button('Reconnect','RefreshCw','retry','action',true)+
       (r.problem==='duplicate'?button('Join another seat','Users','fresh','simple',true):'')+'</div>')
   }

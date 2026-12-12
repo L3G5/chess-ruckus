@@ -245,7 +245,7 @@ export class Room {
     if(job){this.jobs[board]=undefined;window.clearTimeout(job.timer);job.bot.dispose()}
   }
   act(action:Action){
-    if(this.closed||this.pending)return
+    if(this.closed||this.pending||!this.table&&!this.uplink||this.problem==='closed')return
     this.problem=undefined
     if(this.table){
       const outcome=this.table.act(this.table.rules.host,action)
