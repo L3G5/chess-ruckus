@@ -165,7 +165,7 @@ export class Hud {
       match.playersTurn?'Your move':match.online?'Their move':'Thinking…'
     const caption=outcome?(match.local||match.online?match.resultTitle():outcome.winner?outcome.winner===match.side(outcome.board)?'You win':'You lose':'Draw')
       :playing?'Moving…':(status.check?'Check!  ':'')+action
-    turn.textContent=(match.bughouse&&(match.local||match.online)&&!outcome?(match.view?'B · ':'A · '):'')+caption
+    turn.textContent=match.bughouse&&match.bothSides&&outcome?.winner?caption+' on '+(outcome.board?'B':'A'):(match.bughouse&&(match.local||match.online)&&!outcome?(match.view?'B · ':'A · '):'')+caption
     turn.classList.toggle('warning',status.check&&!outcome)
     $('#last').hidden=!last
     if(last) {

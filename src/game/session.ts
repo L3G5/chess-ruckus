@@ -191,7 +191,10 @@ export class Session {
     const r=this.room,m=this.match
     if(!r||!m.online)return
     m.disconnected=!r.complete
-    m.waiting=!!r.pending||!!r.record&&(r.record.turns.length>m.turns.length||!!r.record.outcome&&!m.outcome)
+    // A promotion chooser pauses both animations. A move made on the other
+    // board in the meantime must not swallow this player's promotion choice.
+    m.waiting=!!r.pending||!!r.record&&(r.record.moves(m.view).length>m.moves(m.view).length||
+      !!r.record.outcome&&!m.outcome)
   }
 
   private onlineStep(){
@@ -229,7 +232,15 @@ export class Session {
   }
 
   apply(options:Options,photos:Photos,orient=false) {
+    // Settings may be applied in the middle of a move or camera turn.
+    // Settle the handoff and keep any pending result or board switch.
+    const handoff=!orient&&this.match.bothSides&&(this.main.busy||!!this.tween)
+    const pendingResult=!orient&&this.match.outcome&&!this.handledResult&&
+      (this.endingAt||this.main.busy||this.partner?.busy)
+    const switching=!orient&&this.switching
     this.resetTimeline()
+    this.switching=switching
+    if(pendingResult)this.endingAt=this.time+350
     if(this.options&&this.options.style!==options.style&&!orient) {
       this.director=new Director(this.match.initial,undefined,options.style)
     }
@@ -239,7 +250,8 @@ export class Session {
     this.hud.init(this.options,p=>this.director.actor(p).name,this.photos)
     this.voice.reset(p=>this.director.actor(p),this.options,this.photos)
     this.main.clear(this.match.home,this.options,this.photos)
-    if(orient) this.main.stage.orient(seatView(this.bottom==='b'),defaultAngle,1)
+    if(orient||handoff&&options.turnBoard)this.main.stage.orient(seatView(this.bottom==='b'),defaultAngle,1)
+    if(handoff)this.input.startAs(this.match.movable)
     if(this.match.bughouse) {
       this.partner??=new Show($('#other'),this.sound,true)
       this.partner.onLand=(turn,scene)=>this.landed(turn,scene)
@@ -292,6 +304,7 @@ export class Session {
 
   takeBack(redo=false) {
     if(redo?!this.match.redo():!this.match.undo()) return
+    this.switching=false
     this.voice.restore(this.match.turns)
     this.apply(this.options,this.photos)
     if(this.match.local) {
