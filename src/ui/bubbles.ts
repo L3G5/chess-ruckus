@@ -42,6 +42,12 @@ export class Bubbles {
     this.hide()
   }
   say(scene:Scene|null,now:number,move:number,important=false,last?:Move):Remark[] {
+    // A close-up can follow a computer move while its opening quip is still
+    // visible. Only the performers in this shot should get the caption.
+    if(this.show.watchingAntics) {
+      this.hide()
+      important=true
+    }
     if(!scene?.lines.length||this.options.frequency==='off') return []
     if(!important&&(this.current||now<this.cooldown)) return []
     this.suspended=undefined
@@ -75,8 +81,10 @@ export class Bubbles {
     this.el.getAnimations().forEach(a=>{a.cancel();a.play()})
     if(this.options.antics&&!silent) {
       const show=this.show
-      show.gesture(line.speaker,'talk',now)
-      this.foley.cue('talk',line.speaker.role,(show.stage.where(line.square).x/show.stage.width-.5)*1.1)
+      const name=this.actors(line.speaker).name
+      const stretch=1.46
+      show.gesture(line.speaker,'talk',now,{name,stretch})
+      this.foley.cue('talk',line.speaker.role,(show.stage.where(line.square).x/show.stage.width-.5)*1.1,stretch,name)
     }
   }
 
@@ -125,10 +133,13 @@ export class Bubbles {
     const sq=actor?.square??line.square
     const w=this.el.offsetWidth,h=this.el.offsetHeight
     const view=stage.view
-    const key=[stage.width,stage.height,innerHeight,w,h,sq,!!actor,this.show.busy,view.yaw,view.zoom,view.elevation].join('/')
+    const close=this.show.watchingAntics
+    const key=[stage.width,stage.height,innerHeight,w,h,sq,!!actor,this.show.busy,close,view.yaw,view.zoom,view.elevation].join('/')
     if(key===this.placed)return
     this.placed=key
-    const place=placeSpeech(stage,sq,w,h,this.stars,this.last,this.speechSpace(!!actor))
+    // An anchored balloon would sweep across the actors as the lens turns.
+    const place=close?{top:Math.max(5,stage.height*.033),left:(stage.width-w)/2,stem:0,below:false,attached:false}
+      :placeSpeech(stage,sq,w,h,this.stars,this.last,this.speechSpace(!!actor))
     this.el.classList.toggle('below',place.below)
     this.el.classList.toggle('detached',!actor||!place.attached)
     this.el.style.setProperty('--stem',place.stem+'px')

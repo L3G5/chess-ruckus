@@ -80,15 +80,21 @@ const pawn: Routine[] = [
     emote(p, 'oops', land + recover)
   }],
   ['Acting manager', 733, ({ p, s, u, hold, land, recover }) => {
-    // A bold stride and a tiny correction when the step proves too big.
+    // A grand order, one overlarge step, then a scramble for the paperwork.
+    const order = beat(u, 0, .142, .399, .61)
+    const catchUp = accent(u, .482, .731, 1)
     p.advance = .785 * ramp(u, 0, .5) + .215 * ramp(u, .5, 1)
     p.lift = .321 * arc(u, 0, .5) + .089 * arc(u, .5, 1)
     p.roll = s * (.24 * hold - .45 * land + .178 * recover)
-    p.yaw = -.53 * s * hold
+    p.aim *= .45
+    p.yaw = -.29 * s * order
+    p.headYaw += s * (.67 * catchUp - .173 * order)
     p.headRoll = -.174 * s * hold
-    hand(p, s, hold, .041, .287, .02, wave(u, 2.8) * .78, 'open', .21)
+    hand(p, s, hold, .134, .202 + .108 * catchUp, .168, -.146, 'fist')
+    hand(p, opposite(s), order, .104, .244, .083, -1.18, 'point', .177)
+    hand(p, opposite(s), catchUp, -.117, .143, .194, -.361, 'open')
     emote(p, 'smug', hold)
-    emote(p, 'shock', land)
+    emote(p, 'shock', catchUp + land)
   }],
   ['Union rep', 685, ({ p, s, t, u, hold }) => {
     const shout = beat(t, .01, .125, .36, .517)
@@ -159,16 +165,20 @@ const pawn: Routine[] = [
     emote(p, 'smug', punch)
     emote(p, 'oops', land + recover)
   }],
-  ['Borrowed swagger', 734, ({ p, s, u, hold }) => {
+  ['Borrowed swagger', 734, ({ p, s, u, hold, land }) => {
     const strut = wave(u, 1.5) * s
     p.advance = .8 * u + .2 * steps(u, 3)
+    p.aim *= .34
     p.side = .157 * strut
     p.roll = -.271 * strut
-    p.headRoll = .151 * s * wave(u, 1.5, -.12) * hold
-    p.headPitch -= .098 * hold
+    p.headRoll = .151 * s * wave(u, 1.5, -.12) * hold + .274 * s * land
+    p.headPitch -= .179 * hold
     p.lift = .045 * skips(u, 3)
+    // One hand on the hip. The other twirls the cane on the second step.
+    hand(p, s, hold, .099, .153 + .099 * arc(u, .275, .749), .166, -.11, 'fist')
     hand(p, opposite(s), hold, -.078, .053, .057, -.86)
     emote(p, 'smug', hold)
+    emote(p, 'oops', land)
   }],
   ['Hold the elevator', 598, ({ p, t, u, hold, land }) => {
     // Two steps in place. Only the final lunge makes the door.

@@ -9,6 +9,7 @@ import {
   type Animate, type Builder, type Props,
 } from './frame'
 import { encores, microphone, stamp, wheel } from './captures'
+import { eyewear, manager, swagger } from './pawns'
 
 function toast(root:Group):Animate {
   const cup = make(root,m=>{
@@ -273,8 +274,8 @@ function level(root:Group):Animate {
   }
 }
 
-function flowers(root:Group):Animate {
-  const bouquets=sides.map(s=>make(root,m=>{
+function roses(root:Group,s:number) {
+  return make(root,m=>{
     for(const i of [-1,0,1]){
       const x=i*.081, y=i===0?.289:.214, z=.038*Math.abs(i)
       m.tube('#366823',[[x*.45,-.126,0],[0,0,0],[x,y,z]],.012)
@@ -292,7 +293,11 @@ function flowers(root:Group):Animate {
       m.tube(gold,[[0,.063,.036],[i*.057,-.017,.04],[i*.073,-.111,.028]],.009)
     }
     m.ball(ruby,[0,.066,.037],.027)
-  },'matte'))
+  },'matte')
+}
+
+function flowers(root:Group):Animate {
+  const bouquets=sides.map(s=>roses(root,s))
   const petal=make(root,m=>m.ball('#f22e52',[0,0,0],[.031,.041,.011]))
   return c=>{
     const {t,s}=c
@@ -310,6 +315,45 @@ function flowers(root:Group):Animate {
     petal.position.z+=.126*fall
     petal.rotation.set(fall*6.6,fall*3.19,fall*4.59)
     reveal(petal,beat(fall,0,.082,.716,1))
+  }
+}
+
+function present(c:PropFrame,bunch:Group|Mesh) {
+  const {t,s}=c
+  const extend=beat(t,.248,.422,.521,.647), keep=beat(t,.546,.676,.773,.924)
+  c.grip(bunch,s)
+  reveal(bunch,1.29*beat(t,.052,.172,.751,.886))
+  bunch.rotation.set(.162+.15*extend-.264*keep,-.4*s,s*(-.31+.419*extend+.456*keep))
+}
+
+function bouquet(root:Group):Animate {
+  const bunch=roses(root,1)
+  return c=>present(c,bunch)
+}
+
+function fallingPetal(root:Group) {
+  const anchor=new Group(), toward=new Vector3()
+  const petal=make(root,m=>{
+    m.ball('#fa2145',[0,0,0],[.074,.094,.018])
+    m.ball('#ff816a',[.022,.021,.009],[.041,.065,.015],[0,0,-.331])
+  },'matte')
+  return (queen:PropFrame,pawn:PropFrame)=>{
+    const u=phase(queen.t,.468,.738)
+    reveal(petal,beat(u,0,.091,.79,1))
+    if(!petal.visible)return
+    // Find the bloom in board space on every seek. The petal follows the
+    // swooning pawn while the queen lifts the bouquet out of reach.
+    present(queen,anchor)
+    anchor.updateMatrix()
+    petal.position.set(0,.296,.055).applyMatrix4(anchor.matrix).applyMatrix4(queen.root.matrix)
+    const drift=ramp(u,0,.651)
+    toward.subVectors(queen.foot,pawn.foot).setY(0).normalize()
+    petal.position.lerp(pawn.head,drift)
+    petal.position.addScaledVector(toward,drift*(.178+.058*wave(u)))
+    petal.position.y+=.206*arc(u)-.083*u
+    petal.position.x+=toward.z*.119*wave(u)
+    petal.position.z-=toward.x*.119*wave(u)
+    petal.rotation.set(3.16*u,.823+5.14*u,4.5*u)
   }
 }
 
@@ -393,10 +437,8 @@ function decree(root:Group):Animate {
 }
 
 function disguise(root:Group):Animate {
-  const support=new Group()
-  const offset=new Vector3()
-  root.add(support)
-  const glasses=make(support,m=>{
+  const support=eyewear(root)
+  const glasses=make(support.mount,m=>{
     for(const s of sides){
       const x=.091*s
       m.drum(ink,[x,0,0],.078,.08,.022,face)
@@ -410,13 +452,7 @@ function disguise(root:Group):Animate {
   })
   return (c,actor)=>{
     const {t,s}=c
-    support.position.copy(actor.head.position)
-    support.quaternion.copy(actor.head.quaternion)
-    const mask=actor.mask
-    if(mask){
-      support.position.add(offset.copy(mask.position).applyQuaternion(support.quaternion))
-      support.quaternion.multiply(mask.quaternion)
-    }
+    support.fit(actor)
     const peek=accent(t,.378,.513,.721)
     reveal(glasses,(c.human?.85:c.plush?1.12:1)*beat(t,.09,.226,.736,.894))
     glasses.position.set(0,.005-.064*peek,(c.human?.214:c.plush?.317:.071)+.021*peek)
@@ -426,6 +462,7 @@ function disguise(root:Group):Animate {
 
 const acts:Record<string,Builder> = {
   'Filing a grievance':grievance, 'Lunch break':lunch,
+  'Acting manager':manager, 'Borrowed swagger':swagger,
   'Collection plate':collection, 'Breaking news':semaphore,
   'Stop right there':halt, 'Level check':level,
   'Curtain call':flowers, 'Behind the fan':fan,
@@ -438,6 +475,7 @@ const captures:Record<string,Props>={
   pn:{lead:wheel},
   bp:{lead:microphone},
   rp:{lead:stamp},
+  qp:{lead:bouquet,shared:fallingPetal},
 }
 
 function track(parent:Group,name:string,build?:Builder) {

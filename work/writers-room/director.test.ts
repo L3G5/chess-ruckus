@@ -150,12 +150,22 @@ test('the queen catches a nearby pawn only with the right settings', () => {
   const family = run(normal)
   assert.equal(family?.stunt?.kind, 'mock')
   assert.equal(family?.stunt?.actor.role, 'p')
+  assert.equal(family?.stunt?.actor.id, 'A:d2')
   assert.equal(family?.stunt?.target.role, 'q')
   assert.equal(run({ ...normal, language: true })?.stunt?.kind, 'mock')
   assert.equal(run(saucy)?.stunt?.kind, 'rude')
   assert.equal(run({ ...saucy, antics: false })?.stunt, undefined)
   assert.equal(run({ ...saucy, frequency: 'off' })?.stunt?.kind, 'rude')
   assert.equal(run({ ...saucy, frequency: 'off' })?.lines.length, 0)
+})
+
+test('a heckler in the second row needs a clear view of the queen', () => {
+  for (const [rank, clear] of [['2P5', true], ['2PB4', false]] as const) {
+    const pos = fromFen('7k/8/8/8/8/8/' + rank + '/3Q3K w - - 0 1')
+    const result = move(pos, 'd1', 'e2')
+    const scene = new Director(pos, zero).afterMove(pos, result, 3, normal)
+    assert.equal(!!scene?.stunt, clear)
+  }
 })
 
 test('knight and queen capture flirtation is opt-in in both directions, even when muted', () => {

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { contactAt, dropAt, moveDuration, promotionAt, variantCount } from '../choreography/index'
+import { contactAt, dropAt, moveDuration, promotionAt, reactionDuration, variantCount } from '../choreography/index'
 import type { MoveSpec, Role } from '../choreography/index'
+import { createPosition } from '../chess/index'
+import { companyFor } from '../writers-room/cast'
+import { rivals } from '../writers-room/rivals'
 import { Foley } from './index'
 import type { Cue } from './index'
 import { Hz, isVoice } from './instruments'
@@ -18,7 +21,17 @@ const offline = {
 } as unknown as BaseAudioContext
 
 const roles: Role[] = ['p','n','b','r','q','k']
-const cues: Cue[] = ['select','place','ui','slap','mock','rude','parcel','shuffle','check','mate','win','draw','talk']
+const cues: Cue[] = ['select','place','ui','slap','slap-clap','slap-return','mock','mock-bow','mock-crown','rude','parcel','shuffle','check','mate','win','draw','talk']
+
+function cast() {
+  const boards = [createPosition('bughouse'), createPosition('bughouse', 518, 'B')]
+  const company = companyFor(boards)
+  const parts = new Map<string, Role>()
+  for (const { board } of boards) {
+    for (const piece of board) if (piece) parts.set(company.get(piece.id)!.name, piece.role)
+  }
+  return parts
+}
 
 function peak(data: Float32Array) {
   return data.reduce((max, x) => Math.max(max, Math.abs(x)), 0)
@@ -38,6 +51,13 @@ function measure(s: Score, pan = 0) {
     assert.ok(track[0] === 0 && peak(track.subarray(-32)) < .0001)
   }
   return [crest, rms]
+}
+
+function levels(measurements: number[][]) {
+  const db = (n: number) => (20 * Math.log10(n)).toFixed(1)
+  const peaks = measurements.map(m => m[0]), rms = measurements.map(m => m[1])
+  return measurements.length + ' clips, peak ' + db(Math.max(...peaks)) +
+    ' dBFS, RMS ' + db(Math.min(...rms)) + ' to ' + db(Math.max(...rms)) + ' dBFS'
 }
 
 test('render every routine, capture, special and cue at full volume', t => {
@@ -75,10 +95,7 @@ test('render every routine, capture, special and cue at full volume', t => {
     move({ role:'p', seed, distance:1.4, special:'enPassant', captured:'p' })
     for (const cue of cues) play(scoreCue(cue, 'p', seed, fast), pan)
   }
-  const db = (n: number) => (20 * Math.log10(n)).toFixed(1)
-  const peaks = measurements.map(m => m[0]), rms = measurements.map(m => m[1])
-  t.diagnostic(measurements.length + ' clips, peak ' + db(Math.max(...peaks)) +
-    ' dBFS, RMS ' + db(Math.min(...rms)) + ' to ' + db(Math.max(...rms)) + ' dBFS')
+  t.diagnostic(levels(measurements))
 })
 
 test('turning off antics preserves physical movement and separately enabled dialogue', () => {
@@ -88,10 +105,89 @@ test('turning off antics preserves physical movement and separately enabled dial
   assert.ok(muted.hits.every(h => !isVoice(h.sound)))
   assert.ok(muted.hits.some(h => h.sound === 'wood'))
   assert.ok(scoreCue('talk', 'n', 93, false, false).hits.some(h => h.sound === 'hic'))
-  for (const fast of [false, true]) {
-    const s = scoreCue('slap', 'p', 92, fast)
-    const swing = s.hits.find(h => h.sound === 'glove')!
-    assert.ok(Math.abs((swing.at + .123) / s.seconds - .422) < .001)
+})
+
+test('a close-up stretches beats without pitching the voice or missing the swing', () => {
+  for (const kind of ['slap', 'mock', 'rude', 'talk'] as const) {
+    const normal = scoreCue(kind, 'p', 92, false, true, 1, 'Nell')
+    const stretch = kind === 'talk' ? 1.46 : 1.38
+    for (const fast of [false, true]) {
+      const scale = fast ? .71 : stretch
+      const cut = scoreCue(kind, 'p', 92, fast, true, stretch, 'Nell')
+      assert.equal(cut.seconds, normal.seconds * scale)
+      for (const [i, hit] of cut.hits.entries()) {
+        const beat = normal.hits[i]
+        const attack = hit.sound === 'glove' ? .123 : 0
+        assert.ok(Math.abs(hit.at + attack - (beat.at + attack) * scale) < 1e-8)
+        assert.equal(hit.rate, beat.rate)
+      }
+      if (kind === 'slap') {
+        const swing = cut.hits.find(h => h.sound === 'glove')!
+        assert.ok(Math.abs((swing.at + .123) / cut.seconds - .422) < .001)
+      }
+    }
+  }
+})
+
+test('all 64 speakers have a distinct rhythm, keep their role and vary the reading', t => {
+  const signature = { p: 'yap', n: 'hic', b: 'whisper', r: 'grunt', q: 'aria', k: 'hum' }
+  const rhythms = new Set<string>()
+  const measurements: number[][] = []
+  for (const [name, role] of cast()) {
+    const line = (seed: number, fast = false) => scoreCue('talk', role, seed, fast, false, 1, name)
+    const first = line(71)
+    assert.deepEqual(line(71), first)
+    assert.notDeepEqual(first.hits, scoreCue('talk', role, 71).hits, name)
+    assert.ok(first.hits.some(h => h.sound === signature[role]), name)
+    rhythms.add(JSON.stringify(first.hits.map(h => [h.sound, h.at])))
+    for (const [seed, pan] of [[71,-1], [921,0], [-789,1]]) for (const fast of [false, true]) {
+      const take = line(seed, fast)
+      for (const [i, hit] of take.hits.entries()) {
+        const original = first.hits[i]
+        assert.equal(hit.sound, original.sound, name)
+        assert.ok(Math.abs(hit.at / take.seconds - original.at / first.seconds) < .04, name)
+        if (isVoice(hit.sound)) assert.ok(Math.abs(hit.rate / original.rate - 1) < .1, name)
+      }
+      measurements.push(measure(take, pan))
+    }
+    assert.notDeepEqual(line(921).hits, first.hits, name)
+    if (role === 'p') for (const next of ['n','r','q','b'] as const) {
+      const promotion = scoreCue('talk', next, 71, false, true, 1, name)
+      assert.deepEqual(promotion.hits[0], first.hits[0])
+      assert.equal(promotion.hits.at(-1)!.sound, signature[next])
+      measurements.push(measure(promotion))
+    }
+  }
+  assert.equal(rhythms.size, 64)
+  t.diagnostic(levels(measurements))
+})
+
+test('every Rival carries their live voice onto the correct side of the stage', () => {
+  const parts = cast()
+  for (const [first, partners] of Object.entries(rivals)) for (const second of Object.keys(partners)) {
+    const lead = parts.get(first)!, reply = parts.get(second)!
+    const duration = 3750
+    const duo = scoreConversation(lead, reply, 27, duration, [first, second])
+    const stretch = .36 * duration / reactionDuration('talk')
+    const solo = (role: Role, name: string, seed: number, offset: number, beat: number) =>
+      scoreCue('talk', role, seed, false, true, stretch, name).hits.map(hit =>
+        ({ ...hit, offset, at: hit.at + beat * duo.seconds }))
+    assert.deepEqual(duo.hits, [
+      ...solo(lead, first, 27, -.36, .082),
+      ...solo(reply, second, 27 ^ 0x79dd4, .36, .503),
+    ])
+    measure(duo)
+  }
+})
+
+test('unknown speakers use the stock voice and names only affect talk', () => {
+  for (const role of roles) {
+    for (const kind of cues) {
+      const unnamed = scoreCue(kind, role, 13)
+      const name = kind === 'talk' ? 'Understudy' : 'Pip'
+      assert.deepEqual(scoreCue(kind, role, 13, false, true, 1, name), unnamed)
+    }
+    assert.deepEqual(scoreCue('talk', role, 13, false, true, 1, 'constructor'), scoreCue('talk', role, 13))
   }
 })
 

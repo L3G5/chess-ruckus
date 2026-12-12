@@ -91,11 +91,15 @@ export class Foley {
   }
 
   /** Resume a library clip at an arbitrary playhead without lowering pitch. */
-  preview(action:MoveSpec|Cue,role:Role,durationMs:number,seed:number,from:number,rate:number,reply?:Role) {
+  preview(
+    action: MoveSpec | Cue, role: Role, durationMs: number, seed: number, from: number, rate: number,
+    reply?: Role, names?: readonly [string, string?],
+  ) {
     this.stop()
     if(!this.audible||!this.context) return
-    const score=reply?scoreConversation(role,reply,seed,durationMs)
-      :typeof action==='string'?scoreCue(action,role,seed):scoreMove(action,durationMs)
+    const score = reply ? scoreConversation(role, reply, seed, durationMs, names)
+      : typeof action === 'string' ? scoreCue(action, role, seed, false, true, 1, names?.[0])
+      : scoreMove(action, durationMs)
     for(let i=score.hits.length-1;i>=0;i--){
       const beat=score.hits[i].at/score.seconds
       if(beat<from) score.hits.splice(i,1)
@@ -104,14 +108,14 @@ export class Foley {
     this.play(score,0)
   }
 
-  cue(kind: Cue, role: Role = 'p', pan = 0): void {
+  cue(kind: Cue, role: Role = 'p', pan = 0, stretch = 1, name?: string): void {
     if (!this.audible || !this.context) return
     const now = this.context.currentTime
     if (now - (this.last.get(kind) ?? -Infinity) < (debounce[kind] ?? .05)) return
     if (kind === 'talk' && now < this.holdTalkUntil) return
     this.last.set(kind, now)
-    const score = scoreCue(kind, role, Math.floor(Math.random() * 0x100000000), this.fast, this.antics)
-    if (kind === 'slap' || kind === 'mock' || kind === 'rude') this.holdTalkUntil = now + score.seconds
+    const score = scoreCue(kind, role, Math.floor(Math.random() * 0x100000000), this.fast, this.antics, stretch, name)
+    if (kind.startsWith('slap') || kind.startsWith('mock') || kind === 'rude') this.holdTalkUntil = now + score.seconds
     this.play(score, pan)
   }
 

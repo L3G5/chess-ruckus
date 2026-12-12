@@ -6,13 +6,22 @@ I read the local Markdown editions of *Funny on Purpose*, *How to Write Funny Ch
 
 | Actor | Routines | Props |
 |---|---|---|
-| Pawn | Filing a grievance, Lunch break | Sealed envelope and a bouncing sandwich bun |
+| Pawn | Filing a grievance, Lunch break, Acting manager, Borrowed swagger | Sealed envelope, bouncing sandwich bun, red briefcase with a loose memo, square sunglasses and a cane |
 | Knight | To your health, Chasing the cork, Bottle service | Tipped goblet, flying cork and a carefully balanced bottle |
 | Bishop | Collection plate, Breaking news | Runaway coin, opposing semaphore flags |
 | Rook | Stop right there, Level check | Raised traffic sign, drifting spirit level bubble |
 | Queen | Curtain call, Behind the fan | Roses that shed a petal, eleven folding fan blades |
 | King | Travelling incognito, By royal decree | Sunglasses that slide down his nose, unrolling parchment |
 | Knight takes knight | Double toast | Two gold goblets sharing the capture's clink times |
+| Queen takes pawn | Bouquet for one | A bunch of roses for the queen, a single stray petal for her admirer |
+
+## Phone readability pass
+
+The manager points across the board with one hand and carries an overstuffed case with the other. The big step launches a memo and the short step catches it. The strutting pawn twirls a cane on the middle step, then has to contend with sunglasses sliding off one ear. In the first queen versus pawn take, the queen keeps all three roses. The pawn swoons at the touch of one petal. The queen's second take keeps its applause. The poses change the upper body and leave the step timing, travel and landing beats intact.
+
+The best pause points for the library are 30% for the manager's first command, 58% for the loose memo and 45% for the upturned cane. At 25% the queen holds out her flowers. The leading hand changes with the seed. The drawing code samples the petal from the two actors' current transforms, so replay and reverse seeking work in either drawing order.
+
+I checked the actual WebGL canvases in Chromium at 390 × 844 and 1280 × 800, using the fixtures in `work/perception/watch.mjs`. Local sheets in `screens/` include the four library casts and the Court and Medieval boards. Compare `m-court-q-1...e6.png`, `m-medieval-q-1.e4.png` and `m-court-library-duets.png`. The case and sunglasses read at full board scale. The loose memo and petal are easier to follow in the library or the closer game camera. These were viewport checks on a computer.
 
 ## Runtime and review
 

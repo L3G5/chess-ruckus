@@ -42,7 +42,7 @@ await launch(async p=>{
   await button('Move library').click()
   const clips=await p.evaluate(()=>game.menu.library.clips)
   console.log('Controls, modal pause, game isolation and set switch passed. Clips',clips.length)
-  assert.equal(clips.length,231)
+  assert.equal(clips.length,299)
   if(sweep){
     const errors=await p.evaluate(()=>{
       const lib=game.menu.library
@@ -68,10 +68,12 @@ await launch(async p=>{
       document.querySelector('#try-style').value=style
       l.load(clip,undefined,Number(seed))
       l.seek(Number(tick)/100)
+      const tab=document.querySelector('[data-reel][aria-pressed=true]')
+      if(tab?.dataset.reel!==clip.group)throw Error('Wrong tab for '+key)
       return {name:clip.name,feedback:document.querySelector('.patter').innerText,info:l.theatre.stage.renderer.info.render}
     },{key,style,tick,seed})
     console.log(key,report)
-    await p.waitForTimeout(130)
+    await p.waitForTimeout(310)
     await p.screenshot({path:'work/qa/screens/library-'+arg.replaceAll(':','-')+'.png'})
   }
   await p.keyboard.press('Escape')

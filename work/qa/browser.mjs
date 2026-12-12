@@ -13,5 +13,10 @@ export function systemBrowser() {
 }
 
 export async function browser(args=[]) {
+  const name=process.env.RUCKUS_BROWSER
+  if(name==='webkit'||name==='firefox'){
+    const driver=(await import(process.env.RUCKUS_DRIVER||'playwright'))[name]
+    return driver.launch({executablePath:process.env.RUCKUS_EXECUTABLE,headless:true})
+  }
   return chromium.launch({executablePath:systemBrowser(),headless:true,args})
 }

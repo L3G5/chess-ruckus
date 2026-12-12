@@ -1,5 +1,7 @@
 import { createPosition, type Piece, type Position } from '../../work/chess'
 import { companyFor } from '../../work/writers-room/cast'
+import { productionFor, type Era } from '../../work/eras'
+import { say } from '../../work/writers-room/scripts'
 import { rivals } from '../../work/writers-room/rivals'
 import type { Clip } from './catalogue'
 
@@ -15,17 +17,33 @@ function lineup(positions:Position[]){
   return pieces
 }
 
-const stock=lineup([createPosition(),createPosition('bughouse',518,'B')])
+const stages=[createPosition(),createPosition('bughouse',518,'B')]
+const stock=lineup(stages)
+const cast=companyFor(stages)
 const companies=new WeakMap<Position[],Map<string,Piece>>()
 
-export function scenePartners(names:[string,string],positions:Position[]) {
+export function performer(name:string,positions:Position[]) {
   let company=companies.get(positions)
   if(!company) {
     company=lineup(positions)
     companies.set(positions,company)
   }
-  const find=(name:string)=>company.get(name)??stock.get(name)!
-  return {lead:find(names[0]),partner:find(names[1])}
+  return company.get(name)??stock.get(name)!
+}
+
+export function scenePartners(names:[string,string],positions:Position[]) {
+  return {lead:performer(names[0],positions),partner:performer(names[1],positions)}
+}
+
+export function auditions():Clip[] {
+  return [...stock].map(([name,p])=>({
+    group:'solos', id:'solo-'+name.toLowerCase(), name, solo:name, role:p.role, react:'talk',
+  }))
+}
+
+export function audition(name:string,era:Era){
+  const person=productionFor(era).performer(cast.get(stock.get(name)!.id)!)
+  return {bio:person.bio,lines:[person.sample,person.move,person.takes,person.exits].map(s=>say(s))}
 }
 
 export function doubleActs():Clip[] {

@@ -3,6 +3,7 @@ import { attacks } from '../chess/legal'
 import { companyFor, standIn, type Performer } from './cast'
 import { productionFor, type Era, type Production } from '../eras'
 import { encoreScripts } from '../encore-writing'
+import { gagLines } from '../gag-lines'
 import { other, say, type Script } from './scripts'
 import type { Actor, BanterSettings, Scene, Stunt } from './types'
 
@@ -48,7 +49,7 @@ export class Director {
   private lastCapture?: string
   private missed?: { pair: string[], ply: number }
 
-  constructor(initial: Position | Position[], random: () => number = Math.random, era: Era = 'court') {
+  constructor(initial: Position | Position[], random: () => number = Math.random, private era: Era = 'court') {
     this.cast = companyFor(initial)
     this.production = productionFor(era)
     this.random = random
@@ -78,7 +79,8 @@ export class Director {
     return this.perform({ actor, scripts: choices, chance: 1 }, settings, true)
   }
 
-  afterMove(before: Position, result: Played, ply: number, settings: BanterSettings, encore=false): Scene | null {
+  afterMove(before: Position, result: Played, ply: number, settings: BanterSettings,
+            encore=false, draw?: (kind:'slap'|'mock')=>1|2|undefined): Scene | null {
     // On undo, forget cues and line history from the discarded future.
     if (ply <= this.ply) {
       this.spoke = this.acted = -Infinity
@@ -90,6 +92,14 @@ export class Director {
     }
     this.ply = ply
     const prompt = this.choosePrompt(before, result, settings, encore)
+    const stunt = prompt.stunt
+    if (stunt && stunt.kind !== 'rude') {
+      const variant = draw?.(stunt.kind)
+      if (variant) {
+        stunt.variant = variant
+        prompt.scripts = gagLines(stunt.kind, variant, this.era)
+      }
+    }
     const scene = this.perform(prompt, settings, result.status.over)
     if (scene?.stunt?.kind === 'slap') {
       this.missed = { pair: [scene.stunt.actor.id, scene.stunt.target.id], ply }
@@ -274,8 +284,13 @@ export class Director {
     if (piece.role === 'q' && canAct && this.random() < 0.48) {
       const onlookers = ensemble(position).filter(pawn =>
         pawn.piece.role === 'p' && pawn.piece.color === piece.color && distance(square, pawn.square) <= 2)
-      if (!onlookers.length) return null
-      const actor = this.pick(onlookers)
+      // Give the closest colleague the part. If the next square is empty,
+      // let a pawn two squares away heckle across a clear file, rank or diagonal.
+      const nearby = onlookers.filter(pawn => distance(square, pawn.square) === 1)
+      const visible = nearby.length ? nearby : onlookers.filter(pawn =>
+        attacks(position.board, square, 'q', piece.color, pawn.square))
+      if (!visible.length) return null
+      const actor = this.pick(visible)
       const rude = settings.cheeky && this.random() < 0.55
       const stunt: Stunt = { kind: rude ? 'rude' : 'mock', actor: actor.piece, target: piece }
       return { actor, other: mover, scripts: rude ? book.rude : book.mock, chance: 0.88, stunt }

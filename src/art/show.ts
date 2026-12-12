@@ -3,17 +3,21 @@ import { Vector3 } from 'three'
 import type { Position, Piece, Role } from '../../work/chess/index'
 import {
   actionTime, captureWeight, moveDuration, promotionAt, reactionDuration, restPose, sampleMove, samplePartner,
-  sampleReaction, sampleVictim, type MoveSpec, type Pose, type Reaction,
+  sampleVictim, type MoveSpec, type Pose, type Reaction,
 } from '../../work/choreography/index'
 import type { Scene, Stunt } from '../../work/writers-room/index'
 import type { Turn } from '../game/match'
+import { performance as perform, playedGag, type Variation } from '../game/reactions'
 import type { Options } from '../game/options'
 import type { Foley } from '../../work/foley/index'
 import type { Figure } from './carved'
+import { sideView, sightline, type Angle } from './framing'
 import { Stage, center, shortest, type Frame, type Photos } from './stage'
 
-type Motion = { turn:Turn, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean }
-type Bit = { kind:Reaction, start:number, end:number, toward?:string }
+type Motion = { turn:Turn, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle }
+type Direction = { toward?:string, variant?:Variation, name?:string, stretch?:number }
+type Bit = Direction & { kind:Reaction, start:number, end:number }
+type Cutaway = { angle:Angle, from:number, to:number, start:number, duration:number }
 
 function normal(t:number) {return Math.min(1,Math.max(0,t))}
 export function entrance(t:number) {
@@ -55,6 +59,7 @@ export class Show {
   readonly stage:Stage
   private bits=new Map<string,Bit>()
   private motion?:Motion
+  private cutaway?:Cutaway
   private photos:Photos=new Map()
   private options!:Options
   private dirty=true
@@ -68,7 +73,8 @@ export class Show {
   }
   dispose(){this.stage.dispose()}
   get busy(){return !!this.motion}
-  get tracking(){return !!this.motion?.zoom}
+  get tracking(){return !!this.motion?.zoom||!!this.cutaway}
+  get watchingAntics(){return !!this.cutaway}
   get ends(){return this.until}
   get playing(){return this.motion?.turn}
   get finalTime(){return this.motion?this.motion.start+this.motion.duration:0}
@@ -79,6 +85,7 @@ export class Show {
     if(this.dirty||this.revision!==artRevision()) this.tick(now)
   }
   manual(){
+    this.cutaway=undefined
     if(this.motion) this.motion.zoom=false
     this.stage.wide()
     this.canvas.classList.remove('closeup')
@@ -102,35 +109,48 @@ export class Show {
     this.invalidate()
   }
   move(turn:Turn,scene:Scene|null,now:number) {
+    if(this.cutaway)this.manual()
     const {result:{move,piece}}=turn
     this.drag=undefined
     this.bits.delete(piece.id)
     if(turn.result.captured) this.bits.delete(turn.result.captured.id)
     if(move.drop) this.stage.put(piece,move.to,this.photos)
     const spec=movement(turn,this.options,scene)
-    const zoom=!this.mini&&this.options.autoZoom&&!!spec.captured&&this.options.speed==='normal'
-    const duration=Math.round(moveDuration(spec)*(this.options.speed==='fast'?.55:
-      this.mini||spec.reduced||spec.slow?1:spec.captured&&zoom?1.58:1.28))
+    const zoom=!this.mini&&this.options.speed==='normal'&&(spec.captured?this.options.autoZoom:this.options.zoomMoves)
+    const duration=zoom&&!spec.captured?Math.max(1630,Math.round(moveDuration(spec)*2.14))
+      :Math.round(moveDuration(spec)*(this.options.speed==='fast'?.55:
+        this.mini||spec.reduced||spec.slow?1:zoom?1.58:1.28))
     this.motion={turn,start:now,duration,spec,changed:false,scene,zoom}
+    if(zoom) this.motion.angle=this.planView(this.motion)
     if(!this.mini) this.sound.move(spec,duration,this.pan(move.to))
     return duration
   }
   private pan(sq:number) {
     return Math.max(-.72,Math.min(.72,(this.stage.where(sq).x/this.stage.width-.5)*1.55))
   }
-  gesture(piece:Piece,kind:Reaction,now:number,toward?:Piece) {
+  gesture(piece:Piece,kind:Reaction,now:number,action:Direction={}) {
     if(this.stage.reduced||!this.stage.actors.has(piece.id)) return
     const original=this.bits.get(piece.id)
     if(original&&kind==='talk'&&original.end>now) return
-    const end=now+reactionDuration(kind)*(this.options.speed==='fast'?.71:1)
-    this.bits.set(piece.id,{kind,start:now,end,toward:toward?.id})
+    const end=now+reactionDuration(kind)*(this.options.speed==='fast'?.71:(action.stretch??1))
+    this.bits.set(piece.id,{kind,start:now,end,...action})
     if(!['talk','select','parcel'].includes(kind)) this.until=Math.max(this.until,end)
   }
-  stunt({actor,target,kind}:Stunt,now:number) {
+  stunt(stunt:Stunt,now:number) {
+    const {actor,target,kind,variant}=stunt
     if(!this.options.antics||this.stage.reduced||(kind==='rude'&&!this.options.cheeky)) return
-    this.gesture(actor,kind,now,target)
-    this.gesture(target,kind==='slap'?'dodge':'glare',now,actor)
-    this.sound.cue(kind,actor.role,this.pan(this.stage.actors.get(actor.id)?.square??27))
+    const from=this.stage.actors.get(actor.id)?.square,to=this.stage.actors.get(target.id)?.square
+    if(from===undefined||to===undefined)return
+    const zoom=!this.mini&&this.options.zoomAntics&&this.options.speed==='normal'
+    const stretch=zoom?1.38:1
+    if(zoom){
+      const a=center(from),b=center(to)
+      const angle=sightline(this.stage,[a,b],[from,to],sideView(this.stage,a,b,1.06))
+      this.cutaway={angle,from,to,start:now,duration:reactionDuration(kind)*stretch}
+    }
+    this.gesture(actor,kind,now,{toward:target.id,stretch,variant})
+    this.gesture(target,kind==='slap'?'dodge':'glare',now,{toward:actor.id,stretch,variant})
+    this.sound.cue(playedGag(stunt),actor.role,this.pan(from),stretch)
   }
   crowd(pos:Position,now:number,kind:(p:Piece)=>Reaction|undefined) {
     if(!this.options.antics) return
@@ -147,7 +167,7 @@ export class Show {
     const {position,status}=turn.result
     this.stage.sync(position,this.photos)
     if(this.options.antics&&!this.stage.reduced){
-      turn.reaction=status.check?(status.over?'mate':'alarm'):scene?.stunt?.kind
+      turn.reaction=status.check?(status.over?'mate':'alarm'):scene?.stunt?playedGag(scene.stunt):undefined
     }
     if(status.check) {
       this.crowd(position,now,p=>status.over?
@@ -172,7 +192,7 @@ export class Show {
       const toward=bit.toward?this.stage.actors.get(bit.toward)?.square:undefined
       const side=toward===undefined||this.stage.where(toward).x>=this.stage.where(square).x?1:-1
       const t=(now-bit.start)/(bit.end-bit.start)
-      const pose=sampleReaction(bit.kind,model.piece.role,model.seed,t,side)
+      const pose=perform(bit.kind,model.piece.role,model.seed,t,side,bit.variant,bit.name)
       return path(pose,square,square,this.stage.heading,entrance(t),toward)
     }
   }
@@ -189,16 +209,51 @@ export class Show {
       return path(samplePartner(spec,t),move.rookFrom!,move.rookTo!,view,show)
     }
   }
+  private planView(clip:Motion) {
+    const {move}=clip.turn.result,stage=this.stage
+    const from=move.from??move.to
+    const start=center(from),end=center(move.to)
+    if(move.castle) {
+      const rook=center(move.rookTo!)
+      return sightline(stage,[end,rook],[from,move.rookFrom!],stage.yaw,.67)
+    }
+    const taking=move.capture!==undefined
+    const line=end.clone()
+    if(clip.spec.special==='enPassant')line.z=start.z-(end.z-start.z)
+    const yaw=move.drop?stage.yaw:sideView(stage,start,line,taking?.96:.54)
+    const points=taking?[center(move.capture!),start.clone().lerp(end,.67)]
+      :move.drop?[end]:[start.clone().lerp(end,.31),start.clone().lerp(end,.7),end]
+    return sightline(stage,points,[from,move.capture??move.to],yaw)
+  }
+  private trackWalk(clip:Motion,clock:number,t:number) {
+    const {move}=clip.turn.result,{spec}=clip
+    const from=center(move.from??move.to),to=center(move.to)
+    const stage=this.stage
+    let span=Math.min(spec.distance,2.4)
+    const tall=spec.role==='n'||move.drop||move.castle
+    const focus=from.clone().lerp(to,.5)
+    if(move.castle){
+      const a=center(move.rookFrom!),b=center(move.rookTo!)
+      const low=from.clone().min(to).min(a).min(b)
+      const high=from.clone().max(to).max(a).max(b)
+      span=low.distanceTo(high)
+      focus.copy(low).lerp(high,.5)
+    }else if(spec.distance>span){
+      // Pan just enough for long slides. Stay still for the short moves.
+      const travel=normal((spec.distance*sampleMove(spec,t).advance-span*.5)/(spec.distance-span))
+      focus.lerpVectors(from,to,(span*.5+(spec.distance-span)*travel)/spec.distance)
+    }
+    focus.y+=tall ? 1.22 : spec.role==='p'&&!move.promotion ? .70 : .91
+    const height=Math.max(tall?3.96:spec.role==='p'?2.88:3.23,(span+1.76)*stage.height/stage.width)
+    const w=normal(Math.min(clock/.262,(1-clock)/.252))
+    this.lens(focus,height,clip.angle!,w*w*(3-2*w))
+  }
   private track(clip:Motion,clock:number,t:number) {
     const {turn:{result:{move}},spec}=clip
+    if(!spec.captured){this.trackWalk(clip,clock,t);return}
     const stage=this.stage
     const victim=center(move.capture!)
     const from=center(move.from!), to=center(move.to)
-    const dz=to.z-from.z
-    const direction=Math.atan2(to.x-from.x,spec.special==='enPassant'?-dz:dz)
-    const side=shortest(direction-stage.yaw)
-    // A file-aligned take needs a larger turn to separate both faces at contact.
-    const yaw=stage.yaw+Math.max(-.96,Math.min(.96,side-Math.sign(side||1)*Math.PI*.5))
     const at=from.lerp(to,sampleMove(spec,t).advance)
     const span=at.distanceTo(victim)
     const focus=at.lerp(victim,.54)
@@ -207,7 +262,21 @@ export class Show {
     focus.y+=knight?1.14:flying?.96:.61
     const weight=captureWeight(clock)
     const height=Math.max(knight?3.82:flying?3.54:3.12,(span+1.9)*Math.max(.75,stage.height/stage.width))
-    stage.closeup(focus,height,.60,yaw,weight)
+    this.lens(focus,height,clip.angle!,weight)
+  }
+  private followReaction(shot:Cutaway,now:number){
+    const t=normal((now-shot.start)/shot.duration)
+    if(t>=1){this.manual();this.invalidate();return}
+    const {stage}=this
+    const a=center(shot.from),b=center(shot.to)
+    const height=Math.max(2.85,(a.distanceTo(b)+1.89)*stage.height/stage.width)
+    const focus=a.lerp(b,.5)
+    focus.y+=.86
+    const blend=normal(Math.min(t/.235,(1-t)/.20))
+    this.lens(focus,height,shot.angle,blend*blend*(3-2*blend))
+  }
+  private lens(focus:Vector3,height:number,angle:Angle,weight:number){
+    this.stage.closeup(focus,height,angle.elevation,angle.yaw,weight)
     this.canvas.classList.add('closeup')
     this.canvas.style.setProperty('--feather',(weight*5).toFixed(2)+'%')
   }
@@ -224,6 +293,7 @@ export class Show {
         clip.changed=true
       }
     }
+    if(this.cutaway)this.followReaction(this.cutaway,now)
     for(const [id,bit] of this.bits) if(now>=bit.end) {
       this.bits.delete(id)
       this.invalidate()
@@ -241,7 +311,7 @@ export class Show {
         if(value) return value
       }
       return this.acting(model,sq,now)
-    },business,!!this.motion?.zoom)
+    },business,this.tracking)
     this.dirty=false
     this.revision=artRevision()
     this.lastFrame=now

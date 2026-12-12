@@ -26,6 +26,7 @@ export interface Line {
 export interface Stunt {
   /** Pair the actor's reaction with dodge (slap) or glare (mock, rude). */
   kind: 'slap' | 'mock' | 'rude'
+  variant?: 1 | 2
   actor: Piece
   target: Piece
 }

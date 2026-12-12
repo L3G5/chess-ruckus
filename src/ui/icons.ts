@@ -1,5 +1,5 @@
 import {
-  ArrowLeft, ArrowRight, BookOpen, Boxes, Camera, Check, ChevronDown, ChevronLeft,
+  ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, Boxes, Camera, Check, ChevronDown, ChevronLeft,
   ChessKing, ChessPawn, ChessKnight, ChessRook, ChessQueen, ChessBishop, CircleHelp,
   CirclePlay, Copy, Crown, Dices, Download, Drama, Eye, Flag, Grid2X2, Headphones,
   ImagePlus, List, ListVideo, Maximize, Minimize, Minus, Move3D, Pause, Play, Plus, Redo2,
@@ -9,7 +9,7 @@ import {
 import type { Role } from '../../work/chess/types'
 
 const icons = {
-  ArrowLeft,ArrowRight,BookOpen,Boxes,Camera,Check,ChevronDown,ChevronLeft,CircleHelp,
+  ArrowLeft,ArrowLeftRight,ArrowRight,BookOpen,Boxes,Camera,Check,ChevronDown,ChevronLeft,CircleHelp,
   CirclePlay,Copy,Crown,Dices,Download,Drama,Eye,Flag,Grid2X2,Headphones,ImagePlus,List,ListVideo,
   Maximize,Minimize,Minus,Move3D,Pause,Play,Plus,Redo2,RefreshCw,RotateCcw,RotateCw,ScrollText,
   Search,Settings,Shuffle,Sparkles,Speech,Trash2,Undo2,Users,Volume2,VolumeX,X,ZoomIn,

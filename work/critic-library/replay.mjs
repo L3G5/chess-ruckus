@@ -4,14 +4,18 @@ const fixtures=[
  ['slap','4k3/8/8/3p4/8/8/4P3/4K3 w - - 0 1','e4',false,'slap'],
  ['rude','4k3/8/8/8/8/8/4P3/3QK3 w - - 0 1','Qd2',true,'rude'],
  ['mock','4k3/8/8/8/8/8/4P3/3QK3 w - - 0 1','Qd2',false,'mock'],
+ ['slap-clap','4k3/8/8/3p4/8/8/4P3/4K3 w - - 0 1','e4',false,'slap-clap',1],
+ ['slap-return','4k3/8/8/3p4/8/8/4P3/4K3 w - - 0 1','e4',false,'slap-return',2],
+ ['mock-crown','4k3/8/8/8/8/8/4P3/3QK3 w - - 0 1','Qd2',false,'mock-crown',1],
+ ['mock-bow','4k3/8/8/8/8/8/4P3/3QK3 w - - 0 1','Qd2',false,'mock-bow',2],
  ['flirt','rnbqkbnr/ppp1pppp/2N5/8/8/8/PPPP1PPP/R1BQKBNR w KQkq - 0 2','Nxd8',true],
  ['alarm','4k3/8/8/8/8/8/8/1R2K3 w - - 0 1','Rb8',false,'alarm'],
  ['mate','7k/5K2/6Q1/8/8/8/8/8 w - - 0 1','Qg7',false,'mate']
 ]
 await start(async p=>{
- for(const [id,fen,san,cheeky,reaction] of fixtures){
+ for(const [id,fen,san,cheeky,reaction,take=0] of fixtures){
    await go(p,{speed:'normal',frequency:'often',cheeky,language:false,antics:true},[fen])
-   const expected=await p.evaluate(san=>{
+   const expected=await p.evaluate(({san,take})=>{
      game.director.random=()=>0
      game.voice.hide()
      game.director.ply=-1
@@ -20,6 +24,8 @@ await start(async p=>{
      game.voice.spoken.length=0
      const move=game.match.legal.find(m=>rules.play(game.match.home,m).san.startsWith(san))
      if(!move) throw Error('missing move '+san)
+     const push=game.match.push.bind(game.match)
+     game.match.push=(board,move)=>push(board,move,42+take)
      game.play(0,move)
      game.jobs=[];game.bots.forEach(b=>b.cancel())
      game.time=game.main.finalTime+1
@@ -28,7 +34,7 @@ await start(async p=>{
      const turn=game.match.turns[0],stunt=turn.scene?.stunt
      game.command('moves')
      return {lines:turn.remarks.map(s=>s.name+' '+s.text),seed:turn.seed,move:turn.result.move,stunt:stunt&&[stunt.actor.id,stunt.target.id],reaction:turn.reaction}
-   },san)
+   },{san,take})
    const replay=async()=>{
      await p.locator('[data-replay="0"]').click()
      await p.waitForSelector('#preview')

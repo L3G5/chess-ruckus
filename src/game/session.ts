@@ -2,6 +2,7 @@ import { createBot, kingSquare, legalMoves, play, squareName, type Bot, type Mov
 import { Director, type Scene } from '../../work/writers-room/index'
 import { Foley } from '../../work/foley/index'
 import { Show } from '../art/show'
+import { nextGag } from './reactions'
 import { shortest, type Photos } from '../art/stage'
 import { BoardInput } from '../ui/input'
 import { Hud } from '../ui/hud'
@@ -216,6 +217,7 @@ export class Session {
   select(s:Selection|null) {
     const m=this.match
     if(s&&(!m.playersTurn||this.main.busy)) return
+    if(this.main.watchingAntics)this.main.manual()
     this.selection=s
     if(s) {
       this.voice.hide()
@@ -258,7 +260,8 @@ export class Session {
       this.selection=null
       this.activeMoves.clear()
       const acted=this.options.speed!=='reduced'&&this.options.antics
-      scene=this.director.afterMove(turn.before,turn.result,this.match.moves(0).length,this.options,acted&&turn.encore)
+      scene=this.director.afterMove(turn.before,turn.result,this.match.moves(0).length,this.options,
+        acted&&turn.encore,kind=>nextGag(this.match.turns,kind,turn.seed))
       turn.scene=scene
     }
     const duration=show.move(turn,scene,this.time)
@@ -413,6 +416,12 @@ export class Session {
         stage.orient(stage.yaw,stage.view.elevation,stage.view.zoom*(action==='in'?1.12:1/1.12))
         this.main.invalidate()
         break
+      case 'replay': {
+        const turn=this.match.last(0)
+        if(turn)this.menu.rehearse(turn)
+        else this.hud.notice('Make a move to see its replay.')
+        break
+      }
       case 'expand': {
         if(!this.partner) return
         this.hud.expand(!this.hud.expanded)
@@ -436,7 +445,7 @@ export class Session {
       }
       return
     }
-    const action=({f:'flip',r:'reset',m:'sound',u:'undo',y:'redo',n:'new',c:'cast',l:'library','?':'help',h:'moves','+':'in','-':'out'} as Record<string,string>)[key]
+    const action=({f:'flip',r:'reset',m:'sound',u:'undo',y:'redo',n:'new',c:'cast',l:'library',v:'replay','?':'help',h:'moves','+':'in','-':'out'} as Record<string,string>)[key]
     if(action) {e.preventDefault();this.command(action)}
     if(key==='escape') this.select(null)
   }

@@ -10,6 +10,20 @@ export function billing(clip:Clip){
 const fold=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim()
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
+function tags(clip:Clip) {
+  if(clip.castle)return 'castle castling'
+  if(clip.react==='slap')return 'slap slapstick dodge miss'
+  if(clip.react==='mock')return 'mock mimic queen caught'
+  if(clip.react==='rude')return 'rude gesture caught'
+  if(clip.id==='alarm')return 'check'
+  if(clip.id==='mate')return 'checkmate'
+  if(clip.id==='parcel')return 'transfer reserve'
+  if(clip.special==='drop')return 'reserve'
+  if(clip.solo)return 'bio audition voice character'
+  if(clip.duo)return 'conversation dialogue'
+  return ''
+}
+
 export type Result={clip:Clip,line?:number}
 /** Search the visible production only. A word from an exchange should open
  * that exchange even if random selection would have picked another line. */
@@ -30,7 +44,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
           [clip.partner,roleName[clip.partner!].toLowerCase()].includes(pair[2]))results.push({clip})
       continue
     }
-    const title=fold(clip.name+' '+groups[clip.group]+' '+billing(clip)+(clip.castle?' castle castling':''))
+    const title=fold(clip.name+' '+groups[clip.group]+' '+billing(clip)+' '+tags(clip))
     if(words.length&&words.every(w=>fold(clip.name).split(' ').includes(w))){
       names.push({clip})
       continue

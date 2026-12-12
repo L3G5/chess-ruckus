@@ -43,10 +43,12 @@ export function matchPanel(o:Options,randomSide:boolean) {
     field('Difficulty',segmented('level',levelName,o.level))+'</div>'+wardrobes(o)
 }
 
-function captureSettings(o:Options) {
+function cameraSettings(o:Options) {
   const full=o.speed==='normal'
   return toggle('slowCaptures',o.slowCaptures,'Slow motion on captures',full?'Slow the approach and the moment of contact.':'Active with Full motion in Settings.')+
-    toggle('autoZoom',o.autoZoom,'Auto-zoom on captures',full?'Move in for a close-up, then restore your view.':'Active with Full motion in Settings.')
+    toggle('autoZoom',o.autoZoom,'Auto-zoom on captures',full?'Move in for a close-up, then restore your view.':'Active with Full motion in Settings.')+
+    toggle('zoomMoves',o.zoomMoves,'Close-ups on other moves',full?'Follow steps, jumps, castling and reserve drops.':'Active with Full motion in Settings.')+
+    toggle('zoomAntics',o.zoomAntics,'Close-ups on antics',full?'Follow missed slaps and the queen’s double takes.':'Active with Full motion and Physical comedy.')
 }
 
 export function comedyPanel(o:Options) {
@@ -54,7 +56,7 @@ export function comedyPanel(o:Options) {
     '<div class="switches">'+toggle('antics',o.antics,'Physical comedy','Missed slaps, royal double takes and reactions to check.')+
     toggle('language',o.language,'Strong language','Let the pieces swear in their dialogue.')+
     toggle('cheeky',o.cheeky,'Cheeky jokes and gestures','Allow suggestive banter, flirting and rude gestures.')+
-    captureSettings(o)+'</div>'+
+    cameraSettings(o)+'</div>'+
     '<p class="footnote">'+icon('Speech',18)+'Talking and physical comedy work independently. Moves and captures stay animated.</p>'
 }
 
@@ -62,7 +64,7 @@ export function settingsPanel(o:Options) {
   return '<div class="volume">'+toggle('sound',o.sound,'Sound effects','Moves, captures and character voices.')+
     `<input type="range" name="volume" aria-label="Sound volume" min="0" max="1" step=".05" value="${o.volume}"></div>`+
     field('Motion',segmented('speed',{normal:'Full',fast:'Fast',reduced:'Reduced'},o.speed))+
-    '<div class="switches">'+captureSettings(o)+toggle('hints',o.hints,'Show legal moves','Mark available destinations after selecting a piece.')+
+    '<div class="switches">'+cameraSettings(o)+toggle('hints',o.hints,'Show legal moves','Mark available destinations after selecting a piece.')+
     toggle('coordinates',o.coordinates,'Board coordinates','Show files and ranks around the board.')+'</div>'
 }
 
@@ -99,9 +101,9 @@ export const tips=`
     <section><h3>Make a move</h3><p>Choose a piece, then a marked square. You can also drag it there. A ring marks a capture or a rook you can castle with. Protect your king and trap theirs to win.</p></section>
     <section><h3>Look around</h3><p>Drag an empty square or use the right mouse button to orbit. Scroll or pinch to zoom. The camera button restores your starting view.</p></section>
     <section><h3>Meet the cast</h3><p>Open Cast &amp; photos to meet every piece, add a face or change the set. Settings lets you change the banter, sound and animation speed.</p></section>
-    <section><h3>Move library</h3><p>Open Rivals to watch the characters trade lines. Use the magnifier or press <b>/</b> to search for a name, phrase or capture like RxQ. Play list runs the results in order.</p><p>Scrub, orbit or zoom to see a gesture. Another take changes the performance. The speech icon cycles lines. Copy a clean preview without sharing your game or photos. Choose a move in the game record to replay it and any reaction in close-up.</p></section>
+    <section><h3>Move library</h3><p>Open Rivals to watch the characters trade lines or Solos for individual auditions. Use the magnifier or press <b>/</b> to search for a name, phrase or capture like RxQ. Play list runs the results in order.</p><p>Scrub, orbit or zoom to see a gesture. Use <b>,</b> and <b>.</b> to step through the action. Pause and select Compare or press <b>T</b> to switch routines at the same point. Another take varies a performance. The speech icon cycles lines. Copy a clean preview without sharing your game or photos. Tap the latest move beside the play icon or press <b>V</b> for an instant replay. Choose any earlier move in the game record to replay it and its reaction in close-up.</p></section>
     <section><h3>Chess960</h3><p>Both armies share a shuffled back rank. Select the king, then its rook, to castle. The king finishes on c or g even if it started there.</p></section>
     <section><h3>Bughouse</h3><p>You and the computer ally play opposite colors on two boards. A captured piece joins your partner’s reserve, keeping its color. Select your reserve piece and an empty square to drop it as your move. Pawns can’t drop on the first or last rank. Captured promotions return as pawns. First checkmate wins the match. Stalemate draws it.</p></section>
     <section><h3>Draws &amp; takebacks</h3><p>Classic and Chess960 accept repetition and fifty-move draws automatically. Undo returns to just before your last move, rewinding both boards in bughouse. Find Redo in Moves.</p></section>
-    <section><h3>Keyboard</h3><p>Tab to the board, navigate with the arrow keys and choose with Enter or Space. Escape cancels a selection.</p><p><b>U</b> undo · <b>Y</b> redo · <b>F</b> flip · <b>R</b> reset view · <b>M</b> mute · <b>N</b> new game · <b>C</b> cast · <b>H</b> moves · <b>L</b> library · <b>?</b> help</p></section>
+    <section><h3>Keyboard</h3><p>Tab to the board, navigate with the arrow keys and choose with Enter or Space. Escape cancels a selection.</p><p><b>U</b> undo · <b>Y</b> redo · <b>F</b> flip · <b>R</b> reset view · <b>M</b> mute · <b>N</b> new game · <b>C</b> cast · <b>H</b> moves · <b>L</b> library · <b>V</b> instant replay · <b>?</b> help</p></section>
   </div>`

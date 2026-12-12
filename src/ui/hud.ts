@@ -56,7 +56,7 @@ export const room = `
     <button type="button" data-do="new" id="format" title="Change game type"></button>
     <i class="diamond"></i>
     <span id="turn"></span>
-    <span id="last" hidden></span>
+    <button type="button" id="last" data-do="replay" aria-keyshortcuts="V" hidden>${icon('CirclePlay',17)}<span></span></button>
   </div>
   <div class="view-tools" aria-label="Camera controls">
     ${button('Reset view','Move3D','reset')}
@@ -152,7 +152,12 @@ export class Hud {
     turn.textContent=caption
     turn.classList.toggle('warning',status.check&&!outcome)
     $('#last').hidden=!last
-    if(last) $('#last').textContent=last.before.fullmove+(last.before.turn==='w'?'. ':'… ')+last.result.san
+    if(last) {
+      const text=last.before.fullmove+(last.before.turn==='w'?'. ':'… ')+last.result.san
+      $('#last span').textContent=text
+      const control=$('#last')
+      control.setAttribute('aria-label',control.title='Replay '+text+' in close-up (V)')
+    }
     $<HTMLButtonElement>('[data-do="undo"]').disabled=!match.canUndo
     const resign=$<HTMLButtonElement>('[data-do="resign"]')
     if(resign.dataset.ended!==String(!!outcome)) {

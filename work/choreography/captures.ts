@@ -459,8 +459,11 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
         emote(p, 'smile', meet + react)
         retire(p, t, .573, .768, -.318 * s)
       } else {
-        hand(p, s, offer, .064, .356, .058, -.543, 'open')
-        both(p, meet, -.167, .061, .247, -.382, 'open')
+        // An offer, one loose petal for the admirer, the rest for herself.
+        hand(p, s, offer, .019, .243, .157, -.172, 'fist')
+        hand(p, s, meet, -.162, .101, .089, -.062, 'fist')
+        hand(p, opposite(s), meet, -.167, .061, .247, -.382, 'open')
+        hand(p, s, reply, -.057, .273, .197, .119, 'fist')
         p.pitch += .173 * meet
         p.headPitch += .173 * meet - .264 * reply
         p.roll -= s * .268 * offer

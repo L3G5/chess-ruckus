@@ -3,9 +3,11 @@ import { clockTime, contactAt, dropAt, moveVariant, promotionAt, reactionDuratio
 import { random } from '../choreography/motion'
 import type { Sound } from './instruments'
 import { isVoice } from './instruments'
+import { personalLine } from './speech'
 
 export type Cue = 'select' | 'place' | 'ui' | 'slap' | 'mock' | 'rude' | 'parcel' |
-  'shuffle' | 'check' | 'mate' | 'win' | 'draw' | 'talk'
+  'shuffle' | 'check' | 'mate' | 'win' | 'draw' | 'talk' |
+  'slap-clap' | 'slap-return' | 'mock-crown' | 'mock-bow'
 
 type Hit = {
   sound: Sound
@@ -24,22 +26,22 @@ export class Score {
   constructor(readonly seed: number, readonly seconds: number, private voices = true, private slow = false) {}
 
   /** t is position in the animation. Durations of actual sounds stay natural. */
-  add(sound: Sound, t: number, gain: number, rate = 1, offset = 0) {
+  add(sound: Sound, t: number, gain: number, rate = 1, offset = 0, variation?: number) {
     if (!this.voices && isVoice(sound)) return
     const index = this.hits.length * 3 + 50
-    const variation = sound === 'string' ? 0 : sound === 'glass' ? .03 : .064
+    const spread = variation ?? (sound === 'string' ? 0 : sound === 'glass' ? .03 : .064)
     this.hits.push({
       sound, at: clockTime(t, this.slow) * this.seconds, offset,
       take: random(this.seed, index) < .5 ? 0 : 1,
       gain: gain * (.93 + .14 * random(this.seed, index + 1)),
-      rate: rate * (1 + variation * (2 * random(this.seed, index + 2) - 1)),
+      rate: rate * (1 + spread * (2 * random(this.seed, index + 2) - 1)),
     })
   }
 
   land(role: Role, t: number, force = 1, offset = 0) {
     this.add('wood', t, .38 * force, pitch[role], offset)
     if (role === 'r') this.add('stamp', t + .012, .24 * force, .95, offset)
-    if (role === 'n') this.add('knock', t + .064, .19 * force, 1.19, offset + .05)
+    if (role === 'n') this.add('knock', Math.min(.996, t + .064), .19 * force, 1.19, offset + .05)
   }
 }
 
@@ -323,7 +325,20 @@ export function scoreMove(spec: MoveSpec, durationMs: number, antics = true) {
   return s
 }
 
-function talk(s: Score, role: Role) {
+function talk(s: Score, role: Role, name?: string) {
+  const line = name && personalLine(role, name)
+  if (line) {
+    // Three readings. Lean into the opening, play it straight or lift the
+    // last word. Keep the actor's intervals steadier than a prop impact.
+    const read = Math.floor(random(s.seed, 13) * 3) - 1
+    for (const [sound, t, gain, rate] of line) {
+      const stress = read * (t - .37)
+      const vocal = isVoice(sound)
+      s.add(sound, t + .048 * stress, gain * (1 + .19 * stress),
+        vocal ? rate * (1 + .088 * stress) : rate, 0, vocal ? .012 : undefined)
+    }
+    return
+  }
   const aside = random(s.seed, 13) < .59
   switch (role) {
     case 'p': // Start a fight, reconsider the terms.
@@ -358,24 +373,31 @@ function talk(s: Score, role: Role) {
 /** A question on the left, a measured silence, then the answer on the right.
  * Voices start on the same beats as the actors. Their pitch stays natural
  * even when the preview speed changes or a line takes longer to read. */
-export function scoreConversation(lead:Role,partner:Role,seed:number,durationMs:number){
-  const score=new Score(seed,durationMs/1000)
-  const voice=(role:Role,offset:number,t:number,salt:number)=>{
-    const part=scoreCue('talk',role,seed^salt)
-    for(const hit of part.hits)score.hits.push({
-      ...hit,offset:hit.offset+offset,at:score.seconds*t+hit.at,
+export function scoreConversation(
+  lead: Role, partner: Role, seed: number, durationMs: number, names?: readonly [string, string?],
+) {
+  const score = new Score(seed, durationMs / 1000)
+  const voice = (role: Role, offset: number, t: number, salt: number, name?: string) => {
+    // A named actor has two stresses in double-acts/lines.ts. Let the
+    // second one land near .32 or .73, before the silent reaction.
+    const stretch = name ? .36 * durationMs / reactionDuration('talk') : 1
+    const part = scoreCue('talk', role, seed ^ salt, false, true, stretch, name)
+    for (const hit of part.hits) score.hits.push({
+      ...hit, offset: hit.offset + offset, at: score.seconds * t + hit.at,
     })
   }
-  voice(lead,-.36,.082,0)
-  voice(partner,.36,.503,0x79dd4)
+  voice(lead, -.36, .082, 0, names?.[0])
+  voice(partner, .36, .503, 0x79dd4, names?.[1])
   return score
 }
 
-export function scoreCue(kind: Cue, role: Role, seed: number, fast = false, antics = true) {
+export function scoreCue(kind: Cue, role: Role, seed: number, fast = false, antics = true, stretch = 1, name?: string) {
   const ms = kind === 'ui' || kind === 'place' ? 100
     : kind === 'draw' || kind === 'win' ? reactionDuration('cheer')
+    : kind === 'slap-clap' || kind === 'slap-return' ? reactionDuration('slap')
+    : kind === 'mock-crown' || kind === 'mock-bow' ? reactionDuration('mock')
     : reactionDuration(kind)
-  const s = new Score(seed, ms / 1000 * (fast ? .71 : 1), antics || kind === 'talk')
+  const s = new Score(seed, ms / 1000 * (fast ? .71 : stretch), antics || kind === 'talk')
   switch (kind) {
     case 'ui':
       s.add('knock', 0, .097, 1.43)
@@ -388,7 +410,40 @@ export function scoreCue(kind: Cue, role: Role, seed: number, fast = false, anti
       s.land(role, 0, .87)
       break
     case 'talk':
-      talk(s, role)
+      talk(s, role, name)
+      break
+    case 'slap-clap':
+      s.add('felt', .168, .102, .96, -.2)
+      s.add('air', .256, .14, 1.22, .21)
+      s.add('clap', .422, .282, .88, -.145)
+      s.land('p', .57, .42, .16)
+      // Just enough applause to make it worse.
+      s.add('clap', .686, .142, 1.16, .295)
+      s.add('clap', .81, .169, 1.29, .295)
+      break
+    case 'slap-return':
+      s.add('felt', .129, .106, 1.02, -.24)
+      s.add('glove', .422 - .123 / s.seconds, .236, .91, .08)
+      s.add('spring', .491, .144, 1.36, -.13)
+      s.add('hic', .615, .101, 1.41, -.25)
+      s.land('p', .81, .48, -.25)
+      break
+    case 'mock-crown':
+      s.add('glass', .16, .102, 1.06, .235)
+      s.add('glass', .277, .072, 1.59, -.232)
+      s.add('string', .44, .105, .667, .2)
+      s.add('gasp', .51, .138, 1.23, -.12)
+      s.add('felt', .548, .173, 1.14, -.225)
+      s.add('cork', .75, .104, 1.39, -.22)
+      break
+    case 'mock-bow':
+      s.add('aria', .116, .107, 1.22, -.265)
+      s.add('string', .453, .146, .75, .265)
+      for(const t of [.637,.795]){
+        s.add('knock', t - .052, .121, 1.17, .18)
+        s.add('squeak', t - .04, .114, t<.7?1.15:.78, -.25)
+        s.land('p', t, .38, -.2)
+      }
       break
     case 'slap':
       s.add('felt', .129, .117, .91, -.153)

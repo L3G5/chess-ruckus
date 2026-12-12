@@ -5,6 +5,7 @@ import {
 import type { GameOptions } from './options'
 import type { Scene } from '../../work/writers-room'
 import type { Remark } from './remarks'
+import type { PlayedReaction } from './reactions'
 import { moveVariant, variantCount } from '../../work/choreography/routines'
 
 export type BoardId = 0 | 1
@@ -20,7 +21,7 @@ export type Turn = {
   encore?:boolean
   scene?:Scene|null
   remarks?:Remark[]
-  reaction?:'slap'|'mock'|'rude'|'alarm'|'mate'
+  reaction?:PlayedReaction
 }
 export type Outcome = { board:BoardId, winner?:Color, reason:Reason|'resign' }
 

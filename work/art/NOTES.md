@@ -2,6 +2,8 @@
 
 The moving objects, heads, eyes, hands, accessories, board and lighting are authored in code. The following original bitmap assets were made with the built-in imagegen tool. The scenery was converted to WebP for transfer.
 
+The cast sheets under `public/art/` come from the [3D portrait renderer](atlas.ts). It draws the chessmen into `court.webp`, `festival.webp`, `medieval.webp` and `modern.webp` plus `medieval-b.webp` and `modern-b.webp` for the second Bughouse company. The seven sections below list the final prompts and paths for the generated artwork.
+
 ## public/art/kingdom.webp
 
 Use case: stylized-concept.

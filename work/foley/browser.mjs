@@ -62,6 +62,48 @@ try {
   assert.equal(levels.muted.peak, 0)
   assert.equal(levels.stop.after20ms, 0)
 
+  // Rehearse the same pawn live, alone in the library and opposite another
+  // pawn. The second actor's rhythm should survive seeking past the setup.
+  const voices = await tab.evaluate(async () => {
+    const Native = window.AudioContext, random = Math.random
+    const play = async run => {
+      const ctx = new OfflineAudioContext(2, 4 * 48000, 48000)
+      window.AudioContext = function () { return ctx }
+      const f = new sound.Foley()
+      f.configure(true, 1)
+      f.unlock()
+      run(f)
+      const clip = await ctx.startRendering()
+      f.dispose()
+      return [clip.getChannelData(0), clip.getChannelData(1)]
+    }
+    try {
+      Math.random = () => 27 / 0x100000000
+      const live = await play(f => f.cue('talk', 'p', 0, 1.46, 'Nell'))
+      const solo = await play(f => f.preview('talk', 'p', 930 * 1.46, 27, 0, 1, undefined, ['Nell']))
+      const duo = await play(f => f.preview('talk', 'p', 3750, 27, 0, 1, 'p', ['Nell', 'Art']))
+      const reply = await play(f => f.preview('talk', 'p', 3750, 27, .5, .5, 'p', ['Nell', 'Art']))
+      const peak = (data, from, to) => data.subarray(from * 48000, to * 48000)
+        .reduce((max, x) => Math.max(max, Math.abs(x)), 0)
+      return {
+        same: live[0].every((sample, i) => Math.abs(sample - solo[0][i]) < 1e-5),
+        rally: peak(live[0], .8, 1.05),
+        lead: duo.map(channel => peak(channel, 1.12, 1.35)),
+        answer: duo.map(channel => peak(channel, 2.57, 2.82)),
+        before: peak(reply[0], 0, .25),
+        after: reply.map(channel => peak(channel, 1.4, 1.7)),
+      }
+    } finally {
+      window.AudioContext = Native
+      Math.random = random
+    }
+  })
+  assert.ok(voices.same && voices.rally > .05)
+  assert.ok(voices.lead[0] > .05 && voices.lead[0] > voices.lead[1])
+  assert.ok(voices.answer[1] > .05 && voices.answer[1] > voices.answer[0])
+  assert.ok(voices.before === 0 && voices.after[1] > .05 && voices.after[1] > voices.after[0])
+  console.log('Live banter, solo preview, two voices and half-speed seek passed')
+
   // Exercise real gesture resumption after the page loses output.
   await tab.evaluate(() => {
     const Native = window.AudioContext

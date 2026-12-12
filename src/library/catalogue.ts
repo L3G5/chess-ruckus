@@ -5,13 +5,15 @@ import {
 } from '../../work/choreography'
 import { productionFor } from '../../work/eras'
 import { encoreScripts } from '../../work/encore-writing'
+import { gagLines } from '../../work/gag-lines'
 import type { Script } from '../../work/writers-room/scripts'
 import type { Options } from '../game/options'
 import type { Turn } from '../game/match'
 import { movement } from '../art/show'
-import { doubleActs, scenePartners } from './rivals'
+import { doubleActs, scenePartners, performer, auditions, audition } from './rivals'
+import { gags, type Variation } from '../game/reactions'
 
-export const groups = {captures:'Captures', moves:'Moves', antics:'Antics', rivals:'Rivals', specials:'Specials'}
+export const groups = {captures:'Captures', moves:'Moves', antics:'Antics', rivals:'Rivals', solos:'Solos', specials:'Specials'}
 export type Category=keyof typeof groups
 export const roles:Role[]=['p','n','b','r','q','k']
 export type Clip={
@@ -25,6 +27,8 @@ export type Clip={
   promotion?:MoveSpec['promotion']
   castle?:[number,number,number,number]
   duo?:[string,string]
+  solo?:string
+  gag?:Variation
   react?:Reaction
   answer?:Reaction
   flirt?:boolean
@@ -54,8 +58,12 @@ export function catalogue(cheeky=false):Clip[] {
       show('captures',role+'x'+partner+'-encore',captureName({...spec,captured:partner,encore:true})!,role,{partner,encore:true})
     }
   }
-  show('antics','slap','A swing and a miss','p',{partner:'p',react:'slap',answer:'dodge'})
-  show('antics','mock','Behind her back','p',{partner:'q',react:'mock',answer:'glare'})
+  for(const react of ['slap','mock'] as const){
+    for(const [i,{id,title}] of gags[react].entries()){
+      show('antics',id,title,'p',{partner:react==='slap'?'p':'q',react,answer:react==='slap'?'dodge':'glare',
+        gag:i===1||i===2?i:undefined})
+    }
+  }
   if(cheeky) show('antics','rude','The royal apology','p',{partner:'q',react:'rude',answer:'glare'})
   show('antics','alarm','Sound the alarm','k',{partner:'n',react:'alarm',answer:'check'})
   show('antics','mate','Last rank standing','q',{partner:'k',react:'cheer',answer:'mate'})
@@ -64,7 +72,7 @@ export function catalogue(cheeky=false):Clip[] {
     r:'Measure twice',q:'An audience',k:'The royal address',
   }
   for(const role of roles) show('antics','talk-'+role,turns[role],role,{react:'talk'})
-  out.push(...doubleActs())
+  out.push(...doubleActs(),...auditions())
   show('specials','castle','Kingside castling','k',{partner:'r',special:'castle',castle:[4,6,7,5]})
   show('specials','castle-queen','Queenside castling','k',{partner:'r',special:'castle',castle:[4,2,0,3]})
   show('specials','castle960','Chess960 swap','k',{partner:'r',special:'castle960',castle:[5,6,6,5]})
@@ -101,6 +109,14 @@ export function availableClips(options:Options) {
   })
 }
 
+/** Keep both actors on the same marks when comparing different performances. */
+export function alternatives(clip:Clip,clips:Clip[]):Clip[]{
+  if(clip.group==='moves')return clips.filter(c=>c.group==='moves'&&c.role===clip.role)
+  if(clip.group==='captures')return clips.filter(c=>c.group==='captures'&&c.role===clip.role&&c.partner===clip.partner)
+  if(clip.react==='slap'||clip.react==='mock')return clips.filter(c=>c.react===clip.react)
+  return []
+}
+
 export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) {
   if(turn){
     const {move,piece,captured,position}=turn.result
@@ -115,6 +131,7 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) 
     return {lead:piece,partner}
   }
   if(clip.duo) return scenePartners(clip.duo,initial)
+  if(clip.solo) return {lead:performer(clip.solo,initial),partner:undefined}
   const board=initial[0].board
   function select(role:Role,color:Color,offset=0):Piece {
     const choices=board.filter((p):p is Piece=>!!p&&p.role===role&&p.color===color)
@@ -129,6 +146,7 @@ export function scriptsFor(clip:Clip,options:Options) {
   const {book,captures,flirt,conversation}=productionFor(options.style)
   let pool:Script[]=[]
   if(clip.duo) pool=[conversation(...clip.duo)!]
+  else if(clip.solo) pool=audition(clip.solo,options.style).lines
   else if(clip.flirt&&options.cheeky) pool=flirt[clip.role as 'n'|'q']
   else if(clip.encore) pool=encoreScripts[clip.role][clip.partner as Exclude<Role,'k'>]
   else if(clip.group==='captures') pool=captures[clip.role][clip.partner as Exclude<Role,'k'>]
@@ -139,6 +157,7 @@ export function scriptsFor(clip:Clip,options:Options) {
   else if(clip.special==='castle960') pool=book.shuffledCastle
   else if(clip.special==='castle') pool=book.castle
   else if(clip.special==='enPassant') pool=book.enPassant
+  else if(clip.gag&&(clip.react==='slap'||clip.react==='mock'))pool=gagLines(clip.react,clip.gag,options.style)
   else if(clip.react==='slap') pool=book.slap
   else if(clip.react==='mock') pool=book.mock
   else if(clip.react==='rude'&&options.cheeky) pool=book.rude

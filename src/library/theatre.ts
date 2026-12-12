@@ -2,9 +2,10 @@ import { Vector3 } from 'three'
 import { type Position, type Piece } from '../../work/chess'
 import {
   actionTime, moveDuration, promotionAt, reactionDuration, sampleMove, samplePartner,
-  sampleReaction, sampleVictim, type MoveSpec,
+  sampleVictim, type MoveSpec,
 } from '../../work/choreography'
 import { sampleConversation } from '../../work/double-acts'
+import { performance as perform } from '../game/reactions'
 import { productionFor } from '../../work/eras'
 import type { Cue } from '../../work/foley'
 import { Stage, center, type Photos } from '../art/stage'
@@ -39,16 +40,27 @@ export class Theatre {
   }
   get cast(){return this.actors}
   get spec(){return this.places.spec}
+  get framing(){return {angle:this.angle,tilt:this.tilt,scale:this.scale}}
+  matchFraming({angle,tilt,scale}:Theatre['framing']){
+    this.angle=angle
+    this.tilt=tilt
+    this.scale=scale
+    this.draw(this.lastClock)
+  }
   get duration(){
     if(this.clip.duo) return this.runningTime
+    if(this.clip.solo) return 1840
     if(this.clip.react) return reactionDuration(this.clip.react)
-    return Math.round(moveDuration(this.spec)*(this.spec.captured?1:1.28))
+    // Let a small gesture finish before the viewer has to reach for Replay.
+    if(this.clip.group==='moves') return Math.max(1680,Math.round(moveDuration(this.spec)*2.18))
+    return Math.round(moveDuration(this.spec)*(this.spec.captured?1:1.68))
   }
   get sound():MoveSpec|Cue {
     const kind=this.clip.react
     if(!kind) return this.spec
     if(kind==='cheer') return 'win'
     if(kind==='alarm') return 'check'
+    if(this.clip.gag)return this.clip.id as Cue
     return kind as Cue
   }
   load(clip:Clip,style:SetStyle,seed:number,turn?:Turn) {
@@ -96,7 +108,7 @@ export class Theatre {
     if(['n4','n6'].includes(clip.id)) this.pivot.y+=.08
     if(clip.special==='drop'||clip.id==='n10') this.pivot.y+=.15
     if(clip.id==='n10'||clip.id==='pass'||clip.id==='castle960'||clip.special==='drop') this.height+=.21
-    this.padding=['p2','q2','bxn','b9','qxn-flirt','r1'].includes(clip.id)?1.98:1.45
+    this.padding=['p2','p3','p10','q2','bxn','b9','qxn-flirt','r1'].includes(clip.id)?1.98:1.45
     if(clip.encore) {
       // The winding key, rocket, fishing line and lifting act leave the board.
       const lift:Record<string,number>={pb:.44,br:.64,bp:.35,rp:.16,qr:.4}
@@ -116,6 +128,12 @@ export class Theatre {
       this.pivot.y=.61
       this.height=2.29
     }
+    if(clip.solo){
+      this.height=lead.role==='p'?1.82:2.13
+      this.pivot.y=lead.role==='p'?.61:.735
+      this.padding=1.84
+    }
+    if(clip.id==='slap-clap'||clip.id==='mock-crown')this.pivot.y+=.115
     if(clip.duo){
       const line=productionFor(style).conversation(...clip.duo)!
       this.runningTime=3040+Math.max(line.line.length,line.reply?.length??0)*27
@@ -145,8 +163,8 @@ export class Theatre {
     const t=actionTime(clock,spec.slow)
     const key=this.stage.actors.get(lead.id)?.model.seed??this.seed
     const pose=clip.duo?sampleConversation(lead.role,partner!.role,this.seed,t,false,1,clip.duo[0])
-      :clip.react?sampleReaction(clip.react,lead.role,key,t,1):sampleMove(spec,t)
-    const hero=path(pose,from,to,this.facing,entrance(t),clip.react||spec.special==='enPassant'?other:undefined)
+      :clip.react?perform(clip.react,lead.role,clip.solo?this.seed:key,t,1,clip.gag,clip.solo):sampleMove(spec,t)
+    const hero=path(pose,from,to,this.facing,entrance(t),(clip.react&&partner)||spec.special==='enPassant'?other:undefined)
     const focus=this.pivot.clone()
     if(this.promoted) {
       const piece=t>=promotionAt?this.promoted:lead
@@ -176,7 +194,7 @@ export class Theatre {
       if(model.piece.id===lead.id) return hero
       if(!partner) return
       const p=clip.duo?sampleConversation(partner.role,lead.role,this.seed,t,true,-1,clip.duo[1])
-        :clip.answer?sampleReaction(clip.answer,partner.role,model.seed,t,-1):
+        :clip.answer?perform(clip.answer,partner.role,model.seed,t,-1,clip.gag):
         spec.captured?sampleVictim(spec,t):samplePartner(spec,t)
       return path(p,other,otherTo,this.facing,entrance(t),spec.captured||clip.react?from:undefined)
     },clip.react?undefined:{spec,t,lead:lead.id,victim:partner?.id})

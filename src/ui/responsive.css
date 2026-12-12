@@ -190,7 +190,6 @@ body[data-style=festival] .hint{color:#fff3cc}
     transform:translateY(-50%);height:auto;gap:2px;flex-direction:column;align-items:flex-end;font-size:clamp(14px,2.25dvh,23px)}
   #news #format{height:auto;font-size:.87em}
   #news .diamond{display:none}
-  #news #last{display:none}
   .view-tools{top:var(--topY);right:calc(2 * var(--pad) + var(--control));bottom:auto;transform:translateY(-50%)}
   .hint{top:calc(var(--topY) - var(--control) / 2);right:var(--pad);bottom:auto;left:auto}
   #game .actions{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-content:start;align-items:center;
@@ -335,7 +334,8 @@ body[data-style=festival] .hint{color:#fff3cc}
 #other{cursor:zoom-in}
 .expanded #other{cursor:zoom-out}
 @media(max-aspect-ratio:6/5){
-  #news #last{display:block;font-size:.82em;border:none;padding:0}
+  #news #last{display:flex;font-size:.82em;border:none;padding:0}
+  #news #last::after{inset:-2px -5px -6px -5px}
   #game .person .takes{justify-content:flex-start}
   #game #bubble{max-width:min(70vw,330px)}
   .tandem #partner>header{padding:0 27px 0 6px;min-height:23px}

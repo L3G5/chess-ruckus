@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Mesh } from 'three'
+import { Box3, Mesh } from 'three'
 import { Carved, type Figure } from '../../src/art/carved'
 import { Puppet } from '../../src/art/puppet'
 import { sampleMove, sampleVictim, variantCount, type MoveSpec, type Role } from '../choreography/index'
@@ -73,12 +73,56 @@ test('the two clinking goblets can draw in either order, clear and dispose toget
   victim.dispose()
 })
 
+test('the manager and the strutting pawn show their own props clear of the board',()=>{
+  const props=new StageProps(), bounds=new Box3()
+  for(const Model of [Carved,Puppet]) {
+    const actor=new Model({role:'p',color:'b',id:'A:e7'})
+    for(const seed of [42,43]) {
+      const pawn:MoveSpec={role:'p',seed,distance:1}
+      for(const variant of [0,6])assert.deepEqual(draw(props,actor,{...pawn,variant},.3),[])
+      for(const variant of [3,10]) {
+        const spec={...pawn,variant}
+        for(let i=1;i<40;i++){
+          const meshes=draw(props,actor,spec,i/40)
+          if(i>=10&&i<=26)assert.equal(meshes.length,2*16)
+          props.root.traverseVisible(obj=>{
+            if(obj instanceof Mesh)assert.ok(bounds.setFromObject(obj,true).min.y>.25)
+          })
+        }
+      }
+    }
+    actor.dispose()
+  }
+  props.dispose()
+})
+
+test('the queen keeps the roses while one petal follows the pawn in the first take',()=>{
+  const props=new StageProps()
+  const queen=new Carved({role:'q',color:'w',id:'A:d1'})
+  const pawn=new Carved({role:'p',color:'b',id:'A:d7'})
+  const spec:MoveSpec={role:'q',captured:'p',seed:43,distance:2}
+  const sample=(t:number)=>{
+    props.clear()
+    draw(props,pawn,spec,t,true)
+    return draw(props,queen,spec,t)
+  }
+  const offer=sample(.26),drop=sample(.64),keep=sample(.79)
+  assert.equal(offer.length,16)
+  assert.equal(drop.length,2*16)
+  assert.equal(keep.length,16)
+  assert.deepEqual(sample(.64),drop)
+  assert.deepEqual(draw(props,queen,{...spec,encore:true},.64),[])
+  props.dispose()
+  queen.dispose()
+  pawn.dispose()
+})
+
 test('encore props follow both anchors in either order and survive a rewind and a cast change',()=>{
   const cues:Record<string,number>={
     pn:.362,pb:.414,pq:.502,np:.252,nb:.48,bn:.344,br:.587,rb:.604,
     rr:.731,rq:.413,qn:.501,qb:.369,kn:.661,kq:.489,
   }
-  const original:Record<string,number>={pn:.454,nn:.468,bp:.335,rp:.465}
+  const original:Record<string,number>={pn:.454,nn:.468,bp:.335,rp:.465,qp:.602}
   const props=new StageProps()
   for(const Model of [Puppet,Carved])for(const [encore,cases] of [[true,cues],[false,original]] as const) {
     for(const [pair,t] of Object.entries(cases)) {

@@ -1,0 +1,30 @@
+import type { Role } from '../../work/chess'
+import type { Clip } from './catalogue'
+
+// Choose a point where the prop, action and expression read together.
+// A move stops here only after it has played through to the landing.
+const poses:Record<Role,readonly number[]>={
+  p:[.43,.36,.42,.30,.45,.38,.32,.50,.49,.38,.447,.61],
+  n:[.44,.40,.50,.44,.55,.43,.48,.36,.43,.33,.50,.46],
+  b:[.38,.48,.31,.52,.47,.51,.49,.48,.49,.45,.52,.48],
+  r:[.48,.44,.35,.43,.46,.53,.43,.51,.43,.46,.50,.57],
+  q:[.44,.40,.43,.39,.48,.38,.45,.43,.45,.47,.47,.55],
+  k:[.44,.49,.42,.46,.50,.42,.41,.50,.46,.48,.45,.55],
+}
+
+export function posterPose(clip:Clip) {
+  if(clip.group==='moves')return poses[clip.role][clip.variant!]
+  if(clip.duo)return .26
+  if(clip.solo)return .32
+  if(clip.react==='slap')return .42
+  if(clip.react==='mock'||clip.react==='rude')return .34
+  if(clip.special==='promotion')return .755
+  return .48
+}
+
+export function interval(clip:Clip,loop:boolean){
+  if(clip.group==='moves')return loop?230:360
+  if(clip.solo||clip.special)return loop?340:620
+  if(clip.duo)return loop?580:830
+  return loop?480:780
+}

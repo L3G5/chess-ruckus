@@ -127,7 +127,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   display:flex;gap:16px;align-items:center;font:600 clamp(16px,2.2dvh,26px) var(--body);color:#fff0cf;text-shadow:var(--shadow)}
 #format{color:var(--gold);gap:6px;height:100%;text-shadow:var(--shadow)}
 #turn.warning {color:#ff976e}
-#last{border-left:1px solid #eed4a44f;padding-left:14px;color:var(--faint);font-variant-numeric:tabular-nums}
+#last{border-left:1px solid #eed4a44f;padding:4px 0 4px 14px;color:var(--bright);gap:.34em;
+  font-variant-numeric:tabular-nums;text-shadow:var(--shadow);position:relative}
+#last .icon{color:var(--gold);width:1.1em;height:1.1em}
+#last::after{content:"";position:absolute;inset:-3px -4px}
+#last:hover span{text-decoration:underline;text-underline-offset:.2em}
 .diamond{height:6px;aspect-ratio:1;transform:rotate(45deg);background:var(--gold);box-shadow:0 1px 3px black}
 #notice{position:absolute;left:50%;bottom:9dvh;transform:translateX(-50%);display:block;z-index:9;
   width:max-content;max-width:82%;background:#1b1815f7;box-shadow:0 6px 12px #0007;

@@ -5,6 +5,19 @@ import {
 } from '../choreography/motion'
 import { speak } from './lines'
 
+/** The same signature gesture between turns, facing the player at the board. */
+export function sampleAside(role:Role, seed:number, t:number, name:string): Pose {
+  const p=restPose()
+  t=clamp(t)
+  if(t===0||t===1)return p
+  const side = random(seed, 16) < .5 ? 1 : -1
+  const centre=beat(t,0,.153,.814,1)
+  p.aim=centre
+  p.yaw=-.14*side*centre
+  speak(p, role, role, side, t, seed, name)
+  return finish(p,role)
+}
+
 // A listener should already be having a thought before they get the floor.
 // Keep it small enough to read the other actor's hands.
 function listen(p: Pose, role: Role, partner: Role, s: Side, u: number, seed: number) {

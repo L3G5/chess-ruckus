@@ -184,7 +184,7 @@ export class Stage {
         const pixel=this.project(at)
         at.y+=headY[model.piece.role]+.029
         const head=this.project(at)
-        const width=this.project(at.add(new Vector3(.33,0,0).applyAxisAngle(up,this.yaw)))
+        const width=this.project(at.add(new Vector3(.33,0,0).applyAxisAngle(up,this.heading)))
         const r=Math.max(4,Math.abs(width.x-head.x))
         const dist=((x-head.x)/r)**2+(Math.max(0,head.y-y,y-pixel.y)/(r*.91))**2
         if(dist<score){closest=square; score=dist}

@@ -8,8 +8,10 @@ import type { Session } from '../game/session'
 import type { Turn } from '../game/match'
 import { $, escapeHTML, icon, type Icon } from '../ui/icons'
 import { sets } from '../ui/panels'
-import { availableClips, clipFromTurn, groups, linesFor, scriptsFor, roles, type Category, type Clip } from './catalogue'
+import { alternatives, availableClips, clipFromTurn, groups, linesFor, scriptsFor, roles, type Category, type Clip } from './catalogue'
 import { Theatre } from './theatre'
+import { interval, posterPose } from './pace'
+import { audition } from './rivals'
 import { billing, cleanLine, findClips } from './find'
 import { previewLink, shareable, type Screening } from './links'
 
@@ -29,7 +31,8 @@ export function libraryMarkup(fromHistory=false) {
       <section class="projection">
         <header class="film-heading">
           ${control('prev','ChevronLeft','Previous animation')}
-          <div><h3 id="clip-name"></h3><p id="billing"></p></div>
+          <div><h3 id="clip-name"></h3><p><span id="billing"></span>
+            <button data-film="compare" aria-label="Compare routines" aria-keyshortcuts="T" hidden>${icon('ArrowLeftRight',15)}Compare</button></p></div>
           ${control('next','ArrowRight','Next animation')}
         </header>
         <div class="viewfinder">
@@ -41,7 +44,7 @@ export function libraryMarkup(fromHistory=false) {
         <div class="transport">
           ${control('play','Play','Play animation')}
           ${control('restart','RotateCcw','Replay')}
-          <input id="playhead" aria-label="Animation position" type="range" min="0" max="1000" value="0">
+          <input id="playhead" aria-label="Animation position" title="Drag to scrub. Use comma and period to step through the action." type="range" min="0" max="1000" value="0">
           ${control('loop','RefreshCw','Loop',false,'aria-pressed="false"')}
           ${select('play-rate','Playback speed',{'.25':'0.25×','.5':'0.5×','1':'1×','1.5':'1.5×'})}
         </div>
@@ -92,6 +95,7 @@ export class Library {
   private rate=1
   private clockId=0
   private again=0
+  private still=0
   private observer:ResizeObserver
   private listeners=new AbortController()
   private seed=0
@@ -162,8 +166,18 @@ export class Library {
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause()},{signal})
     document.addEventListener('keydown',e=>{
       const tag=(e.target as HTMLElement).tagName
-      if(e.altKey||e.metaKey||e.ctrlKey||tag==='SELECT'||tag==='INPUT') return
-      if(e.key==='/'){
+      if(e.altKey||e.metaKey||e.ctrlKey||(tag==='INPUT'&&e.target!==this.dial)) return
+      if(e.key.toLowerCase()==='t'){
+        e.preventDefault()
+        this.command('compare')
+      } else if(e.key===','||e.key==='.'){
+        e.preventDefault()
+        this.pause()
+        this.cover(false)
+        const step=1000/(30*this.theatre.duration)
+        this.seek(Math.max(0,Math.min(1,this.position+(e.key===','?-step:step))))
+      } else if(tag==='SELECT'||tag==='INPUT')return
+      else if(e.key==='/'){
         e.preventDefault()
         if(this.searching){
           this.query.focus()
@@ -211,7 +225,7 @@ export class Library {
     this.info()
     if(pausedAt!==undefined)this.seek(pausedAt)
     else if(poster||this.game.options.speed==='reduced'&&!this.queue) {
-      this.seek(clip.duo ? .26 : clip.react==='slap' ? .42 : .48)
+      this.seek(posterPose(clip))
     }else{
       this.seek(0)
       this.start()
@@ -220,7 +234,7 @@ export class Library {
 
   private setProgramme(){
     const {group,role}=this.clip
-    const grouped=group==='captures'||group==='moves'||group==='rivals'
+    const grouped=group==='captures'||group==='moves'||group==='rivals'||group==='solos'
     const selected=(key:string,val:string)=>this.host.querySelectorAll<HTMLElement>('[data-'+key+']').forEach(node=>
       node.setAttribute('aria-pressed',String(node.dataset[key]===val)))
     selected('reel',group)
@@ -276,7 +290,12 @@ export class Library {
     const action=theatre.spec.captured?' takes ':' & '
     const label=roleName[lead.role]+(partner?action+roleName[partner.role]:'')
     $('#clip-name').textContent=clip.name
-    $('#billing').textContent=turn?'Game replay · '+turn.result.san+' · '+label:label
+    $('#billing').textContent=turn?'Game replay · '+turn.result.san+' · '+label:
+      clip.solo?(lead.color==='w'?'White ':'Black ')+label.toLowerCase()+' · Board '+lead.id[0]:label
+    const compare=$<HTMLButtonElement>('[data-film="compare"]')
+    const next=this.nextRoutine()
+    compare.hidden=!next
+    compare.title=next?'Switch to “'+next.name+'” at the same point when paused (T)':''
     $('#film-link').hidden=true
     const after=$('#after-move')
     const response=turn?.reaction&&this.find(turn.reaction)
@@ -322,12 +341,14 @@ export class Library {
     // A replay shows only dialogue that was actually accepted in play.
     const lines=turn?audible(turn.remarks,o):o.frequency==='off'?[]:
       linesFor(clip,o,this.lineIndex).map(line=>({
-        text:line.text,name:clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
+        text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
       }))
     const patter=$('.patter')
     patter.classList.toggle('duet',!!clip.duo)
     patter.hidden=!lines.length
-    $('#exchange').innerHTML=lines.map(line=>'<p><b>'+escapeHTML(line.name)+
+    const bio=clip.solo?'<p class="bio">'+escapeHTML(audition(clip.solo,o.style).bio)+'</p>':''
+    const label=clip.solo?['Introduction','Moving','Capturing','Exit'][this.lineIndex%4]:undefined
+    $('#exchange').innerHTML=bio+lines.map(line=>'<p><b>'+escapeHTML(label??line.name)+
       '</b> '+escapeHTML(line.text)+'</p>').join('')
     const button=$('[data-film="lines"]')
     const count=turn?0:scriptsFor(clip,o).length
@@ -341,12 +362,30 @@ export class Library {
     patter.classList.toggle('answer',reveal)
   }
   private playMode(mode?:'loop'|'queue'){
-    this.again=0
+    this.again=this.still=0
     this.loop=mode==='loop'
     this.queue=mode==='queue'
     for(const key of ['loop','queue'])$('[data-film="'+key+'"]').setAttribute('aria-pressed',String(mode===key))
   }
+  private nextRoutine(){
+    if(this.turn)return
+    const options=alternatives(this.clip,this.clips)
+    if(options.length>1)return options[(options.indexOf(this.clip)+1)%options.length]
+  }
   private command(command:string) {
+    if(command==='compare'){
+      const next=this.nextRoutine()
+      if(!next)return
+      if(this.queue)this.playMode()
+      if(this.searching&&!this.list.includes(next)){
+        this.searching=false
+        this.query.value=''
+      }
+      const camera=this.theatre.framing
+      const hold=!this.playing&&this.position<1
+      this.load(next,undefined,this.seed,this.poster,undefined,hold?this.position:undefined)
+      this.theatre.matchFraming(camera)
+    }
     if(command==='search'||command==='clear'){
       this.playMode()
       this.search(command==='search')
@@ -386,7 +425,7 @@ export class Library {
     }
     if(command==='loop'){
       this.playMode(this.loop?undefined:'loop')
-      if(this.loop&&!this.playing&&this.position>=1) this.start()
+      if(this.loop&&!this.playing&&(this.poster||this.position>=1)) this.start()
     }
     if(command==='queue'){
       this.playMode(this.queue?undefined:'queue')
@@ -399,7 +438,7 @@ export class Library {
   private audio() {
     const {theatre,clip}=this
     this.game.sound.preview(theatre.sound,theatre.cast.lead.role,theatre.duration,this.seed,this.position,this.rate,
-      clip.duo?clip.partner:undefined)
+      clip.duo?clip.partner:undefined,clip.duo??(clip.solo?[clip.solo]:undefined))
   }
   private seek(clock:number){
     this.position=clock
@@ -421,13 +460,13 @@ export class Library {
       this.cover(false)
       this.seek(0)
     }
-    this.last=this.again=0
+    this.last=this.again=this.still=0
     this.playing=true
     this.playButton()
     this.audio()
   }
   private pause(){
-    this.again=0
+    this.again=this.still=0
     this.playing=false
     this.playButton()
     this.game.sound.stop()
@@ -442,12 +481,18 @@ export class Library {
         this.playing=false
         this.playButton()
         if(this.queue&&this.list.at(-1)===this.clip)this.playMode()
-        this.again=this.queue?now+1240:this.loop?now+820:0
+        if(this.queue||this.loop)this.again=now+interval(this.clip,this.loop)
+        else if(this.clip.group==='moves'||this.clip.solo)this.still=now+340
       }
     } else if(this.again&&now>this.again) {
       this.again=0
       if(this.queue)this.command('next')
       else this.start()
+    }
+    else if(this.still&&now>=this.still){
+      this.still=0
+      this.cover(true)
+      this.seek(posterPose(this.clip))
     }
     else if(this.revision!==artRevision())this.seek(this.position)
     this.clockId=requestAnimationFrame(this.frame)

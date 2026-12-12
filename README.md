@@ -22,21 +22,31 @@ Classic and Chess960 take threefold repetition and fifty-move draws automaticall
 
 ## See what happened
 
-Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 228 scenes with the default settings. Pick a tab and use the arrows to step through a list. **Moves** has twelve non-capturing moves for every role, **Captures** has two scenes per ordered pair of roles and **Rivals** stages 68 conversations between named characters. Look in **Antics** for the pawn’s missed slap and **Specials** for the Chess960 and Bughouse routines. The game runs through all twelve quiet moves for a role before repeating one.
+Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 296 entries by default, with three additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
+
+| Section | What to try |
+| --- | --- |
+| Captures | Each pairing has two clean scenes. Try [the queen offering roses](https://l3g5.github.io/chess-ruckus/?clip=qxp&set=medieval&take=42) and press **T** to compare the second scene. |
+| Moves | Every role has twelve routines, dealt once each before a repeat. Try [Acting manager](https://l3g5.github.io/chess-ruckus/?clip=p3&set=court&take=42) and [Borrowed swagger](https://l3g5.github.io/chess-ruckus/?clip=p10&set=modern&take=42). |
+| Antics | See [The mosquito clap](https://l3g5.github.io/chess-ruckus/?clip=slap-clap&set=court&take=42), [a bad royal impression](https://l3g5.github.io/chess-ruckus/?clip=mock-crown&set=medieval&take=42) and the reactions to check and checkmate. |
+| Rivals | Watch 68 conversations with a setup, a timed reply and two voices. |
+| Solos | Meet all 64 characters from both boards. Each has a bio and lines for an introduction, moving, taking a piece and being taken. The performers share some gestures. |
+| Specials | Browse 18 scenes including en passant, four promotions, standard and Chess960 castling, the opening shuffle, reserve deliveries and drops. |
 
 ![A close-up in the move library](docs/library.webp)
 
-- Use the magnifier or press **/** to search by name, action or dialogue. Try `Len`, `Red carpet` or `RxQ`. **Play list** runs a group or a set of search results in order.
-- Pause, scrub, loop or change playback speed. Drag to orbit. Use a wheel or pinch to zoom.
+- Use the magnifier or press **/** to search by name, action or dialogue. Try `Len`, `slap`, `mock queen`, `Red carpet`, `O-O` or `RxQ`. **Play list** runs a group or a set of search results in order.
+- Pause, scrub, loop or change playback speed. Drag to orbit. Use a wheel or pinch to zoom. Press **,** and **.** to step back or forward by 1/30 second.
+- Select **Compare** or press **T** to switch between moves by the same piece, captures by the same pair, or variations of the same physical gag. Pause first to keep the viewing angle and relative timing. After an ordinary move lands, the viewer returns to a still of its signature gesture. Scrub to the end to hold the landing.
 - **Another take** varies the performance. The speech icon cycles the lines without changing the pose. Try a different set right in the viewer.
 - The copy icon shares a clean library preview. The link opens on a still frame. Select **Play scene** to start from the beginning with sound. The link contains a routine, a set, a random seed and optionally an index for the chosen clean exchange. Personal photos, match data and content preferences stay out of it.
-- **Moves** or **H** opens the record. Select a move to replay the original action and any recorded reaction. **Banter** keeps the exchanges, including replies you missed. You can save the moves as PGN or a two-board BPGN record.
+- Tap the latest move beside the play icon or press **V** for an instant replay. **Moves** or **H** opens the record. Select a move to replay the original action and any recorded reaction. **Banter** keeps the exchanges, including replies you missed. You can save the moves as PGN or a two-board BPGN record.
 
 ## Set the mood
 
 Choose from **Ebony**, **Medieval**, **21st century** and **Fantasy**. Open **Cast & photos** to read a piece’s bio or put a photo on its starting square. You can crop and zoom the photo. Photos follow each named character through Chess960 shuffles, promotion, capture and transfer. Photos stay in this tab. Refreshing the page clears the match and photos.
 
-**Settings → Game** has separate slow-motion and auto-zoom switches for full-motion captures. The view returns to your previous angle and zoom when the action finishes. Fast and Reduced skip the close-ups. A browser preference for reduced motion starts the game in Reduced.
+Under **Settings → Game** or **New game → Comedy**, slow motion and auto-zoom on captures start on and work independently. Enable **Close-ups on other moves** to follow ordinary steps, castling, promotions and reserve drops. Enable **Close-ups on antics** for missed slaps and royal double takes. These two extra camera options start off. The camera returns to your previous angle and zoom. Select a piece or orbit to interrupt a reaction. Fast and Reduced skip the close-ups. A browser preference for reduced motion starts the game in Reduced.
 
 **Comedy** lets you set how often the pieces speak and whether to show physical gags. Strong language and cheeky gestures each require their own opt-in. Both start off. Speech appears as text. The sounds, including the little wordless voices, are synthesized in the browser.
 
@@ -49,6 +59,8 @@ Choose from **Ebony**, **Medieval**, **21st century** and **Fantasy**. Open **Ca
 | **Esc** | Cancel or close |
 | **U** / **Y** | Undo / redo |
 | **N** / **C** / **H** / **L** | New game / cast / game record / library |
+| **V** | Replay the latest move |
+| **T** / **,** / **.** in the library | Compare routines / step backward / step forward |
 | **M** / **?** | Toggle sound / help |
 
 ## Run locally
@@ -70,7 +82,9 @@ npm run build
 npm run preview
 ```
 
-The browser suite starts its own loopback server. Set `CHROME_PATH` to use a compatible installed Chromium executable. The production build in `dist/` uses relative URLs so it can live under a GitHub Pages project path. The published site uses the root of the `gh-pages` branch. [Release verification](work/qa/release.mjs) compares the local files with the commit GitHub actually built and checks that build in a browser.
+The browser suite starts its own loopback server. Set `CHROME_PATH` to use a compatible installed Chromium executable. After a build, `node work/qa/local.mjs` tests the compiled game under its project path. Set `RUCKUS_BROWSER` to `firefox` or `webkit` to use that Playwright browser. The optional `RUCKUS_EXECUTABLE` and `RUCKUS_DRIVER` variables select a local executable and a compatible Playwright module.
+
+The production build in `dist/` uses relative URLs so it can live under a GitHub Pages project path. The published site uses the root of the `gh-pages` branch. [Release verification](work/qa/release.mjs) compares the local files with the commit GitHub actually built and checks that build in a browser.
 
 ## How the game works
 
@@ -80,7 +94,7 @@ The browser renders articulated 3D meshes with Three.js. A shared action clock d
 | --- | --- |
 | Match history, UI, camera, renderer and library | [src](src/) |
 | Legal moves, variants, CPU and reference tests | [work/chess](work/chess/) |
-| Motion, capture choreography and props | [Choreography](work/choreography/) · [Second takes](work/encore/) · [Rivals](work/double-acts/) · [Props](work/props/) |
+| Motion, capture choreography and props | [Choreography](work/choreography/) · [Second takes](work/encore/) · [Rivals](work/double-acts/) · [Physical comedy](work/pratfalls/) · [Props](work/props/) |
 | Casting, dialogue and sound | [Writers’ room](work/writers-room/) · [Eras](work/eras/) · [Additional scenes](work/encore-writing/) · [Foley](work/foley/) |
 | Character construction | [Portraits](work/portraits/) · [Wardrobe](work/wardrobe/) |
 

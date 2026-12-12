@@ -14,6 +14,8 @@ export type Options = GameOptions & BanterSettings & {
   speed:Speed
   slowCaptures:boolean
   autoZoom:boolean
+  zoomAntics:boolean
+  zoomMoves:boolean
   sound:boolean
   volume:number
   hints:boolean
@@ -36,7 +38,7 @@ export function defaults():Options {
     variant:'standard',index:Math.floor(Math.random()*960),side:'w',level:'intermediate',
     frequency:'normal', language:false, cheeky:false, antics:true,
     style:'court', speed:typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'normal',
-    slowCaptures:true, autoZoom:true, sound:true, volume:.64, hints:true, coordinates:true,
+    slowCaptures:true, autoZoom:true, zoomAntics:false, zoomMoves:false, sound:true, volume:.64, hints:true, coordinates:true,
   }
 }
 

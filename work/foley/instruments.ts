@@ -84,6 +84,7 @@ function band(input: Float32Array, center: number, width: number) {
 const textures = {
   felt: [157, 426, 528, 1840],
   glove: [225, 522, 390, 2510],
+  clap: [124, 913, 814, 3140],
   paper: [194, 1680, 1270, 4210],
   whisper: [129, 1940, 762, 3620],
   air: [262, 356, 276, 1130],
@@ -101,7 +102,10 @@ function brush(kind: keyof typeof textures, noise: Noise) {
     flutter += .025 * (noise() - flutter)
     const arc = 4 * u * (1 - u)
     // The cuff accelerates past one's ear. Paper crumples in little bursts.
-    const pressure = kind === 'glove' ? arc ** 5
+    // Palm, fingers and a short room response, all from one noise burst.
+    const pressure = kind === 'clap'
+      ? Math.exp(-20*u)+(u>.06?.71*Math.exp(-26*(u-.06)):0)+(u>.155?.39*Math.exp(-9*(u-.155)):0)
+      : kind === 'glove' ? arc ** 5
       : kind === 'felt' ? arc * (.57 + .19 * Math.cos(31 * u) + 2.3 * flutter)
       : kind === 'paper'
       ? arc * (.16 + 19 * flutter * flutter)
@@ -122,6 +126,11 @@ type Vowel = keyof typeof vowels
 type Line = [ms: number, start: number, turn: number, finish: number, from: Vowel, to: Vowel]
 const lines = {
   yap: [122, 197, 282, 151, 'eh', 'uh'],
+  // Quicker syllables for the tails of spoken lines. Each vowel has its own
+  // contour so a string of remarks can change direction between breaths.
+  chirp: [91, 246, 311, 254, 'ee', 'eh'],
+  mutter: [157, 174, 151, 123, 'uh', 'm'],
+  ask: [142, 167, 178, 287, 'oh', 'eh'],
   hic: [127, 127, 305, 237, 'uh', 'ee'],
   gasp: [153, 186, 286, 296, 'oh', 'ah'],
   grunt: [174, 113, 101, 86, 'uh', 'm'],

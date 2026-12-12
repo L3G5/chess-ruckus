@@ -42,6 +42,13 @@
 .film-heading{display:flex;align-items:center;justify-content:space-between;text-align:center;padding:.73em 0 .64em;gap:10px}
 .film-heading h3{font:700 clamp(22px,3dvh,32px)/1.1 var(--display);color:var(--bright)}
 .film-heading p{font-size:.87em;color:var(--faint);margin-top:2px}
+#cinema [data-film=compare]{position:relative;color:var(--gold);gap:4px;font-weight:650;
+  margin-left:6px;vertical-align:middle;padding-inline:3px}
+#cinema [data-film=compare]::after{content:"";position:absolute;inset:-5px -4px}
+@media(max-width:375px){
+  .film-heading p{font-size:.81em}
+  #cinema [data-film=compare]{margin-left:0}
+}
 .viewfinder{position:relative;background:radial-gradient(ellipse at center bottom,#564432,#261c17 77%);
   height:clamp(210px,min(35vw,39dvh),408px);overflow:hidden;border-radius:10px;border:1px solid #c4985782}
 #preview{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
@@ -63,6 +70,7 @@
 #cinema .patter{font:550 1em/1.25 var(--display);margin:10px 0 0;color:#ffefd4;padding:.68em .9em;
   border-radius:8px;background:#110b073d;min-height:3.9em}
 #cinema .patter p+p{margin-top:4px}
+#cinema .patter .bio{color:var(--faint);font:500 .88em/1.25 var(--body)}
 #cinema .patter{display:flex;align-items:center;justify-content:space-between;gap:7px}
 #cinema [data-film=lines]{flex:none;color:var(--gold)}
 #cinema #after-move button{padding:7px 0 0;color:var(--bright);font-size:.92em;font-weight:600}
@@ -127,16 +135,19 @@
   #reel-list button{padding:.48em .24em}
 }
 @media(max-width:400px),(max-height:540px) {
-  .library .reels:not(:has([hidden])){grid-template-columns:1.18fr .98fr .98fr .9fr 1.18fr}
-  .library .reels button{font-size:clamp(11px,3.49vw,14px)}
+  .library .reels:not(:has([hidden])){grid-template-columns:1.24fr .93fr 1fr .91fr .83fr 1.23fr}
+  .library .reels button{font-size:clamp(11px,3.26vw,14px)}
 }
 @media(max-width:355px) {
-  .library .reels button{font-size:clamp(10px,3.36vw,12px)}
+  .library .reels button{font-size:clamp(10px,3.2vw,12px)}
   #cinema .takes-bar [data-film=vary] span{display:none}
 }
 @media(max-height:385px) and (min-aspect-ratio:6/5) {
   .library .film-heading{padding:0}
-  .library .film-heading p{display:none}
+  .library .film-heading p:has([data-film=compare][hidden]){display:none}
+  .library .film-heading p:has([data-film=compare]:not([hidden])){display:inline;margin-left:4px}
+  .library .film-heading h3:has(+p [data-film=compare]:not([hidden])){display:inline}
+  .library .film-heading #billing{display:none}
   .library .film-heading h3{font-size:17px}
   .library .viewfinder{height:clamp(100px,34dvh,134px)}
   .library .film-heading .control,.library .transport .control{min-height:30px;min-width:30px;padding:4px}
