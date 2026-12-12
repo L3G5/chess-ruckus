@@ -6,6 +6,7 @@ import {
 import { productionFor } from '../../work/eras'
 import { friends, sketches, shortScripts, situations, stories, titles, type Situation, type StoryId } from '../../work/russian-comedy/stories'
 import { excerptFor, serialSequence, series, type SerialId } from '../../work/russian-comedy/serials'
+import { plays, trioCast, type TrioId } from '../../work/russian-comedy/trios'
 import { captureDialogue } from '../../work/russian-comedy/pairs'
 import { encoreScripts } from '../../work/encore-writing'
 import { gagLines } from '../../work/gag-lines'
@@ -25,6 +26,7 @@ export type Clip={
   group:Category
   role:Role
   partner?:Role
+  third?:Role
   variant?:number
   special?:Special
   promotion?:MoveSpec['promotion']
@@ -40,10 +42,11 @@ export type Clip={
   sketch?:StoryId
   table?:Situation
   serial?:SerialId
+  trio?:TrioId
 }
-export type Shelf='long'|'short'|'serial'
+export type Shelf='long'|'short'|'serial'|'trio'
 export function shelfOf(clip:Clip):Shelf{
-  return clip.serial?'serial':clip.table?'short':'long'
+  return clip.trio?'trio':clip.serial?'serial':clip.table?'short':'long'
 }
 type Extras=Partial<Omit<Clip,'id'|'name'|'group'|'role'>>
 
@@ -110,6 +113,9 @@ export function catalogue(cheeky=false):Clip[] {
     show('stories','bit-'+key,title,role,{partner,table:key})
   }
   for(const {id,title,role} of series.values())show('stories','s-'+id,title[1],role,{serial:id})
+  for(const {id,title,cast} of plays.values()){
+    show('stories','t-'+id,title[1],cast[0],{trio:id,partner:cast[1],third:cast[2]})
+  }
   return out
 }
 
@@ -141,8 +147,9 @@ export function alternatives(clip:Clip,clips:Clip[]):Clip[]{
   return []
 }
 
-export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) {
-  if(turn){
+export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn):{lead:Piece,partner?:Piece,third?:Piece} {
+  if(clip.trio)return trioCast(clip.trio,initial,seed)
+  if(turn&&!clip.sketch){
     const {move,piece,captured,position}=turn.result
     if(clip.serial&&turn.scene?.serial?.id===clip.serial)return {lead:turn.scene.serial.actor,partner:undefined}
     const act=turn.scene?.exchange
@@ -179,7 +186,7 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) 
 export function scriptsFor(clip:Clip,options:Options) {
   const {book,captures,flirt,conversation}=productionFor(options.style)
   let pool:Script[]=[]
-  if(clip.sketch||clip.serial)return []
+  if(clip.sketch||clip.serial||clip.trio)return []
   if(clip.table)pool=clip.table==='rude'&&(!options.antics||!options.cheeky)?[]:shortScripts[clip.table]
   else if(clip.duo) pool=[conversation(...clip.duo)!]
   else if(clip.solo) pool=audition(clip.solo,options.style).lines
@@ -207,6 +214,7 @@ export function scriptsFor(clip:Clip,options:Options) {
 }
 
 export function linesFor(clip:Clip,options:Options,seed:number) {
+  if(clip.trio)return plays.get(clip.trio)!.lines.map(([part,,,text])=>({partner:!!part,text}))
   if(clip.serial)return serialSequence(excerptFor(clip.serial,0,seed)).beats.map(b=>({partner:false,text:b.en}))
   if(clip.sketch)return stories.get(clip.sketch)!.lines.map(([part,,,text])=>({partner:!!part,text}))
   const valid=scriptsFor(clip,options)
@@ -233,7 +241,7 @@ export function staging(clip:Clip,seed:number,turn?:Turn){
     // In the two bishop sketches the actor on the right must physically
     // stand on a dark square. Keep the pair together on d5/e5 for these.
     const dark=clip.sketch==='solemn-oath'||clip.sketch==='kitchen-duty'
-    from=to=dark?35:27
+    from=to=clip.trio?26:dark?35:27
     other=otherTo=from+1
   }
   else if(clip.castle){[from,to,other,otherTo]=clip.castle}

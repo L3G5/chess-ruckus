@@ -40,6 +40,8 @@ export class PropFrame {
   private readonly hand = new Vector3()
   private readonly other = new Vector3()
   style!:SetStyle
+  /** Fixed stage front in the theatre, current board view in live play. */
+  facing?:number
   roll = 0
   pitch = 0
   t = 0
@@ -52,10 +54,11 @@ export class PropFrame {
   get plush() { return this.style==='festival' }
   get u() { return phase(this.t,.116,.789) }
 
-  set(actor:Figure,pose:Pose,style:SetStyle,t:number,s:Side) {
+  set(actor:Figure,pose:Pose,style:SetStyle,t:number,s:Side,facing?:number) {
     this.roll=pose.roll
     this.pitch=pose.pitch
     this.style=style
+    this.facing=facing
     this.t=t
     this.s=s
     this.head.setFromMatrixPosition(actor.head.matrixWorld)

@@ -1,0 +1,10 @@
+[
+  ["portrait", 6, "А теперь снимите, как меня не видно.", "Now get one where you can’t see me."],
+  ["salt", "taken", "Так это я обед?! Вам посолить?", "I’M lunch?! Want salt with that?"],
+  ["barber", "setup", "Усы подстричь? На себе покажу!", "A moustache trim? Watch me do mine."],
+  ["barber", "take", "Эту половину оставим? Ой. Вопрос снят.", "Keep this half? Oops. Forget I asked."],
+  ["tooth", "middle", "Рот открою — все встают. Думают, речь.", "I open my mouth. They rise for my speech."],
+  ["ice", "taken", "Меня берите! Палочку оставьте. Там приз!", "Take me! Leave the stick. It’s a winner!"],
+  ["compartment", 5, "Мы с неё уехали! Я ж вас проводить!", "We just left it! I came to see you off!"],
+  ["shuttle", 6, "Можно я отсюда поздороваюсь?", "Can I say hello from here?"]
+]

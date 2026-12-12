@@ -1,4 +1,5 @@
 import type { Run } from './serials'
+import type { TrioId } from './trios'
 import { anecdotes } from '../anekdot'
 import { liveBits } from '../ru-live'
 import type { Role } from '../chess'
@@ -9,15 +10,17 @@ export type Sketch=typeof anecdotes[number]
 export type StoryId=Sketch['id']
 export type Situation=keyof typeof liveBits
 export type Part=0|1
-export type Beat={speaker:Part,ru:string,en:string,start:number,duration:number}
-export type Sequence={
+export type Beat<Seat extends Part|2=Part>={speaker:Seat,ru:string,en:string,start:number,duration:number}
+type Timing={
   sketch?:StoryId
   table?:Situation
   serial?:Run
   row:number
-  beats:Beat[]
   duration:number
 }
+export type PairSequence=Timing&{trio?:undefined,beats:Beat[]}
+export type TrioSequence=Timing&{trio:TrioId,beats:Beat<Part|2>[]}
+export type Sequence=PairSequence|TrioSequence
 type TitleCard=readonly [string,string,Role,Role,boolean?]
 
 // Write the Russian title first. A few words should set the stage without
@@ -84,7 +87,7 @@ const longPauses:Partial<Record<StoryId,Record<number,number>>>={
 }
 type Line=readonly [Part,string,string]
 
-function schedule(lines:readonly Line[],sketch?:StoryId,table?:Situation,row=0):Sequence{
+function schedule(lines:readonly Line[],sketch?:StoryId,table?:Situation,row=0):PairSequence{
   let total=0
   const beats=lines.map(([speaker,ru,en],i)=>{
     const start=total

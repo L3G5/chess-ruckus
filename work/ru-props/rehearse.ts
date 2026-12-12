@@ -5,6 +5,7 @@ import type { SetStyle } from '../../src/game/options'
 import { sampleMove, sampleVictim, type MoveSpec, type Role } from '../choreography'
 import { StageProps } from '../props'
 import { player } from '../ru-acting/cast'
+import { presentInstrument } from '../ru-staging/knights'
 
 export function specFor(id:string, seed:number): MoveSpec {
   const role = id[0] as Role
@@ -37,9 +38,10 @@ export class Rehearsal {
       const forward=other?0:(pose.advance-1)*spec.distance
       const side=pose.side*(other?-1:1)
       model.root.position.set(x*forward+z*side,pose.lift,z*forward-x*side)
-      model.pose(pose,0,elevation*.63+model.root.position.z*.032,aim,1)
+      const presentation=other?undefined:presentInstrument(spec,t,pose,aim)
+      model.pose(presentation?.pose??pose,0,elevation*.63+model.root.position.z*.032,presentation?.bearing??aim,1)
       model.root.updateMatrixWorld(true)
-      this.props.update(spec,t,model,pose,style,other)
+      this.props.update(spec,t,model,presentation?.pose??pose,style,other,0)
     }
     this.props.root.updateMatrixWorld(true)
     return {mover,victim}

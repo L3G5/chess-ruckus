@@ -21,6 +21,7 @@ import {bindText,either,label as translatedLabel,localeCode,localeTitle,russian,
 import { interval, posterPose } from './pace'
 import { audition } from './rivals'
 import { billing, cleanLine, findClips } from './find'
+import { inspired } from './inspired'
 import { previewLink, shareable, type Screening } from './links'
 
 const makeSeed=()=>Math.floor(Math.random()*0x7fffffff)
@@ -82,6 +83,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false) {
           <button data-shelf="long">Anecdotes</button>
           <button data-shelf="short">On the board</button>
           <button data-shelf="serial">In three moves</button>
+          <button data-shelf="trio">Trios</button>
         </div>
         ${control('search','Search','Search library',true,'aria-expanded="false"')}
         <div class="film-search" hidden>
@@ -121,7 +123,7 @@ export class Library {
   private seed=0
   private lineIndex=0
   private subtitles=new Captions()
-  private names:[string,string]=['','']
+  private names:[string,string,string]=['','','']
   private linkTimer=0
   private revision=-1
   private dial=$<HTMLInputElement>('#playhead')
@@ -293,6 +295,12 @@ export class Library {
     const act=recordedAct(turn,this.game.options)
     return act?this.find('bit-'+act.key):undefined
   }
+  private related(turn:Turn){
+    const {options,match}=this.game
+    if(!options.antics||options.frequency==='off')return
+    const id=inspired(match.turns,turn)
+    return id?this.find(id):undefined
+  }
   private find(id:string){return this.clips.find(c=>c.id===id)!}
   private search(enabled:boolean) {
     this.searching=enabled
@@ -398,9 +406,10 @@ export class Library {
     const {clip,turn,theatre}=this
     const {lead,partner}=theatre.cast
     const action=theatre.spec.captured?' takes ':' & '
-    const label=roleName[lead.role]+(partner?action+roleName[partner.role]:'')
+    const label=clip.trio?billing(clip):roleName[lead.role]+(partner?action+roleName[partner.role]:'')
     $('#clip-name').textContent=t(clip.name)
-    $('#billing').textContent=turn?t('Game replay')+' · '+turn.result.san+' · '+t(label):
+    const sketch=!!(clip.trio||clip.sketch)
+    $('#billing').textContent=turn?(sketch?either('Inspired by','По мотивам хода')+' ':t('Game replay')+' · ')+turn.result.san+' · '+t(label):
       t(clip.solo?(lead.color==='w'?'White ':'Black ')+label.toLowerCase()+' · Board '+lead.id[0]:label)
     const compare=$<HTMLButtonElement>('[data-film="compare"]')
     const next=this.nextRoutine()
@@ -418,10 +427,14 @@ export class Library {
     const watch=(key:string,text:string)=>steps.push('<button data-film="'+key+'">'+
       icon('CirclePlay',17)+escapeHTML(text)+'</button>')
     if(turn){
-      if(clip.react||clip.table||clip.serial)watch(clip.react?'reaction':'original',t('Replay')+' '+turn.result.san)
-      if(response&&!clip.react) watch('reaction',t('Watch reaction')+(exchange||serial?'':' · '+t(response.name)))
-      if(exchange&&!clip.table)watch('exchange',t('Watch exchange'))
-      if(serial&&!clip.serial)watch('serial',t('Watch story'))
+      if(clip.react||clip.table||clip.serial||sketch)watch(clip.react?'reaction':'original',t('Replay')+' '+turn.result.san)
+      if(!sketch){
+        const play=!clip.react&&!clip.table&&!clip.serial?this.related(turn):undefined
+        if(response&&!clip.react)watch('reaction',t('Watch reaction')+(exchange||serial||play?'':' · '+t(response.name)))
+        if(exchange&&!clip.table)watch('exchange',t('Watch exchange'))
+        if(serial&&!clip.serial)watch('serial',t('Watch story'))
+        if(play)watch('sketch',either('Sketch','Сценка')+' · '+t(play.name))
+      }
     }
     after.hidden=!steps.length
     after.innerHTML=steps.join('')
@@ -494,18 +507,19 @@ export class Library {
     const {lead,partner}=theatre.cast
     const director=o.style===game.options.style?game.director:new Director(game.match.initial,undefined,o.style)
     const sequence=theatre.sequence
-    this.names=[director.actor(lead).name,partner?director.actor(partner).name:'']
+    const third=theatre.cast.third
+    this.names=[director.actor(lead).name,partner?director.actor(partner).name:'',third?director.actor(third).name:'']
     this.subtitles.set(o.frequency!=='off'?sequence:undefined,this.names)
     // A replay shows only dialogue that was actually accepted in play.
     // Keep the punchline for the timed cutaway with both speakers present.
     const separate=turn?.scene?.exchange&&!clip.table||turn?.scene?.serial&&!clip.serial
-    const lines=separate?[]:turn?audible(turn.remarks,o):o.frequency==='off'?[]:
+    const lines=sequence||separate?[]:turn?audible(turn.remarks,o):o.frequency==='off'?[]:
       linesFor(clip,o,this.lineIndex).map(line=>({
         text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
       }))
     const patter=$('.patter')
     patter.classList.toggle('duet',!!clip.duo||!!clip.interlude&&lines.length===2)
-    patter.hidden=!lines.length
+    patter.hidden=sequence?o.frequency==='off':!lines.length
     const bio=clip.solo?'<p class="bio">'+escapeHTML(t(audition(clip.solo,o.style).bio))+'</p>':''
     const label=clip.solo?['Introduction','Moving','Capturing','Exit'][this.lineIndex%4]:undefined
     $('#exchange').innerHTML=bio+lines.map(line=>'<p><b>'+escapeHTML(t(label??line.name))+
@@ -591,6 +605,10 @@ export class Library {
       this.exchange()
     }
     if(command==='original'&&this.turn)this.load(clipFromTurn(this.turn,this.game.options,this.clips),this.turn)
+    if(command==='sketch'&&this.turn){
+      const clip=this.related(this.turn)
+      if(clip)this.load(clip,this.turn)
+    }
     if(command==='serial'&&this.turn){
       const clip=this.serialClip(this.turn)
       if(clip)this.load(clip,this.turn)
@@ -631,6 +649,7 @@ export class Library {
     const sound=theatre.sequence?storySound(theatre.sequence,this.seed,[
       {role:theatre.cast.lead.role,name:this.names[0]},
       {role:theatre.cast.partner?.role??theatre.cast.lead.role,name:this.names[1]},
+      theatre.cast.third?{role:theatre.cast.third.role,name:this.names[2]}:undefined,
     ],this.game.options.frequency!=='off'):theatre.sound
     this.game.sound.preview(sound,theatre.cast.lead.role,theatre.duration,this.seed,this.position,this.rate,
       clip.duo?clip.partner:undefined,clip.duo??(clip.solo?[clip.solo]:undefined))
@@ -692,6 +711,7 @@ export class Library {
       this.seek(posterPose(this.clip))
     }
     else if(this.revision!==artRevision())this.seek(this.position)
+    else if(!this.again)this.theatre.settle(now)
     this.clockId=requestAnimationFrame(this.frame)
   }
   private orbit(){

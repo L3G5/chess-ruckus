@@ -51,7 +51,8 @@ export function heading(matrix: Matrix4) {
   return Math.atan2(e[8], e[10])
 }
 
-/** In the two-shot the camera watches from the right of the move axis. */
+/** The dial, doll and booth play to the same side as the actors. A standalone
+ * rehearsal without a view defaults to a left-to-right crossing. */
 export function house(a: PropFrame, b: PropFrame) {
-  return Math.atan2(b.foot.x-a.foot.x, b.foot.z-a.foot.z)-Math.PI/2
+  return a.facing ?? Math.atan2(b.foot.x-a.foot.x, b.foot.z-a.foot.z)-Math.PI/2
 }

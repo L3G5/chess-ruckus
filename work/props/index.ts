@@ -505,7 +505,7 @@ export class StageProps {
   private live?:ReturnType<typeof assemble>
   constructor(){ this.root.visible=false }
 
-  update(spec:MoveSpec,t:number,actor:Figure,pose:Pose,style:SetStyle,victim=false) {
+  update(spec:MoveSpec,t:number,actor:Figure,pose:Pose,style:SetStyle,victim=false,facing?:number) {
     if(spec.reduced||spec.special||t<=0||t>=1) return this.clear()
     const pair=spec.captured && spec.role+spec.captured
     const name=pair?(spec.interlude?'interlude:'+pair:spec.encore?'encore:'+pair:pair==='nn'?'Double toast':'capture:'+pair):moveName(spec)
@@ -532,7 +532,7 @@ export class StageProps {
     this.root.visible=act.root.visible=true
     const side=mirror(spec.seed)
     const clock=pair?t:t+.023*(random(spec.seed,2)*2-1)*wave(t)
-    slot.cue.set(actor,pose,style,clock,victim?opposite(side):side)
+    slot.cue.set(actor,pose,style,clock,victim?opposite(side):side,facing)
     slot.play?.(slot.cue,actor)
     if(act.play && act.mover?.cue.root.visible && act.victim?.cue.root.visible) {
       act.pair.visible=true

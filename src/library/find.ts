@@ -2,10 +2,12 @@ import { roleName, type Options } from '../game/options'
 import { ru } from '../i18n'
 import { dialogue, endings } from '../../work/russian-comedy/serials'
 import { stories } from '../../work/russian-comedy/stories'
+import { plays } from '../../work/russian-comedy/trios'
 import { groups, scriptsFor, type Clip } from './catalogue'
 
 export function billing(clip:Clip){
   if(!clip.partner)return roleName[clip.role]
+  if(clip.third)return [clip.role,clip.partner,clip.third].map(r=>roleName[r]).join(', ')
   const link=clip.group==='captures'||clip.special==='enPassant'?' takes ':' & '
   return roleName[clip.role]+link+roleName[clip.partner]
 }
@@ -20,6 +22,12 @@ const pieceKey:Record<string,string>={
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
 function tags(clip:Clip) {
+  if(clip.trio){
+    const mode=plays.get(clip.trio)!.mode
+    const kind=mode==='chess960'?'960 Chess960 Fischer random шахматы Фишера':
+      mode==='bughouse'?'bughouse шведские шахматы резерв передача':'classic классика'
+    return 'trios three players sketches Russian anecdotes на троих трио анекдоты сценки '+kind+(clip.trio==='snooze'?' castle castling рокировка':'')
+  }
   if(clip.serial)return 'stories three moves ending outcome serial recurring Russian три хода история финал истории сериал концовки'
   if(clip.sketch)return 'sketches stories anecdote anecdotes Russian skits байки истории русские анекдоты сценки'
   if(clip.table)return 'on the board banter реплики обмен разговоры за доской '+({
@@ -53,7 +61,8 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     return clips.filter(c=>c.castle?.[1]===file).map(clip=>({clip}))
   }
   if(['castle','castling','рокировка'].includes(normalized))
-    return clips.filter(c=>c.castle||c.table==='castle'||c.table==='shuffle'||c.sketch==='short-or-long'||c.sketch==='office-hours').map(clip=>({clip}))
+    return clips.filter(c=>c.castle||c.table==='castle'||c.table==='shuffle'||c.sketch==='short-or-long'||
+      c.sketch==='office-hours'||c.trio==='snooze').map(clip=>({clip}))
   if(['en passant','ep','e p','взятие на проходе','на проходе'].includes(normalized))
     return clips.filter(c=>c.special==='enPassant'||c.table==='pass').map(clip=>({clip}))
   const words=terms(query)
@@ -91,8 +100,9 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
         if(line!==-1)results.push({clip,line})
         continue
       }
-      if(clip.sketch){
-        const text=fold(stories.get(clip.sketch)!.lines.map(([,,ru,en])=>ru+' '+en).join(' '))
+      if(clip.sketch||clip.trio){
+        const story=clip.trio?plays.get(clip.trio)!:stories.get(clip.sketch!)!
+        const text=fold(story.lines.map(([,,ru,en])=>ru+' '+en).join(' '))
         if(remaining.every(word=>text.includes(word)))results.push({clip})
         continue
       }

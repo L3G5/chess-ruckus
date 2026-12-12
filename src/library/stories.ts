@@ -5,6 +5,10 @@ import { excerptFor, posters, serialSequence, type Run } from '../../work/russia
 import { sketchPose } from '../../work/ru-acting'
 import { livePose } from '../../work/ru-live-acting'
 import { SketchProps } from '../../work/ru-sketch-props'
+import { trioPose, trioOffset } from '../../work/ru-trio-acting'
+import { TrioProps } from '../../work/ru-trio-props'
+import { scoreTrio } from '../../work/ru-trio-foley'
+import { trioSequence, trioStills, type Seat } from '../../work/russian-comedy/trios'
 import { scoreSketch, scoreLive } from '../../work/ru-stage-foley'
 import { atBeat, atLine, liveSequence, sketchSequence, shortScripts,
   type Sequence, type StoryId } from '../../work/russian-comedy/stories'
@@ -28,6 +32,7 @@ const stills:Record<StoryId,number>={
 }
 
 export function storyPoster(sequence:Sequence){
+  if(sequence.trio)return atLine(sequence,trioStills[sequence.trio])
   if(sequence.serial){
     const pose=posters[sequence.serial.id]
     const slot=Math.floor(pose)
@@ -38,6 +43,7 @@ export function storyPoster(sequence:Sequence){
 }
 
 export function sequenceFor(clip:Clip,options:Options,index:number,recorded?:Run,seed=index):Sequence|undefined{
+  if(clip.trio)return trioSequence(clip.trio)
   if(clip.serial)return serialSequence(recorded?.id===clip.serial?recorded:excerptFor(clip.serial,seed,index))
   if(clip.sketch)return sketchSequence(clip.sketch)
   if(!clip.table)return
@@ -46,8 +52,13 @@ export function sequenceFor(clip:Clip,options:Options,index:number,recorded?:Run
   if(row>=0)return liveSequence(clip.table,row)
 }
 
-type Cast=readonly [{name:string,role:Role},{name:string,role:Role}]
+type Voice={name:string,role:Role}
+type Cast=readonly [Voice,Voice,Voice?]
 export function storySound(s:Sequence,seed:number,cast:Cast,voices:boolean){
+  if(s.trio){
+    if(!cast[2])throw Error('Missing third performer for '+s.trio)
+    return scoreTrio(s.trio,seed,s.beats,[cast[0],cast[1],cast[2]],s.duration,voices)
+  }
   if(s.serial){
     const score=new Score(seed,s.duration/1000,voices)
     const add=(part:Score,start:number,gain=1)=>{
@@ -61,8 +72,9 @@ export function storySound(s:Sequence,seed:number,cast:Cast,voices:boolean){
     score.hits.sort((a,b)=>a.at-b.at)
     return score
   }
-  return s.sketch?scoreSketch(s.sketch,seed,s.beats,cast,s.duration,voices):
-    scoreLive(s.table!,s.row,seed,s.beats,cast,s.duration,voices)
+  const pair=[cast[0],cast[1]] as const
+  return s.sketch?scoreSketch(s.sketch,seed,s.beats,pair,s.duration,voices):
+    scoreLive(s.table!,s.row,seed,s.beats,pair,s.duration,voices)
 }
 
 /** A prop may follow both hands. Pose the full cast, attach the objects,
@@ -70,13 +82,33 @@ export function storySound(s:Sequence,seed:number,cast:Cast,voices:boolean){
 export class StoryStage {
   private props=new SketchProps()
   private solo=new SerialProps()
+  private trio=new TrioProps()
   constructor(private stage:Stage){
-    stage.scene.add(this.props.root,this.solo.root)
+    this.trio.root.position.copy(center(27))
+    stage.scene.add(this.props.root,this.solo.root,this.trio.root)
   }
-  clear(){this.props.clear();this.solo.clear()}
+  clear(){this.props.clear();this.solo.clear();this.trio.clear()}
   draw(s:Sequence,seed:number,clock:number){
     const {stage}=this
     const {line,t}=atBeat(s,clock)
+    if(s.trio){
+      const id=s.trio
+      const cast:Figure[]=[]
+      const sample=(seat:Seat)=>trioPose(id,seat,line,t,seed)
+      const poses=[sample(0),sample(1),sample(2)] as const
+      const actors=stage.arrange(0,(model,square)=>{
+        const seat=((square&7)-2) as Seat
+        const [x,z]=trioOffset(id,seat,line,t,seed)
+        const at=center(27)
+        at.x+=(seat-1)*1.14+x
+        at.z+=z
+        cast[seat]=model
+        return {pose:poses[seat],at,bearing:0,reveal:1}
+      })
+      if(cast[0]&&cast[1]&&cast[2])this.trio.update(id,line,t,[cast[0],cast[1],cast[2]],poses,stage.style)
+      stage.renderArranged(actors,true)
+      return
+    }
     if(s.serial){
       const {id,steps}=s.serial
       const beat=steps[line]
@@ -103,6 +135,8 @@ export class StoryStage {
     stage.renderArranged(actors,true)
   }
   dispose(){
+    this.trio.root.removeFromParent()
+    this.trio.dispose()
     this.solo.root.removeFromParent()
     this.solo.dispose()
     this.props.root.removeFromParent()

@@ -11,6 +11,7 @@ import type { Piece, Position } from '../../work/chess/types'
 import { appearanceKey } from '../../work/writers-room/cast'
 import { type Pose, type MoveSpec, restPose } from '../../work/choreography/model'
 import { StageProps } from '../../work/props'
+import { presentInstrument } from '../../work/ru-staging/knights'
 import { sampleIdle } from '../../work/choreography/reactions'
 import { Table, boardY, footShadow } from './table'
 import { Puppet } from './puppet'
@@ -257,6 +258,8 @@ export class Stage {
     this.paint.render(actors,tracking)
   }
 
+  sharpen(){this.paint.sharpen()}
+
   // With no time, pose the actors for measurement without advancing the frame.
   arrange(seconds?:number, frame?:FrameSource, business?:Business) {
     const lookUp=Math.min((this.poseView?.elevation??this.shotAngle)*.63,.9)
@@ -264,7 +267,10 @@ export class Stage {
     const acting=new Map<string,Frame>()
     for(const {model,square} of this.actors.values()){
       const sample=frame?.(model,square)
-      if(sample) acting.set(model.piece.id,sample)
+      if(!sample) continue
+      const presentation=business?.lead===model.piece.id
+        ?presentInstrument(business.spec,business.t,sample.pose,sample.bearing??0):undefined
+      acting.set(model.piece.id,presentation?{...sample,...presentation}:sample)
     }
     const idle=seconds===undefined?0:this.paint.time(seconds,acting)
     this.props.clear()
@@ -277,7 +283,7 @@ export class Stage {
       model.pose(pose,facing,lookUp+(at.x*Math.sin(facing)+at.z*Math.cos(facing))*.032,sample?.bearing??0,sample?.reveal??0)
       if(business&&(business.lead===model.piece.id||business.victim===model.piece.id)){
         model.root.updateMatrixWorld(true)
-        this.props.update(business.spec,business.t,model,pose,this.style,business.victim===model.piece.id)
+        this.props.update(business.spec,business.t,model,pose,this.style,business.victim===model.piece.id,facing)
       }
       shadow.position.set(at.x+.034,boardY+.005,at.z-.021)
       shadow.scale.setScalar(bodySize[model.piece.role]*pose.scale*Math.max(.32,1-pose.lift*.5))

@@ -10,7 +10,7 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 Нажмите **RU** на доске или в библиотеке. Можно сменить язык во время игры, сохранив партию и текущий момент сцены. Переведены меню, справка, имена и реплики всех героев. В поиске работают оба языка. Попробуйте «Двойной тост», «ладья берёт ферзя» или RxQ. Настройки крепких выражений и пикантных шуток включаются отдельно.
 
-В **Библиотеке → Сценки → В три хода** у каждой истории три развязки. Выберите финал или нажмите **T**. Во время партии концовку определяет сама игра. В разделе **Ходы → Реплики** можно пересмотреть уже прозвучавшую часть истории.
+В **Библиотеке → Сценки → На троих** есть отдельные истории для шахмат Фишера и шведских шахмат. В **Библиотеке → Сценки → В три хода** у каждой истории три развязки. Выберите финал или нажмите **T**. Во время партии концовку определяет сама игра. В разделе **Ходы → Реплики** можно пересмотреть уже прозвучавшую часть истории.
 
 Use **RU** or **EN** on the board or in the library to change language without restarting. Both languages are searchable. The choice is saved locally. Copied Russian scene links open in Russian. The game record keeps standard chess notation.
 
@@ -36,12 +36,13 @@ Classic and Chess960 take threefold repetition and fifty-move draws automaticall
 
 ## See what happened
 
-Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 387 entries by default, with four additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
+Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 399 entries by default, with four additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
 
 | Section | What to try |
 | --- | --- |
 | Captures | Each pairing has three clean scenes. Press **T** to compare them. Try [the first pancake](https://l3g5.github.io/chess-ruckus/?clip=nxp-story&set=medieval&take=42) or [Матрёшка](https://l3g5.github.io/chess-ruckus/?clip=qxq-story&set=modern&take=42&lang=ru). |
 | Sketches | Choose **Anecdotes** for 28 short plays. Start with [На бис](https://l3g5.github.io/chess-ruckus/?clip=a-curtain-call&lang=ru&set=medieval&take=42) or [Pas de Deux](https://l3g5.github.io/chess-ruckus/?clip=a-pas-de-deux&lang=en&set=modern&take=42). **On the board** collects 135 exchanges that the same actors can perform in play. Try [waiting for the king's reply](https://l3g5.github.io/chess-ruckus/?clip=bit-check&lang=ru&set=modern&take=42&line=0) or [a Bughouse delivery](https://l3g5.github.io/chess-ruckus/?clip=bit-deliver&lang=en&set=medieval&take=42&line=1). |
+| Trios | Three actors share a stage in 12 plays, including three for Chess960 and three for Bughouse. Try [the train](https://l3g5.github.io/chess-ruckus/?clip=t-compartment&set=medieval&take=42&lang=ru), [Five More Minutes](https://l3g5.github.io/chess-ruckus/?clip=t-snooze&set=court&take=42&lang=en) or [Новость](https://l3g5.github.io/chess-ruckus/?clip=t-promotion&set=modern&take=42&lang=ru). |
 | In three moves | Under **Sketches**, choose one of 18 stories and press **T** or pick an ending. The story follows its actor in real games. The last line depends on the moves. Try [the pawn’s packed lunch](https://l3g5.github.io/chess-ruckus/?clip=s-salt&set=medieval&take=42&line=2&lang=en) or [Кеша и король](https://l3g5.github.io/chess-ruckus/?clip=s-parrot&set=modern&take=42&line=2&lang=ru). |
 | Moves | Every role has twelve routines, dealt once each before a repeat. Try [Acting manager](https://l3g5.github.io/chess-ruckus/?clip=p3&set=court&take=42) and [Borrowed swagger](https://l3g5.github.io/chess-ruckus/?clip=p10&set=modern&take=42). |
 | Antics | See [The mosquito clap](https://l3g5.github.io/chess-ruckus/?clip=slap-clap&set=court&take=42), [a bad royal impression](https://l3g5.github.io/chess-ruckus/?clip=mock-crown&set=medieval&take=42) and the reactions to check and checkmate. |
@@ -58,7 +59,7 @@ Open **Move library** or press **L** to watch the cast perform in close-up witho
 - Select **Compare** or press **T** to switch between moves by the same piece, captures by the same pair, or variations of the same physical gag. Pause first to keep the viewing angle and relative timing. After an ordinary move lands, the viewer returns to a still of its signature gesture. Scrub to the end to hold the landing.
 - **Another take** varies the performance. The speech icon shows how many exchanges the actors know. Tap it to hear the next one. Try a different set right in the viewer.
 - The copy icon shares a clean library preview. The link opens on a still frame. Select **Play scene** to start from the beginning with sound. The link contains a routine, a set, a random seed and optionally an index for the chosen clean exchange. Personal photos, match data and content preferences stay out of it.
-- Tap the latest move beside the play icon or press **V** for an instant replay. **Moves** or **H** opens the record. Select a move to replay the original action and any recorded reaction. **Banter** keeps the exchanges, including replies you missed. A play icon beside the opening line replays the corresponding two-person scene with the pieces from your match. On a story, the play icon shows the parts heard so far. Back returns to the same line. You can save the moves as PGN or a two-board BPGN record.
+- Tap the latest move beside the play icon or press **V** for an instant replay. **Moves** or **H** opens the record. Select a move to replay the original action and any recorded reaction. **Banter** keeps the exchanges, including replies you missed. A play icon beside the opening line replays the corresponding two-person scene with the pieces from your match. On a story, the play icon shows the parts heard so far. Back returns to the same line. On some moves, the replay offers a related sketch, such as a king sleeping through castling on g1 in Chess960. These are staged performances that you can choose to watch. You can save the moves as PGN or a two-board BPGN record.
 
 ## Set the mood
 

@@ -61,6 +61,16 @@ export class Repaint {
     this.revision=-1
   }
 
+  /** Zooming and scrubbing can use a smaller software buffer. When the
+   * viewer stops to inspect a detail, render that pose once at full size. */
+  sharpen(){
+    const {renderer,scene,camera}=this.stage
+    if(!this.slow||renderer.getPixelRatio()>=this.ratio)return
+    renderer.setPixelRatio(this.ratio)
+    this.reset()
+    renderer.render(scene,camera)
+  }
+
   private bounds(acting:Map<string,Frame>) {
     const area=new Box2()
     for(const id of acting.keys()) {

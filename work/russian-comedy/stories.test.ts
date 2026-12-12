@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createPosition } from '../chess'
+import { plays, trioSequence } from './trios'
 import { liveBits } from '../ru-live'
 import { atBeat, atLine, liveSequence, situations, sketches, sketchSequence, type Sequence } from './stories'
 import { catalogue, castFor, availableClips, linesFor, scriptsFor, staging } from '../../src/library/catalogue'
@@ -14,12 +15,13 @@ const o=defaults()
 const full={...o,language:true,cheeky:true}
 const clips=catalogue(true).filter(c=>c.group==='stories')
 const forAll:Sequence[]=[
+  ...Array.from(plays.keys(),trioSequence),
   ...sketches.map(s=>sketchSequence(s.id)),
   ...situations.flatMap(key=>liveBits[key].map((_,i)=>liveSequence(key,i))),
 ]
 
 test('every line can be read, sought and performed through a single bilingual clock',()=>{
-  assert.equal(forAll.length,163)
+  assert.equal(forAll.length,175)
   for(const seq of forAll){
     const poster=storyPoster(seq)
     assert.ok(poster>0&&poster<1)
@@ -32,15 +34,16 @@ test('every line can be read, sought and performed through a single bilingual cl
       assert.ok(beat.duration>=1250&&beat.duration<4000)
       for(const t of [0,.01,.5,.84,.9999]){
         const cue=atBeat(seq,atLine(seq,i+t))
-        assert.equal(cue.beat,beat,(seq.sketch||seq.table)+' beat '+i+' at '+t)
+        assert.equal(cue.beat,beat,(seq.trio||seq.sketch||seq.table)+' beat '+i+' at '+t)
         assert.ok(Math.abs(cue.t-t)<.00001)
       }
     }
   }
 })
 
-test('28 anecdotes and all eligible exchanges are discoverable by name and dialogue in either language',()=>{
+test('28 anecdotes, 12 trios and all eligible exchanges are discoverable by name and dialogue in either language',()=>{
   assert.equal(clips.filter(c=>c.sketch).length,28)
+  assert.equal(clips.filter(c=>c.trio).length,12)
   assert.equal(clips.filter(c=>c.table).length,16)
   for(const c of clips){
     for(const name of [c.name,ru(c.name)]){
@@ -48,7 +51,7 @@ test('28 anecdotes and all eligible exchanges are discoverable by name and dialo
       assert.ok(findClips(clips,name,full).some(r=>r.clip===c),name)
       assert.equal(findClips(catalogue(true),name,full)[0].clip.id,c.id,name)
     }
-    const count=c.sketch?1:c.serial?3:scriptsFor(c,full).length
+    const count=c.sketch||c.trio?1:c.serial?3:scriptsFor(c,full).length
     for(let i=0;i<count;i++){
       const seq=sequenceFor(c,full,i)!
       assert.ok(seq,c.id)

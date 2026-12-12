@@ -15,7 +15,7 @@ export class Captions{
   private written:string[]=[]
   private line=-1
 
-  set(seq?:Sequence,names?:readonly [string,string]){
+  set(seq?:Sequence,names?:readonly string[]){
     this.sequence=seq
     this.line=-1
     this.written=[]

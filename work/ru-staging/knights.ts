@@ -1,6 +1,23 @@
 import { retire } from '../choreography/duet'
+import type { MoveSpec, Pose } from '../choreography/model'
 import { TAU, accent, arc, beat, blink, both, emote, hand, opposite, phase, ramp, skips, wave } from '../choreography/motion'
 import { act, face, type Row } from './stage'
+
+/** Open both hands to the audience while the knight looks at the partner.
+ * Resolve this after the camera chooses its side. A sine keeps the head turn
+ * continuous when the move points directly away from a rotating board. */
+export function presentInstrument(spec:MoveSpec, t:number, pose:Pose, bearing:number) {
+  if(!spec.interlude || spec.role!=='n' || spec.reduced || spec.special || spec.cheeky) return
+  const chest=spec.captured==='q'?.18:spec.captured==='n'?.16:spec.captured==='r'?.26:0
+  if(!chest) return
+  const front=beat(t,.02,.18,.72,.91)
+  if(!front) return
+  const turn=pose.aim*Math.sin(bearing)*Math.PI/2
+  return {
+    pose:{...pose,aim:front,headYaw:pose.headYaw+turn*(1-chest)*.56},
+    bearing:turn*chest,
+  }
+}
 
 export const knights: Row = {
   p: act('np', ({ p, s, t, victim, offer, reply }) => {

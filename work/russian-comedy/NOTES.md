@@ -81,3 +81,17 @@ A critic playing at computer speed found one lost middle line could mute the cha
 ### 20:37 · One delivery at a time
 
 Another rehearsal had an iron-carrying pawn talking on A and playing on B at the same time. A drop settles only the capture of the very same piece, and its actor leaves the other stage before the drop starts. The farewell in online Bughouse can come from the portrait without holding up a drop. We verified this in both directions, including dropping an earlier pawn with the same role. The 568 × 320 landscape phone now has the whole story menu visible and the endings fit a short laptop window. The normal and enlarged preview screens kept their actors and props in the frame in four sets, ten seeds and both desktop and phone projections.
+
+### 20:44 · The third entrance
+
+All [twelve scripts](../ru-trios/index.ts) have a job for the actor who isn't talking. In «На память» the king finds out why the photographer wants the pawn out of the way. In «Как в зеркале» a knight copies the other one's whole performance, then takes him up on a rash offer. Two of the copied lines need equal durations. In «Ещё пять минут» the camera needs to go with the rook as she tiptoes to the other side of the sleeping king.
+
+The [editor's second reading](../critic-editor/verdict.md) improved a final bow and two last lines. In «В купе» the train has already left the little station. The pawn can only point back. An English question in «Новость» became “How come?” so the translator could tell it apart from a previous “Why?” in another play.
+
+### 20:49 · The programme in a game
+
+A player seeking to watch a knight fork again can follow a link to the story about the king's embarrassment. All twelve trios have [an actual chess situation](trios.test.ts) in which the game record will invite a performance. They're marked as inspired by a move and stay outside the live clock. Nothing plays until the viewer asks for it. The Chess960 sleeping king needs the actual castling move where White stays on g1. The story cards are ordinary public previews. It remains possible to share a play without disclosing a photo, a match, or a room code.
+
+### 20:52 · Make the joke visible
+
+A queen and a rook facing the wrong way could lose their whole gag. In one reverse capture the clock face disappeared completely. The director now tells four objects which way the audience is sitting. The musicians bring their hands forward and look sidelong at the listener. The [camera critic's rehearsal](../critic-cinema/implemented.mjs) covered 1,458 sight lines on legal boards and 56 orbits of the stage. A software renderer can keep moving on a smaller buffer. On pause it now returns to a full-resolution close-up once the camera stops.

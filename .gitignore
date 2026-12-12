@@ -11,6 +11,11 @@ test-results/
 .env*
 *.tsbuildinfo
 work/*/screens/
+work/ru-*-foley/preview.wav
+work/critic-chapters/*-mobile.json
+work/critic-chapters/confirmed-*.json
+work/critic-cinema/*.json
+!work/critic-cinema/prototype.json
 work/*/vite/
 work/*/playwright_*/
 work/*/.cache/

@@ -1,4 +1,4 @@
-import type {Sequence} from '../../work/russian-comedy/stories'
+import {atBeat,type Sequence} from '../../work/russian-comedy/stories'
 import { StoryStage } from './stories'
 import {storyBox} from '../../work/russian-comedy/frame'
 import { Vector3 } from 'three'
@@ -33,6 +33,7 @@ export class Theatre {
   private scale=1
   private pivot=new Vector3()
   private lastClock=0
+  private stillAt=Infinity
   private runningTime=0
   private height=1
   private span=1
@@ -90,6 +91,7 @@ export class Theatre {
     const board:(Piece|null)[]=Array(64).fill(null)
     board[from]=lead
     if(partner) board[other]=partner
+    if(this.actors.third)board[other+1]=this.actors.third
     stage.sync({board},this.photos)
     const start=center(from),end=center(to)
     const direction=(spec.distance?end:center(other)).clone().sub(start)
@@ -176,6 +178,15 @@ export class Theatre {
         this.span=0
         this.padding=1.68
       }
+      if(sequence.trio){
+        this.pivot.copy(center(27))
+        this.pivot.y+=.68
+        this.angle=this.facing=0
+        this.stage.poseView={yaw:0,elevation:this.tilt}
+        this.height=2.22
+        this.span=2.28
+        this.padding=2.18
+      }
     }
     this.draw(0)
   }
@@ -193,10 +204,22 @@ export class Theatre {
     this.large=enabled
     this.resize()
   }
+  settle(now:number){
+    if(now<this.stillAt)return
+    this.stillAt=Infinity
+    this.stage.sharpen()
+  }
   draw(clock:number){
     this.lastClock=clock
+    this.stillAt=performance.now()+105
     if(this.sequence){
       const stage=this.stage
+      if(this.sequence.trio==='snooze'){
+        // Follow the tiptoeing rook and leave the audience's orbit intact.
+        const {line,t}=atBeat(this.sequence,clock)
+        const f=Math.max(0,Math.min(1,(line+t-1.62)/1.42))
+        this.pivot.x=center(27).x-.60*f*f*(3-2*f)
+      }
       const h=Math.max(this.height,(this.span+this.padding)*stage.height/stage.width)
       stage.closeup(this.pivot,h/this.scale,this.tilt,this.angle)
       this.stories.draw(this.sequence,this.seed,clock)
