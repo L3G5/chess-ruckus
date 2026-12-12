@@ -1,0 +1,45 @@
+import type { Color, Level, Role, Variant } from '../../work/chess/index'
+import type { BanterSettings } from '../../work/writers-room/index'
+
+export type SetStyle = 'court' | 'festival' | 'medieval' | 'modern'
+export type Speed = 'normal'|'fast'|'reduced'
+export type GameOptions = {
+  variant:Variant
+  index:number
+  side:Color
+  level:Level
+}
+export type Options = GameOptions & BanterSettings & {
+  style:SetStyle
+  speed:Speed
+  slowCaptures:boolean
+  autoZoom:boolean
+  sound:boolean
+  volume:number
+  hints:boolean
+  coordinates:boolean
+}
+
+export const variantName: Record<Variant,string> = {
+  standard:'Classic', chess960:'Chess960', bughouse:'Bughouse',
+}
+export const levelName: Record<Level,string> = {
+  casual:'Easy', intermediate:'Medium', strong:'Hard',
+}
+export const roleName: Record<Role,string> = {
+  p:'Pawn',n:'Knight',b:'Bishop',r:'Rook',q:'Queen',k:'King',
+}
+export const sideName: Record<Color,string> = {w:'White',b:'Black'}
+
+export function defaults():Options {
+  return {
+    variant:'standard',index:Math.floor(Math.random()*960),side:'w',level:'intermediate',
+    frequency:'normal', language:false, cheeky:false, antics:true,
+    style:'court', speed:typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'normal',
+    slowCaptures:true, autoZoom:true, sound:true, volume:.64, hints:true, coordinates:true,
+  }
+}
+
+export function shuffledIndex(previous:number) {
+  return (previous+1+Math.floor(Math.random()*959))%960
+}

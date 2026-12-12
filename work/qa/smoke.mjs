@@ -1,0 +1,63 @@
+import { browser } from './browser.mjs'
+import {mkdirSync} from 'node:fs'
+import assert from 'node:assert/strict'
+export async function checkGame(url,label,args=[]) {
+const b=await browser(args)
+mkdirSync('work/qa/screens',{recursive:true})
+try {
+  const p=await b.newPage({viewport:{width:1280,height:800}})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('requestfailed',r=>errors.push(r.url()+' '+r.failure()?.errorText))
+  p.on('response',r=>{if(r.status()>=400) errors.push(r.url()+' '+r.status())})
+  const res=await p.goto(url,{timeout:90000,waitUntil:'domcontentloaded'})
+  console.log('HTTP status',res.status())
+  assert.equal(res.status(),200)
+  await p.locator('#format').waitFor({timeout:60000})
+  await p.waitForLoadState('networkidle',{timeout:90000})
+  console.log('Game title',await p.title(),await p.locator('#turn').textContent())
+  await p.screenshot({path:'work/qa/screens/'+label+'.png'})
+  const canvas=p.locator('#board')
+  await canvas.focus()
+  await p.keyboard.press('Enter')
+  await p.keyboard.press('ArrowUp')
+  await p.keyboard.press('ArrowUp')
+  await p.keyboard.press('Enter')
+  await p.waitForFunction(()=>document.querySelector('#last')?.textContent?.startsWith('1…')&&document.querySelector('#turn')?.textContent?.includes('Your move'),undefined,{timeout:18000})
+  console.log('CPU responded to 1. e4 with',await p.locator('#last').textContent())
+  await p.getByRole('button',{name:'Moves',exact:true}).click()
+  console.log('Move record',await p.locator('dialog').innerText())
+  await p.keyboard.press('Escape')
+  await p.getByRole('button',{name:'New game',exact:true}).click()
+  for(const label of ['Classic','Chess960','Bughouse','Medieval','21st century','Fantasy','Ebony']) assert.ok((await p.locator('dialog').innerText()).includes(label))
+  await p.keyboard.press('Escape')
+  await p.getByRole('button',{name:'Move library',exact:true}).click()
+  await p.locator('#preview').waitFor()
+  assert.equal(await p.locator('#clip-name').innerText(),'A swing and a miss')
+  await p.locator('[data-reel=captures]').click()
+  await p.locator('[data-actor=n]').click()
+  await p.locator('[data-clip=nxn]').click()
+  assert.equal(await p.locator('#clip-name').innerText(),'Double toast')
+  await p.locator('#play-rate').selectOption('.5')
+  await p.locator('[data-film=restart]').click()
+  await p.waitForFunction(()=>Number(document.querySelector('#playhead').value)>280)
+  await p.locator('[data-film=play]').click()
+  await p.screenshot({path:'work/qa/screens/'+label+'-library.png'})
+  assert.equal(await p.evaluate(()=>['board','preview'].every(id=>{
+    const gl=document.getElementById(id).getContext('webgl2')
+    return gl&&!gl.isContextLost()&&gl.getError()===0
+  })),true)
+  const shared=new URL(url)
+  shared.search='?clip=rxq-encore&set=medieval&take=42'
+  await p.goto(shared.href,{timeout:90000,waitUntil:'domcontentloaded'})
+  await p.locator('#preview').waitFor({timeout:60000})
+  assert.equal(await p.locator('#clip-name').innerText(),'Red carpet inspection')
+  assert.equal(await p.locator('#try-style').inputValue(),'medieval')
+  assert.ok((await p.locator('#exchange').innerText()).includes('entrance'))
+  await p.keyboard.press('Escape')
+  await p.locator('#board').waitFor()
+  assert.equal(await p.locator('#turn').innerText(),'Your move')
+  assert.deepEqual(errors,[])
+  console.log('Four casts, three variants, opening play, library playback and a shared take verified.')
+}finally{await b.close()}
+}

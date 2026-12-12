@@ -1,0 +1,81 @@
+/**
+ * Board-space rig contract. One unit is a square. At rest actors look down
+ * local +Z, local +Y is up, and local +X is to the viewer's right.
+ */
+export type Role = 'p' | 'n' | 'b' | 'r' | 'q' | 'k'
+export type Face = 'neutral' | 'smile' | 'smug' | 'angry' | 'scared' | 'shock' | 'sad' | 'oops' | 'kiss'
+export type Gesture = 'fist' | 'open' | 'point' | 'rude'
+export type Side = -1 | 1
+export type Special = 'castle' | 'castle960' | 'enPassant' | 'drop' | 'promotion'
+export type Reaction =
+  | 'slap' | 'dodge' | 'mock' | 'rude' | 'glare'
+  | 'check' | 'alarm' | 'cheer' | 'mate'
+  | 'shuffle' | 'parcel' | 'talk' | 'select'
+
+export interface Glove {
+  /** Position deltas from local (-/+.31, .37, .10), in square units. */
+  x: number
+  y: number
+  z: number
+  roll: number
+  scale: number
+  gesture: Gesture
+}
+
+export interface Pose {
+  /** Path fraction: mix(start, end, advance). Stationary actors report 0. */
+  advance: number
+  /** Positive along the local +X of a frame looking along the path. */
+  side: number
+  /** Height above the board. */
+  lift: number
+  /** Uniform scaling, including arrival from / removal to 0. */
+  scale: number
+  /** Y multiplier. Apply 1 / sqrt(stretch) to X,Z to keep volume. */
+  stretch: number
+  /** Multiply by the shortest angle from rest to travel/partner, then add yaw. */
+  aim: number
+  /** Local angles in radians. Euler YXZ. Positive pitch tips toward +Z. */
+  yaw: number
+  pitch: number
+  roll: number
+  headYaw: number
+  headPitch: number
+  headRoll: number
+  /** 0 = open, 1 = shut. */
+  blink: number
+  face: Face
+  left: Glove
+  right: Glove
+}
+
+export interface MoveSpec {
+  role: Role
+  /** Use the same integer for each track of the move. */
+  seed: number
+  /** Euclidean length in square units. May be 0 for drops and Chess960. */
+  distance: number
+  captured?: Role
+  special?: Special
+  /** Override seeded choice of move variant (zero-based). */
+  variant?: number
+  /** Suppress stunts, bounce and spin, keep the path and a short scale-out. */
+  reduced?: boolean
+  /** Enable optional flirting. Default is off. */
+  cheeky?: boolean
+  /** Select the second performance for this pair of roles. */
+  encore?: boolean
+  /** Stretch the approach and exit on the shared presentation clock. */
+  slow?: boolean
+}
+
+/** A fresh, mutable rest pose. Each sampler call returns independent objects. */
+export function restPose(advance = 0): Pose {
+  return {
+    advance, side: 0, lift: 0, scale: 1, stretch: 1, aim: 0,
+    yaw: 0, pitch: 0, roll: 0, headYaw: 0, headPitch: 0, headRoll: 0,
+    blink: 0, face: 'neutral',
+    left:  { x: 0, y: 0, z: 0, roll: 0, scale: 1, gesture: 'fist' },
+    right: { x: 0, y: 0, z: 0, roll: 0, scale: 1, gesture: 'fist' },
+  }
+}

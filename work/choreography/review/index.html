@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Chess Ruckus · Animation review</title>
+<style>
+  :root { background:#171931; color:#f6f4ef; font:14px/1.3 system-ui,sans-serif; }
+  body { margin:12px; width:max-content; }
+  form { display:flex; gap:24px; align-items:center; }
+  input { width:58px; }
+  label, button { font-weight:600; }
+  select, input, button { border:none; border-radius:5px; padding:6px; }
+  button { background:#ffd84b; }
+  #top { padding-left:145px; text-align:center; display:flex; margin:8px 0; color:#f7db89; }
+  #labels { width:145px; padding-right:8px; box-sizing:border-box; }
+  #labels div { display:flex; align-items:center; }
+  main { display:flex; }
+</style>
+<form>
+  <strong>Chess Ruckus · Animation review</strong>
+  <label>Set <select name="style"><option>court</option><option>festival</option></select></label>
+  <label>Clip group
+    <select name="set">
+      <option>reactions</option><option>specials</option><option>ensemble</option>
+      <option>p</option><option>n</option><option>b</option><option>r</option><option>q</option><option>k</option>
+      <option>p takes</option><option>n takes</option><option>b takes</option>
+      <option>r takes</option><option>q takes</option><option>k takes</option>
+      <option>cheeky</option>
+    </select>
+  </label>
+  <label>Camera elevation <input name="el" type="number" value="54" min="0" max="89"/></label>
+  <label>Travel bearing <input name="dir" type="number" value="90" min="-180" max="180"/></label>
+  <label>Seed <input name="seed" type="number" value="43"/></label>
+  <button>Resample</button>
+</form>
+<div id="top"></div>
+<main><div id="labels"></div><canvas></canvas></main>
+<script type="module" src="./review.ts"></script>
+</html>

@@ -1,0 +1,285 @@
+import type { Piece, Position, Played, Square } from '../chess/index'
+import { attacks } from '../chess/legal'
+import { companyFor, standIn, type Performer } from './cast'
+import { productionFor, type Era, type Production } from '../eras'
+import { encoreScripts } from '../encore-writing'
+import { other, say, type Script } from './scripts'
+import type { Actor, BanterSettings, Scene, Stunt } from './types'
+
+export type { Actor, BanterSettings, Line, Scene, Stunt } from './types'
+
+type CastMember = { piece: Piece, square: Square }
+type Prompt = {
+  actor: CastMember
+  other?: CastMember
+  scripts: Script[]
+  /** Chance to speak at normal frequency if the cooldown has elapsed. */
+  chance: number
+  stunt?: Stunt
+  flirt?: boolean
+}
+
+const spacing = { off: Infinity, rare: 5, normal: 3, often: 1 }
+const volume = { off: 0, rare: 0.35, normal: 1, often: 1.65 }
+
+function distance(a: Square, b: Square): number {
+  return Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 3) - (b >> 3)))
+}
+
+function ensemble(pos: Position): CastMember[] {
+  return pos.board.flatMap((piece, square) => piece ? [{ piece, square }] : [])
+}
+
+/**
+ * Own one Director per game. Pass both initial boards for bughouse so the
+ * first courier to cross over will already have a name on the receiving end.
+ * All state here concerns comedy. The board and move objects are read-only.
+ */
+export class Director {
+  private cast: Map<string, Performer>
+  private production: Production
+  private random: () => number
+  private ply = -1
+  private spoke = -Infinity
+  private acted = -Infinity
+  private heard = new Set<string>()
+  private tags = new Map<string, { text: string, ply: number }>()
+  private lastFrom = new Map<string, Square>()
+  private lastCapture?: string
+  private missed?: { pair: string[], ply: number }
+
+  constructor(initial: Position | Position[], random: () => number = Math.random, era: Era = 'court') {
+    this.cast = companyFor(initial)
+    this.production = productionFor(era)
+    this.random = random
+  }
+
+  actor(piece: Piece): Actor {
+    return this.performer(piece)
+  }
+
+  private performer(piece: Piece): Performer {
+    return this.production.performer(this.cast.get(piece.id) ?? standIn(piece))
+  }
+
+  private pick<T>(pool: T[]): T {
+    return pool[Math.floor(this.random() * pool.length)]!
+  }
+
+  opening(pos: Position, settings: BanterSettings): Scene | null {
+    if (settings.frequency === 'off') return null
+    if (settings.frequency === 'rare' && this.random() >= 0.4) return null
+    const actor = this.pick(ensemble(pos))
+    const scripts = this.production.book.openings[pos.variant][actor.piece.role] ?? []
+    const choices = pos.variant === 'standard'
+      ? [...scripts, say(this.actor(actor.piece).sample)]
+      : scripts
+    this.ply = 0
+    return this.perform({ actor, scripts: choices, chance: 1 }, settings, true)
+  }
+
+  afterMove(before: Position, result: Played, ply: number, settings: BanterSettings, encore=false): Scene | null {
+    // On undo, forget cues and line history from the discarded future.
+    if (ply <= this.ply) {
+      this.spoke = this.acted = -Infinity
+      this.heard.clear()
+      this.tags.clear()
+      this.lastFrom.clear()
+      this.lastCapture = undefined
+      this.missed = undefined
+    }
+    this.ply = ply
+    const prompt = this.choosePrompt(before, result, settings, encore)
+    const scene = this.perform(prompt, settings, result.status.over)
+    if (scene?.stunt?.kind === 'slap') {
+      this.missed = { pair: [scene.stunt.actor.id, scene.stunt.target.id], ply }
+    }
+    this.lastCapture = result.captured ? result.piece.id : undefined
+    if (result.captured) {
+      if (this.missed?.pair.includes(result.captured.id)) this.missed = undefined
+      this.tags.delete(result.captured.id)
+      this.lastFrom.delete(result.captured.id)
+    }
+    const { move, piece } = result
+    if (move.from !== null) this.lastFrom.set(piece.id, move.from)
+    if (move.castle) this.lastFrom.delete(before.board[move.rookFrom!]!.id)
+    if (move.promotion) this.tags.delete(piece.id)
+    return scene
+  }
+
+  private personal(actor: Piece, partner: Piece) {
+    if (actor.promoted || partner.promoted) return
+    const script = this.production.conversation(this.actor(actor).name, this.actor(partner).name)
+    if (script && !this.heard.has(script.line) && this.random() >= 0.35) return script
+  }
+
+  private perform(prompt: Prompt, settings: BanterSettings, finale: boolean): Scene | null {
+    const { frequency, language } = settings
+    const { stunt, flirt, actor, other, scripts, chance } = prompt
+    const scene: Scene = { lines: [] }
+
+    // Visual bits still work during a dialogue cooldown and when muted.
+    if (stunt) scene.stunt = stunt
+    if (flirt) scene.flirt = true
+    if (stunt || flirt) this.acted = this.ply
+    const silent = stunt || flirt ? scene : null
+    if (frequency === 'off') return silent
+    if (!finale && (this.ply - this.spoke < spacing[frequency] ||
+        this.random() >= chance * volume[frequency])) return silent
+
+    const allowed = scripts.filter(script =>
+      (!script.language || language) &&
+      (other || (script.lead === 'actor' && !script.reply)) &&
+      !this.heard.has(script.line) && !(script.reply && this.heard.has(script.reply)))
+    if (!allowed.length) return silent
+
+    const script = this.pick(allowed)
+    if (script.language) scene.language = true
+    const [first, second] = script.lead === 'actor' ? [actor, other] : [other!, actor]
+    scene.lines.push({ speaker: first.piece, square: first.square, text: script.line })
+    if (script.reply && second) {
+      scene.lines.push({ speaker: second.piece, square: second.square, text: script.reply })
+    }
+
+    this.spoke = this.ply
+    for (const line of scene.lines) {
+      this.heard.add(line.text)
+      this.tags.delete(line.speaker.id)
+    }
+    if (script.callback) this.tags.set(first.piece.id, { text: script.callback, ply: this.ply })
+    return scene
+  }
+
+  private choosePrompt(before: Position, result: Played, settings: BanterSettings, encore:boolean): Prompt {
+    const { book, captures, flirt } = this.production
+    const { position, move, status, captured } = result
+    const piece = position.board[move.to]!
+    const actor = { piece, square: move.to }
+    const { role } = piece
+
+    if (status.over || status.check) {
+      const king = ensemble(position).find(({ piece }) =>
+        piece.color === position.turn && piece.role === 'k')!
+      if (status.reason === 'checkmate') {
+        const scripts = [...book.mate, ...book.curtains[role], other(this.performer(king.piece).exits)]
+        return { actor, other: king, scripts, chance: 1 }
+      }
+      if (status.reason) return { actor: king, scripts: book.draw[status.reason], chance: 1 }
+      if (!captured && !move.castle && !move.drop && !move.promotion) {
+        const revealed = ensemble(position).find(p => p.piece.color === piece.color &&
+          p.piece.id !== piece.id && attacks(position.board, p.square, p.piece.role, piece.color, king.square))
+        if (revealed) {
+          const both = attacks(position.board, move.to, role, piece.color, king.square)
+          return { actor: revealed, other: king, scripts: both ? book.doubleCheck : book.uncovered, chance: 0.9 }
+        }
+        return { actor, other: king, scripts: [...book.alarm, ...book.threats[role]], chance: 0.6 }
+      }
+    }
+
+    if (move.castle) {
+      const rook = { piece: before.board[move.rookFrom!]!, square: move.rookTo! }
+      const scripts = move.from === move.to ? book.standingKing
+        : move.rookFrom === move.rookTo ? book.standingRook
+        : position.variant === 'chess960' ? book.shuffledCastle : book.castle
+      return { actor, other: rook, scripts, chance: 0.9 }
+    }
+
+    if (move.promotion && role !== 'k' && role !== 'p') {
+      return { actor, scripts: book.promotion[role], chance: 1 }
+    }
+
+    if (captured && captured.role !== 'k') {
+      const target = { piece: captured, square: move.capture ?? move.to }
+      if (move.capture !== move.to) {
+        return { actor, other: target, scripts: book.enPassant, chance: 1 }
+      }
+      if (settings.antics && settings.cheeky && this.ply - this.acted >= 2 &&
+        ((role === 'n' && captured.role === 'q') || (role === 'q' && captured.role === 'n')) &&
+        this.random() < (encore ? 0.35 : 0.85)) {
+        return { actor, other: target, scripts: flirt[role], chance: 0.95, flirt: true }
+      }
+      if (this.missed && this.ply - this.missed.ply <= 12 && this.missed.pair.includes(captured.id)) {
+        const pair = this.missed.pair
+        const buddy = ensemble(position).find(p => p.piece.role === 'p' && pair.includes(p.piece.id))
+        if (buddy?.piece.id === piece.id) {
+          return { actor, other: target, scripts: book.rematch, chance: 1 }
+        }
+        if (buddy) return { actor, other: buddy, scripts: book.interrupted, chance: 0.92 }
+      }
+      if (encore) return { actor, other: target, scripts: encoreScripts[role][captured.role], chance: 0.69 }
+      const rivalry = this.personal(piece, captured)
+      if (rivalry) return { actor, other: target, scripts: [rivalry], chance: 0.8 }
+      const scripts = [...captures[role][captured.role]]
+      if (this.lastCapture === captured.id) scripts.push(...book.recapture)
+      if (position.variant === 'bughouse') scripts.push(...book.transfer)
+      if (!piece.promoted) scripts.push(say(this.performer(piece).takes))
+      if (!captured.promoted) scripts.push(other(this.performer(captured).exits))
+      const chance = captured.role === 'q' || status.check ? 0.85 : 0.48
+      return { actor, other: target, scripts, chance }
+    }
+
+    if (move.drop) return { actor, scripts: book.drop[role], chance: 0.75 }
+
+    const business = this.sideBusiness(actor, position, settings)
+    if (business) return business
+
+    if (role === 'p' && move.from !== null) {
+      if ((move.to >> 3) === (piece.color === 'w' ? 6 : 1)) {
+        return { actor, scripts: book.atTheGate, chance: 0.72 }
+      }
+      if (Math.abs(move.from - move.to) === 16 && this.random() < 0.45) {
+        return { actor, scripts: book.earlyStride, chance: 0.26 }
+      }
+    }
+
+    const tag = this.tags.get(piece.id)
+    if (tag && this.ply - tag.ply <= 16) {
+      return { actor, scripts: [say(tag.text)], chance: 0.95 }
+    }
+
+    if (this.lastFrom.get(piece.id) === move.to && book.returns[role].length) {
+      return { actor, scripts: book.returns[role], chance: 0.48 }
+    }
+    const scripts = [...book.moves[role]]
+    if (!piece.promoted) {
+      const profile = this.performer(piece)
+      scripts.push(say(profile.move), say(profile.sample))
+    }
+    return { actor, scripts, chance: 0.15 }
+  }
+
+  private sideBusiness(mover: CastMember, position: Position, settings: BanterSettings): Prompt | null {
+    const { book } = this.production
+    const { piece, square } = mover
+    const canAct = settings.antics && this.ply - this.acted >= 4
+
+    if (piece.role === 'p') {
+      const adjacent = ensemble(position).filter(pawn =>
+        pawn.piece.color !== piece.color && pawn.piece.role === 'p' &&
+        distance(square, pawn.square) === 1)
+      if (!adjacent.length) return null
+      const partner = this.pick(adjacent)
+      if (canAct && this.random() < 0.58) {
+        const [actor, target] = this.random() < 0.5 ? [mover, partner] : [partner, mover]
+        const stunt: Stunt = { kind: 'slap', actor: actor.piece, target: target.piece }
+        return { actor, other: target, scripts: book.slap, chance: 0.85, stunt }
+      }
+      const rivalry = this.personal(piece, partner.piece)
+      if (rivalry) return { actor: mover, other: partner, scripts: [rivalry], chance: 0.65 }
+      const blocked = partner.square - square === (piece.color === 'w' ? 8 : -8)
+      const scripts = blocked ? [...book.blocked, ...book.standoff] : book.standoff
+      return { actor: mover, other: partner, scripts, chance: 0.46 }
+    }
+
+    if (piece.role === 'q' && canAct && this.random() < 0.48) {
+      const onlookers = ensemble(position).filter(pawn =>
+        pawn.piece.role === 'p' && pawn.piece.color === piece.color && distance(square, pawn.square) <= 2)
+      if (!onlookers.length) return null
+      const actor = this.pick(onlookers)
+      const rude = settings.cheeky && this.random() < 0.55
+      const stunt: Stunt = { kind: rude ? 'rude' : 'mock', actor: actor.piece, target: piece }
+      return { actor, other: mover, scripts: rude ? book.rude : book.mock, chance: 0.88, stunt }
+    }
+    return null
+  }
+}

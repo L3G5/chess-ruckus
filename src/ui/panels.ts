@@ -1,0 +1,107 @@
+import { squareName, type Color, type Piece, type Position, type Variant } from '../../work/chess/index'
+import type { Director } from '../../work/writers-room/index'
+import { type Options, type SetStyle, levelName, roleName, sideName, variantName } from '../game/options'
+import type { Photos } from '../art/stage'
+import { button, escapeHTML, icon, type Icon } from './icons'
+import { sample, thumb } from './portraits'
+
+export const sets: Record<SetStyle,string> = {court:'Ebony',medieval:'Medieval',modern:'21st century',festival:'Fantasy'}
+const variants:Record<Variant,Icon>={standard:'k',chess960:'Shuffle',bughouse:'Boxes'}
+const explainer:Record<Variant,string>={
+  standard:'Play a classic game against the computer.',
+  chess960:'Matching back ranks start in one of 960 arrangements. To castle, select the king, then its rook.',
+  bughouse:'Team up with a computer on a second live board. Captures go to your partner’s reserve. First mate wins both boards.',
+}
+
+export function segmented(id:string,list:Record<string,string>,selected:string,icons?:Record<string,Icon>) {
+  return '<div class="segmented" role="group" aria-label="'+id+'">'+Object.entries(list).map(([key,label])=>
+    `<button type="button" data-field="${id}" data-value="${key}" aria-pressed="${key===selected}">${icons?icon(icons[key],18):''}${label}</button>`
+  ).join('')+'</div>'
+}
+
+export function toggle(id:string,on:boolean,label:string,hint:string) {
+  return `<label class="toggle"><span><b>${label}</b><small>${hint}</small></span><input type="checkbox" role="switch" name="${id}" ${on?'checked':''}><i></i></label>`
+}
+
+export const field=(label:string,options:string)=>'<section class="setting"><h3>'+label+'</h3>'+options+'</section>'
+
+export function wardrobes(o:Options) {
+  return field('Piece set','<div class="sets">'+(Object.entries(sets) as [SetStyle,string][]).map(([style,name])=>
+    `<button class="set" data-field="style" data-value="${style}" aria-pressed="${o.style===style}">
+      <span class="pair">${sample('q',style,'b')}${sample('k',style)}</span>
+      <b>${name}</b>${icon('Check',16)}
+    </button>`
+  ).join('')+'</div>')
+}
+
+export function matchPanel(o:Options,randomSide:boolean) {
+  return field('Game type',segmented('variant',variantName,o.variant,variants)+
+      '<p class="tip">'+explainer[o.variant]+'</p>'+
+      (o.variant==='chess960'?`<div class="number-row"><label>Position <input id="scharnagl" type="number" min="0" max="959" step="1" value="${o.index}"></label>
+       ${button('Shuffle','Shuffle','shuffle','simple',true)}<small>0 – 959</small></div>`:''))+
+    '<div class="choice-pair">'+field('Play as',segmented('side',{w:'White',b:'Black',random:'Random'},randomSide?'random':o.side))+
+    field('Difficulty',segmented('level',levelName,o.level))+'</div>'+wardrobes(o)
+}
+
+function captureSettings(o:Options) {
+  const full=o.speed==='normal'
+  return toggle('slowCaptures',o.slowCaptures,'Slow motion on captures',full?'Slow the approach and the moment of contact.':'Active with Full motion in Settings.')+
+    toggle('autoZoom',o.autoZoom,'Auto-zoom on captures',full?'Move in for a close-up, then restore your view.':'Active with Full motion in Settings.')
+}
+
+export function comedyPanel(o:Options) {
+  return field('Piece chatter',segmented('frequency',{off:'Off',rare:'Rare',normal:'Normal',often:'Often'},o.frequency))+
+    '<div class="switches">'+toggle('antics',o.antics,'Physical comedy','Missed slaps, royal double takes and reactions to check.')+
+    toggle('language',o.language,'Strong language','Let the pieces swear in their dialogue.')+
+    toggle('cheeky',o.cheeky,'Cheeky jokes and gestures','Allow suggestive banter, flirting and rude gestures.')+
+    captureSettings(o)+'</div>'+
+    '<p class="footnote">'+icon('Speech',18)+'Talking and physical comedy work independently. Moves and captures stay animated.</p>'
+}
+
+export function settingsPanel(o:Options) {
+  return '<div class="volume">'+toggle('sound',o.sound,'Sound effects','Moves, captures and character voices.')+
+    `<input type="range" name="volume" aria-label="Sound volume" min="0" max="1" step=".05" value="${o.volume}"></div>`+
+    field('Motion',segmented('speed',{normal:'Full',fast:'Fast',reduced:'Reduced'},o.speed))+
+    '<div class="switches">'+captureSettings(o)+toggle('hints',o.hints,'Show legal moves','Mark available destinations after selecting a piece.')+
+    toggle('coordinates',o.coordinates,'Board coordinates','Show files and ranks around the board.')+'</div>'
+}
+
+export function castPanel(o:Options,photos:Photos,positions:Position[],director:Director,board:number,side:Color,sq:number) {
+  const stage=positions[board]
+  const piece=stage.board[sq]!
+  const actor=director.actor(piece)
+  const list=stage.board.flatMap((p,i)=>p?.color===side?[{p,i}]:[])
+  const troupe=list.map(({p,i})=>{
+    const label=roleName[p.role]+' '+squareName(i)
+    return `<button class="seat" aria-label="${label}" title="${label}" data-seat="${i}" aria-pressed="${i===sq}">
+      ${thumb(p,o.style,photos.get(p.id))}<small>${squareName(i)}</small></button>`
+  }).join('')
+  return `<div class="cast-select">${segmented('color',sideName,side)}
+    ${positions.length===2?segmented('board',{'0':'Your board','1':'Partner board'},String(board)):'<span>Starting squares</span>'}</div>
+    <section class="seat-grid">${troupe}</section>
+    <section class="performer">
+      ${thumb(piece,o.style,photos.get(piece.id))}
+      <div><small>${sideName[piece.color]} ${roleName[piece.role]} · ${squareName(sq)}</small>
+        <h3>${escapeHTML(actor.name)}</h3><p>${escapeHTML(actor.bio)}</p>
+        <q>${escapeHTML(actor.sample)}</q></div>
+    </section>
+    <div class="photo-actions">
+      ${button(photos.has(piece.id)?'Change photo':'Add photo','ImagePlus','upload','action',true)}
+      ${photos.has(piece.id)?button('Remove','Trash2','remove','simple',true):''}
+      ${photos.size>1?button('Clear all','Trash2','clear','simple',true):''}
+      <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" hidden>
+    </div>
+    <p id="photo-note" class="footnote">Your photos stay in this tab. They follow the piece through captures, promotions and transfers.</p>`
+}
+
+export const tips=`
+  <div class="guide">
+    <section><h3>Make a move</h3><p>Choose a piece, then a marked square. You can also drag it there. A ring marks a capture or a rook you can castle with. Protect your king and trap theirs to win.</p></section>
+    <section><h3>Look around</h3><p>Drag an empty square or use the right mouse button to orbit. Scroll or pinch to zoom. The camera button restores your starting view.</p></section>
+    <section><h3>Meet the cast</h3><p>Open Cast &amp; photos to meet every piece, add a face or change the set. Settings lets you change the banter, sound and animation speed.</p></section>
+    <section><h3>Move library</h3><p>Drag to orbit, pinch to zoom or scrub the timeline. Another take changes the performance. The speech icon cycles lines. Copy a link to a clean routine without sharing your game or photos. Choose a move in the game record to replay it and any reaction in close-up.</p></section>
+    <section><h3>Chess960</h3><p>Both armies share a shuffled back rank. Select the king, then its rook, to castle. The king finishes on c or g even if it started there.</p></section>
+    <section><h3>Bughouse</h3><p>You and the computer ally play opposite colors on two boards. A captured piece joins your partner’s reserve, keeping its color. Select your reserve piece and an empty square to drop it as your move. Pawns can’t drop on the first or last rank. Captured promotions return as pawns. First checkmate wins the match. Stalemate draws it.</p></section>
+    <section><h3>Draws &amp; takebacks</h3><p>Classic and Chess960 accept repetition and fifty-move draws automatically. Undo returns to just before your last move, rewinding both boards in bughouse. Find Redo in Moves.</p></section>
+    <section><h3>Keyboard</h3><p>Tab to the board, navigate with the arrow keys and choose with Enter or Space. Escape cancels a selection.</p><p><b>U</b> undo · <b>Y</b> redo · <b>F</b> flip · <b>R</b> reset view · <b>M</b> mute · <b>N</b> new game · <b>C</b> cast · <b>H</b> moves · <b>L</b> library · <b>?</b> help</p></section>
+  </div>`

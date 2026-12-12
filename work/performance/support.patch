@@ -1,0 +1,40 @@
+diff --git a/src/art/sculpt.ts b/src/art/sculpt.ts
+--- a/src/art/sculpt.ts
++++ b/src/art/sculpt.ts
+@@ -56,8 +56,20 @@
+     return this.stamp(max > .17 ? sphere : max > .063 ? smallSphere : tinySphere, c, at, size, angles, shade)
+   }
+ 
+-  block(c: Paint, at: Point, size: Point, round = .02, angles: Point = identity) {
+-    return this.stamp(new RoundedBoxGeometry(...size, 1, round), c, at, unit, angles, .15)
++  block(c: Paint, at: Point, size: Point, round = .02, angles: Point = identity, covered = false) {
++    const box = new RoundedBoxGeometry(...size, 1, round)
++    // The shoulders of the frame remain visible. Only skip the two flat top
++    // triangles fully inside the moulding above, which span the entire board.
++    if (covered) {
++      const normal = box.attributes.normal
++      const shell: number[] = []
++      for (let i = 0; i < normal.count; i += 3) {
++        if (normal.getY(i) > .999 && normal.getY(i+1) > .999 && normal.getY(i+2) > .999) continue
++        shell.push(i, i+1, i+2)
++      }
++      box.setIndex(shell)
++    }
++    return this.stamp(box, c, at, unit, angles, .15)
+   }
+ 
+   lathe(c: Paint, path: Shape, at: Point = identity, angles: Point = identity, sides = 24, scale: Point = unit) {
+diff --git a/src/art/parquet.ts b/src/art/parquet.ts
+--- a/src/art/parquet.ts
++++ b/src/art/parquet.ts
+@@ -3,8 +3,9 @@
+ import { finish, woodMap } from './finish'
+ 
+ function casework(m:Clay) {
++  // Below the veneer each flat top is buried in the next layer.
+   const slice=(size:number,y:number,h:number,c:string,r:number)=>
+-    m.block(c,[0,y-h/2,0],[size,h,size],r)
++    m.block(c,[0,y-h/2,0],[size,h,size],r,undefined,y<0)
+   slice(8.51,-.343,.113,'#23141c',.047)
+   slice(8.68,-.297,.104,'#341c1b',.034)
+   slice(8.79,-.269,.066,'#9d613a',.024)

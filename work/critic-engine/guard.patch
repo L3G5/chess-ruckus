@@ -1,0 +1,22 @@
+--- a/work/chess/search.ts
++++ b/work/chess/search.ts
+@@ -263,6 +263,19 @@
+     if (Math.abs(best) > MATE - 100) break
+     candidates.sort((a, b) => b.score - a.score)
+   }
++  // Crowded bughouse pockets can exhaust the clock after just one ply.
++  // Quiescence misses quiet mating moves such as a rook sliding to c8.
++  if (pos.variant === 'bughouse' && completed < 2) {
++    const safe = ({ child }: Candidate) => !legalMoves(child).some(move => {
++      const reply = advance(child, move)
++      return inCheck(reply) && !legalMoves(reply).length
++    })
++    const first = candidates.find(c => c.move === chosen)!
++    if (!safe(first)) {
++      const backup = candidates.find(c => c !== first && safe(c))
++      if (backup) return result(backup.move, 'search', -evaluate(backup.child) + backup.preference)
++    }
++  }
+   return result(chosen, 'search', score, completed)
+ }
+ 

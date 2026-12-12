@@ -1,0 +1,17 @@
+books_comedy
+books/
+tasks
+__pycache__/
+node_modules/
+dist/
+playwright-report/
+test-results/
+.DS_Store
+.env*
+*.tsbuildinfo
+work/*/screens/
+work/*/vite/
+work/*/playwright_*/
+work/*/.cache/
+*.log
+.vite/

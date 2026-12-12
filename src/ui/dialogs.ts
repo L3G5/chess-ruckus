@@ -1,0 +1,385 @@
+import { squareName, type Move, type Position, type Color } from '../../work/chess/index'
+import { Director } from '../../work/writers-room/index'
+import type { Session } from '../game/session'
+import { promotions, startingBoards, type BoardId } from '../game/match'
+import { roleName, shuffledIndex, sideName, type Options } from '../game/options'
+import type { Photos } from '../art/stage'
+import { $, button, escapeHTML, icon, type Icon } from './icons'
+import { castPanel, comedyPanel, matchPanel, settingsPanel, tips, wardrobes } from './panels'
+import { Crop, loadPhoto, sample, thumb } from './portraits'
+import { Library, libraryMarkup } from '../library/library'
+import type { Screening } from '../library/links'
+import type { Turn } from '../game/match'
+
+type Tab = [string,string,Icon]
+const castTab:Tab=['cast','Cast & photos','Drama']
+const comedyTab:Tab=['comedy','Comedy','Speech']
+const newTabs:Tab[]=[['match','Match','k'],castTab,comedyTab]
+const settingsTabs:Tab[]=[['settings','Game','Settings'],['sets','Pieces','n'],comedyTab]
+const danger='action danger'
+const primary='action gold'
+const mainButton=(text:string,action:string,stamp:Icon='Check',cl=primary)=>button(text,stamp,action,cl,true)
+const cancel='<button class="simple" data-do="cancel">Cancel</button>'
+const reasons={
+  resign:'You resigned',checkmate:'Checkmate',stalemate:'Stalemate',insufficient:'Insufficient material',
+  threefold:'Threefold repetition','fifty-move':'Fifty-move rule',
+}
+const message=(text:string)=>'<p class="empty">'+text+'</p>'
+
+export class Dialogs {
+  private dialog=$<HTMLDialogElement>('#modal')
+  private mode=''
+  private active=''
+  private draft!:Options
+  private photos:Photos=new Map()
+  private positions!:Position[]
+  private director!:Director
+  private board:BoardId=0
+  private side:Color='w'
+  private seat=12
+  private moves:Move[]=[]
+  private randomSide=false
+  private crop?:Crop
+  private library?:Library
+  private io=0
+
+  constructor(private game:Session) {
+    const d=this.dialog
+    d.addEventListener('cancel',e=>{e.preventDefault();this.cancel()})
+    d.addEventListener('click',e=>{
+      const target=e.target as HTMLElement
+      if(target===d) {
+        const bounds=d.getBoundingClientRect()
+        if(e.clientX<bounds.left||e.clientX>bounds.right||e.clientY<bounds.top||e.clientY>bounds.bottom) this.cancel()
+        return
+      }
+      const b=target.closest<HTMLButtonElement>('button')
+      if(!b||b.disabled) return
+      const {tab,field,value,seat,do:action}=b.dataset
+      if(b.dataset.replay!==undefined){
+        this.rehearse(this.game.match.turns[Number(b.dataset.replay)])
+        return
+      }
+      if(tab) {
+        if(!this.valid()) return
+        this.active=tab
+        this.render()
+        return
+      }
+      if(seat) {this.seat=Number(seat);this.refreshCast();return}
+      if(field&&value!==undefined) this.set(field,value)
+      if(action) this.click(action)
+    })
+    d.addEventListener('change',e=>{
+      const input=e.target as HTMLInputElement
+      if(input.type==='checkbox') {
+        Object.assign(this.draft,{[input.name]:input.checked})
+        if(input.name==='sound') {
+          if(this.draft.sound&&!this.draft.volume) {
+            this.draft.volume=.64
+            $<HTMLInputElement>('[name=volume]',d).value=String(this.draft.volume)
+          }
+          this.previewSound(true)
+        }
+      }
+      if(input.type==='file') {
+        const file=input.files?.[0]
+        input.value=''
+        if(file) void this.upload(file)
+      }
+    })
+    d.addEventListener('input',e=>{
+      const input=e.target as HTMLInputElement
+      if(input.id==='scharnagl'&&input.checkValidity()&&input.value!=='') {
+        this.draft.index=input.valueAsNumber
+        this.recast()
+      }
+      if(input.name==='volume') {
+        this.draft.volume=Number(input.value)
+        this.draft.sound=this.draft.volume>0
+        $<HTMLInputElement>('[name=sound]',d).checked=this.draft.sound
+        this.previewSound()
+      }
+      if(input.name==='zoom') this.crop?.change(Number(input.value))
+    })
+  }
+
+  get open(){return this.dialog.open}
+  private previewSound(test=false) {
+    const v=this.draft
+    this.game.sound.configure(v.sound,v.volume,v)
+    if(!v.sound) return
+    this.game.sound.unlock()
+    if(test) this.game.sound.cue('select')
+  }
+  private valid() {
+    const field=this.dialog.querySelector<HTMLInputElement>('#scharnagl')
+    if(!field) return true
+    field.required=true
+    return field.reportValidity()
+  }
+
+  private cancel() {
+    if(this.crop) {this.crop=undefined;this.render();return}
+    const o=this.game.options
+    this.game.sound.configure(o.sound,o.volume,o)
+    this.close()
+  }
+
+  private close(){
+    this.library?.dispose()
+    this.library=undefined
+    this.io++
+    this.crop=undefined
+    this.dialog.close()
+    this.dialog.replaceChildren()
+    this.photos.clear()
+    this.game.main.invalidate()
+  }
+
+  private frame(title:string,body:string,actions='',tabs:Tab[]=[]){
+    const last=this.dialog.querySelector('.contents')?.scrollTop??0
+    const old=this.dialog.dataset.tab
+    this.dialog.dataset.tab=this.active
+    const strip=tabs.length?'<div class="tabs">'+tabs.map(([key,label,stamp])=>
+      `<button type="button" data-tab="${key}" aria-pressed="${key===this.active}">${icon(stamp,19)}<span>${label}</span></button>`
+    ).join('')+'</div>':''
+    this.dialog.className='modal '+this.mode
+    this.dialog.setAttribute('aria-labelledby','modal-title')
+    this.dialog.innerHTML=`<div class="shell">
+      <header class="modal-head"><h2 id="modal-title">${title}</h2>${button('Close','X','cancel','close')}</header>
+      ${strip}<div class="contents">${body}</div>
+      ${actions?'<footer>'+actions+'</footer>':''}</div>`
+    if(!this.open) this.dialog.showModal()
+    if(old===this.active) $('.contents',this.dialog).scrollTop=last
+  }
+
+  show(mode:string) {
+    if(mode==='library'){this.rehearse();return}
+    if(mode==='resign'&&this.game.match.outcome) {this.result();return}
+    this.mode=mode
+    this.active=mode==='new'?'match':mode
+    this.board=0
+    this.side=this.game.options.side
+    this.draft={...this.game.options}
+    this.photos=new Map(this.game.photos)
+    this.randomSide=false
+    this.seat=this.side==='w'?12:52
+    this.recast()
+    this.render()
+  }
+
+  rehearse(turn?:Turn,screening?:Screening) {
+    this.mode=this.active='library'
+    this.frame('Move library',libraryMarkup(!!turn))
+    this.library=new Library(this.game,turn,screening)
+  }
+
+  private recast(){
+    this.positions=this.mode==='new'?startingBoards(this.draft):this.game.match.initial
+    this.director=new Director(this.positions,undefined,this.draft.style)
+    if(!this.positions[this.board]) this.board=0
+    const pos=this.positions[this.board]
+    if(pos.board[this.seat]?.color!==this.side) this.seat=pos.board.findIndex(p=>p?.color===this.side)
+  }
+
+  private render(){
+    if(this.mode==='new'||this.mode==='settings'||this.mode==='cast') {
+      const isNew=this.mode==='new',isSettings=this.mode==='settings'
+      const title=isNew?'New game':isSettings?'Settings':'Meet the cast'
+      const tabs:Tab[]=isNew?newTabs:isSettings?settingsTabs:[castTab,['sets','Pieces','n'],comedyTab]
+      const body=this.active==='match'?matchPanel(this.draft,this.randomSide):
+        this.active==='sets'?wardrobes(this.draft):
+        this.active==='settings'?settingsPanel(this.draft):
+        this.active==='comedy'?comedyPanel(this.draft):this.castBody()
+      const info=isNew&&this.game.match.turns.length>0&&!this.game.match.outcome?'<span class="caution">Starting replaces this game.</span>':''
+      this.frame(title,body,info+cancel+mainButton(isNew?'Start game':'Apply','apply',isNew?'Play':'Check'),tabs)
+      return
+    }
+    if(this.mode==='moves') {this.history();return}
+    if(this.mode==='resign') {
+      this.frame('Resign game?',message('This gives the win to your opponent.'),cancel+mainButton('Resign','giveup','Flag',danger))
+      return
+    }
+    if(this.mode==='help') this.frame('How to play',tips,mainButton('Back to game','cancel','ArrowLeft'))
+  }
+
+  private castBody() {
+    return castPanel(this.draft,this.photos,this.positions,this.director,this.board,this.side,this.seat)
+  }
+
+  private refreshCast(){
+    const box=$('.contents',this.dialog)
+    const scroll=box.scrollTop
+    box.innerHTML=this.castBody()
+    box.scrollTop=scroll
+    this.dialog.querySelector<HTMLButtonElement>('[data-seat="'+this.seat+'"]')?.focus({preventScroll:true})
+  }
+
+  private set(field:string,value:string) {
+    if(field==='color'||field==='board') {
+      if(field==='board') this.board=Number(value) as BoardId
+      else {
+        this.side=value as Color
+        this.seat=(7-(this.seat>>3))*8+this.seat%8
+      }
+      this.recast()
+      this.refreshCast()
+      return
+    }
+    if(field==='side') {
+      this.randomSide=value==='random'
+      if(!this.randomSide) {
+        this.side=value as Color
+        this.draft.side=this.side
+      }
+    } else Object.assign(this.draft,{[field]:value})
+    this.recast()
+    this.render()
+    this.dialog.querySelector<HTMLButtonElement>('[data-field="'+field+'"][data-value="'+value+'"]')?.focus({preventScroll:true})
+  }
+
+  private async upload(file:File) {
+    const token=++this.io
+    const id=this.positions[this.board].board[this.seat]!.id
+    try {
+      const image=await loadPhoto(file)
+      if(token!==this.io||!this.open||this.active!=='cast'||id!==this.positions[this.board].board[this.seat]?.id) return
+      this.frame('Fit the photo',`
+        <div class="crop"><canvas width="384" height="384" tabindex="0" aria-label="Drag the photo or use the arrow keys to center it."></canvas>
+        <p>Drag to position the face.</p><label>Zoom <input type="range" name="zoom" min="1" max="4" value="1" step=".01"></label></div>`,
+      cancel+mainButton('Use photo','crop'))
+      this.crop=new Crop(image,$('.crop canvas'))
+    } catch(err) {
+      if(this.open&&this.active==='cast'&&this.io===token&&this.dialog.querySelector('#photo-note')) {
+        $('#photo-note').textContent=err instanceof Error?err.message:'The photo could not be loaded.'
+      }
+    }
+  }
+
+  private click(action:string){
+    const g=this.game
+    if(action==='cancel') this.cancel()
+    if(action==='apply') {
+      if(!this.valid()) return
+      if(this.randomSide) this.draft.side=Math.random()<.5?'w':'b'
+      const draft=this.draft,photos=new Map(this.photos)
+      this.close()
+      if(this.mode==='new') g.begin(draft,photos)
+      else g.apply(draft,photos)
+      g.sound.unlock()
+      g.sound.cue('place')
+    }
+    if(action==='shuffle') {
+      this.draft.index=shuffledIndex(this.draft.index)
+      this.recast()
+      this.render()
+    }
+    if(action==='upload') $('#photo').click()
+    if(action==='crop') {
+      const piece=this.positions[this.board].board[this.seat]!
+      this.photos.set(piece.id,this.crop!.save())
+      this.crop=undefined
+      this.render()
+    }
+    if(action==='remove'||action==='clear') {
+      if(action==='clear') this.photos.clear()
+      else this.photos.delete(this.positions[this.board].board[this.seat]!.id)
+      this.refreshCast()
+    }
+    if(action==='giveup'){
+      this.close()
+      g.match.resign()
+      g.hud.update(g.match)
+      g.sound.cue('mate')
+      this.result()
+    }
+    if(action==='redo'||action==='undo'){
+      this.close()
+      g.takeBack(action==='redo')
+    }
+    if(action==='new'||action==='moves') {
+      this.close()
+      this.show(action)
+    }
+    if(action==='again') {
+      const o={...g.options}
+      this.close()
+      g.begin(o,g.photos)
+    }
+    if(action==='download') this.download()
+    if(action.startsWith('promote-')) {
+      const move=this.moves.find(m=>m.promotion===action.slice(-1))!
+      this.close()
+      g.play(0,move)
+    }
+  }
+
+  promote(moves:Move[],side:Color){
+    this.moves=moves
+    this.mode=this.active='promote'
+    this.frame('Promote your pawn',`
+      <div class="promotions">${promotions.map(role=>
+        `<button data-do="promote-${role}">${sample(role,this.game.options.style,side)}${roleName[role]}</button>`
+      ).join('')}</div>`,cancel)
+  }
+
+  result(){
+    const g=this.game,m=g.match,o=m.outcome
+    if(!o) return
+    this.mode=this.active='result'
+    const title=o.winner?(o.winner===m.side(o.board)?'You win!':m.bughouse?'Rivals win':(o.winner==='b'?'Oswald wins':'Edwin wins')):'Draw'
+    const result=reasons[o.reason]+(m.bughouse?(o.board===1?' on the partner board':' on your board'):'')
+    const explanation=o.winner&&o.reason==='checkmate'?sideName[o.winner]+' delivered mate.':''
+    const last=m.moves(0).length
+    const lines=o.board===0&&o.reason!=='resign'&&g.options.frequency!=='off'
+      ?g.voice.archive.filter(s=>s.move===last):[]
+    const encore=lines.length?'<div class="remarks epilogue">'+lines.map(s=>
+      `<div>${thumb(s.piece,g.options.style,g.photos.get(s.piece.id))}<p><strong>${escapeHTML(s.name)}</strong>${escapeHTML(s.text)}</p></div>`
+    ).join('')+'</div>':''
+    this.frame(title,`<div class="ending">${sample('k',g.options.style,o.winner)}<h3>${result}</h3><p>${explanation}</p></div>${encore}`,
+      button('New game','Plus','new','simple',true)+button('Moves','ScrollText','moves','simple',true)+mainButton('Rematch','again','RotateCcw'))
+  }
+
+  private download() {
+    const game=this.game.match
+    const url=URL.createObjectURL(new Blob([game.exportMoves()],{type:'text/plain'}))
+    const a=document.createElement('a')
+    a.href=url
+    a.download='chess-ruckus.'+(game.bughouse?'bpgn':'pgn')
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(url),2000)
+  }
+
+  private history(){
+    const {match,voice,options}=this.game
+    const tabs:Tab[]=[['moves',match.bughouse?'Your board':'Moves','ScrollText']]
+    if(match.bughouse) tabs.push(['other','Partner','Boxes'])
+    tabs.push(['banter','Banter','Speech'])
+    let body=''
+    if(this.active==='banter') {
+      const remarks=voice.archive
+      body='<div class="remarks">'+(remarks.length?remarks.map(s=>
+        `<div>${thumb(s.piece,options.style,this.game.photos.get(s.piece.id))}<p><strong>${escapeHTML(s.name)} · ${sideName[s.piece.color]} ${roleName[s.piece.role]}</strong>${escapeHTML(s.text)}</p></div>`
+      ).join(''):message(options.frequency==='off'?'Piece chatter is off.':'No one’s said a word yet.'))+'</div>'
+    } else {
+      const board=this.active==='other'?1:0
+      const list=match.moves(board)
+      const rows:string[]=[]
+      list.forEach(({result,before},i)=>{
+        const slot=before.fullmove-1
+        if(!rows[slot]) rows[slot]='<small>'+before.fullmove+'.</small>'
+        const at=match.turns.indexOf(list[i])
+        rows[slot]+=`<button data-replay="${at}" aria-label="Replay ${escapeHTML(result.san)}" title="Replay ${roleName[result.piece.role]} to ${squareName(result.move.to)}">${icon(result.piece.role,17)}${escapeHTML(result.san)}${icon('CirclePlay',15)}</button>`
+      })
+      body=rows.length?'<div class="history-heading"><span>White</span><span>Black</span></div><div class="history-list">'+rows.map(row=>'<div>'+row+'</div>').join('')+'</div>':
+        message('The first move is still up for grabs.')
+    }
+    this.frame('Game record',body,
+      (match.canUndo?button('Undo','Undo2','undo','simple',true):'')+(match.canRedo?button('Redo','Redo2','redo','simple',true):'')+
+      (match.turns.length?button(match.bughouse?'Save BPGN':'Save PGN','Download','download','simple',true):'')+
+      mainButton('Back','cancel','ArrowLeft'),tabs)
+    const el=$('.contents',this.dialog)
+    el.scrollTop=el.scrollHeight
+  }
+}

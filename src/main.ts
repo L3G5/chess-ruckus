@@ -1,0 +1,32 @@
+import './ui/game.css'
+import './ui/dialogs.css'
+import './ui/responsive.css'
+import { Session } from './game/session'
+import { defaults } from './game/options'
+import { $ } from './ui/icons'
+import { readScreening } from './library/links'
+
+async function start() {
+  await Promise.all([document.fonts.load('700 17px Source'),document.fonts.load('800 24px "Nunito Variable"')])
+  const options=defaults()
+  if(import.meta.env.DEV) {
+    const view=new URLSearchParams(location.search).get('view')
+    if(view==='modern'||view==='medieval'||view==='festival') options.style=view
+  }
+  const game=new Session(options)
+  const screening=readScreening(location.href)
+  if(screening){
+    // A viewer pauses the match. Draw the opening position behind it first.
+    game.main.tick(game.time)
+    game.menu.rehearse(undefined,screening)
+  }
+  if(import.meta.env.DEV) {
+    Object.assign(window,{stage:game.main.stage,game})
+    import.meta.hot?.dispose(()=>game.dispose())
+  }
+}
+start().catch(err=>{
+  console.error(err)
+  $('#game').innerHTML='<div class="fatal"><h1>Chess Ruckus</h1><p>The 3D board couldn’t load. Try reloading with WebGL enabled.</p><button type="button" class="action gold">Reload</button></div>'
+  $('.fatal button').onclick=()=>location.reload()
+})

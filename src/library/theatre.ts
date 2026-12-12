@@ -1,0 +1,159 @@
+import { Vector3 } from 'three'
+import { type Position, type Piece } from '../../work/chess'
+import {
+  actionTime, moveDuration, promotionAt, reactionDuration, sampleMove, samplePartner,
+  sampleReaction, sampleVictim, type MoveSpec,
+} from '../../work/choreography'
+import type { Cue } from '../../work/foley'
+import { Stage, center, type Photos } from '../art/stage'
+import { entrance, path } from '../art/show'
+import type { SetStyle } from '../game/options'
+import type { Turn } from '../game/match'
+import { type Clip, staging, castFor } from './catalogue'
+
+export class Theatre {
+  readonly stage:Stage
+  private actors!:ReturnType<typeof castFor>
+  private places!:ReturnType<typeof staging>
+  private clip!:Clip
+  private promoted?:Piece
+  private seed=0
+  private angle=0
+  private facing=0
+  private tilt=.348
+  private scale=1
+  private pivot=new Vector3()
+  private lastClock=0
+  private height=1
+  private span=1
+  private padding=1.45
+
+  constructor(canvas:HTMLCanvasElement,style:SetStyle,private initial:Position[],private photos:Photos) {
+    this.stage=new Stage(canvas,false,style)
+    this.stage.table.labels.visible=false
+    this.stage.markers.mesh.visible=false
+    this.stage.reduced=true
+  }
+  get cast(){return this.actors}
+  get spec(){return this.places.spec}
+  get duration(){
+    if(this.clip.react) return reactionDuration(this.clip.react)
+    return Math.round(moveDuration(this.spec)*(this.spec.captured?1:1.28))
+  }
+  get sound():MoveSpec|Cue {
+    const kind=this.clip.react
+    if(!kind) return this.spec
+    if(kind==='cheer') return 'win'
+    if(kind==='alarm') return 'check'
+    return kind as Cue
+  }
+  load(clip:Clip,style:SetStyle,seed:number,turn?:Turn) {
+    this.clip=clip
+    this.seed=seed
+    const stage=this.stage
+    stage.setStyle(style)
+    stage.table.labels.visible=false
+    this.actors=castFor(clip,this.initial,seed,turn)
+    this.places=staging(clip,seed,turn)
+    const {lead,partner}=this.actors
+    const {from,to,other,otherTo,spec}=this.places
+    this.promoted=clip.promotion?{...lead,role:clip.promotion,promoted:true}:undefined
+    const board:(Piece|null)[]=Array(64).fill(null)
+    board[from]=lead
+    if(partner) board[other]=partner
+    stage.sync({board},this.photos)
+    const start=center(from),end=center(to)
+    const direction=(spec.distance?end:center(other)).clone().sub(start)
+    this.angle=direction.lengthSq()>0?Math.atan2(direction.x,direction.z)-Math.PI/2:-.27
+    this.tilt=.348
+    this.facing=this.angle
+    this.stage.poseView={yaw:this.facing,elevation:this.tilt}
+    this.scale=1
+    const points=[start,end,...partner?[center(other),center(otherTo)]:[]]
+    const lo=points.reduce((a,b)=>a.min(b),start.clone())
+    const hi=points.reduce((a,b)=>a.max(b),start.clone())
+    this.pivot=lo.clone().lerp(hi,.5)
+    this.span=hi.distanceTo(lo)
+    const leaps=(lead.role==='n'&&!clip.react)||clip.special==='drop'||!!clip.special?.startsWith('castle')
+    const pair=spec.role+(spec.captured??'')
+    const high=['pp','bq','rb','rr','qb'].includes(pair)
+    const tall=lead.role==='n'&&!clip.react
+    this.height=tall?3.52:leaps?3.3:pair==='kn'?3.03:high?2.54:spec.captured?2.22:clip.react==='slap'?1.87:2.04
+    this.pivot.y+=tall?1.32:leaps||pair==='kn'?1.16:high?.93:spec.captured?.735:lead.role==='p'?.57:.67
+    // Leave space for airborne hats, the flying cork and the promotion crown.
+    if(clip.special==='promotion'||['alarm','shuffle','p9','b3','b7','q0','q4','q8','k5','k6','k10'].includes(clip.id)) this.pivot.y+=.19
+    if(['n4','n6'].includes(clip.id)) this.pivot.y+=.08
+    if(clip.special==='drop'||clip.id==='n10') this.pivot.y+=.15
+    if(clip.id==='n10'||clip.id==='pass'||clip.id==='castle960'||clip.special==='drop') this.height+=.21
+    this.padding=['p2','q2','bxn','b9','qxn-flirt','r1'].includes(clip.id)?1.98:1.45
+    if(clip.encore) {
+      // The winding key, rocket, fishing line and lifting act leave the board.
+      const lift:Record<string,number>={pb:.44,br:.64,bp:.35,rp:.16,qr:.4}
+      const extra=lift[pair]??0
+      this.pivot.y+=extra/2
+      this.height+=extra
+      if(['bb','rr','qn'].includes(pair))this.padding=1.9
+      if(['bq','qq','qb'].includes(pair))this.padding=2.24
+      if(pair==='rq')this.padding=2.58
+    }
+    this.draw(0)
+  }
+  resize(){
+    this.stage.resize()
+    if(this.clip) this.draw(this.lastClock)
+  }
+  orbit(dx:number,dy:number,zoom=1){
+    this.angle+=dx
+    this.tilt=Math.min(1.38,Math.max(.12,this.tilt+dy))
+    this.scale=Math.max(.65,Math.min(1.75,this.scale*zoom))
+    this.draw(this.lastClock)
+  }
+  draw(clock:number){
+    this.lastClock=clock
+    const {stage,clip}=this
+    const {lead,partner}=this.actors
+    const {spec,from,to,other,otherTo}=this.places
+    const t=actionTime(clock,spec.slow)
+    const key=this.stage.actors.get(lead.id)?.model.seed??this.seed
+    const pose=clip.react?sampleReaction(clip.react,lead.role,key,t,1):sampleMove(spec,t)
+    const hero=path(pose,from,to,this.facing,entrance(t),clip.react?other:undefined)
+    const focus=this.pivot.clone()
+    if(this.promoted) {
+      const piece=t>=promotionAt?this.promoted:lead
+      if(stage.actors.get(lead.id)?.model.piece.role!==piece.role) stage.put(piece,to,this.photos)
+    }
+    // Follow the approach, then stay on the meeting point so the audience
+    // can read the response without the camera chasing the victim's exit.
+    let span=this.span
+    if(spec.captured&&spec.special!=='enPassant'){
+      const approach=sampleMove(spec,Math.min(t,.47)).advance
+      const at=center(from).lerp(center(to),approach)
+      const target=center(other)
+      const gap=at.distanceTo(target)
+      at.lerp(target,Math.min(.5,1.4/Math.max(gap,.01)))
+      focus.x=at.x
+      focus.z=at.z
+      span=Math.min(3,span)
+    }else if(span>3&&!clip.special?.startsWith('castle')){
+      const factor=Math.min(1,3/span)
+      focus.x=hero.at.x*(1-factor)+focus.x*factor
+      focus.z=hero.at.z*(1-factor)+focus.z*factor
+      span=3
+    }
+    const height=Math.max(this.height,(span+this.padding)*stage.height/stage.width)
+    stage.closeup(focus,height/this.scale,this.tilt,this.angle)
+    stage.draw(0,model=>{
+      if(model.piece.id===lead.id) return hero
+      if(!partner) return
+      const p=clip.answer?sampleReaction(clip.answer,partner.role,model.seed,t,-1):
+        spec.captured?sampleVictim(spec,t):samplePartner(spec,t)
+      return path(p,other,otherTo,this.facing,entrance(t),spec.captured||clip.react?from:undefined)
+    },clip.react?undefined:{spec,t,lead:lead.id,victim:partner?.id})
+  }
+  dispose(){
+    this.stage.dispose()
+    // This preview canvas is discarded. Release its context now so reopening
+    // the library never evicts the main board or the Bughouse partner board.
+    this.stage.renderer.forceContextLoss()
+  }
+}

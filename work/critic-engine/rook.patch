@@ -1,0 +1,22 @@
+--- a/work/chess/evaluate.ts
++++ b/work/chess/evaluate.ts
+@@ -164,6 +164,19 @@
+       Math.abs((whiteKing & 7) - (blackKing & 7)), Math.abs((whiteKing >> 3) - (blackKing >> 3)),
+     )
+     score += Math.sign(material) * (7 - distance) * 12
++    // With just a rook, reward shrinking the defending king's rectangle.
++    // A seventh-rank bonus alone can keep the rook shuffling for 50 moves.
++    if (totalPhase === 2 && rooks.length === 1 && !pawns.length) {
++      const weaker = material > 0 ? blackKing : whiteKing
++      const file = weaker & 7
++      const rank = weaker >> 3
++      const rx = rooks[0] & 7
++      const ry = rooks[0] >> 3
++      const area = (file < rx ? rx : 7 - rx) * (rank < ry ? ry : 7 - ry)
++      const edge = Math.min(file, 7 - file, rank, 7 - rank)
++      const apart = Math.abs((whiteKing & 7) - (blackKing & 7)) + Math.abs((whiteKing >> 3) - (blackKing >> 3))
++      score += Math.sign(material) * (2 * (49 - area) + 24 * (10 - apart) - 14 * edge)
++    }
+   }
+   return Math.round((material + score) * (pos.turn === 'w' ? 1 : -1)) + 8
+ }

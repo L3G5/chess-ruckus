@@ -1,0 +1,405 @@
+/* Jewel-toned daylight scene shared by the more exuberant cast. */
+body[data-style=festival]{
+  --title:Lilita, sans-serif;--display:Lilita, sans-serif;--body:'Nunito Variable',sans-serif;
+  --text:#fff4e4;--gold:#ffcb60;--bright:#ffea99;--faint:#f0d9b9;
+  --panel:linear-gradient(156deg,#3c344c,#211b35 86%);--line:#ffca65ab;
+  --golden:linear-gradient(#ffe590,#fdba35 48%,#f99023);
+  background:#75c4da url('/art/kingdom.webp') center/cover no-repeat;
+}
+body[data-style=festival] #game::before{background:radial-gradient(ellipse at 50% 45%, transparent 45%,#09062724)}
+body[data-style=festival] #lettering{display:none}
+body[data-style=festival] #wordmark{display:block;width:100%}
+body[data-style=festival] .masthead{top:2%;left:1.45%;width:min(16vw,23dvh);height:auto;transform:none}
+body[data-style=festival] .person h2{font-weight:500;letter-spacing:.018em}
+body[data-style=festival] .person p{color:white}
+body[data-style=festival] .player-data{background:#211934e3;box-shadow:0 3px 6px #10103699;
+  border:1px solid #eebf73b8;border-radius:14px;padding:7px 14px}
+body[data-style=festival] .person{gap:7px}
+body[data-style=festival] .medallion{box-shadow:0 0 0 3px #19112d,0 3px 7px #261e37c7}
+body[data-style=festival] .active .medallion{box-shadow:0 0 0 4px #67edb2,0 0 0 7px #19112d,0 5px 8px #261e37a0}
+body[data-style=festival] .action{font-weight:500;border-radius:13px;border:2px solid #22132e;box-shadow:0 3px #21132f,0 7px 9px #3417406b}
+body[data-style=festival] .action:not(.gold){background:linear-gradient(#493f5b,#292039);color:#fff8ea}
+body[data-style=festival] .versus{color:white;background:#211934cd;border-radius:30px;padding:2px 9px}
+body[data-style=festival] .icon-btn,body[data-style=festival] .view-tools{background:#29233c;color:#fff3cc;box-shadow:0 2px 0 2px #190d32;border-color:#f9ce7178}
+body[data-style=festival] #news{font-weight:800}
+body[data-style=festival] #bubble{font:850 clamp(14px,2dvh,21px)/1.24 var(--body)}
+body[data-style=festival] .quiet-action{background:#221832dc}
+body[data-style=festival] .hint{color:#fff3cc}
+
+/* Partner board and piece reserves */
+#partner{position:absolute;z-index:4;color:var(--text);border-radius:13px;overflow:hidden;
+  border:1px solid var(--line);background:radial-gradient(#393124f4,#181610fb);
+  box-shadow:inset 0 0 0 3px #110c08,0 9px 20px #0006;display:flex;flex-direction:column;
+  padding:10px 7px;right:2.1vw;top:10.5%;
+  width:var(--wing);height:min(46dvh,calc(var(--wing) + 52px))}
+#partner>header,#b-reserve{display:flex;gap:6px;padding:0 8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#partner b{color:var(--bright);font:650 1.28em/1.1 var(--display)}
+#partner span{font-size:.87em;line-height:1.1}
+#partner #b-reserve{font-size:1em;margin-top:4px;color:var(--faint)}
+#b-reserve>span{display:flex;gap:.3em;flex:1;align-items:center;white-space:nowrap}
+#other{display:block;width:100%;height:0;min-height:0;flex:1}
+#partner-expand{position:absolute;top:37px;right:9px;background:#150f0bf0;color:var(--gold);
+  border:1px solid var(--line);height:31px;width:31px;border-radius:50%}
+#game.tandem{--wing:clamp(234px,min(26vw,42dvh),407px);
+  --rail:clamp(112px,11vw,177px);--board-mid:calc(49vw - var(--wing) / 2 + var(--rail) / 2)}
+.tandem #arena{inset:13.8% calc(var(--wing) + 2.4vw) 13.8% var(--rail)}
+.tandem #players{left:0;width:var(--rail)}
+.tandem .medallion{width:clamp(58px,min(7vw,10dvh),106px)}
+.tandem .actions{top:58%;transform:none;right:2.1vw;width:var(--wing);gap:1.62dvh}
+.tandem .actions>.action,.tandem .minor-actions{width:100%}
+.tandem .minor-actions{display:grid;grid-template-columns:1fr 1.16fr;gap:8px}
+.tandem .actions .action{padding:.47em .2em;font-size:clamp(14px,min(1.27vw,2.1dvh),21px);justify-content:center}
+.tandem .quiet-action{padding:.3em .54em}
+.tandem #news{left:var(--board-mid)}
+.tandem .masthead{height:7.5%}
+.tandem #lettering h1{font-size:clamp(25px,4dvh,48px)}
+#pockets>div{position:absolute;left:var(--board-mid);transform:translateX(-50%);white-space:nowrap;display:flex;
+  gap:7px;padding:4px 11px;align-items:center;color:var(--faint);max-width:55vw;
+  font-weight:600;font-size:clamp(14px,1.9dvh,20px);background:#0d0b09b0;border-radius:10px;overflow:auto;scrollbar-width:thin}
+#pockets>div>span:first-child{color:var(--gold)}
+#them-pocket{top:8.4%}
+#my-pocket{bottom:6.6%}
+.pocket-token{width:clamp(34px,4.83dvh,48px);aspect-ratio:1;border-radius:5px;flex:none;
+  background:#403328;color:var(--bright);border:1px solid #926f45}
+.pocket-token[aria-pressed=true]{background:var(--gold);color:#231b14}
+.parcel{position:absolute;z-index:7;display:grid;place-items:center;margin:-22px 0 0 -22px;width:44px;height:44px;
+  color:#241908;background:#fff0cf;border:2px solid #dfb05c;border-radius:50%;box-shadow:0 2px 16px #fdbf53b0;pointer-events:none}
+.parcel.b{color:#ffdaa1;background:#201f2d}
+#game.tandem.expanded #partner{
+  position:absolute;z-index:8;top:50%;right:50%;width:min(90vw,88dvh);height:min(91dvh,100vw + 26px);
+  transform:translate(50%,-50%);box-shadow:0 0 0 100vmax #060503cb;border:2px solid #c59859;padding:15px}
+.expanded #partner-expand{top:52px;right:15px;width:40px;height:40px}
+.expanded #partner #b-reserve{display:flex}
+.expanded #partner #b-turn{display:inline}
+.expanded #partner header{justify-content:space-between}
+
+@media(min-aspect-ratio:2/1) {
+  #game:not(.tandem) #players{left:calc(50vw - 57dvh - var(--side)*.86)}
+  #game:not(.tandem) .actions{right:calc(50vw - 57dvh - var(--side)*.86)}
+}
+@media(max-width:1080px) {
+  :root{--side:150px}
+  .actions>.action,.minor-actions{width:92%}
+  .action{font-size:15px;white-space:nowrap}
+  .minor-actions .action{padding-left:10%}
+  .actions .icon{width:18px;height:18px}
+  .person h2{font-size:24px}
+  .person p{font-size:15px}
+  .medallion{width:82px}
+  .tandem .actions .action{font-size:14px;gap:4px}
+  #game.tandem{--wing:227px;--rail:110px}
+  .tandem .actions{top:min(59%,calc(16dvh + var(--wing) + 54px))}
+  #partner{font-size:14px}
+  #b-reserve .take-token small{font-size:10px}
+}
+@media(aspect-ratio > 6/5) and (max-width:920px) {
+  :root {--side:109px;--pad:12px;--control:36px}
+  #players{left:1%;gap:3.2dvh}
+  .person h2{font-size:21px}
+  .person p{font-size:13px}
+  .medallion{width:71px}
+  .actions{right:1%;gap:2dvh}
+  .minor-actions{gap:1dvh}
+  .actions .action{flex-direction:column;gap:4px;justify-content:center;padding:.48em .14em;font-size:14px;white-space:normal}
+  .utility{gap:3px}
+  .view-tools button{width:32px;height:32px}
+  .quiet-action{font-size:14px}
+  .tandem .actions .action{flex-direction:row}
+  #game.tandem{--wing:195px;--rail:84px}
+  .tandem .actions .icon{display:none}
+  .tandem #players{left:1vw}
+  .tandem .player-data{font-size:12px}
+  .tandem .person p{font-size:12px}
+  .tandem .person h2{font-size:19px}
+}
+
+/* A landscape phone uses two narrow control columns. */
+@media(max-height:570px) and (aspect-ratio > 6/5) {
+  :root{--control:34px;--pad:12px;--side:clamp(91px,15vw,138px)}
+  #players{gap:5.2dvh}
+  .person,.tandem .person{gap:5px}
+  .medallion,.tandem .medallion{width:min(14dvh,60px)}
+  .person h2{font-size:18px}
+  .person p{margin:0;font-size:12px}
+  .person .takes{display:none}
+  .utility{top:2.1dvh;right:8px}
+  .utility button{width:33px;height:33px}
+  .view-tools{right:8px;bottom:2dvh}
+  .hint{left:12px;bottom:2dvh}
+  .view-tools button{width:29px;height:29px}
+  .versus{display:none}
+  .masthead{height:10%}
+  #lettering h1{font-size:clamp(18px,6dvh,27px)}
+  #lettering i{width:31px}
+  #arena{top:10%;bottom:8%}
+  #news{height:8%;font-size:14px;gap:10px}
+  .actions{gap:2dvh}
+  .actions .action{white-space:nowrap;flex-direction:row;font-size:14px;padding:.53em .2em}
+  .minor-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .actions .minor-actions .action{height:9.6dvh;padding:2px;gap:0;justify-content:center}
+  .minor-actions .action span,.tandem .actions .minor-actions .action span,.actions .gold .icon{display:none}
+  .quiet-action{font-size:13px;padding:5px}
+  .tandem .actions .minor-actions .icon{display:block}
+  #game.tandem{--wing:clamp(126px,22vw,180px);--rail:clamp(64px,12vw,122px)}
+  .tandem #arena{top:16%;bottom:20%}
+  .tandem #players{left:0}
+  .tandem #lettering h1{font-size:clamp(17px,5dvh,22px)}
+  #pockets>div{font-size:12px;padding:1px 6px}
+  #them-pocket{top:9%}
+  #my-pocket{bottom:9%}
+  .pocket-token{width:28px}
+  .tandem .actions{top:55%;right:2.1vw;gap:1dvh}
+  .tandem .actions .minor-actions{grid-template-columns:repeat(4,1fr);gap:3px}
+  .tandem .actions .action{font-size:13px;min-height:30px}
+  .tandem .quiet-action{padding:0}
+  #partner{height:41dvh;top:12%;padding:5px}
+  #partner b{font-size:14px}
+  #partner>header{justify-content:center}
+  .tandem:not(.expanded) #b-turn,.tandem:not(.expanded) #b-reserve{display:none}
+  #partner-expand{top:5px;right:5px;width:26px;height:26px}
+  #bubble{font-size:14px;padding:7px 10px}
+  body[data-style=festival] .player-data{padding:1px 7px}
+  body[data-style=festival] .person{gap:2px}
+}
+
+/* Portrait and nearly square windows trade the side rails for two player rows. */
+@media(max-aspect-ratio:6/5) {
+  :root{--pad:clamp(12px,4vw,26px);--control:clamp(34px,9vw,45px)}
+  body{background-size:cover}
+  body:not([data-style=festival]){background-size:auto 100%;background-position:center}
+  #game{--header:clamp(52px,9dvh,92px);--bottom:clamp(95px,17.6dvh,154px);--mid:calc((100dvh - var(--bottom) + var(--header)) / 2);
+    --boardH:min(87vw, (100dvh - var(--header) - var(--bottom)) * .748);
+    --topY:calc((var(--mid) - var(--boardH) * .5 + var(--header)) / 2);
+    --baseY:calc((var(--mid) + var(--boardH) * .5 + 100dvh - var(--bottom)) / 2)}
+  #game:not(.tandem) #arena, #game.tandem #arena{left:.7vw;right:.7vw;top:calc(var(--mid) - var(--boardH) / 2);height:var(--boardH);bottom:auto}
+  #game .masthead{height:var(--header);left:var(--pad);transform:none}
+  #game #lettering h1{font-size:clamp(19px,min(5.65vw,4dvh),41px);letter-spacing:.025em}
+  #game #lettering i{display:none}
+  body[data-style=festival] #game .masthead{width:min(33vw,14dvh);height:auto;top:1.4dvh}
+  .utility{top:calc((var(--header) - var(--control)) / 2);gap:6px}
+  #game #players{display:contents}
+  .versus{display:none}
+  #game .person{position:absolute;left:calc(var(--pad) + 4px);display:flex;flex-direction:row;text-align:left;transform:translateY(-50%);gap:14px;z-index:3}
+  #opponent{top:var(--topY)}
+  #player{top:var(--baseY)}
+  #game .medallion{width:clamp(42px,min(14.8vw,8.55dvh),80px);padding:2px}
+  #game .person h2{font-size:clamp(19px,3.12dvh,30px)}
+  #game .person p{font-size:clamp(13px,1.92dvh,18px);margin-top:0}
+  #game .person .takes{position:absolute;left:100%;top:calc(50% - 14px);width:max-content;margin-left:18px}
+  #news,.tandem #news{position:absolute;left:auto;right:var(--pad);top:var(--baseY);bottom:auto;
+    transform:translateY(-50%);height:auto;gap:2px;flex-direction:column;align-items:flex-end;font-size:clamp(14px,2.25dvh,23px)}
+  #news #format{height:auto;font-size:.87em}
+  #news .diamond{display:none}
+  #news #last{display:none}
+  .view-tools{top:var(--topY);right:calc(2 * var(--pad) + var(--control));bottom:auto;transform:translateY(-50%)}
+  .hint{top:calc(var(--topY) - var(--control) / 2);right:var(--pad);bottom:auto;left:auto}
+  #game .actions{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-content:start;align-items:center;
+    top:auto;bottom:0;height:var(--bottom);left:50%;width:min(93%,600px);gap:clamp(8px,1.75dvh,16px);
+    transform:translateX(-50%);padding:0 4px}
+  #game .actions>.action,#game .minor-actions{width:100%}
+  #game .minor-actions{display:grid;grid-template-columns:1fr 1fr 1fr 1.23fr;grid-column:1/-1;grid-row:1;gap:clamp(4px,1.6vw,14px)}
+  #game .minor-actions .action{display:flex;flex-direction:column;justify-content:center;
+    gap:5px;font:600 clamp(11px,min(3.35vw,1.78dvh),16px) var(--body);padding:4px 1px;line-height:1.12;
+    height:clamp(43px,7dvh,68px);white-space:nowrap}
+  #game .actions .icon{width:1.32em;height:1.32em}
+  #game .actions>.action,#game .quiet-action{padding:7px 11px;font-size:clamp(15px,2.25dvh,21px);height:clamp(34px,5.7dvh,54px)}
+  .quiet-action{font-family:var(--body)}
+  #bubble{font-size:clamp(14px,1.95dvh,21px);padding:7px 11px;max-width:52vw;line-height:1.2}
+  #bubble strong{font-size:.71em}
+  #notice{bottom:calc(var(--bottom) + 5px)}
+  body[data-style=festival] .player-data{padding:5px 10px}
+  #game.tandem{--boardH:min(83vw,(100dvh - var(--header) - var(--bottom)) * .57);--board-mid:50vw}
+  .tandem .hint,.tandem .view-tools{display:none}
+  .tandem #opponent{top:calc(var(--topY) - 2.8dvh)}
+  .tandem #player,.tandem #news{top:calc(var(--baseY) + 2.8dvh)}
+  #partner {width:min(44vw,25dvh);height:calc((var(--topY) - var(--header)) * 1.96);top:var(--header);
+    right:var(--pad);padding:7px 3px}
+  #partner>header{justify-content:center;padding:0 3px}
+  #partner b{font-size:1.03em}
+  .tandem:not(.expanded) #b-turn,.tandem:not(.expanded) #b-reserve{display:none}
+  #partner-expand{top:4px;right:4px;width:27px;height:27px}
+  #pockets>div{padding:4px 8px;max-width:93vw;font-size:14px;gap:6px}
+  #pockets #my-pocket{top:calc(var(--mid) + var(--boardH) / 2 + 2px);bottom:auto;background:#171410d9;min-height:5dvh}
+  #pockets #them-pocket{top:calc(var(--topY) + 2.15dvh);left:var(--pad);transform:none;max-width:45vw}
+  #them-pocket .take-token .icon{width:14px}
+}
+@media(max-aspect-ratio:6/5) and (max-width:640px) {
+  #game .person .takes{top:auto;left:calc(min(14.8vw,8.55dvh) + 14px);margin:0;bottom:-18px}
+  #game .person .take-token{font-size:11px}
+  #game .person .take-token .icon{width:14px;height:14px}
+  #game .person .take-token small{font-size:10px}
+  .tandem .actions .icon{display:inline-block}
+  #game.tandem{--boardH:min(86vw,(100dvh - var(--header) - var(--bottom)) * .51)}
+}
+@media(max-width:580px) {
+  .modal{font-size:15px;--gap:16px;width:96vw}
+  .modal h2{letter-spacing:.015em}
+  .modal .contents{padding:16px 12px}
+  .modal footer{padding:12px;gap:4px}
+  .modal footer .action{padding:.64em .82em}
+  .modal footer .simple{padding:8px}
+  .caution{font-size:12px}
+  .choice-pair{grid-template-columns:1fr;gap:var(--gap)}
+  .segmented button{gap:4px;font-size:14px;padding:8px 4px}
+  .segmented button .icon{width:15px}
+  .tabs button{font-size:14px}
+  .tabs button .icon{display:none}
+  .cast-select{gap:4px}
+  .cast-select .segmented button{padding-inline:.5em}
+  .cast-select>span{font-size:.85em}
+  .seat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .seat{padding:1px;gap:0}
+  .seat .sample{width:min(100%,7.45dvh)}
+  .seat small{font-size:11px}
+  .performer{gap:6px;font-size:14px;margin-top:10px}
+  .performer .sample{width:25%}
+  .performer h3{font-size:20px}
+  .sets,.promotions{gap:5px}
+  .set b{font-size:clamp(11px,3.1vw,14px)}
+  .set svg.icon{width:14px;height:14px;top:3px;right:3px}
+  .pair{height:clamp(47px,14.8vw,69px)}
+  .pair .figure{width:69%}
+  .number-row{gap:6px;font-size:14px}
+  .photo-actions{gap:3px}
+  .photo-actions .simple{font-size:14px;gap:4px}
+  .photo-actions .action{font-size:14px;padding:.7em;gap:5px}
+  .modal.moves footer .icon,.modal.result footer .icon{display:none}
+  .promotions{font-size:13px}
+}
+@media(max-width:580px) and (max-height:905px) {
+  .seat-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+  .seat{min-height:47px;justify-content:center;border-radius:6px}
+  .seat .sample{width:min(100%,49px)}
+  .photo-actions{flex-wrap:wrap}
+  .performer{padding:.75em 0}
+}
+@media(max-aspect-ratio:6/5) and (max-height:667px) {
+  #game{--header:48px;--bottom:99px;--boardH:min(84vw,100dvh - var(--header) - var(--bottom) - 119px)}
+  #game .medallion{width:42px}
+  #game .person{gap:9px}
+  .person h2{font-size:18px}
+  .person p{font-size:12px}
+  #game .person .takes{display:none}
+  #game .minor-actions .action {height:43px;gap:3px}
+  #game .actions{gap:8px}
+  #game.tandem{--boardH:min(82vw,100dvh - var(--header) - var(--bottom) - 195px)}
+  #pockets>div{font-size:11px}
+  #partner b{font-size:13px}
+  .tandem .pocket-token{width:25px}
+  .tandem .pocket-token svg{width:17px}
+}
+@media(max-width:359px) {
+  :root{--control:30px}
+  .modal{font-size:14px}
+  .modal:not(.library) .icon:not(.close .icon):not(.set .icon){display:none}
+  #game .hint{display:none}
+  #game .view-tools{right:var(--pad)}
+  .modal .contents{padding:12px 9px}
+  .tabs button,.segmented button{font-size:12px}
+  .cast-select .segmented button{padding-inline:.28em}
+  .modal footer {padding:10px;gap:2px}
+  #game .actions .minor-actions .action{font-size:10px}
+}
+@media(max-height:540px) {
+  .modal{font-size:14px;--gap:11px}
+  .modal-head{padding:.5em 1.9em}
+  .modal h2{font-size:19px}
+  .modal .contents{padding-block:10px}
+  .modal footer{padding-block:.52em}
+  .modal .tabs button{padding:.59em 0}
+  .modal footer .action{padding:.48em .9em}
+}
+
+@media(aspect-ratio > 6/5) {
+  .tandem .minor-actions [data-do="library"]{grid-column:1/-1}
+  .tandem .actions{gap:1.1dvh}
+}
+@media(max-height:570px) and (aspect-ratio > 6/5) {
+  .minor-actions [data-do="library"]{grid-column:1/-1}
+  .tandem .actions .minor-actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+  .tandem .actions .minor-actions .action{min-width:0;padding-inline:0}
+  .tandem .actions .minor-actions .icon{width:min(16px,3.2vw)}
+  .tandem .minor-actions [data-do="library"]{grid-column:auto}
+}
+@media(max-aspect-ratio:6/5) {
+  #game .minor-actions{grid-template-columns:repeat(5,1fr);gap:clamp(3px,1.15vw,10px)}
+  #game .minor-actions .action{font-size:clamp(10px,min(3.23vw,1.72dvh),16px)}
+  #game .minor-actions [data-do="cast"] span,#game .minor-actions [data-do="library"] span{display:none}
+  #game .minor-actions [data-do="cast"]::after{content:"Cast"}
+  #game .minor-actions [data-do="library"]::after{content:"Library"}
+  #game .person .takes{max-width:31vw}
+}
+
+#partner>header{padding-right:38px;min-height:28px}
+#partner-expand,.expanded #partner-expand{right:8px;top:6px}
+#other{cursor:zoom-in}
+.expanded #other{cursor:zoom-out}
+@media(max-aspect-ratio:6/5){
+  #news #last{display:block;font-size:.82em;border:none;padding:0}
+  #game .person .takes{justify-content:flex-start}
+  #game #bubble{max-width:min(70vw,330px)}
+  .tandem #partner>header{padding:0 27px 0 6px;min-height:23px}
+  #game.tandem .hint,#game.tandem .view-tools{display:inline-flex;left:calc(50% + 7px);right:auto;bottom:auto;
+    top:calc(var(--baseY) + 2.8dvh - 15px);width:31px;height:31px;transform:none;padding:0}
+  #game.tandem .view-tools{left:calc(50% - 29px)}
+  #game.tandem .view-tools button{width:29px;height:29px}
+  #game.tandem .view-tools button:not(:first-child){display:none}
+  #game.tandem #player h2{font-size:clamp(15px,4.7vw,25px)}
+  #game.tandem #player p{font-size:clamp(11px,3vw,16px)}
+}
+@media(max-height:570px) and (aspect-ratio > 6/5){
+  .tandem #partner>header{padding-right:23px;min-height:19px}
+}
+@media(max-aspect-ratio:6/5) and (max-height:667px) {
+  #news,.tandem #news{font-size:13px;gap:0}
+  #news #last{font-size:12px}
+}
+body[data-style=festival] #news{background:#211934db;padding:3px 13px;border-radius:12px}
+body[data-style=festival] .tandem .player-data{padding:4px 7px}
+.pocket-token{position:relative}
+.pocket-token img{width:85%;height:85%;border-radius:50%}
+.pocket-token img+.icon{position:absolute;bottom:0;right:0;width:15px;height:15px;background:#211810;color:#ffdd9c;border-radius:50%}
+#partner b::before{content:'';display:inline-block;background:#171722;width:.55em;height:.55em;border:1px solid #d7b475;border-radius:50%;margin:0 .4em .05em 0}
+#partner[data-ally=w] b::before{background:#fff4dd}
+#game.tandem.expanded #partner>header{min-height:30px;padding-right:48px}
+@media(max-aspect-ratio:6/5) and (max-width:500px) {
+  #game.tandem .person{gap:8px}
+  #game.tandem .person h2{font-size:clamp(15px,4.85vw,21px)}
+  #game.tandem #opponent p{font-size:clamp(11px,3.08vw,14px)}
+  #game.tandem .reserve-label{display:none}
+  #game.tandem .person .medallion{flex:none}
+  #game.tandem #player .player-data{max-width:calc(50vw - var(--pad) - min(14.8vw,8.55dvh) - 46px)}
+  #game.tandem #player h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(max-aspect-ratio:6/5) and (max-width:345px) {
+  #game.tandem .person .medallion{width:12vw}
+  #game.tandem .person{gap:7px}
+  #game.tandem #opponent p{font-size:10px}
+  #game.tandem #player .player-data{max-width:calc(38vw - var(--pad) - 29px)}
+  #game.tandem .hint,#game.tandem .view-tools{left:calc(50% - 13px)}
+  #game.tandem .hint{top:calc(var(--baseY) + 2.8dvh - 33px)}
+  #game.tandem .view-tools{top:calc(var(--baseY) + 2.8dvh + 2px)}
+  body[data-style=festival] #game.tandem #news{padding-inline:7px}
+  body[data-style=festival] #game.tandem .player-data{padding-inline:5px}
+}
+@media(max-width:345px) and (max-height:613px) and (max-aspect-ratio:6/5) {
+  #game.tandem .hint,#game.tandem .view-tools{width:26px;height:26px}
+  #game.tandem .view-tools button{width:24px;height:24px}
+  #game.tandem .hint{top:calc(var(--baseY) + 2.8dvh - 28px)}
+}
+@media(aspect-ratio > 6/5) and (max-width:580px){
+  #game.tandem .person h2{font-size:15px}
+  #game.tandem .person p{font-size:11px}
+  #game.tandem .reserve-label{display:none}
+  body[data-style=festival] #game.tandem .player-data{padding-inline:4px}
+}
+
+@media (aspect-ratio > 6/5) and (min-height:571px) and (max-height:720px) {
+  #game.tandem .actions{display:grid;grid-template-columns:1fr 1.16fr;gap:6px}
+  #game.tandem .actions>.gold{grid-column:1/-1}
+  #game.tandem .actions .minor-actions{display:contents}
+  #game.tandem .minor-actions [data-do=library]{grid-column:auto}
+  #game.tandem .minor-actions [data-do=library] span{display:none}
+  #game.tandem .minor-actions [data-do=library]::after{content:"Library"}
+  #game.tandem .quiet-action{font-size:15px}
+}

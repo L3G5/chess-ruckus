@@ -1,0 +1,76 @@
+# Chess Ruckus · work ledger
+
+## 12 December 2026
+
+### Starting point
+The workspace contained a brief and three comedy books, with no application code. The original material stays outside version control. The GitHub CLI account check succeeded with network access. Publish to a fresh repository and enable Pages when there is a verified playable build.
+
+### Game direction
+Use a static TypeScript application with Three.js and an off-thread chess engine. This keeps the board, photos, and play against the computer inside the browser and runs on ordinary static hosting. Aim for a playable opening screen, with setup one click away. Treat comedy as part of play. Gags should have time to land, but never hold the player's next move hostage.
+
+### Parallel work
+The writers' room, choreography and chess agents are working in their own folders under `work/`. The first two use the supplied texts to develop original dialogue and physical comedy. Stable actor identities start on a particular board and square. Identity survives capture, promotion and a trip to the other board. Keep language and mature gags separately opt-in.
+
+### Art direction
+Build articulated toy-like pieces and a carved board in 3D. Use a painted fantasy sky and valley to frame the action. The first original landscape has a bright, quiet center and darker edges that leave the game legible. The art log records the prompts and asset locations.
+
+### First board and cast
+A reusable mesh builder now bakes the painted shapes for every rigid part. Heads, gloves and brows stay independently poseable. An initial desktop render showed the front king crossing into the next rank and a washed-out team. Raising the camera from 49 to 54 degrees, adapting head pitch to depth and adjusting light, silhouettes and shading separated the pieces. Simplifying tiny forms reduced the initial triangle count by roughly 28%. The offline workshop in `work/art/` allows a close look at every role.
+
+### A more realistic set
+The user asked for less toy-like pieces. Preserve the expressive first set as an option and introduce a more natural one as the default. A softly lit study and a maple and walnut material atlas support this direction. The same rules, puppetry and writing work in both styles.
+
+### Game state and validation
+The match tracks three game types, individual pocket identities, interleaved move history, Chess960 castling targets, export and multi-board undo and redo. The rules agent reported 173,175 positions compared with an independent reference without mismatches, and ran two CPU workers in a built Chromium test. The choreography tests cover 72 named move variants and all 30 ordered legal attacker and victim combinations. Full browser integration tests still to come.
+
+### Cast expansion
+The user specifically requested medieval characters, present-day people and ebony chessmen. Keep the ebony set as the opening scene. Two new Astra agents are building sculpted portraits and articulated costumes around a shared head and arm coordinate system. All four sets will use the same move contracts and selectable photos.
+
+### Dialogue and sound pass
+The final writers’ room count is 1,040 distinct lines and 68 named rivalries. Its simulation voiced about 21% of turns in normal mode. The foley agent's 834 generated clips stayed below clipping, with Chromium and Firefox checks for mute, resume and overlap. A first HUD screenshot also caught an intermittent blank playing surface on a cold texture cache. Asset loading now explicitly invalidates idle views.
+
+### First playable publication
+The user requested a live MVP for feedback. The first production build compiled, with 52 individual checks passing across seven suites. Automatic review rejected an attempt to create a repository against the workspace before publication review. I checked the entire existing Git history (only the ignore file), enumerated the resulting static files, checked for book, local and personal paths, and made an isolated release commit. The new public repository is [L3G5/chess-ruckus](https://github.com/L3G5/chess-ruckus). The 23-file build is on `gh-pages` at `369b1cc`. GitHub reported the page built and the live HTTP check returned 200. No private input, local photo or book files were published.
+
+### First adversarial game tests
+A low angle could put a queen over the square behind her. The drag highlight and the actual move had different rules about which destination won. A shared resolver fixed the reported move, and the critic passed a 144-view sweep of starting pieces and moves. The critic also found a partner bot playing a stale plan after a delivery, redo disappearing while pondering, and the partner board leaking clicks. The engine now rethinks when material arrives, the second board waits during a takeback, and a full-screen backdrop catches clicks. The partner now delivers the expected knight-drop mate in the reported fixture.
+
+### Release verification and game reviews
+After a successful live HTTP check, repeated requests from the development network timed out. A separate check compared all 23 files with GitHub’s reported Pages commit by Git blob ID. Chromium loaded that exact build under the project URL path, played e4, received e5, and opened the record and game options. The live site has no server-side chess service. The browser runs the computer on its own.
+
+An adversarial engine review found that a random opening preference could make a search bound appear better than a provable mate. Correcting the bound resolved the reported misses, including four mate-in-two positions. The review also found repeated rook moves in won endgames. Rewarding a smaller area for the lone defending king improved Medium from 52 to 80 wins in 80 sampled positions. Short bughouse searches now check for an opponent’s immediate mate before spending a move. Replaying all 960 starts through the independent reader and undoing and redoing 50 bughouse games produced the expected positions.
+
+### Giving each performance room
+The first live feedback was that the moves looked too similar. A real-time clock now eases through capture contact, with the sound cues using its inverse. A separate lens frames the actors for a close view and returns to the player's prior orbit. The two changes can be switched off independently. The full-motion close-ups worked on pawn, knight and rook captures, including a long capture and a narrow phone. Reusing a canvas when restarting bughouse now resets its WebGL unpack state.
+
+The movement library uses the same models and motion samplers as the game. It offers named routines, paired captures, antics and variant moves, with a camera, speed control, timeline and game-record replay. An additional staging pass differentiates the capture performances, and a prop artist is working on physical objects held by the live hand joints. The new dialogue sets include distinct biographies for both human casts. The writing audit counted 2,018 distinct lines across the sets.
+
+### First library release
+GitHub Pages built `ee98706`. Its 23 file hashes matched the tested release. The library shipped with 126 clean clips and three extras behind the cheeky switch. A physical prop system now attaches objects to the hands for 13 moves and the two knights' toast. A 31-case gameplay retest covered castling, promotion, checks, bughouse transfers, camera controls, undo and a complete game. Direct HTTP checks reached the live page, although requests from a separate headless browser sometimes timed out before loading the site.
+
+### What looked too similar
+Side-by-side samples confirmed that every knight move had the same basic jump. Several other pieces relied on small changes of expression. The revised routines each have a distinct forward path, and the game deals all twelve quiet routines per role before repeating one. Sampling six seeds for the four casts identified hands, hats and a flying cork that needed more room. The adjusted camera kept the sampled quiet-move geometry in the desktop preview. A wider camera turn for file captures separates the two faces. The present-day set now has its own desk and player portraits.
+
+### Replay, pacing and privacy
+Opening the library 16 times on Chromium evicted the main WebGL board. The preview now releases its discarded canvas, passing 30 consecutive open and close cycles. The camera orbits the performers without changing their poses. Actual move replays use the recorded lines and can show a reaction after the landing. The archive, replays and results all respect the current language and comedy switches. The browser critic verified six replay cases, two independent content gates and photo removal. The computer now gives a speaker time for a line, and a capture pauses an unfinished exchange until the wide view returns.
+
+### Rendering cost
+On software rendering, full board redraws dominated the cost even with a short frame submission time. Repaint now limits redrawing to the changing area on slow devices and reduces the drawing buffer only while tracking a capture. Seven buried wooden surfaces no longer draw. The measurements in [work/performance/README.md](work/performance/README.md) show about 3 to 25–26 frames per second on the opening pawn move and about 3 to 8–9 during camera tracking on the tested SwiftShader setup. All 66 sampled images matched full draws at the same resolution. Physical graphics hardware was not measured.
+
+### A repeatable browser pass
+The new Playwright suite passed twice. It exercises real keyboard and pointer input, CPU replies, Chess960 castling, live partner play, uploaded photos, mobile touch and the library. The next 25-file release passed 77 unit checks, a TypeScript build and the production smoke test at the project subpath. The build emitted a size warning for the shared Three.js bundle, 144 kB compressed.
+
+### The second take
+GitHub published the new quiet movement and performance work as `f3abd8b`. The live page responded with its current bundle references, and the release check matched all 25 files. A frequent pawn capture was still always the same handshake. We added [a second scene for every ordered capture pairing](work/encore/BEATS.md), with a different exit, dialogue and foley. Both actors and the take seed influence the first choice. Repeated pairings alternate on each board. The cheeky option also permits a knight and queen variation.
+
+The gallery now has 156 clean entries and three opt-in extras. The new dialogue includes 90 clean and 12 strong exchanges. In total 18 capture routines use live props, including the carpet, a clapperboard, a camera and a pocket watch. The new sound score includes original mechanical clicks, pitch slides and springs. The offline stereo check rendered 1,194 clips at a peak of −5.7 dBFS.
+
+The actor comparison ignored hand poses, faces, props and audio. The sampled movement and exit tracks remained distinct across all sixty clean duets. The preview camera follows the approach, then settles at contact. The geometry test sampled four casts, six seeds, desktop and phone sizes and 31 timestamps for each of the 159 entries. Adjusting the lens fixed the remaining edge clipping in those samples. Individual positions and manual camera changes can still hide a gesture.
+
+### Links and controls
+A viewer can copy a clean library link with just the clip ID, cast and seed. Opening a link leaves the game behind it untouched. Tests checked that query parameters cannot opt into mature scenes. The seven browser flows and 88 unit tests passed. The production smoke test now follows a link to a particular take as well as playing a game.
+
+An independent [Firefox and Chrome playtest](work/critic-user/NOTES.md) found a keyboard focus leak behind the enlarged Bughouse board and a layout collision at exactly 6:5. We made the background controls inert during enlargement, restored the keyboard cursor to the correct side on a new game, and refreshed its square after undo. The retest completed a keyboard-only Bughouse sequence including a drop, also on Firefox. An endgame test caught a paused board waiting to redraw after losing focus to the result dialog. A paused frame now redraws when invalidated, with no advance of either clock. Both partner-mate cases passed on rerun.
+
+### Public release
+The final adversarial pass completed 31 scenarios without a failure. GitHub Pages built `23e1e1f`. All 25 published files matched the local build byte for byte. The smoke test served that build at the project path, played the opening, opened the library and followed a link to [Red carpet inspection](https://l3g5.github.io/chess-ruckus/?clip=rxq-encore&set=medieval&take=42). We keep the source in a separate history from the static site and leave the reading material, private inputs and temporary test output out of both.

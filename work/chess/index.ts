@@ -1,0 +1,6 @@
+export type * from './types'
+export { opposite, parseSquare, squareName } from './geometry'
+export { backRank, createPosition, fromFen, toFen } from './fen'
+export { inCheck, kingSquare, legalMoves } from './legal'
+export { play, status, transfer } from './game'
+export { createBot } from './bot'

@@ -1,0 +1,163 @@
+import { squareName, type Piece, type Move } from '../../work/chess'
+import type { Actor, Line, Scene } from '../../work/writers-room/index'
+import type { Foley } from '../../work/foley/index'
+import type { Show } from '../art/show'
+import { roleName, sideName, type Options } from '../game/options'
+import { audible, record, type Remark } from '../game/remarks'
+import type { Turn } from '../game/match'
+import { placeSpeech } from './placement'
+import { thumb } from './portraits'
+import { $, escapeHTML, icon } from './icons'
+
+type Delivery={line:Line,remaining:Line[],end:number,silent:boolean}
+
+export class Bubbles {
+  readonly spoken:Remark[]=[]
+  private readonly el=$('#bubble')
+  private current?:Delivery
+  private actors!:(p:Piece)=>Actor
+  private options!:Options
+  private stars:string[]=[]
+  private last?:Move
+  private placed=''
+  private photos=new Map<string,string>()
+  private cooldown=0
+  private suspended?:number
+  private captionAt?:number
+  constructor(private show:Show,private foley:Foley){}
+
+  get archive() {return audible(this.spoken,this.options)}
+  restore(turns:Turn[]){
+    const prologue=this.spoken.filter(line=>line.move===0)
+    this.spoken.length=0
+    this.spoken.push(...prologue)
+    for(const turn of turns) if(turn.remarks) this.spoken.push(...turn.remarks)
+  }
+
+  reset(actors:(p:Piece)=>Actor,options:Options,photos:Map<string,string>) {
+    this.actors=actors
+    this.photos=photos
+    this.options=options
+    this.cooldown=0
+    this.hide()
+  }
+  say(scene:Scene|null,now:number,move:number,important=false,last?:Move):Remark[] {
+    if(!scene?.lines.length||this.options.frequency==='off') return []
+    if(!important&&(this.current||now<this.cooldown)) return []
+    this.suspended=undefined
+    this.stars=scene.lines.map(l=>l.speaker.id)
+    if(scene.stunt) this.stars.push(scene.stunt.actor.id,scene.stunt.target.id)
+    this.last=last
+    // Save the complete exchange even if a player moves before the retort.
+    const remarks=record(scene,move,this.actors)
+    this.spoken.push(...remarks)
+    this.next(scene.lines,now,!!scene.stunt)
+    return remarks
+  }
+  /** Leave the quip up through the computer's reply. A capture gets the
+   * whole stage, with any unread time returned once the camera is back. */
+  avoid(move:Move,now:number) {
+    if(!this.current) return
+    this.last=move
+    this.placed=''
+    if(this.show.tracking){
+      this.suspended=now
+      this.el.hidden=true
+    }
+  }
+  private next([line,...lines]:Line[],now:number,silent=false) {
+    const duration=1420+Math.max(10,line.text.length)*40
+    this.current={line,remaining:lines,end:now+duration,silent}
+    this.placed=''
+    this.captionAt=undefined
+    this.el.hidden=false
+    this.place()
+    this.el.getAnimations().forEach(a=>{a.cancel();a.play()})
+    if(this.options.antics&&!silent) {
+      const show=this.show
+      show.gesture(line.speaker,'talk',now)
+      this.foley.cue('talk',line.speaker.role,(show.stage.where(line.square).x/show.stage.width-.5)*1.1)
+    }
+  }
+
+  private caption({speaker:piece,text}:Line,square:number){
+    this.captionAt=square
+    const name=this.actors(piece).name
+    const who=document.createElement('strong')
+    const label=square<0?sideName[piece.color]+' '+roleName[piece.role]:roleName[piece.role]+' '+squareName(square)
+    who.textContent=name+' · '+label
+    this.el.replaceChildren()
+    if(square<0||this.photos.has(piece.id))this.el.innerHTML=thumb(piece,this.options.style,this.photos.get(piece.id))
+    this.el.append(who,text)
+  }
+
+  hide(){
+    this.el.hidden=true
+    this.el.replaceChildren()
+    this.current=undefined
+    this.suspended=undefined
+  }
+
+  private place(){
+    if(!this.current) return
+    const {line}=this.current
+    const stage=this.show.stage
+    const actor=stage.actors.get(line.speaker.id)
+    // The computer can move or capture a speaker during the reply.
+    if(this.captionAt!==(actor?.square??-1))this.caption(line,actor?.square??-1)
+    const sq=actor?.square??line.square
+    const w=this.el.offsetWidth,h=this.el.offsetHeight
+    const view=stage.view
+    const key=[stage.width,stage.height,w,h,sq,!!actor,view.yaw,view.zoom,view.elevation].join('/')
+    if(key===this.placed)return
+    this.placed=key
+    const place=placeSpeech(stage,sq,w,h,this.stars,this.last)
+    this.el.classList.toggle('below',place.below)
+    this.el.classList.toggle('detached',!actor||!place.attached)
+    this.el.style.setProperty('--stem',place.stem+'px')
+    this.el.style.left=place.left+'px'
+    this.el.style.top=place.top+'px'
+  }
+
+  tick(now:number) {
+    if(!this.current) return
+    if(this.suspended!==undefined){
+      if(this.show.tracking) return
+      this.current.end+=now-this.suspended
+      this.suspended=undefined
+      this.el.hidden=false
+      this.placed=''
+    }
+    if(now>=this.current.end) {
+      const {remaining,silent}=this.current
+      if(remaining.length) this.next(remaining,now,silent)
+      else {
+        this.cooldown=now+(this.options.frequency==='often'?350:1000)
+        this.hide()
+      }
+    } else this.place()
+  }
+}
+
+export function parcel(from:Show,to:Show,source:number,piece:Piece,ours:boolean) {
+  const stage=from.stage
+  const origin=stage.where(source,.48)
+  const start=from.canvas.getBoundingClientRect()
+  const end=to.mini?to.canvas.getBoundingClientRect():$(ours?'#my-pocket':'#them-pocket').getBoundingClientRect()
+  if(!(start.width&&end.width)) return
+  const x=start.left+origin.x,y=start.top+origin.y
+  const dx=end.left+end.width/2-x,dy=end.top+end.height/2-y
+  const token=document.createElement('div')
+  token.className='parcel '+piece.color
+  token.innerHTML=icon(piece.promoted?'p':piece.role,26)
+  token.style.left=x+'px'
+  token.style.top=y+'px'
+  $('#game').append(token)
+  const animation=token.animate([
+    {transform:'scale(.3)',opacity:0},
+    {transform:'translate('+(dx*.23)+'px,'+(dy*.23-68)+'px) rotate(-16deg) scale(1.2)',opacity:1,offset:.32},
+    {transform:'translate('+(dx*.69)+'px,'+(dy*.69-54)+'px) rotate(9deg)',opacity:1,offset:.68},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(.46)',opacity:0},
+  ],{duration:810,easing:'ease-in-out'})
+  animation.onfinish=animation.oncancel=()=>token.remove()
+}

@@ -1,0 +1,64 @@
+import {start,go,dest} from './start.mjs'
+import {writeFileSync} from 'node:fs'
+await start(async p=>{
+ await go(p,{cheeky:true})
+ await p.keyboard.press('l')
+ await p.waitForSelector('#preview')
+ const seeds=process.argv.slice(2).map(Number)
+ for (const seed of seeds.length?seeds:[43])
+ for(const style of ['court','modern','medieval','festival']){
+   const findings=await p.evaluate(async ({style,seed})=>{
+      const l=game.menu.library,t=l.theatre,s=t.stage
+      const Vector3=s.camera.position.constructor, Matrix4=s.camera.projectionMatrix.constructor
+      const projected=new Matrix4(),point=new Vector3()
+      const results={}
+      const render=s.paint.render.bind(s.paint)
+      s.paint.render=()=>{}
+      try{
+       for(const clip of l.clips) {
+         t.load(clip,style,seed)
+         for(let i=0;i<=30;i++) {
+           const tick=i/30
+           t.draw(tick)
+           s.scene.updateMatrixWorld(true)
+           for(const test of ['desktop','phone']) {
+             s.width=test==='desktop'?633:275
+             s.height=test==='desktop'?310:164
+             t.draw(tick)
+             for(const root of [...Array.from(s.actors.values(),a=>a.model.root),s.props.root]){
+              const prop=root===s.props.root
+              if(prop)root.updateMatrixWorld(true)
+              root.traverseVisible(mesh=>{
+               if(!mesh.isMesh)return
+               const g=mesh.geometry
+               if(!g.boundingBox)g.computeBoundingBox()
+               const {min,max}=g.boundingBox
+               projected.multiplyMatrices(s.camera.projectionMatrix,s.camera.matrixWorldInverse).multiply(mesh.matrixWorld)
+               let hit=false
+               for(let a=0;a<8;a++) {
+                  point.set(a&1?max.x:min.x,a&2?max.y:min.y,a&4?max.z:min.z).applyMatrix4(projected)
+                  if(Math.max(Math.abs(point.x),Math.abs(point.y))>1.01)hit=true
+               }
+               if(!hit)return
+               const key=clip.id+'/'+test+'/'+(prop?'prop':'actor')
+               let value=results[key]?.overflow??.01
+               for(let a=0;a<g.attributes.position.count;a++){
+                 point.fromBufferAttribute(g.attributes.position,a).applyMatrix4(projected)
+                 const over=Math.max(Math.abs(point.x),Math.abs(point.y))-1
+                 if(over>value){
+                   results[key]={overflow:+over.toFixed(3),x:+point.x.toFixed(2),y:+point.y.toFixed(2),tick:+tick.toFixed(3)}
+                   value=over
+                 }
+               }
+              })
+             }
+           }
+         }
+       }
+      } finally {s.paint.render=render;s.resize()}
+      return results
+   },{style,seed})
+   console.log(seed,style,'geometric clipping',Object.keys(findings).length,Object.entries(findings).sort((a,b)=>b[1].overflow-a[1].overflow).slice(0,14))
+   writeFileSync(dest+seed+"-"+style+'-clipping.json',JSON.stringify(findings,null,2))
+ }
+})

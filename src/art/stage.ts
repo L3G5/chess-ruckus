@@ -1,0 +1,288 @@
+import {Repaint} from './repaint'
+import {Player} from './player'
+import { Markers } from './markers'
+import {Carved, type Figure} from './carved'
+import type {SetStyle} from '../game/options'
+import {
+  DirectionalLight, HemisphereLight, MathUtils, PCFShadowMap, PerspectiveCamera,
+  Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
+} from 'three'
+import type { Piece, Position } from '../../work/chess/types'
+import { type Pose, type MoveSpec, restPose } from '../../work/choreography/model'
+import { StageProps } from '../../work/props'
+import { sampleIdle } from '../../work/choreography/reactions'
+import { Table, boardY, footShadow } from './table'
+import { Puppet } from './puppet'
+import { bodySize, headY } from './costumes'
+
+export function center(square:number) {
+  return new Vector3((square&7)-3.5,boardY,3.5-(square>>3))
+}
+
+export const shortest = (a:number)=>Math.atan2(Math.sin(a), Math.cos(a))
+const floor=new Plane(new Vector3(0,1,0),-boardY)
+const up=new Vector3(0,1,0)
+const radians=Math.PI/180
+export type Frame = { pose:Pose, at: Vector3, bearing?:number, reveal?:number }
+type Business = {spec:MoveSpec,t:number,lead:string,victim?:string}
+type Actor3D = { model:Figure, shadow:ReturnType<typeof footShadow>, square:number }
+export type Photos = Map<string,string>
+
+export function lights(scene:Scene, shadows:boolean) {
+  const fill=new HemisphereLight(0xfffbff,0xffb3c4,1.07)
+  const key=new DirectionalLight(0xfff1dc,2.16)
+  key.position.set(-5,8,2.8)
+  key.castShadow=shadows
+  const s=key.shadow
+  s.mapSize.set(1024,1024)
+  Object.assign(s.camera,{left:-6.1,right:6.1,top:6.1,bottom:-6.1,near:.4,far:19})
+  s.radius=2.8
+  s.bias=-.0006
+  s.normalBias=.013
+  const edge=new DirectionalLight(0xffefeb,2.14)
+  edge.position.set(2,2.7,-6)
+  scene.add(fill,key,edge)
+  return key
+}
+
+export class Stage {
+  private readonly paint:Repaint
+  readonly scene=new Scene()
+  readonly markers=new Markers()
+  readonly props=new StageProps()
+  readonly camera=new PerspectiveCamera(26,1,.1,70)
+  readonly renderer:WebGLRenderer
+  table:Table
+  readonly actors=new Map<string,Actor3D>()
+  private readonly ray=new Raycaster()
+  private readonly canvas:HTMLCanvasElement
+  private elevation=54*radians
+  private distance=20
+  private zoom=1
+  private aperture=1
+  private shift=0
+  private shotAngle=0
+  private closing=false
+  /** Hold the performers' marks while a viewer inspects them from another angle. */
+  poseView?:Pick<Stage['view'],'yaw'|'elevation'>
+  heading=0
+  private neutral = restPose()
+  yaw=0
+  width=1
+  height=1
+  reduced=false
+
+  constructor(canvas:HTMLCanvasElement, readonly mini=false, public style:SetStyle='court') {
+    this.table=new Table(style)
+    this.canvas=canvas
+    this.renderer=new WebGLRenderer({ canvas, alpha:true, antialias:true, preserveDrawingBuffer:!mini, powerPreference:'high-performance' })
+    this.renderer.shadowMap.enabled=!mini
+    this.renderer.shadowMap.type=PCFShadowMap
+    this.renderer.setClearColor(0,0)
+    this.scene.add(this.table.root,this.markers.mesh,this.props.root)
+    if(mini) this.table.labels.visible=false
+    this.paint=new Repaint(this,lights(this.scene,!mini))
+    this.resize()
+  }
+
+  resize() {
+    this.width=Math.max(1,this.canvas.clientWidth)
+    this.height=Math.max(1,this.canvas.clientHeight)
+    const ratio=Math.min(devicePixelRatio, this.mini?1.35:2,2000/Math.max(this.width,this.height))
+    this.paint.reset(ratio)
+    this.renderer.setPixelRatio(ratio)
+    this.renderer.setSize(this.width,this.height,false)
+    this.orient()
+  }
+
+  orient(yaw=this.yaw, elevation=this.elevation, zoom=this.zoom) {
+    this.heading=this.yaw=yaw
+    this.elevation=MathUtils.clamp(elevation,29*radians,86*radians)
+    this.zoom=MathUtils.clamp(zoom,.66,1.75)
+    this.distance = this.mini ? 44 : 22.5 + 12*Math.max(0,(this.elevation-1)/.5)
+    this.table.flip(Math.cos(yaw)<0)
+    const camera=this.camera, a=this.mini? 62*radians:this.elevation
+    this.shotAngle=a
+    camera.position.set(Math.sin(yaw)*Math.cos(a), Math.sin(a), Math.cos(yaw)*Math.cos(a)).multiplyScalar(this.distance)
+    camera.up.copy(up)
+    camera.lookAt(0,0,0)
+    camera.updateMatrixWorld(true)
+    // Fit both the nearest apron and the farthest crowns, including diagonal views.
+    let extent=0, top=0, bottom=0
+    for (const x of [-1,1]) for(const z of [-1,1]) {
+      for(const [edge,y] of [[4.46,-.54],[4.46,.07],[3.9,1.46]]) {
+        const p=new Vector3(x*edge,y,z*edge).applyMatrix4(camera.matrixWorldInverse)
+        extent=Math.max(extent,Math.abs(p.x/p.z))
+        top=Math.max(top,p.y/-p.z)
+        bottom=Math.min(bottom,p.y/-p.z)
+      }
+    }
+    const aspect=this.width/this.height
+    const half = Math.max(extent/aspect,(top-bottom)/2)/this.zoom
+    camera.clearViewOffset()
+    camera.aspect=aspect
+    this.aperture=half*this.distance*2
+    this.shift=-(top+bottom)/(4*half)*this.height
+    camera.fov=Math.atan(half)*2/radians
+    camera.setViewOffset(this.width,this.height,0,this.shift,this.width,this.height)
+    camera.updateProjectionMatrix()
+  }
+
+  /** Track a performance using a separate lens. The player's orbit, zoom and
+   * board orientation remain untouched, including on undo or a resize. */
+  closeup(spot:Vector3, height:number, elevation:number, yaw:number, weight=1) {
+    const camera=this.camera
+    this.closing=true
+    const w=MathUtils.clamp(weight,0,1)
+    const a=this.shotAngle=MathUtils.lerp(this.elevation,elevation,w)
+    const b=this.heading=this.yaw+shortest(yaw-this.yaw)*w
+    const d=MathUtils.lerp(this.distance,7.8,w)
+    const target=spot.clone().multiplyScalar(w)
+    camera.position.set(Math.sin(b)*Math.cos(a),Math.sin(a),Math.cos(b)*Math.cos(a)).multiplyScalar(d).add(target)
+    camera.lookAt(target)
+    camera.updateMatrixWorld(true)
+    const aperture=MathUtils.lerp(this.aperture,height,w)
+    camera.fov=Math.atan(aperture/(2*d))*2/radians
+    camera.setViewOffset(this.width,this.height,0,this.shift*(1-w),this.width,this.height)
+    camera.updateProjectionMatrix()
+  }
+
+  wide(){
+    if(!this.closing) return
+    this.closing=false
+    this.orient()
+  }
+
+  get view() { return {yaw:this.yaw, elevation:this.elevation,zoom:this.zoom} }
+
+  project(p:Vector3) {
+    const n=p.clone().project(this.camera)
+    return { x:(n.x+1)*this.width/2, y:(1-n.y)*this.height/2 }
+  }
+
+  where(square:number,above=0) {
+    const world=center(square)
+    world.y+=above
+    return this.project(world)
+  }
+
+  world(x:number,y:number) {
+    this.ray.setFromCamera(new Vector2(x*2/this.width-1,1-y*2/this.height),this.camera)
+    return this.ray.ray.intersectPlane(floor,new Vector3())
+  }
+
+  pick(x:number,y:number,checkPieces=true) {
+    const world=this.world(x,y)
+    if(!world) return -1
+    // Click on a tall hat or face rather than the square behind it.
+    if(checkPieces) {
+      let closest=-1, score=1
+      for(const {model,square} of this.actors.values()) {
+        if(square<0||!model.root.visible) continue
+        const at=model.root.position.clone()
+        const pixel=this.project(at)
+        at.y+=headY[model.piece.role]+.029
+        const head=this.project(at)
+        const width=this.project(at.add(new Vector3(.33,0,0).applyAxisAngle(up,this.yaw)))
+        const r=Math.max(4,Math.abs(width.x-head.x))
+        const dist=((x-head.x)/r)**2+(Math.max(0,head.y-y,y-pixel.y)/(r*.91))**2
+        if(dist<score){closest=square; score=dist}
+      }
+      if(closest!==-1) return closest
+    }
+    if(Math.abs(world.x)>=4||Math.abs(world.z)>=4) return -1
+    return Math.floor(world.x+4)+8*Math.floor(4-world.z)
+  }
+
+  setStyle(style:SetStyle) {
+    if(this.style===style) return
+    this.paint.reset()
+    this.table.root.removeFromParent()
+    this.table.dispose()
+    this.style=style
+    this.table=new Table(style)
+    this.scene.add(this.table.root)
+    for (const actor of this.actors.values()) {
+      actor.model.dispose()
+      this.scene.remove(actor.shadow)
+    }
+    this.actors.clear()
+    this.orient()
+  }
+
+  private make(piece:Piece):Figure {
+    if(this.style==='modern'||this.style==='medieval') return new Player(piece,this.style)
+    return this.style==='court'?new Carved(piece):new Puppet(piece)
+  }
+
+  put(piece:Piece, square:number, photos:Photos) {
+    this.paint.reset()
+    let actor=this.actors.get(piece.id)
+    if(actor&&actor.model.piece.role!==piece.role) {
+      actor.model.dispose()
+      actor.model=this.make(piece)
+      this.scene.add(actor.model.root)
+    }
+    if(!actor) {
+      actor={model:this.make(piece),square,shadow:footShadow()}
+      this.actors.set(piece.id,actor)
+      this.scene.add(actor.model.root,actor.shadow)
+    }
+    actor.square=square
+    actor.model.setPhoto(photos.get(piece.id))
+    return actor
+  }
+
+  sync(pos:Pick<Position,'board'>,photos:Photos) {
+    const seen=new Set<string>()
+    pos.board.forEach((piece,square)=>{
+      if (!piece) return
+      seen.add(piece.id)
+      this.put(piece,square,photos)
+    })
+    for(const [id,actor] of this.actors) if(!seen.has(id)) {
+      actor.model.dispose()
+      this.scene.remove(actor.shadow)
+      this.actors.delete(id)
+    }
+  }
+
+  draw(seconds:number, frame?:(model:Figure,square:number)=>Frame|undefined, business?:Business,tracking=false) {
+    const lookUp=Math.min((this.poseView?.elevation??this.shotAngle)*.63,.9)
+    const facing=this.poseView?.yaw??this.heading
+    const acting=new Map<string,Frame>()
+    for(const {model,square} of this.actors.values()){
+      const sample=frame?.(model,square)
+      if(sample) acting.set(model.piece.id,sample)
+    }
+    const idle=this.paint.time(seconds,acting)
+    this.props.clear()
+    for(const {model,square,shadow} of this.actors.values()) {
+      const sample=acting.get(model.piece.id)
+      const pose=sample?.pose??(this.reduced||this.mini?this.neutral:sampleIdle(model.piece.role,model.seed,idle))
+      const at=sample?.at??center(square)
+      model.root.position.copy(at)
+      model.root.position.y+=pose.lift
+      model.pose(pose,facing,lookUp+(at.x*Math.sin(facing)+at.z*Math.cos(facing))*.032,sample?.bearing??0,sample?.reveal??0)
+      if(business&&(business.lead===model.piece.id||business.victim===model.piece.id)){
+        model.root.updateMatrixWorld(true)
+        this.props.update(business.spec,business.t,model,pose,this.style,business.victim===model.piece.id)
+      }
+      shadow.position.set(at.x+.034,boardY+.005,at.z-.021)
+      shadow.scale.setScalar(bodySize[model.piece.role]*pose.scale*Math.max(.32,1-pose.lift*.5))
+      shadow.visible=model.root.visible
+    }
+    this.paint.render(acting,tracking)
+  }
+
+  dispose() {
+    for(const {model} of this.actors.values()) model.dispose()
+    this.actors.clear()
+    this.table.dispose()
+    this.markers.dispose()
+    this.props.dispose()
+    // A later Bughouse game can reuse this canvas and its pixel unpack flags.
+    this.renderer.resetState()
+    this.renderer.dispose()
+  }
+}

@@ -1,0 +1,278 @@
+diff --git a/src/art/markers.ts b/src/art/markers.ts
+--- a/src/art/markers.ts
++++ b/src/art/markers.ts
+@@ -14,6 +14,7 @@
+ const step=128
+ /** One transparent board decal for the entire legal move set, even with 60+ drops. */
+ export class Markers {
++  readonly marked=new Set<number>()
+   private map=paintTexture(8*step,8*step,()=>{})
+   readonly mesh=new Mesh(new PlaneGeometry(8,8),new MeshBasicMaterial({
+     map:this.map,transparent:true,depthWrite:false,
+@@ -28,7 +29,11 @@
+   paint({last,current,check,hover,focus,moves}:Hints) {
+     const ctx=(this.map.image as HTMLCanvasElement).getContext('2d')!
+     ctx.clearRect(0,0,8*step,8*step)
+-    const to=(sq:number)=>ctx.setTransform(1,0,0,1,(sq%8+.5)*step,(7.5-(sq>>3))*step)
++    this.marked.clear()
++    const to=(sq:number)=>{
++      this.marked.add(sq)
++      ctx.setTransform(1,0,0,1,(sq%8+.5)*step,(7.5-(sq>>3))*step)
++    }
+     const spot=(square:number|undefined,color:string,border?:string)=>{
+       if(square===undefined||square<0) return
+       to(square)
+diff --git a/src/art/show.ts b/src/art/show.ts
+--- a/src/art/show.ts
++++ b/src/art/show.ts
+@@ -225,7 +225,7 @@
+         if(value) return value
+       }
+       return this.acting(model,sq,now)
+-    },business)
++    },business,!!this.motion?.zoom)
+     this.dirty=false
+     this.revision=artRevision()
+     this.lastFrame=now
+diff --git a/src/art/stage.ts b/src/art/stage.ts
+--- a/src/art/stage.ts
++++ b/src/art/stage.ts
+@@ -1,3 +1,4 @@
++import {Repaint} from './repaint'
+ import {Player} from './player'
+ import { Markers } from './markers'
+ import {Carved, type Figure} from './carved'
+@@ -41,9 +42,11 @@
+   const edge=new DirectionalLight(0xffefeb,2.14)
+   edge.position.set(2,2.7,-6)
+   scene.add(fill,key,edge)
++  return key
+ }
+ 
+ export class Stage {
++  private readonly paint:Repaint
+   readonly scene=new Scene()
+   readonly markers=new Markers()
+   readonly props=new StageProps()
+@@ -70,13 +73,13 @@
+   constructor(canvas:HTMLCanvasElement, readonly mini=false, public style:SetStyle='court') {
+     this.table=new Table(style)
+     this.canvas=canvas
+-    this.renderer=new WebGLRenderer({ canvas, alpha:true, antialias:true, powerPreference:'high-performance' })
++    this.renderer=new WebGLRenderer({ canvas, alpha:true, antialias:true, preserveDrawingBuffer:!mini, powerPreference:'high-performance' })
+     this.renderer.shadowMap.enabled=!mini
+     this.renderer.shadowMap.type=PCFShadowMap
+     this.renderer.setClearColor(0,0)
+     this.scene.add(this.table.root,this.markers.mesh,this.props.root)
+     if(mini) this.table.labels.visible=false
+-    lights(this.scene,!mini)
++    this.paint=new Repaint(this,lights(this.scene,!mini))
+     this.resize()
+   }
+ 
+@@ -84,6 +87,7 @@
+     this.width=Math.max(1,this.canvas.clientWidth)
+     this.height=Math.max(1,this.canvas.clientHeight)
+     const ratio=Math.min(devicePixelRatio, this.mini?1.35:2,2000/Math.max(this.width,this.height))
++    this.paint.reset(ratio)
+     this.renderer.setPixelRatio(ratio)
+     this.renderer.setSize(this.width,this.height,false)
+     this.orient()
+@@ -190,6 +194,7 @@
+ 
+   setStyle(style:SetStyle) {
+     if(this.style===style) return
++    this.paint.reset()
+     this.table.root.removeFromParent()
+     this.table.dispose()
+     this.style=style
+@@ -209,6 +214,7 @@
+   }
+ 
+   put(piece:Piece, square:number, photos:Photos) {
++    this.paint.reset()
+     let actor=this.actors.get(piece.id)
+     if(actor&&actor.model.piece.role!==piece.role) {
+       actor.model.dispose()
+@@ -239,12 +245,18 @@
+     }
+   }
+ 
+-  draw(seconds:number, frame?:(model:Figure,square:number)=>Frame|undefined, business?:Business) {
++  draw(seconds:number, frame?:(model:Figure,square:number)=>Frame|undefined, business?:Business,tracking=false) {
+     const lookUp=Math.min(this.shotAngle*.63,.9)
++    const acting=new Map<string,Frame>()
++    for(const {model,square} of this.actors.values()){
++      const sample=frame?.(model,square)
++      if(sample) acting.set(model.piece.id,sample)
++    }
++    const idle=this.paint.time(seconds,acting)
+     this.props.clear()
+     for(const {model,square,shadow} of this.actors.values()) {
+-      const sample=frame?.(model,square)
+-      const pose=sample?.pose??(this.reduced||this.mini?this.neutral:sampleIdle(model.piece.role,model.seed,seconds))
++      const sample=acting.get(model.piece.id)
++      const pose=sample?.pose??(this.reduced||this.mini?this.neutral:sampleIdle(model.piece.role,model.seed,idle))
+       const at=sample?.at??center(square)
+       model.root.position.copy(at)
+       model.root.position.y+=pose.lift
+@@ -257,7 +269,7 @@
+       shadow.scale.setScalar(bodySize[model.piece.role]*pose.scale*Math.max(.32,1-pose.lift*.5))
+       shadow.visible=model.root.visible
+     }
+-    this.renderer.render(this.scene,this.camera)
++    this.paint.render(acting,tracking)
+   }
+ 
+   dispose() {
+diff --git a/src/art/repaint.ts b/src/art/repaint.ts
+new file mode 100644
+--- /dev/null
++++ b/src/art/repaint.ts
+@@ -0,0 +1,146 @@
++import { Box2, Matrix4, Mesh, Vector2, Vector3, type DirectionalLight, type Object3D } from 'three'
++import type { Stage, Frame } from './stage'
++import { artRevision } from './load'
++import { boardY } from './table'
++
++const point=new Vector3(),shadow=new Vector3(),xy=new Vector2()
++const screen=new Box2(new Vector2(-1,-1),new Vector2(1,1))
++const matrix=new Matrix4()
++
++/** Conservative screen footprint in normalized device coordinates. The board
++ * lid is the only directional shadow receiver. Project the corners onto it too. */
++function cover(root:Object3D,area:Box2,lamp:Vector3) {
++  root.updateMatrixWorld(true)
++  root.traverseVisible(part=>{
++    if(!(part instanceof Mesh)) return
++    const g=part.geometry
++    if(!g.boundingBox) g.computeBoundingBox()
++    const {min,max}=g.boundingBox!
++    for(let i=0;i<8;i++) {
++      point.set(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z).applyMatrix4(part.matrixWorld)
++      if(part.castShadow) {
++        shadow.copy(point).addScaledVector(lamp,(boardY-point.y)/lamp.y).applyMatrix4(matrix)
++        area.expandByPoint(xy.set(shadow.x,shadow.y))
++      }
++      point.applyMatrix4(matrix)
++      if(point.z < -1 || point.z > 1) area.union(screen)
++      area.expandByPoint(xy.set(point.x,point.y))
++    }
++  })
++}
++
++function highlights(squares:Set<number>,area:Box2) {
++  for(const sq of squares) for(let i=0;i<4;i++) {
++    point.set((sq&7)-4+(i&1),boardY+.008,3-(sq>>3)+(i>>1)).applyMatrix4(matrix)
++    area.expandByPoint(xy.set(point.x,point.y))
++  }
++}
++
++/** Keep WebGL's color buffer between animation frames on slower devices.
++ * Redraw the real meshes, depth and lights wherever a pose or decal changed. */
++export class Repaint {
++  private idle=0
++  private ratio=1
++  private view=new Matrix4()
++  private actors=''
++  private area=new Box2()
++  private revision=-1
++  private markers=-1
++  private squares=new Set<number>()
++  private slow=false
++  private last=0
++  private misses=0
++  constructor(private stage:Stage,private key:DirectionalLight) {
++    const gl=stage.renderer.getContext()
++    const info=gl.getExtension('WEBGL_debug_renderer_info')
++    this.slow=!!info && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
++  }
++
++  reset(ratio=this.ratio) {
++    this.ratio=ratio
++    this.revision=-1
++  }
++
++  private bounds(acting:Map<string,Frame>) {
++    const area=new Box2()
++    for(const id of acting.keys()) {
++      const actor=this.stage.actors.get(id)!
++      cover(actor.model.root,area,this.key.position)
++      cover(actor.shadow,area,this.key.position)
++    }
++    cover(this.stage.props.root,area,this.key.position)
++    return area
++  }
++
++  time(seconds:number,acting:Map<string,Frame>) {
++    const now=performance.now(),dt=now-this.last
++    if(!this.slow && acting.size && dt>65 && dt<500) {
++      if(++this.misses>=3) this.slow=true
++    } else this.misses=0
++    this.last=now
++    if(!this.slow || !acting.size || this.revision<0) this.idle=seconds
++    else if(!this.actors) {
++      // Include the prior resting pose before the first animated pose is set.
++      matrix.copy(this.view)
++      this.area=this.bounds(acting)
++    }
++    return this.idle
++  }
++
++  render(acting:Map<string,Frame>,tracking:boolean) {
++    const stage=this.stage
++    const {scene,camera,renderer:r,width,height,markers}=stage
++    if(!this.slow || stage.mini) return r.render(scene,camera)
++    const ratio=tracking ? Math.min(this.ratio,510/Math.max(width,height)) : this.ratio
++    if(r.getPixelRatio()!==ratio) {
++      r.setPixelRatio(ratio)
++      this.reset()
++    }
++    const revision=artRevision(), version=markers.mesh.material.map!.version
++    const actors=[...acting.keys()].join('/')
++    matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
++    const partial=!tracking && acting.size>0 && acting.size<=5 && this.view.equals(matrix)
++      && this.revision===revision && (!this.actors || actors===this.actors)
++    const area=!tracking && acting.size?this.bounds(acting):new Box2()
++    const tile=partial?this.area.union(area):screen
++    if(this.markers!==version) {
++      if(partial) {
++        highlights(this.squares,tile)
++        highlights(markers.marked,tile)
++      }
++      this.squares=new Set(markers.marked)
++      this.markers=version
++    }
++    this.area=area
++    this.actors=actors
++    this.revision=tracking?-1:revision
++    this.view.copy(matrix)
++    if(partial) {
++      // Pad for the PCF filter, antialiasing and rounding to physical pixels.
++      tile.expandByScalar(.044).intersect(screen)
++      if(tile.isEmpty())return
++      const x=Math.floor(width*(tile.min.x+1)/2),y=Math.floor(height*(tile.min.y+1)/2)
++      r.setScissor(x,y,Math.ceil(width*(tile.max.x+1)/2)-x,Math.ceil(height*(tile.max.y+1)/2)-y)
++      r.setScissorTest(true)
++    }
++    const hidden:Object3D[]=[]
++    if(partial || tracking) {
++      const bounds=new Box2()
++      for(const [id,{model,shadow}] of stage.actors) {
++        if(acting.has(id)||!model.root.visible) continue
++        cover(model.root,bounds.makeEmpty(),this.key.position)
++        cover(shadow,bounds,this.key.position)
++        if(!bounds.expandByScalar(tracking?.12:.044).intersectsBox(tile)) {
++          model.root.visible=shadow.visible=false
++          hidden.push(model.root,shadow)
++        }
++      }
++    }
++    try{
++      r.render(scene,camera)
++    }finally{
++      if(partial)r.setScissorTest(false)
++      for(const obj of hidden)obj.visible=true
++    }
++  }
++}

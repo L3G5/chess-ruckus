@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><canvas></canvas>
+<script type="module">
+import { Group, OrthographicCamera, Scene, WebGLRenderer } from 'three'
+import { lights } from '../../src/art/stage'
+import { Carved } from '../../src/art/carved'
+import { Player } from '../../src/art/player'
+import { Puppet } from '../../src/art/puppet'
+import { sampleMove, moveName } from '../choreography/index'
+import { StageProps } from './index'
+const args=new URLSearchParams(location.search)
+const moves=(args.get('moves')??'p1,p2,n0,n10,n11,b6,b9,r1,r10,q2,q6,k4,k9').split(',')
+const styles=(args.get('styles')??'court,medieval,modern,festival').split(',')
+const times=(args.get('times')??'.445').split(',').map(Number)
+const columns=+args.get('columns')||moves.length*times.length, rows=Math.ceil(moves.length*times.length*styles.length/columns)
+const size=+args.get('size')||161
+const stride=1.49, w=columns*stride/2, h=rows*.88
+const canvas=document.querySelector('canvas')
+const renderer=new WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,alpha:true})
+renderer.setClearColor(0x544745,1)
+renderer.setSize(w*size*2,h*size*2)
+const camera=new OrthographicCamera(-w,w,h,-h,.1,36)
+camera.position.z=11
+const scene=new Scene(), sheet=[]
+lights(scene,false)
+const seed=+(args.get('seed')??47), pitch=+(args.get('pitch')??22)*Math.PI/180
+let i=0
+for(const style of styles) for(const move of moves) for(const t of times){
+  const role=move[0],variant=Number(move.slice(1))
+  const spec={role,variant,seed,distance:2}
+  const pose=sampleMove(spec,t)
+  const color=args.get('color')??(styles.indexOf(style)%2===0?'w':'b')
+  const piece={role,color,id:args.get('file')??(color==='w'?'A:b1':'A:g8')}
+  const actor=style==='festival'?new Puppet(piece):style==='court'?new Carved(piece):new Player(piece,style)
+  const rig=new Group()
+  rig.add(actor.root)
+  scene.add(rig)
+  rig.rotation.x=pitch
+  rig.position.set((i%columns+.5)*stride-w,h-(Math.floor(i/columns)+.5)*1.76-.6*Math.cos(pitch),0)
+  const v=Math.min(1,Math.min(t,1-t)*6)
+  actor.pose(pose,0,Math.min(.9,pitch*.63),Number(args.get('bearing')??0),v*v*(3-2*v))
+  rig.updateMatrixWorld(true)
+  const props=new StageProps()
+  scene.add(props.root)
+  props.update(spec,t,actor,pose,style)
+  sheet.push({i:i++,style,move,t,name:moveName(spec)})
+}
+await new Promise(done=>setTimeout(done,250))
+renderer.render(scene,camera)
+document.body.dataset.ready='yes'
+</script>

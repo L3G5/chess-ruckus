@@ -1,0 +1,214 @@
+import { opposite, squareName, type Color, type Piece, type Role } from '../../work/chess/index'
+import { type Match, type Selection } from '../game/match'
+import { levelName, roleName, sideName, variantName, type Options } from '../game/options'
+import { $, button, escapeHTML, glyphs, icon } from './icons'
+import type { Photos } from '../art/stage'
+
+const people = (player:boolean) => `
+  <section class="person" id="${player?'player':'opponent'}">
+    <div class="medallion"><div class="portrait"></div><i class="side-pip"></i></div>
+    <div class="player-data">
+      <h2></h2>
+      <p></p>
+      <div class="takes"></div>
+    </div>
+  </section>`
+
+export const room = `
+  <header class="masthead">
+    <div id="lettering"><i></i><h1>Chess Ruckus</h1><i></i></div>
+    <img id="wordmark" src="./art/wordmark.webp" alt="Chess Ruckus" draggable="false">
+  </header>
+  <nav class="utility" aria-label="Game settings">
+    ${button('Mute sound','Volume2','sound')}
+    ${button('Settings','Settings','settings')}
+    ${button('Full screen','Maximize','fullscreen')}
+  </nav>
+  <div id="players">${people(false)}<div class="versus" aria-hidden="true"><i></i><span>vs</span><i></i></div>${people(true)}</div>
+  <div id="arena">
+    <canvas id="board" aria-label="Chess board. Use the arrow keys to move and Enter to choose." tabindex="0" role="application"></canvas>
+    <div class="ghost" hidden></div>
+    <div id="bubble" role="status" hidden></div>
+  </div>
+  <button id="backdrop" data-do="expand" tabindex="-1" aria-label="Back to your board"></button>
+  <section id="partner" aria-label="Partner board" hidden>
+    <header><b>Partner</b><span id="b-turn"></span></header>
+    <canvas id="other" aria-label="Live partner board"></canvas>
+    <div id="b-reserve"></div>
+    <button type="button" id="partner-expand" data-do="expand" aria-controls="other" aria-label="Enlarge partner board">${icon('ZoomIn',18)}</button>
+  </section>
+  <nav class="actions" aria-label="Game actions">
+    ${button('New game','Plus','new','action gold',true)}
+    <div class="minor-actions">
+      ${button('Undo','Undo2','undo','action',true)}
+      ${button('Flip board','RefreshCw','flip','action',true)}
+      ${button('Moves','ScrollText','moves','action',true)}
+      ${button('Cast & photos','Drama','cast','action',true)}
+      ${button('Move library','BookOpen','library','action',true)}
+    </div>
+    ${button('Resign','Flag','resign','quiet-action',true)}
+  </nav>
+  <div id="pockets" hidden>
+    <div id="them-pocket"></div>
+    <div id="my-pocket"></div>
+  </div>
+  <div id="news" role="status">
+    <button type="button" data-do="new" id="format" title="Change game type"></button>
+    <i class="diamond"></i>
+    <span id="turn"></span>
+    <span id="last" hidden></span>
+  </div>
+  <div class="view-tools" aria-label="Camera controls">
+    ${button('Reset view','Move3D','reset')}
+    ${button('Zoom out','Minus','out')}
+    ${button('Zoom in','Plus','in')}
+  </div>
+  ${button('How to play','CircleHelp','help','hint icon-btn')}
+  <output id="notice" hidden></output>
+  <output id="live" class="screen-reader" aria-live="polite"></output>
+  <dialog id="modal"></dialog>
+`
+
+export function pocketTokens(list:Piece[],small=false) {
+  const counts=new Map<Role,number>()
+  list.forEach(p=>counts.set(p.role,(counts.get(p.role)??0)+1))
+  return [...counts].map(([role,n])=>
+    `<span class="take-token" title="${n} × ${roleName[role]}">${icon(role,small?14:18,2)}${n>1?'<small>'+n+'</small>':''}</span>`).join('')
+}
+
+export class Hud {
+  private noticeTimer=0
+  private identify:(piece:Piece)=>string=piece=>roleName[piece.role]
+  private photos:Photos=new Map()
+  constructor(private root:HTMLElement) { root.innerHTML=room }
+  init(options:Options,identify:(piece:Piece)=>string,photos:Photos) {
+    this.identify=identify
+    this.photos=photos
+    document.body.dataset.style=options.style
+    const bug=options.variant==='bughouse'
+    this.root.classList.toggle('tandem',bug)
+    this.expand(false,false)
+    $('#partner').hidden=$('#pockets').hidden=!bug
+    $('#partner').dataset.ally=opposite(options.side)
+    $('#partner b').title='Your ally plays '+sideName[opposite(options.side)]
+    $('#format').innerHTML=variantName[options.variant]+(options.variant==='chess960'?' #'+options.index:'')+icon('ChevronDown',15)
+    this.sound(options.sound)
+  }
+
+  get expanded(){return this.root.classList.contains('expanded')}
+  expand(on:boolean,focus=true){
+    this.root.classList.toggle('expanded',on)
+    const partner=$('#partner')
+    partner.setAttribute('role',on?'dialog':'region')
+    if(on) partner.setAttribute('aria-modal','true')
+    else partner.removeAttribute('aria-modal')
+    const control=$('#partner-expand')
+    control.innerHTML=icon(on?'Minimize':'ZoomIn',18)
+    control.setAttribute('aria-expanded',String(on))
+    control.setAttribute('aria-label',on?'Shrink partner board':'Enlarge partner board')
+    for(const el of this.root.querySelectorAll<HTMLElement>(':scope > :not(#partner, #backdrop, dialog)')) el.inert=on
+    if(focus) control.focus({preventScroll:true})
+  }
+
+  sound(on:boolean) {
+    const control=$('[data-do="sound"]')
+    control.setAttribute('aria-label',control.title=on?'Mute sound':'Enable sound')
+    control.innerHTML=icon(on?'Volume2':'VolumeX')
+  }
+
+  fullScreen(on:boolean) {
+    const control=$('[data-do="fullscreen"]')
+    control.setAttribute('aria-label',control.title=on?'Exit full screen':'Full screen')
+    control.innerHTML=icon(on?'Minimize':'Maximize')
+  }
+
+  private player(match:Match,side:Color) {
+    const isPlayer=side===match.options.side
+    const box=$(isPlayer?'#player':'#opponent')
+    box.dataset.color=side
+    box.classList.toggle('active',match.home.turn===side&&!match.outcome)
+    $('h2',box).textContent=isPlayer?'You':(side==='b'?'Oswald':'Edwin')
+    $('p',box).textContent=isPlayer?sideName[side]:('CPU · '+levelName[match.options.level])
+    $('.takes',box).innerHTML=match.bughouse?'':pocketTokens(match.capturedBy(side))
+    box.setAttribute('aria-label',(isPlayer?'Player':'Computer')+', '+sideName[side])
+  }
+
+  update(match:Match,selection:Selection|null=null,playing=false) {
+    this.player(match,'w')
+    this.player(match,'b')
+    const side=match.options.side
+    const outcome=match.outcome
+    const status=match.status(0)
+    const last=match.last(0)
+    const turn=$('#turn')
+    const picked=selection&&('square' in selection?match.home.board[selection.square]:selection.reserve)
+    if(picked&&selection){
+      $('#player h2').textContent=this.identify(picked)
+      $('#player p').innerHTML=roleName[picked.role]+('square' in selection?' · '+squareName(selection.square):
+        '<span class="reserve-label"> · reserve</span>')
+    }
+    const caption=outcome?(outcome.winner?outcome.winner===match.side(outcome.board)?'You win':'You lose':'Draw')
+      :playing?'Moving…':(status.check?'Check!  ':'')+(match.playersTurn?'Your move':'Thinking…')
+    turn.textContent=caption
+    turn.classList.toggle('warning',status.check&&!outcome)
+    $('#last').hidden=!last
+    if(last) $('#last').textContent=last.before.fullmove+(last.before.turn==='w'?'. ':'… ')+last.result.san
+    $<HTMLButtonElement>('[data-do="undo"]').disabled=!match.canUndo
+    const resign=$<HTMLButtonElement>('[data-do="resign"]')
+    if(resign.dataset.ended!==String(!!outcome)) {
+      resign.dataset.ended=String(!!outcome)
+      const label=outcome?'Result':'Resign'
+      resign.setAttribute('aria-label',resign.title=label)
+      resign.innerHTML=icon(outcome?'Crown':'Flag')+'<span>'+label+'</span>'
+    }
+    if(!match.bughouse) return
+    const reserves=match.home.pockets
+    const partner=match.positions[1]
+    $('#b-turn').textContent=outcome?'Finished':partner.turn===side?'Rival to move':'Ally to move'
+    $('#b-reserve').innerHTML=['w','b'].map(c=>{
+      const color=c as Color
+      return `<span>${color===side?'Rival':'Ally'} ${pocketTokens(partner.pockets[color],true)||'—'}</span>`
+    }).join('')
+    $('#them-pocket').innerHTML='<span>Their reserve</span>'+(pocketTokens(reserves[opposite(side)])||'<span>—</span>')
+    const mine=reserves[side]
+    const pocket=$('#my-pocket')
+    const html='<span>Your reserve</span>'+(mine.length?mine.map((p,i)=>{
+      const name=escapeHTML(this.identify(p)),photo=this.photos.get(p.id)
+      const token=(photo?'<img alt="" src="'+escapeHTML(photo)+'">':'')+icon(p.role,22)
+      const active=!!(selection&&'reserve' in selection&&p.id===selection.reserve.id)
+      return `<button class="pocket-token" data-drop="${i}" title="Drop ${roleName[p.role]} · ${name}" aria-label="Drop ${roleName[p.role]} ${i+1}, ${name}" aria-pressed="${active}" ${!match.playersTurn||playing?'disabled':''}>${token}</button>`
+    }).join(''):'<small>Waiting for a capture</small>')
+    if(html!==this.pocketHTML){
+      const prev=(document.activeElement as HTMLElement|null)?.dataset.drop
+      pocket.innerHTML=this.pocketHTML=html
+      if(prev!==undefined) pocket.querySelector<HTMLButtonElement>('[data-drop="'+prev+'"]')?.focus({preventScroll:true})
+    }
+  }
+  private pocketHTML=''
+
+  notice(message:string,ms=2400) {
+    const output=$('#notice')
+    clearTimeout(this.noticeTimer)
+    output.textContent=message
+    output.hidden=false
+    this.noticeTimer=window.setTimeout(()=>{output.hidden=true},ms)
+  }
+
+  drag(piece:Piece|undefined,x:number,y:number) {
+    const el=$('.ghost')
+    el.hidden=!piece
+    if(!piece) return
+    el.textContent=glyphs[piece.role]
+    el.dataset.color=piece.color
+    el.style.left=x+'px'
+    el.style.top=y+'px'
+  }
+  announce(match:Match) {
+    const last=match.last(0)
+    if(!last) return
+    const {piece,move,status}=last.result
+    const prep=move.capture===undefined?' to ':' captures on '
+    $('#live').textContent=sideName[piece.color]+' '+roleName[piece.role]+prep+squareName(move.to)+
+      (status.check?(status.over?'. Checkmate.':'. Check.'):'')+(match.playersTurn?' Your move.':'')
+  }
+}

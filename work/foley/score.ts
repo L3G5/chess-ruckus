@@ -1,0 +1,413 @@
+import type { MoveSpec, Role } from '../choreography/index'
+import { clockTime, contactAt, dropAt, moveVariant, promotionAt, reactionDuration } from '../choreography/index'
+import { random } from '../choreography/motion'
+import type { Sound } from './instruments'
+import { isVoice } from './instruments'
+
+export type Cue = 'select' | 'place' | 'ui' | 'slap' | 'mock' | 'rude' | 'parcel' |
+  'shuffle' | 'check' | 'mate' | 'win' | 'draw' | 'talk'
+
+type Hit = {
+  sound: Sound
+  at: number
+  gain: number
+  rate: number
+  offset: number
+  take: number
+}
+
+// Relative sizes of the six wooden bases.
+const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
+
+export class Score {
+  readonly hits: Hit[] = []
+  constructor(readonly seed: number, readonly seconds: number, private voices = true, private slow = false) {}
+
+  /** t is position in the animation. Durations of actual sounds stay natural. */
+  add(sound: Sound, t: number, gain: number, rate = 1, offset = 0) {
+    if (!this.voices && isVoice(sound)) return
+    const index = this.hits.length * 3 + 50
+    const variation = sound === 'string' ? 0 : sound === 'glass' ? .03 : .064
+    this.hits.push({
+      sound, at: clockTime(t, this.slow) * this.seconds, offset,
+      take: random(this.seed, index) < .5 ? 0 : 1,
+      gain: gain * (.93 + .14 * random(this.seed, index + 1)),
+      rate: rate * (1 + variation * (2 * random(this.seed, index + 2) - 1)),
+    })
+  }
+
+  land(role: Role, t: number, force = 1, offset = 0) {
+    this.add('wood', t, .38 * force, pitch[role], offset)
+    if (role === 'r') this.add('stamp', t + .012, .24 * force, .95, offset)
+    if (role === 'n') this.add('knock', t + .064, .19 * force, 1.19, offset + .05)
+  }
+}
+
+/** Small gestures specific to the named routines in choreography/routines.ts.
+ * A quiet walk can get by with nothing but feet and a sleeve. */
+function walk(s: Score, spec: MoveSpec) {
+  const { role } = spec
+  const v = moveVariant(spec)
+  const x = (u: number) => .116 + .673 * u
+  const stride = (n: number) => {
+    for (let i = 1; i < n; i++) s.land(role, x(i / n), .29 + .08 * (i % 2))
+  }
+  const rustle = (t = .28) => s.add('air', t, .104, 1.11)
+  const pluck = (t: number, rate: number) => s.add('string', t, .066, rate)
+  const end = role === 'n' ? .827 : role === 'b' || role === 'q' ? .878 : .789
+  s.add('felt', .014, .073, pitch[role] * 1.12)
+  s.land(role, end)
+
+  switch (role) {
+    case 'p':
+      if (v === 1 || v === 3) stride(2)
+      if (v === 2) stride(4)
+      if (v === 4) s.add('yap', .125, .148)
+      if (v === 5) rustle()
+      if (v === 6) {
+        s.land(role, .402, .4)
+        s.land(role, .617, .38)
+      }
+      if (v === 7) s.add('felt', .28, .062, .8)
+      if (v === 8 || v === 9) s.add('glove', v === 9 ? .17 : .25, .15, 1.37)
+      if (v === 10 || v === 11) stride(3)
+      break
+    case 'n':
+      s.add('knock', .08, .183, .91)
+      if (v === 6) { // Polite hiccup. The second sneaks out past the glove.
+        s.add('hic', .206, .166)
+        s.add('hic', .559, .114, 1.15)
+      } else if (v === 10) { // Chasing the cork
+        s.add('cork', .18, .28)
+        s.add('glove', .37, .104, 1.42)
+      } else {
+        if ([2,3,4,7,11].includes(v)) rustle(.255)
+        const toast = [0,4,8,9].includes(v) ? .35 : .803
+        s.add('glass', toast, .106)
+        if (v === 0 || v === 11) s.add('glass', toast + .071, .065, 1.17)
+        if (v === 9) s.add('glass', .589, .071, .93)
+      }
+      break
+    case 'b':
+      if (v === 3 || v === 6) s.add('glass', v === 3 ? .38 : .59, .072, 1.34)
+      else if (v === 4 || v === 7) {
+        rustle()
+        if (v === 4) pluck(.35, .75)
+      } else if (v === 2 || v === 11) s.add('gasp', .171, .118)
+      else {
+        s.add('whisper', v === 8 ? .44 : .241, .113, .85)
+        if (v === 0 || v === 9) s.add('whisper', .457, .095, 1.12)
+      }
+      break
+    case 'r':
+      if (v === 2) stride(3)
+      else if (v === 8) s.add('stamp', .706, .227, 1.35)
+      else if (v === 9) {
+        for (let i = 1; i < 4; i++) s.add('knock', x(i / 4), .119, .86)
+      } else {
+        s.add('felt', v === 7 ? .41 : .234, .14, .64)
+        if (v === 1 || v === 11) s.add('grunt', .19, .128)
+        if (v === 4 || v === 5) s.add('knock', v === 4 ? .516 : .611, .21, .84)
+        if (v === 3 || v === 10) {
+          s.add('knock', .297, .111)
+          s.add('knock', .546, .109)
+        }
+      }
+      break
+    case 'q':
+      if (v === 0 || v === 8) s.add('aria', .164, .096, v === 8 ? 1.15 : 1)
+      else if (v === 11) [1,1.25,1.5].forEach((rate, i) => pluck(x((i + .5) / 3), rate))
+      else if (v === 3) {
+        pluck(.29, 1.5)
+        pluck(.581, 1.875)
+      } else {
+        rustle(v === 2 ? .526 : .239)
+        if (v === 9 || v === 1 || v === 5) s.add('glass', .291, .062, 1.22)
+        if (v === 7) stride(3)
+      }
+      break
+    case 'k':
+      if ([4,11].includes(v)) stride(3)
+      else if (v === 8) stride(4)
+      else if (v === 5 || v === 7) s.land(role, x(v === 5 ? .4 : .5), .43)
+      else if (v === 9 || v === 2) s.add('hum', .11, .115)
+      else s.add('felt', .318, .115, 1.5)
+      if (v === 6 || v === 3 || v === 9) s.add('squeak', .496, .125)
+      if (v === 1 || v === 7) s.add('glass', .711, .067, .82)
+      break
+  }
+}
+
+// Each little score follows the two actors in choreography/captures.ts.
+// The shared meeting and the winner's landing are added separately below.
+type Phrase = [sound: Sound, t: number, gain: number, pitch?: number]
+type Victim = Exclude<Role, 'k'>
+const duets: Record<Role, Record<Victim, Phrase[]>> = {
+  p: {
+    p: [['glove',.305,.116,1.28], ['cork',.538,.173,1.24]],    // very high five
+    n: [['glass',.222,.095], ['hic',.543,.139,.91]],
+    b: [['whisper',.199,.13], ['glove',.349,.115,1.34]],
+    r: [['knock',.293,.225,.77], ['knock',.451,.231,.82]],    // anybody in?
+    q: [['string',.19,.074,1.5], ['string',.676,.072,1.48]],  // the copycat
+  },
+  n: {
+    p: [['knock',.089,.169,.9], ['yap',.532,.138,1.21]],
+    n: [['glass',.468,.167], ['glass',.525,.124,1.167]],      // two bottles
+    b: [['glass',.221,.111], ['hum',.393,.116,1.32]],
+    r: [['stamp',.279,.149], ['glass',.575,.097,.86]],
+    q: [['string',.274,.071,1.5], ['glass',.529,.103,1.13]],
+  },
+  b: {
+    p: [['whisper',.203,.126], ['yap',.439,.119,.92]],
+    n: [['whisper',.176,.134], ['glass',.546,.116]],
+    b: [['whisper',.162,.128,.84], ['whisper',.419,.142,1.18]],
+    r: [['felt',.245,.12], ['knock',.594,.194,.68]],
+    q: [['whisper',.228,.105], ['aria',.382,.092,1.17]],
+  },
+  r: {
+    p: [['paper',.245,.146], ['stamp',.485,.268]],             // timecard
+    n: [['grunt',.181,.145], ['glass',.548,.115,.88]],
+    b: [['whisper',.159,.144], ['grunt',.445,.132,.96]],
+    r: [['stamp',.41,.186], ['stamp',.554,.242,.9]],
+    q: [['knock',.207,.144,.87], ['gasp',.421,.138,1.15]],
+  },
+  q: {
+    p: [['paper',.307,.137,.83], ['cork',.526,.164,1.09]],
+    n: [['glass',.263,.096], ['hic',.519,.129,1.16]],
+    b: [['aria',.156,.098], ['hum',.503,.118,1.27]],           // hold my note
+    r: [['string',.203,.079,1.875], ['stamp',.509,.277,.77]],
+    q: [['aria',.09,.085,.922], ['aria',.407,.095,1.097]],     // upstage her
+  },
+  k: {
+    p: [['yap',.219,.122,.93], ['squeak',.416,.132]],
+    n: [['glass',.212,.106], ['squeak',.472,.124,1.13]],
+    b: [['whisper',.166,.145], ['gasp',.385,.136,.86]],
+    r: [['squeak',.232,.146], ['stamp',.559,.218,.84]],
+    q: [['paper',.231,.165], ['felt',.45,.169,1.41], ['felt',.552,.105,1.52]],
+  },
+}
+
+// Each alternate capture has its own cues at the beats in encore/BEATS.md.
+// These are board-space times. Score.add maps them onto a slow camera take.
+const encores: Record<Role,Record<Victim,Phrase[]>> = {
+  p:{
+    p:[['knock',.247,.131,1.63],['knock',.382,.144,1.49],['paper',.466,.15,1.27],['stamp',.59,.132,.69]],
+    n:[['reel',.269,.071,1.68],['squeak',.417,.13,.92],['grunt',.583,.115,1.19]],
+    b:[['ratchet',.296,.136],['ratchet',.431,.111,1.18],['spring',.522,.109,1.24]],
+    r:[['knock',.294,.135,1.44],['knock',.392,.128,1.7],['ascend',.445,.069,1.22],['stamp',.594,.219,.75]],
+    q:[['aria',.139,.058,1.19],['shutter',.482,.234],['paper',.613,.138,.89]],
+  },
+  n:{
+    p:[['air',.395,.157,.85],['stamp',.598,.231,.76],['yap',.689,.08,1.28]],
+    n:[['ascend',.235,.079,.85],['descend',.511,.105,.82]],
+    b:[['paper',.372,.094,1.66],['paper',.451,.119,1.35],['glove',.487,.192],['skid',.563,.051,.78]],
+    r:[['hinge',.309,.092,.65],['spring',.494,.097,.73],['stamp',.611,.212,.74]],
+    q:[['knock',.35,.16,.73],['wood',.5,.139,.93],['knock',.62,.177,.84]],
+  },
+  b:{
+    p:[['air',.187,.125,1.2],['reel',.387,.153,1.06],['string',.519,.071,1.25],['string',.621,.067,.75]],
+    n:[['knock',.295,.131,1.64],['knock',.474,.135,.97],['hum',.589,.128,.8]],
+    b:[['hinge',.224,.064,.92],['hinge',.44,.071,.77],['stamp',.64,.207,.94]],
+    r:[['reverse',.292,.068,1.09],['reverse',.398,.07,1.07],['stamp',.477,.157,.61],['air',.527,.183,.59],['ascend',.55,.066,.69]],
+    q:[['gasp',.304,.14,.91],['yap',.476,.128,.87],['air',.49,.168,.77]],
+  },
+  r:{
+    p:[['stamp',.462,.164,1.05],['spring',.529,.084,1.53],['spring',.645,.059,1.17]],
+    n:[['reverse',.314,.081,1.36],['reverse',.463,.088,1.36],['skid',.556,.095,1.17]],
+    b:[['reel',.381,.124,.75],['glass',.54,.106,1.61],['glass',.586,.095,1.45],['glass',.649,.089,1.29]],
+    r:[['knock',.33,.147,1.09],['knock',.467,.137,.87],['knock',.584,.169,.71],['glass',.721,.102,1.43]],
+    q:[['felt',.279,.151,.69],['reel',.453,.149,1.51],['wood',.623,.21,.85]],
+  },
+  q:{
+    p:[['glove',.251,.113,1.7],['knock',.432,.137,1.72],['glove',.48,.121,1.47],['paper',.567,.135,1.16]],
+    n:[['whisper',.44,.149,1.27],['gasp',.527,.139,1.05],['skid',.62,.077,.74]],
+    b:[['knock',.482,.221,1.49],['string',.536,.075,1.5],['string',.607,.069,1.125],['string',.684,.068,.75]],
+    r:[['grunt',.291,.158,.93],['glass',.506,.111,1.22],['ascend',.546,.089,.86]],
+    q:[['glass',.302,.069,.91],['glass',.466,.074,1.28],['glass',.556,.097,1.37],['glass',.596,.069,1.58],['glass',.64,.079,1.25]],
+  },
+  k:{
+    p:[['glass',.321,.08,.93],['glass',.453,.082,1.34],['cork',.516,.24,1.16],['descend',.567,.071,1.42]],
+    n:[['hinge',.312,.081,.84],['cork',.508,.231,.84],['glass',.701,.088,1.24]],
+    b:[['knock',.266,.104,.74],['knock',.379,.117,.8],['string',.517,.081,1.25],['string',.546,.069,1.875]],
+    r:[['hinge',.277,.091,1.09],['ratchet',.486,.133,.81],['squeak',.729,.115,1.15]],
+    q:[['ratchet',.389,.131,1.31],['glass',.481,.101,1.11],['stamp',.553,.193,1.12],['stamp',.66,.171,.98]],
+  },
+}
+
+function capture(s: Score, spec: MoveSpec, victim: Victim) {
+  const { role } = spec
+  const side = random(spec.seed, 23) > .5 ? .143 : -.143
+  const pass = spec.special === 'enPassant'
+  s.add('felt', .035, .067, pitch[role], -side)
+  if (pass) {
+    s.add('glove', .326, .175, .92, -side)
+    s.add('yap', .557, .145, 1.08, side * 2)
+  } else if (spec.cheeky && (role === 'q' && victim === 'n' || role === 'n' && victim === 'q')) {
+    s.add('cork', .442, .154, role === 'q' ? 1.24 : 1.08)
+    s.add('glass', .589, .1, 1.175, side)
+  } else {
+    const score=spec.encore&&!spec.special?encores:duets
+    score[role][victim].forEach(([sound, t, gain, rate], i) =>
+      s.add(sound, t, gain, rate, i % 2 ? side : -side))
+  }
+  s.add('knock', contactAt, pass ? .123 : .277, (pitch[role] + pitch[victim]) / 2, side)
+  if (spec.special !== 'promotion') {
+    const t = role === 'q' ? .864 : role === 'n' ? .749 : .795
+    s.land(role, t, 1.08)
+  }
+}
+
+export function scoreMove(spec: MoveSpec, durationMs: number, antics = true) {
+  const seconds = Number.isFinite(durationMs) ? Math.min(4, Math.max(.08, durationMs / 1000)) : .16
+  const s = new Score(spec.seed, seconds, antics, !!(spec.slow && spec.captured && !spec.reduced))
+  const { role, captured, special } = spec
+  if (spec.reduced || seconds <= .21) {
+    if (captured) s.add('knock', .24, .131, pitch[captured])
+    s.land(role, .73, .82)
+    return s
+  }
+  if (special === 'drop') {
+    s.add('paper', .039, .138)
+    s.add('air', .206, .137, 1.16)
+    s.land(role, dropAt, 1.17)
+    s.land(role, .886, role === 'r' ? .17 : .37)
+    if (role === 'n') s.add('glass', .627, .088)
+  } else if (special === 'castle' || special === 'castle960') {
+    s.add('felt', .11, .157, .82, .16)
+    s.add('air', .255, .143, .84)
+    if (special === 'castle960') {
+      s.add('knock', .282, .132, .83, .24)
+      s.add('knock', .415, .132, 1.14, -.24)
+    }
+    s.land('r', .691, .79, -.19)
+    s.land('k', .827, .94, .19)
+    s.add('glass', .853, .067, .82)
+  } else {
+    if (captured && captured !== 'k') capture(s, spec, captured)
+    else if (special === 'promotion') {
+      s.add('felt', .04, .115)
+      s.land('p', .596, .77)
+    } else walk(s, spec)
+    if (special === 'promotion') {
+      s.add('air', .608, .119, 1.19)
+      s.add('string', promotionAt, .119, 1.25)
+      s.add('string', .893, .089, 1.875)
+      s.land('q', .958, .84)
+    }
+  }
+  return s
+}
+
+function talk(s: Score, role: Role) {
+  const aside = random(s.seed, 13) < .59
+  switch (role) {
+    case 'p': // Start a fight, reconsider the terms.
+      s.add('yap', .061, .145, aside ? .955 : 1.1)
+      if (aside) s.add('yap', .31, .103, .768)
+      break
+    case 'n':
+      s.add('glass', .19, .116)
+      s.add('hic', .619, .158)
+      break
+    case 'b':
+      s.add('whisper', .09, .159, .87)
+      s.add('whisper', .28, .115, 1.12)
+      if (aside) s.add('gasp', .465, .118)
+      break
+    case 'r':
+      s.add('grunt', .051, .156)
+      s.add('knock', .448, .133, .89)
+      s.add('knock', .712, .133, .89)
+      break
+    case 'q':
+      s.add('aria', .111, .121, aside ? .928 : 1.098)
+      if (aside) s.add('string', .538, .047, 1.5)
+      break
+    case 'k':
+      s.add('hum', .053, .14, .917)
+      s.add('squeak', .508, .115, aside ? 1.071 : .928)
+      break
+  }
+}
+
+export function scoreCue(kind: Cue, role: Role, seed: number, fast = false, antics = true) {
+  const ms = kind === 'ui' || kind === 'place' ? 100
+    : kind === 'draw' || kind === 'win' ? reactionDuration('cheer')
+    : reactionDuration(kind)
+  const s = new Score(seed, ms / 1000 * (fast ? .71 : 1), antics || kind === 'talk')
+  switch (kind) {
+    case 'ui':
+      s.add('knock', 0, .097, 1.43)
+      break
+    case 'select':
+      s.add('wood', 0, .189, pitch[role] * 1.1)
+      s.add('felt', .032, .084, 1.31)
+      break
+    case 'place':
+      s.land(role, 0, .87)
+      break
+    case 'talk':
+      talk(s, role)
+      break
+    case 'slap':
+      s.add('felt', .129, .117, .91, -.153)
+      s.add('glove', .422 - .123 / s.seconds, .247, .91, .084)
+      // No contact. Give the hanging hand its full, embarrassing pause.
+      s.land('p', .81, .59, .241)
+      break
+    case 'mock':
+    case 'rude':
+      s.add(kind === 'rude' ? 'cork' : 'yap', .143, .146, 1.135, -.139)
+      s.add('string', .436, .102, .66, .181) // royal glare
+      s.add('squeak', .484, .121, 1.175, -.139)
+      s.land('p', .643, .636, -.139)
+      s.add('felt', .798, .081, .95)
+      break
+    case 'parcel':
+      s.add('paper', 0, .101, 1.19, -.456)
+      s.add('air', .022, .169, .91, -.189)
+      s.add('paper', .298, .167, .861, .088)
+      s.add('stamp', .449, .211, 1.23, .123)
+      s.add('knock', .717, .118, pitch[role], .131)
+      break
+    case 'shuffle': {
+      s.add('felt', .071, .158, .874, -.414)
+      s.add('air', .228, .169, .837, .349)
+      // Several landings ripple over the back rank, one actor late.
+      const row: Role[] = ['r','b','k','n','q']
+      row.forEach((actor, i) =>
+        s.land(actor, .662 + i * .022 + random(seed, i) * .008, .42, i * .226 - .452))
+      s.add('knock', .867, .145, 1.16, .455)
+      break
+    }
+    case 'check':
+      s.add('string', .011, .141, .75)
+      s.add('string', .149, .108, 1.0625)
+      s.add('gasp', .179, .109)
+      s.land('k', .443, .742)
+      break
+    case 'mate':
+      s.add('string', .012, .128, 1.2)
+      s.add('string', .151, .115, 1)
+      s.add('string', .277, .125, .75)
+      s.add('stamp', .472, .291, .915)
+      s.add('string', .491, .145, .5)
+      s.add('glass', .587, .064, .812)
+      break
+    case 'win':
+      s.add('string', .015, .115, .75)
+      s.add('string', .168, .114, 1)
+      s.add('string', .277, .106, 1.25)
+      s.add('string', .474, .121, 1.5)
+      s.land('b', .48, .46, -.16)
+      s.land('p', .816, .39, .191)
+      break
+    case 'draw':
+      s.add('string', .014, .118, 1, -.151)
+      s.add('string', .193, .118, .75, .151)
+      s.add('knock', .465, .137, .973, -.139)
+      s.add('knock', .576, .134, .974, .139)
+      break
+  }
+  return s
+}

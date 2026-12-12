@@ -1,0 +1,5 @@
+@font-face{font-family:Cinzel;src:url('@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Alegreya;src:url('@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Source;src:url('@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2') format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:'Nunito Variable';src:url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');font-weight:200 1000;font-display:swap}
+@font-face{font-family:Lilita;src:url('@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2') format('woff2');font-weight:400 900;font-display:swap}

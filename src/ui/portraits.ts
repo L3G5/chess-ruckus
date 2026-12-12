@@ -1,0 +1,91 @@
+import type { Piece, Role, Color } from '../../work/chess/index'
+import type { SetStyle } from '../game/options'
+import { escapeHTML } from './icons'
+
+const court='rnbqkbnr'
+export function portraitIndex(piece:Piece) {
+  const file=(piece.id.charCodeAt(piece.id.length-2)-97)&7
+  if(piece.role==='p') return file+(piece.color==='w'?8:16)
+  const at=file<4?court.indexOf(piece.role):court.lastIndexOf(piece.role)
+  return at+(piece.color==='w'?0:24)
+}
+
+export function imageOf(piece:Piece,style:SetStyle) {
+  const n=portraitIndex(piece)
+  return '<i aria-hidden="true" class="figure" style="--set:url('+import.meta.env.BASE_URL+
+    'art/'+style+'.webp);--x:'+(n%8)*100/7+'%;--y:'+Math.floor(n/8)*100/3+'%"></i>'
+}
+export function sample(role:Role,style:SetStyle,color:Color='w') {
+  return imageOf({id:'A:e2',role,color},style)
+}
+export function thumb(piece:Piece,style:SetStyle,url?:string) {
+  return '<span class="sample">'+imageOf(piece,style)+
+    (url?'<img class="face-thumb" alt="" src="'+escapeHTML(url)+'">':'')+'</span>'
+}
+
+/** Keep chosen photos in memory as small square JPEGs, independent of the
+ * original filename/metadata and never uploaded as part of a move or export. */
+export async function loadPhoto(file:File):Promise<HTMLImageElement> {
+  if(!/^image\/(png|jpe?g|webp|avif|bmp|gif)$/i.test(file.type)) throw Error('Choose a JPEG, PNG, WebP, GIF, AVIF or BMP image.')
+  const url=URL.createObjectURL(file)
+  try {
+    const img=new Image()
+    img.src=url
+    try {await img.decode()} catch {throw Error('This image could not be opened. Try a different file.')}
+    if(!img.naturalWidth||!img.naturalHeight) throw Error('The photo is empty.')
+    return img
+  } finally {URL.revokeObjectURL(url)}
+}
+
+export class Crop {
+  private zoom=1
+  private offsetX=0
+  private offsetY=0
+
+  constructor(private image:HTMLImageElement,private output:HTMLCanvasElement) {
+    const canvas=output
+    let drag:{x:number,y:number}|undefined
+    canvas.onpointerdown=e=>{
+      e.preventDefault()
+      canvas.setPointerCapture(e.pointerId)
+      drag={x:e.clientX,y:e.clientY}
+    }
+    canvas.onpointermove=e=>{
+      if(!drag) return
+      const scale=canvas.width/canvas.clientWidth
+      this.offsetX+=(e.clientX-drag.x)*scale
+      this.offsetY+=(e.clientY-drag.y)*scale
+      drag={x:e.clientX,y:e.clientY}
+      this.draw()
+    }
+    canvas.onpointercancel=canvas.onpointerup=()=>{drag=undefined}
+    canvas.onkeydown=e=>{
+      const dir=({ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]} as Record<string,number[]>)[e.key]
+      if(!dir) return
+      e.preventDefault()
+      this.offsetX+=dir[0]*7
+      this.offsetY+=dir[1]*7
+      this.draw()
+    }
+    this.draw()
+  }
+  change(next:number) {
+    this.offsetX*=next/this.zoom
+    this.offsetY*=next/this.zoom
+    this.zoom=next
+    this.draw()
+  }
+  private draw(){
+    const canvas=this.output, ctx=canvas.getContext('2d')!
+    const s=canvas.width, image=this.image
+    const zoom=this.zoom*s/Math.min(image.naturalWidth,image.naturalHeight)
+    const w=image.naturalWidth*zoom,h=image.naturalHeight*zoom
+    this.offsetX=Math.max((s-w)*.5,Math.min((w-s)*.5,this.offsetX))
+    this.offsetY=Math.max((s-h)*.5,Math.min((h-s)*.5,this.offsetY))
+    ctx.fillStyle='#f2e2bc'
+    ctx.fillRect(0,0,s,s)
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(image,(s-w)*.5+this.offsetX,(s-h)*.5+this.offsetY,w,h)
+  }
+  save(){return this.output.toDataURL('image/jpeg',.91)}
+}
