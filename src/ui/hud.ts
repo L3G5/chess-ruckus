@@ -1,5 +1,5 @@
 import { opposite, squareName, type Color, type Piece, type Role } from '../../work/chess/index'
-import {bindText,either,t,label,localeCode,localeTitle,pieceName,russian} from '../i18n'
+import {bindText,either,t,label,localeCode,localeTitle,pieceName} from '../i18n'
 import { type Match, type Selection } from '../game/match'
 import { levelName, roleName, sideName, variantName, type Options } from '../game/options'
 import { $, button, escapeHTML, glyphs, icon } from './icons'
@@ -55,7 +55,7 @@ export const room = `
     <div id="them-pocket"></div>
     <div id="my-pocket"></div>
   </div>
-  <div id="news" role="status">
+  <div id="news">
     <button type="button" data-do="new" id="format" title="Change game type"></button>
     <i class="diamond"></i>
     <span id="turn"></span>
@@ -76,11 +76,12 @@ export function pocketTokens(list:Piece[],small=false) {
   const counts=new Map<Role,number>()
   list.forEach(p=>counts.set(p.role,(counts.get(p.role)??0)+1))
   return [...counts].map(([role,n])=>
-    `<span class="take-token" title="${n} × ${t(roleName[role])}">${icon(role,small?14:18,2)}${n>1?'<small>'+n+'</small>':''}</span>`).join('')
+    `<span class="take-token" role="img" aria-label="${n} × ${t(roleName[role])}" title="${n} × ${t(roleName[role])}">${icon(role,small?14:18,2)}${n>1?'<small>'+n+'</small>':''}</span>`).join('')
 }
 
 export class Hud {
   private noticeTimer=0
+  private turnBoard=false
   private identify:(piece:Piece)=>string=piece=>roleName[piece.role]
   private photos:Photos=new Map()
   private chrome:()=>void
@@ -99,6 +100,7 @@ export class Hud {
   }
   init(options:Options,identify:(piece:Piece)=>string,photos:Photos) {
     this.identify=identify
+    this.turnBoard=!!options.turnBoard
     this.photos=photos
     document.body.dataset.style=options.style
     const bug=options.variant==='bughouse'
@@ -144,8 +146,14 @@ export class Hud {
     control.innerHTML=icon(on?'Minimize':'Maximize')
   }
 
+  // Two shared reserves appear above and below the board. Keep the lower
+  // portrait with the player who can use the lower tray after each handoff.
+  private near(match:Match){
+    return match.bothSides&&(match.bughouse||this.turnBoard)?match.movable:match.side(match.view)
+  }
+
   private player(match:Match,side:Color) {
-    const isPlayer=side===match.side(match.view)
+    const isPlayer=side===this.near(match)
     const shared=match.bothSides
     const human=match.human(match.view,side)
     const boardName=match.view?'Board B':'Board A'
@@ -154,6 +162,7 @@ export class Hud {
     box.classList.toggle('active',match.home.turn===side&&!match.outcome)
     const name=shared?sideName[side]:isPlayer?(match.local&&match.view===1?'Teammate':'You'):
       human?'Opponent':side==='b'?'Oswald':'Edwin'
+    box.classList.remove('picked')
     $('h2',box).textContent=t(name)
     $('p',box).textContent=label(shared?(match.bughouse?boardName:side==='w'?'Player 1':'Player 2'):
       human?sideName[side]:('CPU · '+levelName[match.options.level]))
@@ -162,6 +171,7 @@ export class Hud {
   }
 
   update(match:Match,selection:Selection|null=null,playing=false) {
+    this.root.classList.toggle('shared',match.bothSides)
     this.player(match,'w')
     this.player(match,'b')
     const side=match.movable
@@ -171,8 +181,13 @@ export class Hud {
     const turn=$('#turn')
     const picked=selection&&('square' in selection?match.home.board[selection.square]:selection.reserve)
     if(picked&&selection){
-      const box=$(picked.color===match.side(match.view)?'#player':'#opponent')
-      $('h2',box).textContent=t(this.identify(picked))
+      const box=$(picked.color===this.near(match)?'#player':'#opponent')
+      const actor=t(this.identify(picked))
+      box.classList.add('picked')
+      box.style.setProperty('--letters',String(Math.max(1,actor.length)))
+      const square='square' in selection?squareName(selection.square):t('reserve')
+      box.setAttribute('aria-label',actor+', '+pieceName(picked.color,picked.role)+', '+square)
+      $('h2',box).textContent=actor
       $('p',box).innerHTML=t(roleName[picked.role])+('square' in selection?' · '+squareName(selection.square):
         '<span class="reserve-label"> · '+t('reserve')+'</span>')
     }
@@ -185,6 +200,7 @@ export class Hud {
     const check=status.check&&!outcome&&!playing?t('Check!')+' ':''
     turn.textContent=match.bughouse&&match.bothSides&&outcome?.winner?t(caption+' on '+(outcome.board?'B':'A')):prefix+check+t(caption)
     turn.classList.toggle('warning',status.check&&!outcome)
+    if(!playing)this.announce(match,t(caption))
     $('#last').hidden=!last
     if(last) {
       const text=last.before.fullmove+(last.before.turn==='w'?'. ':'… ')+last.result.san
@@ -253,17 +269,24 @@ export class Hud {
     el.style.left=x+'px'
     el.style.top=y+'px'
   }
-  announce(match:Match) {
-    const last=match.last(match.view)
-    if(!last) return
-    const {piece,move,status}=last.result
-    if(russian()){
-      $('#live').textContent=pieceName(piece.color,piece.role)+(move.capture===undefined?' на ':' берёт на ')+
-        squareName(move.to)+(status.check?(status.over?'. Мат.':'. Шах.'):'')+(match.playersTurn?' Ваш ход.':'')
-      return
+  private announce(match:Match,state:string) {
+    const board=match.outcome?.board??match.view
+    const last=match.last(board)
+    const parts:string[]=[]
+    if(match.bughouse)parts.push(t(board?'Board B':'Board A'))
+    if(last){
+      const {piece,move,status}=last.result
+      const prep=move.drop?either(' from reserve to ',' из резерва на '):
+        move.capture===undefined?either(' to ',' на '):either(' captures on ',' берёт на ')
+      const description=move.castle?t(move.castle==='king'?'Kingside castling':'Queenside castling'):
+        pieceName(piece.color,piece.role)+prep+squareName(move.to)
+      parts.push(description)
+      if(move.promotion)parts.push(either('Promotion','Превращение')+' — '+t(roleName[move.promotion]))
+      if(status.check)parts.push(status.over?either('Checkmate','Мат'):either('Check','Шах'))
     }
-    const prep=move.capture===undefined?' to ':' captures on '
-    $('#live').textContent=sideName[piece.color]+' '+roleName[piece.role]+prep+squareName(move.to)+
-      (status.check?(status.over?'. Checkmate.':'. Check.'):'')+(match.playersTurn?' Your move.':'')
+    parts.push(state)
+    const label=parts.join('. ')+'.'
+    const live=$('#live')
+    if(live.textContent!==label)live.textContent=label
   }
 }

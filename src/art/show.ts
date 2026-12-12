@@ -175,6 +175,7 @@ export class Show {
     if(this.stage.reduced||!this.stage.actors.has(piece.id)) return
     const original=this.bits.get(piece.id)
     if(original&&kind==='talk'&&original.end>now) return
+    if(original?.exchange&&kind==='select')return
     const end=now+reactionDuration(kind)*(this.options.speed==='fast'?.71:(action.stretch??1))
     this.bits.set(piece.id,{kind,start:now,end,...action})
     if(!['talk','select','parcel'].includes(kind)) this.until=Math.max(this.until,end)

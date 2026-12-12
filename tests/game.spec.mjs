@@ -282,6 +282,29 @@ test('Classic accepts a move on the 3D board, replies and replays the same pair 
   await expect(button(dialog, 'Replay e4')).toBeVisible()
 })
 
+test('a player can select and move while a two-person sketch finishes',async({page})=>{
+  const board=page.locator('#board')
+  const line=page.locator('#bubble')
+  await page.evaluate(async()=>{
+    const {choices,situation}=await import('/work/russian-comedy/positions.ts')
+    const game=window.game
+    const {initial,match,move,o}=situation('mirror')
+    Object.assign(o,{sound:false,zoomAntics:false,turnBoard:false})
+    game.begin(o,new Map(),initial)
+    game.match=match
+    game.apply(o,new Map(),true)
+    const draws=choices('mirror').get(2).draws.slice()
+    game.director.random=()=>draws.shift()??.9
+    game.perform(0,move,42)
+  })
+  await expect(line).toContainText('Together now!')
+  await board.click({position:await square(page,'e2')})
+  await expect(page.locator('#player p')).toHaveText('Pawn · e2')
+  await expect(line).toContainText('Whose left are we using?')
+  await board.click({position:await square(page,'e4')})
+  await expect(page.locator('#last')).toHaveText('2. e4')
+})
+
 test('the result uses the mating move and one history click undoes just one local turn',async ({page})=>{
   const dialog=page.getByRole('dialog'),board=page.locator('#board')
   await button(page,'New game').click()
@@ -372,6 +395,40 @@ test.describe('Portrait phone', () => {
     await button(dialog,'Rematch').tap()
     await expect(dialog).toBeHidden()
     await expect(page.locator('#turn')).toHaveText('Your move')
+  })
+
+  test('four shared seats get keyboard board changes, named reserves and current announcements',async({page})=>{
+    const dialog=page.getByRole('dialog')
+    const board=page.locator('#board')
+    await button(page,'New game').tap()
+    for(const name of ['Same device','Bughouse','4 players','Medieval'])await button(dialog,name).tap()
+    const rotate=dialog.locator('[name=turnBoard]')
+    if(!await rotate.isChecked())await dialog.locator('label:has([name=turnBoard])').tap()
+    await button(dialog,'Start game').tap()
+    await page.locator('#locale').tap()
+    const live=page.locator('#live')
+    await expect(live).toHaveText('Доска A. Ход белых.')
+    for(const uci of ['e2e4','d7d5','e4d5']){
+      for(const sq of [uci.slice(0,2),uci.slice(2)])await board.tap({position:await square(page,sq)})
+      await page.waitForFunction(()=>!window.game.main.busy&&!window.game.tween)
+      expect(await page.evaluate(()=>window.stage.view.elevation*180/Math.PI)).toBeCloseTo(64)
+    }
+    await expect(live).toHaveText('Доска A. Белая пешка берёт на d5. Ход чёрных.')
+    await expect(page.locator('#player')).toHaveAttribute('data-color','b')
+    await expect(page.locator('#my-pocket')).toContainText('Резерв чёрных')
+    await page.locator('#partner-expand').tap()
+    await expect(page.locator('#partner').getByRole('img',{name:'1 × Пешка'})).toHaveCount(1)
+    for(const [key,id] of [['Tab','switch-board'],['Shift+Tab','partner-expand'],['b','board']]){
+      await page.keyboard.press(key)
+      await expect(page.locator('#'+id)).toBeFocused()
+    }
+    await expect(live).toHaveText('Доска B. Ход белых.')
+    await page.locator('#locale').tap()
+    await expect(live).toHaveText('Board B. White to move.')
+    await page.keyboard.press('b')
+    await expect(live).toContainText('White Pawn captures on d5')
+    await page.keyboard.press('u')
+    await expect(live).toHaveText('Board A. Black Pawn to d5. White to move.')
   })
 
   test('Bughouse accepts taps and records moves on both boards', async ({ page }) => {

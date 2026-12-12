@@ -27,6 +27,8 @@ export const shortest = (a:number)=>Math.atan2(Math.sin(a), Math.cos(a))
 const floor=new Plane(new Vector3(0,1,0),-boardY)
 const up=new Vector3(0,1,0)
 const radians=Math.PI/180
+/** Taller actors need room between ranks for the role badges. */
+export const playAngle=(style:SetStyle)=>(style==='medieval'||style==='modern'?64:58)*radians
 export type Frame = { pose:Pose, at: Vector3, bearing?:number, reveal?:number }
 export type FrameSource = (model:Figure,square:number)=>Frame|undefined
 type Business = {spec:MoveSpec,t:number,lead:string,victim?:string}
@@ -62,7 +64,7 @@ export class Stage {
   readonly actors=new Map<string,Actor3D>()
   private readonly ray=new Raycaster()
   private readonly canvas:HTMLCanvasElement
-  private elevation=54*radians
+  private elevation:number
   private distance=20
   private zoom=1
   private aperture=1
@@ -79,6 +81,7 @@ export class Stage {
   reduced=false
 
   constructor(canvas:HTMLCanvasElement, readonly mini=false, public style:SetStyle='court') {
+    this.elevation=playAngle(style)
     this.table=new Table(style)
     this.canvas=canvas
     this.renderer=new WebGLRenderer({ canvas, alpha:true, antialias:true, preserveDrawingBuffer:!mini, powerPreference:'high-performance' })
@@ -107,7 +110,7 @@ export class Stage {
     this.zoom=MathUtils.clamp(zoom,.66,1.75)
     this.distance = this.mini ? 44 : 22.5 + 12*Math.max(0,(this.elevation-1)/.5)
     this.table.flip(Math.cos(yaw)<0)
-    const camera=this.camera, a=this.mini? 62*radians:this.elevation
+    const camera=this.camera, a=this.mini?Math.max(62*radians,playAngle(this.style)):this.elevation
     this.shotAngle=a
     camera.position.set(Math.sin(yaw)*Math.cos(a), Math.sin(a), Math.cos(yaw)*Math.cos(a)).multiplyScalar(this.distance)
     camera.up.copy(up)
@@ -207,6 +210,8 @@ export class Stage {
     this.paint.reset()
     this.table.root.removeFromParent()
     this.table.dispose()
+    // Respect a camera the player has tilted by hand.
+    if(Math.abs(this.elevation-playAngle(this.style))<1e-6)this.elevation=playAngle(style)
     this.style=style
     this.table=new Table(style)
     this.scene.add(this.table.root)

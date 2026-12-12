@@ -177,3 +177,17 @@ Published the twelve special-move plays and checked the complete release on GitH
 The [position tests](club.test.ts) read either side of the board. The mirror looks at the previous step on that particular board. A pinned knight needs an unbroken diagonal behind him all the way to the king. A queen who gets up early needs a knight who has never left home. The rooks wait for the path to open, even if a pawn is the one to open it. Special moves, callbacks and the physical pawn jokes retain priority.
 
 The [120-game run](balance.ts) at depth two sampled 8,814 half moves with each talk setting. Off gave zero remarks. Rare offered speech on 9.4 percent of turns, normal on 22.9 percent and often on 62.7 percent. On normal, 364 of the 2,014 offers were exchanges, with 94 serial closers and 503 physical stunts. A human playing quickly can leave less time for conversation. A new [browser rehearsal](club-browser.mjs) checked all 72 in both languages. Live acceptance, score, captions and replay passed for all 28 situations in Chromium, WebKit and Firefox. For a native select menu in WebKit the rehearsal now waits for the close event before checking that the dialog has left the page. Ten camera seeds with all four sets and both player sizes kept the performers in frame.
+
+### 22:47 to 23:04 UTC · Let the other piece get a word in
+
+The [timing critic](../critic-repertory/REPORT.md) watched what a player could actually read. I repeated the run through the game’s own input, landing and caption methods on simulated time. The table counts replies missing outright at a 1.2-second selection pace, and those with under one second to read at a 3.2-second pace. Denominators count accepted pairs. Each sample covers 40 scripted games per variant. These are stress tests, with no human timing data.
+
+| Variant | Brisk baseline | Brisk after | Slower baseline | Slower after |
+| --- | --- | --- | --- | --- |
+| Classic | 97/261 | 2/243 | 64/261 | 1/258 |
+| Chess960 | 73/209 | 0/196 | 41/209 | 0/206 |
+| Bughouse | 139/296 | 1/238 | 94/296 | 1/287 |
+
+The actors finish their exchange while the player selects and moves. Unrelated speech can wait for another turn if the stage is occupied. A solo can still yield to a selection, and a game result takes precedence. The player never waits for a speech balloon to expire. A [browser probe](reading.mjs) made 1,088 selections at eight viewport sizes in each engine. Eleven cases originally covered destination centers, all with an almost empty Bughouse board and a knight in reserve. Dense situations now use the title area. All 1,088 passed in Chromium, WebKit and Firefox with the revised camera. The [browser suite](../../tests/game.spec.mjs) exercises actual clicks during the mirrored-pawn exchange.
+
+The on-board releases also passed the public site checks. The twelve position routines opened with all 72 readings available, including the revised character-neutral lines. Every file matched the release, and the offline WebKit run needed no network.

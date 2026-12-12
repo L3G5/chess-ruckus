@@ -9,13 +9,16 @@ export interface Link {
 }
 export type Signal='connecting'|'cloud'|'tab'|'unreachable'|'missing'|'inuse'|'webRTC'
 type Hooks={linked:(link:Link)=>void,status:(s:Signal)=>void}
-type ChannelPacket={from:string,to?:string,type:'ping'|'available'|'hello'|'send'|'bye',data?:unknown}
+type ChannelPacket={from:string,to?:string,type:'ping'|'available'|'hello'|'send'|'bye',data?:unknown,locked?:boolean}
 const noop=()=>{}
 
 /** A second tab can stay wholly local. Remote guests each open one data
  * channel to the host. Neither channel carries media tracks or chat. */
 export class Transport {
   private id=token()
+  private locks?:LockManager
+  private release?:()=>void
+  private inUse=false
   private bus?:BroadcastChannel
   private local=new Map<string,Link>()
   private remote=new Set<Link>()
@@ -28,12 +31,40 @@ export class Transport {
   private epoch=0
   constructor(private code:string,private host:boolean,private hooks:Hooks){}
 
+  private presence(id:string){return 'chess-ruckus-2-'+this.code+'-'+id}
   start(){
     try{
       this.bus=new BroadcastChannel('chess-ruckus-2-'+this.code)
-      this.bus.onmessage=event=>this.handle(event.data)
     }catch{this.bus=undefined}
+    try{this.locks=navigator.locks}catch{ /* Storage can be restricted. */ }
+    void this.claim()
+  }
+  private async claim(){
+    this.inUse=false
     this.hooks.status('connecting')
+    const locks=this.locks
+    if(!this.bus||!locks){this.open();return}
+    try{
+      // Announce only after acquiring the lock. The browser releases it
+      // even when a reloading tab loses its final "bye" broadcast.
+      const hold=()=>locks.request(this.presence(this.id),()=>new Promise<void>(release=>{
+        if(this.closed){release();return}
+        this.release=release
+        this.open()
+      }))
+      // A cloned host tab has the same saved game. Keep it from answering
+      // new guests while the original is still authoritative.
+      if(this.host)await locks.request(this.presence('host'),{ifAvailable:true},lock=>{
+        if(this.closed)return
+        if(lock)return hold()
+        this.inUse=true
+        this.hooks.status('inuse')
+      })
+      else await hold()
+    }catch{if(!this.closed&&!this.release)this.open()}
+  }
+  private open(){
+    if(this.bus)this.bus.onmessage=event=>this.handle(event.data)
     if(this.host&&this.bus)this.send('available')
     if(this.host||!this.bus)void this.connect()
     else{
@@ -44,7 +75,7 @@ export class Transport {
     }
   }
   private send(type:ChannelPacket['type'],to?:string,data?:unknown){
-    this.bus?.postMessage({type,from:this.id,to,data})
+    this.bus?.postMessage({type,from:this.id,to,data,locked:!!this.release})
   }
   private handle(packet:ChannelPacket){
     if(!packet||this.closed||(packet.to&&packet.to!==this.id))return
@@ -60,16 +91,24 @@ export class Transport {
       this.send('hello',from)
       this.hooks.status('tab')
     }
+    const watch=new AbortController()
     const link:Link={
       receive:noop,ended:noop,
       send:data=>this.send('send',from,data),
       close:()=>{
-        if(!this.local.delete(from))return
+        if(this.local.get(from)!==link)return
+        this.local.delete(from)
+        watch.abort()
         this.send('bye',from)
         link.ended()
       },
     }
     this.local.set(from,link)
+    // A hidden or busy peer keeps its lock without having to answer a timer.
+    if(packet.locked&&this.locks){
+      // Shared observers let all guests react independently to a host exit.
+      void this.locks.request(this.presence(from),{mode:'shared',signal:watch.signal},()=>link.close()).catch(noop)
+    }
     this.hooks.linked(link)
   }
 
@@ -158,6 +197,8 @@ export class Transport {
   }
   reconnect(){
     if(this.closed)return
+    if(this.inUse){void this.claim();return}
+    if(this.bus&&!this.bus.onmessage)return
     if(this.host&&this.peer&&!this.peer.destroyed){
       // Existing data channels can survive a signaling outage.
       if(this.peer.disconnected){
@@ -180,6 +221,7 @@ export class Transport {
     for(const link of [...this.local.values(),...this.remote])link.close()
     this.stopCloud()
     this.bus?.close()
+    this.release?.()
     this.bus=undefined
   }
 }

@@ -85,7 +85,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .portrait{width:100%;height:100%;border-radius:50%;border:2px solid #19110b;
   box-shadow:inset 0 0 8px 2px #120c0680;
   background:url('/art/players.webp') 0% center/200% 100%}
-#player .portrait{background-position:100% center}
+#game:not(.shared) #player .portrait,.shared .person[data-color=w] .portrait{background-position:100% center}
 .active .medallion{
   background:linear-gradient(140deg,#fff1b0,#c4933c 47%,#f3ca70 80%,#fff8c7);
   box-shadow:0 0 0 3px #281911,0 0 0 4px #ddb5679c,0 0 25px #ffc74248,0 4px 17px #0d0804}

@@ -9,7 +9,7 @@ const clamp=(x:number,low:number,high:number)=>Math.max(low,Math.min(high,x))
 /** Avoid the speakers, the last move, then other occupied squares. Work in
  * projected pixels so the same rule also works on an orbiting board. */
 export function placeSpeech(stage:Stage,square:number,width:number,height:number,stars:string[],last?:Move,
-    space:SpeechSpace={},flight:{x:number,y:number}[]=[]) {
+    space:SpeechSpace={},flight:{x:number,y:number}[]=[],keepClear:readonly number[]=[]) {
   const unit=Math.min(stage.width/9,stage.height/7.4)*stage.view.zoom
   const obstacles:Box[]=[]
   let anchor=stage.where(square,.95)
@@ -34,15 +34,24 @@ export function placeSpeech(stage:Stage,square:number,width:number,height:number
     const r=unit*.46
     obstacles.push({left:p.x-r,right:p.x+r,top:p.y-r,bottom:p.y+r,weight:10})
   }
+  // Squares still need to be visible during a drop, a castle and promotion.
+  // A visible corner of the board has priority over proximity to a speaker.
+  for(const s of keepClear){
+    const r=unit*.23
+    const p=stage.where(s)
+    obstacles.push({left:p.x-r,right:p.x+r,top:p.y-r,bottom:p.y+r,weight:240})
+  }
   const x=anchor.x
   const w=stage.width,h=stage.height
   const {left:min=0,right:max=w,caption}=space
   const best={score:Infinity,left:0,top:0,below:false,stem:0,attached:false,crowded:false}
+  const offsets=keepClear.length?[0,.36,-.36,.76,-.76,1,-1,1.36,-1.36,2,-2,4,-4]:[0,.36,-.36,.76,-.76,1,-1]
+  const steps=keepClear.length?[0,-.2,.39,.83,1.27,1.77,2.3,3.1,4.2,5.7,11]:[0,-.2,.39,.83,1.27,1.77,2.3,3.1,4.2]
   for(const below of [false,true]){
     const near=below?base.y+.30*unit+12:anchor.y-height-.20*unit-12
-    for(const shift of [0,.36,-.36,.76,-.76,1,-1]){
+    for(const shift of offsets){
       const left=clamp(x-width/2+shift*width,min+6,max-width-6)
-      for(const travel of [0,-.2,.39,.83,1.27,1.77,2.3,3.1,4.2]){
+      for(const travel of steps){
         const top=clamp(near+(below?1:-1)*travel*unit,4,h-height-4)
         const stem=clamp(x-left,19,width-19)
         const dx=Math.abs(left+stem-x),dy=Math.abs(top-near)

@@ -10,6 +10,8 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 Нажмите **RU** на доске или в библиотеке. Можно сменить язык во время игры, сохранив партию и текущий момент сцены. Переведены меню, справка, имена и реплики всех героев. В поиске работают оба языка. Попробуйте «Двойной тост», «ладья берёт ферзя» или RxQ. Настройки крепких выражений и пикантных шуток включаются отдельно.
 
+В **Библиотеке → Сценки → За доской** фигуры замечают, что творится в партии. [Две пешки едут по одному билету](https://l3g5.github.io/chess-ruckus/?clip=bit-twins&lang=ru&take=42&line=0&set=medieval), а [связанный конь наматывает вёрсты](https://l3g5.github.io/chess-ruckus/?clip=bit-pin&lang=ru&take=42&line=3&set=modern). Во время игры можно выбирать следующую фигуру и читать ответ. Пропущенные шутки остаются в **Ходы → Реплики**.
+
 В **Библиотеке → Сценки → На троих** есть отдельные истории для шахмат Фишера и шведских шахмат. В **Библиотеке → Сценки → В три хода** у каждой истории три развязки. Выберите финал или нажмите **T**. Во время партии концовку определяет сама игра. В разделе **Ходы → Реплики** можно пересмотреть уже прозвучавшую часть истории.
 
 В **Библиотеке → Сценки → Варианты** попробуйте [«На солнечной стороне»](https://l3g5.github.io/chess-ruckus/?clip=v-house-rook&set=medieval&take=42&lang=ru) или [«Обновку»](https://l3g5.github.io/chess-ruckus/?clip=v-postcard-again&set=modern&take=42&lang=ru). После рокировки в шахматах Фишера или высадки фигуры из резерва в шведках в **Записи партии** под ходом появляется название сценки. Нажмите на него, чтобы увидеть тех же героев. Для этого включите пантомиму и реплики.
@@ -78,6 +80,8 @@ Choose from **Ebony**, **Medieval**, **21st century** and **Fantasy**. Open **Ca
 Under **Settings → Game** or **New game → Comedy**, slow motion and auto-zoom on captures start on and work independently. Enable **Close-ups on other moves** to follow ordinary steps, castling, promotions and reserve drops. Enable **Close-ups on antics** for missed slaps and royal double takes. These two extra camera options start off. The camera returns to your previous angle and zoom. Select a piece or orbit to interrupt a reaction. Fast and Reduced skip the close-ups. A browser preference for reduced motion starts the game in Reduced.
 
 **Comedy** lets you set how often the pieces speak and whether to show physical gags. **Strong language** and **Cheeky jokes and gestures** start off. For each of the 30 story captures, each switch adds one new exchange to the three clean ones. Try [Next in line](https://l3g5.github.io/chess-ruckus/?clip=pxp-story&lang=en&set=medieval&take=42) and use **Next exchange** to hear a different setup. Only the clean takes have a copy link. Speech appears as text. The sounds, including the little wordless voices, are synthesized in the browser.
+
+You can choose your next piece while a conversation finishes. On crowded boards the caption can move into the title area. Resetting the camera sets a steeper angle for the two human casts so the back row is easier to read.
 
 | Control | Action |
 | --- | --- |

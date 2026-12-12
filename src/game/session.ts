@@ -6,7 +6,7 @@ import { liveTake, type TakeTiming } from './capture'
 import { proposeChapter } from './serial'
 import { latest } from '../../work/russian-comedy/serials'
 import { nextGag } from './reactions'
-import { shortest, type Photos } from '../art/stage'
+import { playAngle, shortest, type Photos } from '../art/stage'
 import { BoardInput } from '../ui/input'
 import { Hud } from '../ui/hud'
 import { $ } from '../ui/icons'
@@ -24,7 +24,6 @@ import { defaults, roleName, type Options } from './options'
 type CameraTween={begin:number,from:number,to:number,angle:number,zoom:number}
 type Search={readyAt:number,move?:Move}
 const seatView=(black:boolean)=>black?Math.PI:0
-const defaultAngle=54*Math.PI/180
 
 export class Session {
   readonly hud=new Hud($('#game'))
@@ -261,7 +260,7 @@ export class Session {
     this.hud.init(this.options,p=>this.director.actor(p).name,this.photos)
     this.voice.reset(p=>this.director.actor(p),this.options,this.photos)
     this.main.clear(this.match.home,this.options,this.photos)
-    if(orient||handoff&&options.turnBoard)this.main.stage.orient(seatView(this.bottom==='b'),defaultAngle,1)
+    if(orient||handoff&&options.turnBoard)this.main.stage.orient(seatView(this.bottom==='b'),playAngle(this.options.style),1)
     if(handoff)this.input.startAs(this.match.movable)
     if(this.match.bughouse) {
       this.partner??=new Show($('#other'),this.sound,true)
@@ -301,10 +300,11 @@ export class Session {
     this.hover=this.focus=-1
     this.voice.hide()
     this.main.clear(m.home,this.options,this.photos)
-    this.main.stage.orient(seatView(this.bottom==='b'),defaultAngle,1)
+    this.main.stage.orient(seatView(this.bottom==='b'),playAngle(this.options.style),1)
     this.partner.clear(m.positions[m.away],this.options,this.photos)
     this.partner.stage.orient(seatView(m.side(m.away)==='b'))
     this.input.startAs(m.movable)
+    this.main.canvas.focus({preventScroll:true})
     // Undo holds back an away bot so the group can still redo. Choosing
     // that board to play on resumes its turn.
     if(!this.jobs[m.view])this.plan(m.view,650)
@@ -323,7 +323,7 @@ export class Session {
     this.voice.restore(this.match.turns)
     this.apply(this.options,this.photos)
     if(this.match.local) {
-      this.main.stage.orient(seatView(this.bottom==='b'),defaultAngle,1)
+      this.main.stage.orient(seatView(this.bottom==='b'),playAngle(this.options.style),1)
       this.input.startAs(this.match.movable)
     }
     this.input.refreshCursor()
@@ -384,7 +384,6 @@ export class Session {
     if(s)this.handoff=false // no camera turn during a drag
     this.selection=s
     if(s) {
-      this.voice.hide()
       const piece='square' in s?m.home.board[s.square]:s.reserve
       if(piece) {
         this.sound.cue('select',piece.role)
@@ -392,6 +391,9 @@ export class Session {
       }
     }
     this.activeMoves=targets(fromSelection(m.legal,s))
+    const keepClear=[...this.activeMoves.keys()]
+    if(s&&'square' in s)keepClear.push(s.square)
+    this.voice.selecting(keepClear)
     this.openingAt=0
     this.repaint()
   }
@@ -506,7 +508,6 @@ export class Session {
         }
       }
       this.input.refreshCursor()
-      this.hud.announce(this.match)
       if(status.check&&!status.over) this.sound.cue('check',piece.role)
     }
     const job=this.jobs[board]
@@ -546,7 +547,7 @@ export class Session {
     const black=flip?!currentSide:this.bottom==='b'
     const to=yaw+shortest(seatView(black)-yaw)
     if(this.options.speed==='reduced') {
-      stage.orient(to,defaultAngle,1)
+      stage.orient(to,playAngle(this.options.style),1)
       this.main.invalidate()
       return
     }
@@ -571,7 +572,7 @@ export class Session {
       const {begin,from,to,angle,zoom}=this.tween
       const t=Math.min(1,(now-begin)/(this.options.speed==='normal'?610:335))
       const f=t*t*(3-2*t)
-      this.main.stage.orient(from+(to-from)*f,angle+(defaultAngle-angle)*f,zoom+(1-zoom)*f)
+      this.main.stage.orient(from+(to-from)*f,angle+(playAngle(this.options.style)-angle)*f,zoom+(1-zoom)*f)
       this.main.invalidate()
       if(t===1) this.tween=undefined
     }
@@ -678,10 +679,15 @@ export class Session {
     if(this.paused||e.altKey||e.metaKey||e.ctrlKey||e.repeat) return
     const key=shortcutKey(e)
     if(this.hud.expanded){
-      if(key==='escape'||key==='tab'){
+      if(key==='escape'||key==='tab'||key==='b'&&this.match.local){
         e.preventDefault()
-        if(key==='escape') this.command('expand')
-        else $('#partner-expand').focus({preventScroll:true})
+        if(key==='escape')this.command('expand')
+        else if(key==='b')this.command('switch')
+        else{
+          const change=$('#switch-board'),collapse=$('#partner-expand')
+          const next=!change.hidden&&document.activeElement===collapse?change:collapse
+          next.focus({preventScroll:true})
+        }
       }
       return
     }

@@ -13,7 +13,7 @@ import { placeSpeech } from './placement'
 import { thumb } from './portraits'
 import { $, icon } from './icons'
 
-type Delivery={line:Line,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter,capture?:TakeTiming,interval?:number}
+type Delivery={line:Line,duet:boolean,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter,capture?:TakeTiming,interval?:number}
 
 export class Bubbles {
   readonly spoken:Remark[]=[]
@@ -24,6 +24,7 @@ export class Bubbles {
   private stars:string[]=[]
   private last?:Move
   private placed=''
+  private keepClear:number[]=[]
   private photos=new Map<string,string>()
   private cooldown=0
   private suspended?:number
@@ -60,6 +61,7 @@ export class Bubbles {
     }
     if(!scene?.lines.length||this.options.frequency==='off') return []
     if(!important&&(this.current||now<this.cooldown)) return []
+    if(this.current)this.hide()
     this.suspended=undefined
     this.stars=scene.lines.map(l=>l.speaker.id)
     if(scene.stunt) this.stars.push(scene.stunt.actor.id,scene.stunt.target.id)
@@ -72,10 +74,23 @@ export class Bubbles {
     this.next(scene.lines,now,!!scene.stunt||!!capture,performance,scene.serial,capture,interval)
     return remarks
   }
+  /** Looking at the legal destinations needn't cost the player the reply.
+   * A solo line can give way as soon as the player selects a piece. */
+  selecting(squares:number[]){
+    if(!this.current)return
+    if(squares.length&&!this.current.duet){this.hide();return}
+    this.el.classList.remove('docked')
+    this.keepClear=squares
+    this.placed=''
+    this.place()
+  }
+
   /** Leave the quip up through the computer's reply. A capture gets the
    * whole stage, with any unread time returned once the camera is back. */
   avoid(move:Move,now:number) {
     if(!this.current) return
+    this.el.classList.remove('docked')
+    this.keepClear=[]
     this.last=move
     this.placed=''
     if(this.show.tracking){
@@ -87,7 +102,8 @@ export class Bubbles {
     const index=lines.length?0:1
     const duration=interval??(capture?(index?capture.reply:capture.opening):chapter?beatFor(chapter.id,latest(chapter).moment).duration:
       performance?.beats[index].duration??1420+Math.max(10,t(line.text).length)*40)
-    this.current={line,remaining:lines,end:now+duration,silent,performance,chapter,capture,interval}
+    const duet=lines.length>0||!!this.current?.remaining.length
+    this.current={line,duet,remaining:lines,end:now+duration,silent,performance,chapter,capture,interval}
     if(chapter&&this.options.antics)this.show.monologue(chapter,now,duration,this.actors(chapter.actor).name,line.square)
     if(performance&&this.options.antics)this.show.speak(performance,index,now)
     this.placed=''
@@ -153,8 +169,9 @@ export class Bubbles {
     if(this.current?.performance||this.current?.chapter)this.show.endSpeech()
     this.show.captionBand=0
     this.waitForSpace=0
+    this.keepClear=[]
     this.el.style.visibility=''
-    this.el.classList.remove('take')
+    this.el.classList.remove('take','docked')
     this.el.hidden=true
     this.el.replaceChildren()
     this.current=undefined
@@ -174,6 +191,22 @@ export class Bubbles {
     const opponent=$('#opponent'),takes=$('.takes',opponent)
     const edge=Math.max(opponent.getBoundingClientRect().bottom,takes.offsetWidth?takes.getBoundingClientRect().bottom:0)
     return {caption:{top:edge+5-this.show.canvas.getBoundingClientRect().top,live}}
+  }
+
+  /** Near-empty drop positions can leave only the rim available. Temporarily
+   * use the title area for a compact subtitle, leaving both boards active. */
+  private dock(){
+    const el=this.el
+    el.classList.add('detached','docked')
+    const stage=this.show.canvas.getBoundingClientRect()
+    const right=Math.min($('.utility').getBoundingClientRect().left,
+      this.options.variant==='bughouse'?$('#partner').getBoundingClientRect().left:innerWidth)
+    el.style.setProperty('--space',Math.max(116,right-14)+'px')
+    const w=el.offsetWidth
+    el.style.left=Math.max(6,Math.min(right-w-8,stage.left+(stage.width-w)/2))+'px'
+    const ceiling=this.options.variant==='bughouse'&&innerWidth>1.2*innerHeight?
+      Math.min(stage.top,$('#them-pocket').getBoundingClientRect().top-2):stage.top
+    el.style.top=Math.max(2,Math.min(innerHeight*.02,(ceiling-el.offsetHeight)/2))+'px'
   }
 
   private place(approach=false){
@@ -209,8 +242,19 @@ export class Bubbles {
       const from=stage.where(this.last.from,1).y,to=stage.where(this.last.to,1).y
       low=from+4*to<stage.height*2.5
     }
+    if(!close&&this.keepClear.length&&this.el.classList.contains('docked')){
+      this.dock()
+      return
+    }
     const place=close?{top:low?stage.height-gap-h:gap,left:(stage.width-w)/2,stem:0,below:false,attached:false}
-      :placeSpeech(stage,sq,w,h,this.stars,this.last,this.speechSpace(!!actor),this.current.capture?this.show.speakingPath():undefined)
+      :placeSpeech(stage,sq,w,h,this.stars,this.last,this.speechSpace(!!actor),this.current.capture?this.show.speakingPath():undefined,this.keepClear)
+    if(!close&&this.keepClear.some(s=>{
+      const p=stage.where(s)
+      return p.x>place.left-4&&p.x<place.left+w+4&&p.y>place.top-4&&p.y<place.top+h+4
+    })){
+      this.dock()
+      return
+    }
     if(take)this.show.captionBand=(low?-1:1)*Math.max(Math.abs(this.show.captionBand),h+gap*2)
     this.el.classList.toggle('below',place.below)
     this.el.classList.toggle('detached',!actor||!place.attached)
