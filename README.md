@@ -36,6 +36,7 @@ Open **Move library** or press **L** to watch the cast perform in close-up witho
 ![A close-up in the move library](docs/library.webp)
 
 - Use the magnifier or press **/** to search by name, action or dialogue. Try `Len`, `slap`, `mock queen`, `Red carpet`, `O-O` or `RxQ`. **Play list** runs a group or a set of search results in order.
+- Press **F** or choose **Enlarge preview** to give the actors the full window. Try it with [Royal carriage](https://l3g5.github.io/chess-ruckus/?clip=nxq&set=medieval&take=42). The camera follows the leap and keeps both characters in view. **Esc** restores the list at the same point in the performance.
 - Pause, scrub, loop or change playback speed. Drag to orbit. Use a wheel or pinch to zoom. Press **,** and **.** to step back or forward by 1/30 second.
 - Select **Compare** or press **T** to switch between moves by the same piece, captures by the same pair, or variations of the same physical gag. Pause first to keep the viewing angle and relative timing. After an ordinary move lands, the viewer returns to a still of its signature gesture. Scrub to the end to hold the landing.
 - **Another take** varies the performance. The speech icon cycles the lines without changing the pose. Try a different set right in the viewer.
@@ -54,12 +55,13 @@ Under **Settings → Game** or **New game → Comedy**, slow motion and auto-zoo
 | --- | --- |
 | Drag empty space or use the right mouse button | Orbit the board |
 | Wheel, pinch or **+** / **−** | Zoom |
-| **F** / **R** | Flip the board / reset the camera |
+| **F** / **R** on the board | Flip the board / reset the camera |
 | **Tab**, arrows, **Enter** or **Space** | Focus the board, navigate and select |
 | **Esc** | Cancel or close |
 | **U** / **Y** | Undo / redo |
 | **N** / **C** / **H** / **L** | New game / cast / game record / library |
 | **V** | Replay the latest move |
+| **F** in the library | Enlarge the preview or restore the list |
 | **T** / **,** / **.** in the library | Compare routines / step backward / step forward |
 | **M** / **?** | Toggle sound / help |
 

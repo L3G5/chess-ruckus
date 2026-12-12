@@ -49,8 +49,18 @@
   .film-heading p{font-size:.81em}
   #cinema [data-film=compare]{margin-left:0}
 }
-.viewfinder{position:relative;background:radial-gradient(ellipse at center bottom,#564432,#261c17 77%);
+.viewfinder{position:relative;isolation:isolate;background:#28190f;
   height:clamp(210px,min(35vw,39dvh),408px);overflow:hidden;border-radius:10px;border:1px solid #c4985782}
+#cinema{--backdrop:url('/art/gallery.webp')}
+#cinema[data-set=modern]{--backdrop:url('/art/skyline.webp')}
+#cinema[data-set=festival]{--backdrop:var(--kingdom)}
+.viewfinder::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(#160e0b18,#22130e40 48%,#23150d 99%),var(--backdrop) center 36%/cover no-repeat}
+#cinema[data-set=festival] .viewfinder::before{filter:blur(5px);inset:-8px}
+@media(max-aspect-ratio:3/4){
+  .enlarged .viewfinder::before{bottom:auto;height:61%;background-size:100% 100%,128% 100%;background-position:30% 0}
+  .enlarged #cinema[data-set=festival] .viewfinder::before{height:70%}
+}
 #preview{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 #preview:active{cursor:grabbing}
 .viewfinder:after{content:"";position:absolute;inset:0;pointer-events:none;
@@ -142,7 +152,7 @@
   .library .reels button{font-size:clamp(10px,3.2vw,12px)}
   #cinema .takes-bar [data-film=vary] span{display:none}
 }
-@media(max-height:385px) and (min-aspect-ratio:6/5) {
+@media(max-height:415px) and (min-aspect-ratio:6/5) {
   .library .film-heading{padding:0}
   .library .film-heading p:has([data-film=compare][hidden]){display:none}
   .library .film-heading p:has([data-film=compare]:not([hidden])){display:inline;margin-left:4px}
@@ -161,5 +171,45 @@
   #cinema .transport select,#cinema .takes-bar select{padding:3px 4px}
   #cinema .patter .control{min-height:26px;padding:1px 3px}
   .library .projection{padding-bottom:2px}
+}
+@media(max-height:540px) and (min-aspect-ratio:6/5){
   #cinema .viewfinder #watch{font-size:12px;left:auto;right:7px;bottom:5px;transform:none}
+}
+.viewfinder [data-film=reset]{right:53px}
+@media(max-width:375px),(max-height:385px) {
+  .viewfinder .control{right:5px;top:5px;min-height:31px;min-width:31px;padding:4px}
+  .viewfinder [data-film=reset]{right:41px}
+  #cinema #clip-id{top:5px;left:5px;min-height:31px}
+}
+
+/* Keep the existing canvas and playback controls while the list is put away. */
+.modal.library.enlarged{width:98vw;max-width:98vw;height:98dvh;max-height:98dvh}
+.library.enlarged .shell{height:100%;max-height:none}
+.library.enlarged .contents{flex:auto;padding:0}
+.enlarged #cinema,.enlarged .screening{height:100%}
+.enlarged .screening{display:block}
+.enlarged .programme,.enlarged .reels{display:none}
+.enlarged .projection{display:flex;flex-direction:column;align-items:stretch;height:100%;padding:0 clamp(3px,1vw,20px) 9px}
+.enlarged .projection>*{flex:none}
+.library.enlarged .viewfinder{flex:1 0 auto;min-height:128px;height:0}
+.library.enlarged .modal-head{position:absolute;right:10px;top:8px;width:40px;height:50px;padding:0;z-index:3}
+.library.enlarged .modal-head h2{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.library.enlarged .modal-head .close{right:0;width:36px;height:36px}
+.library.enlarged .film-heading{padding:7px 42px;min-height:54px}
+.enlarged :is(.transport,.takes-bar,.patter,#after-move,#film-link){width:min(100%,1080px);align-self:center}
+.enlarged .patter{font-size:clamp(16px,2.1dvh,22px)}
+.enlarged .film-heading h3{font-size:clamp(22px,3.3dvh,38px)}
+.enlarged .film-heading .control{min-width:38px}
+@media(max-width:740px){
+  .library.enlarged .film-heading{padding:5px 38px 5px 0;gap:3px}
+  .library.enlarged .film-heading h3{font-size:20px}
+  .library.enlarged .film-heading .control{min-width:31px}
+  .library.enlarged .modal-head{right:7px}
+}
+@media(max-height:540px) and (min-aspect-ratio:6/5){
+  .library.enlarged .projection{padding-bottom:2px}
+  .library.enlarged .film-heading{min-height:32px;padding-block:0}
+  .library.enlarged .modal-head{top:5px;height:32px}
+  .library.enlarged .modal-head .close{height:32px}
+  .library.enlarged .viewfinder{min-height:120px}
 }

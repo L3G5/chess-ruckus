@@ -1,0 +1,16 @@
+export default async function({p,tap,press,shot,measure,clip,key}){
+  await tap('[data-film=enlarge]')
+  await measure('enlarged',true)
+  await shot('knight')
+  await tap('[data-film=compare]')
+  await measure('compare')
+  await shot('compare')
+  await clip('pxp',.58)
+  await shot('pawns')
+  await clip('rxq-encore',.45)
+  await shot('rook')
+  await press('Escape')
+  await measure('esc')
+  await press('Escape')
+  await measure('esc2')
+}

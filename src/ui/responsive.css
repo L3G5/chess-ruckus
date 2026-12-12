@@ -1,10 +1,11 @@
 /* Jewel-toned daylight scene shared by the more exuberant cast. */
+:root{--kingdom:url('/art/kingdom.webp')}
 body[data-style=festival]{
   --title:Lilita, sans-serif;--display:Lilita, sans-serif;--body:'Nunito Variable',sans-serif;
   --text:#fff4e4;--gold:#ffcb60;--bright:#ffea99;--faint:#f0d9b9;
   --panel:linear-gradient(156deg,#3c344c,#211b35 86%);--line:#ffca65ab;
   --golden:linear-gradient(#ffe590,#fdba35 48%,#f99023);
-  background:#75c4da url('/art/kingdom.webp') center/cover no-repeat;
+  background:#75c4da var(--kingdom) center/cover no-repeat;
 }
 body[data-style=festival] #game::before{background:radial-gradient(ellipse at 50% 45%, transparent 45%,#09062724)}
 body[data-style=festival] #lettering{display:none}

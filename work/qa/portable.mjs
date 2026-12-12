@@ -91,9 +91,13 @@ try{
   assert.equal(share.searchParams.get('clip'),'slap-clap')
   assert.ok([...share.searchParams.keys()].every(key=>['clip','set','take','line'].includes(key)))
   assert.ok(!share.hash&&!decodeURIComponent(share.href).includes('file:'))
+  await click('Enlarge preview')
+  await p.locator('#try-style').selectOption('modern')
   await click('Compare routines')
   assert.notEqual(await p.locator('#clip-name').innerText(),'The mosquito clap')
   await checkCanvas('#preview')
+  await click('Show animation list')
+  await p.locator('#reel-list').waitFor()
   assert.deepEqual(errors,[])
   console.log(label,'file opened offline, copy link targets Pages, Compare works and no network requests.')
 }finally{

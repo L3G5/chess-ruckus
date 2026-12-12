@@ -1,0 +1,84 @@
+import { Box3, Matrix4, Mesh, Vector3, type Object3D } from 'three'
+import type { Stage } from '../art/stage'
+
+const intervals=30
+const smooth=(x:number)=>x*x*(3-2*x)
+const opening=(clock:number)=>1-smooth(Math.min(1,clock/.48))
+const middle=(a:number,b:number)=>(a+b)*.5
+
+/** A rehearsal uses the geometry of the two actors and their stage props.
+ * Measure in fixed camera axes. Moving the camera parallel to the image plane
+ * leaves depth unchanged, so the nearest corner bounds the perspective scale. */
+function bounds(stage:Stage,view:Matrix4) {
+  const box=new Box3(),point=new Vector3(),matrix=new Matrix4()
+  function measure(root:Object3D){
+    root.updateMatrixWorld(true)
+    root.traverseVisible(node=>{
+      if(!(node instanceof Mesh))return
+      if(!node.geometry.boundingBox)node.geometry.computeBoundingBox()
+      const {min,max}=node.geometry.boundingBox!
+      matrix.multiplyMatrices(view,node.matrixWorld)
+      for(let i=0;i<8;i++){
+        point.set(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z)
+        box.expandByPoint(point.applyMatrix4(matrix))
+      }
+    })
+  }
+  for(const {model} of stage.actors.values())measure(model.root)
+  measure(stage.props.root)
+  return box
+}
+
+/** Calculate once for a take, outside the render loop. No WebGL draw calls or
+ * painted frames are required. A seek, reverse step or loop has the same lens. */
+export function rehearse(stage:Stage,pivot:Vector3,angle:number,tilt:number,
+    pose:(clock:number)=>void,follow:boolean,approach:boolean) {
+  stage.closeup(pivot,2,tilt,angle)
+  const {camera}=stage
+  const view=camera.matrixWorldInverse.clone()
+  const right=new Vector3().setFromMatrixColumn(camera.matrixWorld,0)
+  const up=new Vector3().setFromMatrixColumn(camera.matrixWorld,1)
+  const distance=camera.position.distanceTo(pivot)
+  const boxes=Array.from({length:intervals+1},(_,i)=>{
+    pose(i/intervals)
+    return bounds(stage,view)
+  })
+  const full=new Box3()
+  for(const box of boxes)if(!box.isEmpty())full.union(box)
+  if(full.isEmpty()||full.max.z>=-.1)return
+  for(const box of boxes)if(box.isEmpty())box.copy(full)
+  const centers=boxes.map(b=>middle(b.min.x,b.max.x))
+  const y=middle(full.min.y,full.max.y)
+  // Hold still for dialogue and short gestures. On long moves follow the
+  // performers, filtering out little hand movements, steps and rotations.
+  const pan=centers.map((_,i)=>{
+    if(!follow)return middle(full.min.x,full.max.x)
+    let sum=0,weight=0
+    for(let offset=-7;offset<=7;offset++){
+      const w=8-Math.abs(offset)
+      sum+=w*centers[Math.max(0,Math.min(i+offset,intervals))]
+      weight+=w
+    }
+    return sum/weight
+  })
+  let height=1.48
+  const widths=boxes.map(({min,max},i)=>{
+    const scale=2*distance/-max.z
+    height=Math.max(height,scale*Math.max(y-min.y,max.y-y))
+    return Math.max(1.5,scale*Math.max(pan[i]-min.x,max.x-pan[i]))
+  })
+  // One gentle move in during an approach. Settle before the punchline.
+  const end=Math.max(...widths.slice(approach?10:0))
+  let extra=0
+  if(approach) for(let i=0;i<10;i++) extra=Math.max(extra,(widths[i]-end)/opening(i/intervals))
+  return (clock:number,aspect:number)=>{
+    const step=clock*intervals
+    const i=Math.min(intervals-1,Math.floor(step))
+    const x=pan[i]+(pan[i+1]-pan[i])*(step-i)
+    const width=end+extra*opening(clock)
+    return {
+      focus:pivot.clone().addScaledVector(right,x).addScaledVector(up,y),
+      height:Math.max(height*1.12,width*1.12/aspect),
+    }
+  }
+}

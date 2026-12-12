@@ -4,10 +4,11 @@ await start(async p=>{
  await go(p,{cheeky:true})
  await p.keyboard.press('l')
  await p.waitForSelector('#preview')
- const seeds=process.argv.slice(2).map(Number)
+ const large=process.argv.includes('--large')
+ const seeds=process.argv.slice(2).filter(arg=>arg!=='--large').map(Number)
  for (const seed of seeds.length?seeds:[43])
  for(const style of ['court','modern','medieval','festival']){
-   const findings=await p.evaluate(async ({style,seed})=>{
+   const findings=await p.evaluate(async ({style,seed,large})=>{
       const l=game.menu.library,t=l.theatre,s=t.stage
       const Vector3=s.camera.position.constructor, Matrix4=s.camera.projectionMatrix.constructor
       const projected=new Matrix4(),point=new Vector3()
@@ -15,15 +16,17 @@ await start(async p=>{
       const render=s.paint.render.bind(s.paint)
       s.paint.render=()=>{}
       try{
+       if(large)t.enlarge(true)
+       const samples=large?61:30
        for(const clip of l.clips) {
          t.load(clip,style,seed)
-         for(let i=0;i<=30;i++) {
-           const tick=i/30
+         for(let i=0;i<=samples;i++) {
+           const tick=i/samples
            t.draw(tick)
            s.scene.updateMatrixWorld(true)
            for(const test of ['desktop','phone']) {
-             s.width=test==='desktop'?633:275
-             s.height=test==='desktop'?310:164
+             s.width=test==='desktop'?(large?1366:633):(large?358:275)
+             s.height=test==='desktop'?(large?606:310):(large?595:164)
              t.draw(tick)
              for(const root of [...Array.from(s.actors.values(),a=>a.model.root),s.props.root]){
               const prop=root===s.props.root
@@ -57,8 +60,8 @@ await start(async p=>{
        }
       } finally {s.paint.render=render;s.resize()}
       return results
-   },{style,seed})
+   },{style,seed,large})
    console.log(seed,style,'geometric clipping',Object.keys(findings).length,Object.entries(findings).sort((a,b)=>b[1].overflow-a[1].overflow).slice(0,14))
-   writeFileSync(dest+seed+"-"+style+'-clipping.json',JSON.stringify(findings,null,2))
+   writeFileSync(dest+(large?'large-':'')+seed+"-"+style+'-clipping.json',JSON.stringify(findings,null,2))
  }
 })

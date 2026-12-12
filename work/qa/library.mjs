@@ -3,7 +3,8 @@ import {mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 mkdirSync('work/qa/screens',{recursive:true})
 const sweep=process.argv.includes('sweep')
-const cases=process.argv.slice(2).filter(s=>s!=='sweep')
+const large=process.argv.includes('--large')
+const cases=process.argv.slice(2).filter(s=>s!=='sweep'&&s!=='--large')
 await launch(async p=>{
   await go(p,{speed:'normal',sound:true,cheeky:false,frequency:'normal'})
   const button=label=>p.getByRole('button',{name:label,exact:true}).last()
@@ -43,6 +44,7 @@ await launch(async p=>{
   const clips=await p.evaluate(()=>game.menu.library.clips)
   console.log('Controls, modal pause, game isolation and set switch passed. Clips',clips.length)
   assert.equal(clips.length,299)
+  if(large)await button('Enlarge preview').click()
   if(sweep){
     const errors=await p.evaluate(()=>{
       const lib=game.menu.library
@@ -74,8 +76,9 @@ await launch(async p=>{
     },{key,style,tick,seed})
     console.log(key,report)
     await p.waitForTimeout(310)
-    await p.screenshot({path:'work/qa/screens/library-'+arg.replaceAll(':','-')+'.png'})
+    await p.screenshot({path:'work/qa/screens/'+(large?'enlarged-':'library-')+arg.replaceAll(':','-')+'.png'})
   }
+  if(large)await button('Show animation list').click()
   await p.keyboard.press('Escape')
   await go(p,{speed:'reduced',frequency:'off'})
   await p.evaluate(()=>game.play(0,game.match.legal.find(m=>rules.play(game.match.home,m).san==='e4')))

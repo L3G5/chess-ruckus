@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { rehearse } from './lens'
 import { type Position, type Piece } from '../../work/chess'
 import {
   actionTime, moveDuration, promotionAt, reactionDuration, sampleMove, samplePartner,
@@ -8,7 +9,7 @@ import { sampleConversation } from '../../work/double-acts'
 import { performance as perform } from '../game/reactions'
 import { productionFor } from '../../work/eras'
 import type { Cue } from '../../work/foley'
-import { Stage, center, type Photos } from '../art/stage'
+import { Stage, center, type Photos, type FrameSource } from '../art/stage'
 import { entrance, path } from '../art/show'
 import type { SetStyle } from '../game/options'
 import type { Turn } from '../game/match'
@@ -31,6 +32,8 @@ export class Theatre {
   private height=1
   private span=1
   private padding=1.45
+  private lens:ReturnType<typeof rehearse>
+  private large=false
 
   constructor(canvas:HTMLCanvasElement,style:SetStyle,private initial:Position[],private photos:Photos) {
     this.stage=new Stage(canvas,false,style)
@@ -65,6 +68,7 @@ export class Theatre {
   }
   load(clip:Clip,style:SetStyle,seed:number,turn?:Turn) {
     this.clip=clip
+    this.lens=undefined
     this.seed=seed
     const stage=this.stage
     stage.setStyle(style)
@@ -155,8 +159,20 @@ export class Theatre {
     this.scale=Math.max(.65,Math.min(1.75,this.scale*zoom))
     this.draw(this.lastClock)
   }
+  enlarge(enabled:boolean){
+    this.large=enabled
+    this.resize()
+  }
   draw(clock:number){
     this.lastClock=clock
+    if(this.large&&!this.lens){
+      const approach=!!this.spec.captured&&!this.spec.special
+      this.lens=rehearse(this.stage,this.pivot,this.facing,this.stage.poseView!.elevation,
+        time=>this.pose(time,true),this.span>1.25&&!this.clip.react,approach)
+    }
+    this.pose(clock,false)
+  }
+  private pose(clock:number,measuring:boolean){
     const {stage,clip}=this
     const {lead,partner}=this.actors
     const {spec,from,to,other,otherTo}=this.places
@@ -173,7 +189,7 @@ export class Theatre {
     // Follow the approach, then stay on the meeting point so the audience
     // can read the response without the camera chasing the victim's exit.
     let span=this.span
-    if(spec.captured&&spec.special!=='enPassant'){
+    if(!measuring&&!this.large&&spec.captured&&spec.special!=='enPassant'){
       const approach=sampleMove(spec,Math.min(t,.47)).advance
       const at=center(from).lerp(center(to),approach)
       const target=center(other)
@@ -182,22 +198,28 @@ export class Theatre {
       focus.x=at.x
       focus.z=at.z
       span=Math.min(3,span)
-    }else if(span>3&&!clip.special?.startsWith('castle')){
+    }else if(!measuring&&!this.large&&span>3&&!clip.special?.startsWith('castle')){
       const factor=Math.min(1,3/span)
       focus.x=hero.at.x*(1-factor)+focus.x*factor
       focus.z=hero.at.z*(1-factor)+focus.z*factor
       span=3
     }
-    const height=Math.max(this.height,(span+this.padding)*stage.height/stage.width)
-    stage.closeup(focus,height/this.scale,this.tilt,this.angle)
-    stage.draw(0,model=>{
+    if(!measuring){
+      const shot=this.large&&this.lens?.(clock,stage.width/stage.height)
+      const height=shot?shot.height:Math.max(this.height,(span+this.padding)*stage.height/stage.width)
+      stage.closeup(shot?shot.focus:focus,height/this.scale,this.tilt,this.angle)
+    }
+    const frame:FrameSource=model=>{
       if(model.piece.id===lead.id) return hero
       if(!partner) return
       const p=clip.duo?sampleConversation(partner.role,lead.role,this.seed,t,true,-1,clip.duo[1])
         :clip.answer?perform(clip.answer,partner.role,model.seed,t,-1,clip.gag):
         spec.captured?sampleVictim(spec,t):samplePartner(spec,t)
       return path(p,other,otherTo,this.facing,entrance(t),spec.captured||clip.react?from:undefined)
-    },clip.react?undefined:{spec,t,lead:lead.id,victim:partner?.id})
+    }
+    const props=clip.react?undefined:{spec,t,lead:lead.id,victim:partner?.id}
+    if(measuring)stage.arrange(undefined,frame,props)
+    else stage.draw(0,frame,props)
   }
   dispose(){
     this.stage.dispose()

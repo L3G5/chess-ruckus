@@ -45,7 +45,10 @@ export class Dialogs {
 
   constructor(private game:Session) {
     const d=this.dialog
-    d.addEventListener('cancel',e=>{e.preventDefault();this.cancel()})
+    d.addEventListener('cancel',e=>{
+      e.preventDefault()
+      if(!this.library?.restoreList())this.cancel()
+    })
     d.addEventListener('click',e=>{
       const target=e.target as HTMLElement
       if(target===d) {

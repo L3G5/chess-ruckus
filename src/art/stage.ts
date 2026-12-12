@@ -25,6 +25,7 @@ const floor=new Plane(new Vector3(0,1,0),-boardY)
 const up=new Vector3(0,1,0)
 const radians=Math.PI/180
 export type Frame = { pose:Pose, at: Vector3, bearing?:number, reveal?:number }
+export type FrameSource = (model:Figure,square:number)=>Frame|undefined
 type Business = {spec:MoveSpec,t:number,lead:string,victim?:string}
 type Actor3D = { model:Figure, shadow:ReturnType<typeof footShadow>, square:number }
 export type Photos = Map<string,string>
@@ -248,7 +249,12 @@ export class Stage {
     }
   }
 
-  draw(seconds:number, frame?:(model:Figure,square:number)=>Frame|undefined, business?:Business,tracking=false) {
+  draw(seconds:number, frame?:FrameSource, business?:Business,tracking=false) {
+    this.paint.render(this.arrange(seconds,frame,business),tracking)
+  }
+
+  // With no time, pose the actors for measurement without advancing the frame.
+  arrange(seconds?:number, frame?:FrameSource, business?:Business) {
     const lookUp=Math.min((this.poseView?.elevation??this.shotAngle)*.63,.9)
     const facing=this.poseView?.yaw??this.heading
     const acting=new Map<string,Frame>()
@@ -256,7 +262,7 @@ export class Stage {
       const sample=frame?.(model,square)
       if(sample) acting.set(model.piece.id,sample)
     }
-    const idle=this.paint.time(seconds,acting)
+    const idle=seconds===undefined?0:this.paint.time(seconds,acting)
     this.props.clear()
     for(const {model,square,shadow} of this.actors.values()) {
       const sample=acting.get(model.piece.id)
@@ -273,7 +279,7 @@ export class Stage {
       shadow.scale.setScalar(bodySize[model.piece.role]*pose.scale*Math.max(.32,1-pose.lift*.5))
       shadow.visible=model.root.visible
     }
-    this.paint.render(acting,tracking)
+    return acting
   }
 
   dispose() {

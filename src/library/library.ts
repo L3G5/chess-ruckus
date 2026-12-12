@@ -38,6 +38,7 @@ export function libraryMarkup(fromHistory=false) {
         <div class="viewfinder">
           <canvas id="preview" aria-label="3D performance. Drag to orbit. Scroll or pinch to zoom."></canvas>
           ${control('reset','Move3D','Reset preview camera')}
+          ${control('enlarge','Maximize','Enlarge preview',false,'aria-keyshortcuts="F" aria-controls="preview" aria-expanded="false"')}
           <button data-film="watch" id="watch" hidden>${icon('Play',16)}Play scene</button>
           <button id="clip-id" data-film="link" aria-label="Copy link to this routine" title="Copy link to this routine"></button>
         </div>
@@ -109,6 +110,7 @@ export class Library {
   constructor(private game:Session,turn?:Turn,screening?:Screening) {
     const opts=game.options
     this.style=screening?.style??opts.style
+    $('[data-film="enlarge"]').title='Enlarge preview (F)'
     this.clips=availableClips(opts)
     for(const tab of this.host.querySelectorAll<HTMLElement>('[data-reel]')){
       tab.hidden=!this.clips.some(clip=>clip.group===tab.dataset.reel)
@@ -167,7 +169,10 @@ export class Library {
     document.addEventListener('keydown',e=>{
       const tag=(e.target as HTMLElement).tagName
       if(e.altKey||e.metaKey||e.ctrlKey||(tag==='INPUT'&&e.target!==this.dial)) return
-      if(e.key.toLowerCase()==='t'){
+      if(e.key.toLowerCase()==='f'){
+        e.preventDefault()
+        if(!e.repeat) this.command('enlarge')
+      } else if(e.key.toLowerCase()==='t'){
         e.preventDefault()
         this.command('compare')
       } else if(e.key===','||e.key==='.'){
@@ -179,6 +184,7 @@ export class Library {
       } else if(tag==='SELECT'||tag==='INPUT')return
       else if(e.key==='/'){
         e.preventDefault()
+        this.restoreList()
         if(this.searching){
           this.query.focus()
           this.query.select()
@@ -194,6 +200,28 @@ export class Library {
     this.load(this.clip,turn,screening?.seed,!!screening,screening?.line)
     if(screening) $('#watch').focus({preventScroll:true})
     this.clockId=requestAnimationFrame(this.frame)
+  }
+
+  private get expanded(){return this.host.closest('dialog')!.classList.contains('enlarged')}
+  restoreList(){
+    if(!this.expanded)return false
+    this.enlarge(false)
+    return true
+  }
+  private enlarge(enabled:boolean){
+    const modal=this.host.closest('dialog')!
+    modal.classList.toggle('enlarged',enabled)
+    const button=$('[data-film="enlarge"]')
+    const label=enabled?'Show animation list':'Enlarge preview'
+    button.innerHTML=icon(enabled?'Minimize':'Maximize',19)
+    button.setAttribute('aria-label',label)
+    button.setAttribute('aria-expanded',String(enabled))
+    button.title=label+' (F)'
+    // Do not reload the clip or disturb the playback clock and orbit.
+    $('.contents',modal).scrollTop=0
+    this.theatre.enlarge(enabled)
+    button.focus({preventScroll:true})
+    if(!enabled)this.revealSelection()
   }
 
   private find(id:string){return this.clips.find(c=>c.id===id)!}
@@ -218,6 +246,7 @@ export class Library {
     this.turn=turn
     this.clip=clip
     this.seed=seed
+    this.host.dataset.set=this.style
     this.theatre.load(clip,this.style,seed,turn)
     this.setProgramme()
     this.lineIndex=line??this.matches.get(clip)??seed
@@ -276,7 +305,7 @@ export class Library {
   private revealSelection(){
     const list=$('#reel-list')
     const current=list.querySelector<HTMLButtonElement>('[data-clip="'+this.clip.id+'"]')
-    if(!current||document.activeElement===this.query)return
+    if(!current||this.expanded||document.activeElement===this.query)return
     // The opening dialog is scaled for a moment. Work in layout pixels so
     // the selected scene ends up fully in frame once that animation stops.
     const top=current.offsetTop,bottom=top+current.offsetHeight
@@ -373,6 +402,7 @@ export class Library {
     if(options.length>1)return options[(options.indexOf(this.clip)+1)%options.length]
   }
   private command(command:string) {
+    if(command==='enlarge')this.enlarge(!this.expanded)
     if(command==='compare'){
       const next=this.nextRoutine()
       if(!next)return
