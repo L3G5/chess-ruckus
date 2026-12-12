@@ -48,6 +48,7 @@ export class Theatre {
   constructor(target:HTMLCanvasElement|Stage,style:SetStyle,private initial:Position[],private photos:Photos,private curtain?:Curtain) {
     this.shared=target instanceof Stage
     this.stage=target instanceof Stage?target:new Stage(target,false,style)
+    this.stage.inLibrary=true
     this.stories=new StoryStage(this.stage)
     this.stage.table.labels.visible=false
     this.stage.markers.mesh.visible=false

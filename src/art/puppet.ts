@@ -1,11 +1,11 @@
-import { changed } from './load'
+import { Cameo } from './cameo'
 import { Arm } from './arms'
-import { CircleGeometry, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader } from 'three'
+import { Group, Mesh } from 'three'
 import type { Color, Piece, Role } from '../../work/chess/types'
 import { appearanceKey } from '../../work/writers-room/cast'
 import type { Face, Gesture, Glove, Pose } from '../../work/choreography/model'
 import { cast, type Clay, details, part } from './sculpt'
-import { colors, eyes as ink, gold, headY, headZ, sculptBody, sculptGlove, sculptHead } from './costumes'
+import { colors, eyes as ink, headY, headZ, sculptBody, sculptGlove, sculptHead } from './costumes'
 
 const resting: Record<Role, Face> = {p:'neutral', r:'angry', n:'smile', b:'smug', q:'smug', k:'scared'}
 const pawnFaces: Face[] = ['smile','smug','neutral','angry','smile','scared','smug','neutral']
@@ -64,8 +64,6 @@ function features(m: Clay, role: Role, color: Color, mood: Face, shut: boolean) 
   }
 }
 
-const faceDisk = new CircleGeometry(.217,48)
-const loader = new TextureLoader()
 
 function gloveGeometry(color:Color,side:number,gesture:Gesture) {
   return cast('hand'+color+side+gesture,m=>sculptGlove(m,color,side,gesture))
@@ -90,8 +88,7 @@ export class Puppet {
   private readonly mood: Face
   private readonly turn: number
   private readonly headAngle: number
-  private photo?: Mesh<typeof faceDisk, MeshBasicMaterial>
-  private frame?: Mesh
+  private photo?:Cameo
   private url?: string
 
   constructor(piece: Piece) {
@@ -125,30 +122,15 @@ export class Puppet {
   }
 
   setPhoto(url?:string) {
-    if(this.url===url) return
+    if(this.url===url)return
     this.url=url
-    if (this.photo) {
-      this.photo.material.map?.dispose()
-      this.photo.material.dispose()
-      this.photo.removeFromParent()
-      this.photo=undefined
-    }
-    if (this.frame) this.frame.visible=!!url
+    this.photo?.dispose()
+    this.photo=undefined
     this.face.visible=!url
-    if(!url) return
-    const texture=loader.load(url,changed)
-    texture.colorSpace=SRGBColorSpace
-    texture.anisotropy=4
-    const mat=new MeshBasicMaterial({map:texture})
-    const z=this.piece.role==='n'?.46:.3
-    this.photo=new Mesh(faceDisk,mat)
-    this.photo.position.set(0,0,z+.007)
+    if(!url)return
+    this.photo=new Cameo(url,.214)
+    this.photo.position.z=({n:.476,q:.321,k:.321,r:.302,p:.288,b:.288} as const)[this.piece.role]
     this.head.add(this.photo)
-    if (!this.frame) {
-      this.frame=part(cast('photo-rim',m=>m.ring(gold,[0,0,0],.212,.017,[0,0,0],40)),undefined,false)
-      this.frame.position.z=z
-      this.head.add(this.frame)
-    }
   }
 
   pose(p: Pose, yaw: number, lookUp: number, bearing=0) {

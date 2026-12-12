@@ -79,6 +79,7 @@ export class Stage {
   width=1
   height=1
   reduced=false
+  inLibrary=false
 
   constructor(canvas:HTMLCanvasElement, readonly mini=false, public style:SetStyle='court') {
     this.elevation=playAngle(style)
@@ -224,7 +225,7 @@ export class Stage {
   }
 
   private make(piece:Piece):Figure {
-    if(this.style==='modern'||this.style==='medieval') return new Player(piece,this.style)
+    if(this.style==='modern'||this.style==='medieval') return new Player(piece,this.style,this.inLibrary)
     return this.style==='court'?new Carved(piece):new Puppet(piece)
   }
 

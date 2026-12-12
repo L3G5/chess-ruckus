@@ -16,6 +16,7 @@ export interface Portrait {
   /** Palette sRGB hex string for the neck and hands to match. */
   skin:string
   express(face:Face,blink:number):void
+  mask(covered:boolean):void
   dispose?():void
 }
 export interface Wardrobe {

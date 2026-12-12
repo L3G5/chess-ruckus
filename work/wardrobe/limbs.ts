@@ -75,7 +75,7 @@ function forearm(m:Clay, f:Fit) {
 
 // Palm faces +Z. The curled fingertips meet the palm, with the knuckles
 // staggered across the hand and the thumb folding over the first two fingers.
-type HandPose=Gesture|'relaxed'
+type HandPose=Gesture|'relaxed'|'handle'
 function fingers(m:Clay, skin:string, side:Side, pose:HandPose) {
   const s=side
   const open=pose==='open', relaxed=pose==='relaxed'
@@ -96,6 +96,14 @@ function fingers(m:Clay, skin:string, side:Side, pose:HandPose) {
         [x,y+l*.67,.023,r*.91],[x,y+l*.79,.04,r*.79],
         [x,y+l*.83,.054,r*.67],[x,y+l*.84,.059,.002],
       ],6)
+    } else if(pose==='handle') {
+      // Curl around the bar, leaving a channel from thumb to little finger.
+      cord(m,skin,[
+        [x*.96,.018,-.009,r*1.06],[x,y+.012,-.005,r*1.09],
+        [x,.079,.015,r*1.08],[x,.085,.048,r],[x*.98,.078,.068,r*.96],
+        [x*.94,.06,.081,r*.91],[x*.88,.037,.083,r*.79],[x*.86,.021,.074,.003],
+      ],8)
+      m.ball(nail,[x*.925,.044,.091],[.008,.012,.003])
     } else if(open || (pose==='point'&&j===0) || (pose==='rude'&&j===1)) {
       const l=[.099,.112,.102,.077][j]*(open?1:1.18)
       const d=open?x*.78:0
@@ -122,6 +130,13 @@ function fingers(m:Clay, skin:string, side:Side, pose:HandPose) {
       [-.061*s,.017,.044,.019],[-.063*s,.037,.058,.015],
       [-.059*s,.055,.068,.011],[-.056*s,.06,.072,.002],
     ],6)
+  } else if(pose==='handle') {
+    cord(m,skin,[
+      [-.02*s,-.028,.02,.02],[-.039*s,-.017,.034,.024],
+      [-.054*s,-.002,.054,.02],[-.045*s,.003,.073,.016],
+      [-.022*s,.009,.084,.015],[-.004*s,.012,.084,.003],
+    ],8)
+    m.ball(nail,[-.02*s,.009,.093],[.012,.007,.003])
   } else if(open) {
     cord(m,skin,[
       [-.022*s,-.035,.003,.018],[-.039*s,-.016,.016,.023],
@@ -178,6 +193,8 @@ export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed
   const mirror=([x,y,z]:Point)=>new Vector3(x*side,y,z)
   const restOffset=mirror(target).sub(mirror([.31,.37,.1]))
   const restElbow=mirror(joint)
+  const overhand=new Quaternion().setFromAxisAngle(up,side*.291)
+    .multiply(new Quaternion().setFromAxisAngle(new Vector3(1,0,0),1.38))
   const restHand=new Quaternion().setFromUnitVectors(up,mirror(aim).normalize())
     .multiply(new Quaternion().setFromAxisAngle(up,side*twistRest))
   const restScale=role==='r'?.94:.97
@@ -229,12 +246,13 @@ export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed
     hand.quaternion.slerp(bend,relaxed?.34+.4*lift:.88)
     hand.rotateY(side*twist)
     hand.quaternion.slerp(restHand,relax)
+    if(pose.grasp)hand.quaternion.slerp(overhand,pose.grasp)
     wrist.copy(up).applyQuaternion(hand.quaternion).multiplyScalar(-.045*size).add(palm)
     stretch(upper,origin,elbow)
     stretch(lower,elbow,wrist)
     hand.position.copy(palm)
     hand.scale.setScalar(size)
-    hand.geometry=handGeometry(relax>.48&&gesture==='fist'?'relaxed':gesture)
+    hand.geometry=handGeometry((pose.grasp??0)>.57?'handle':relax>.48&&gesture==='fist'?'relaxed':gesture)
   }
   return {hand,poseHand}
 }

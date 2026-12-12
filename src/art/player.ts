@@ -1,4 +1,4 @@
-import { CircleGeometry, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader } from 'three'
+import { CircleGeometry, Group, Mesh, MeshBasicMaterial, MeshPhongMaterial } from 'three'
 import { portrait } from '../../work/portraits/index'
 import { appearanceKey, companyFor, standIn } from '../../work/writers-room/cast'
 import { createPosition } from '../../work/chess/fen'
@@ -11,18 +11,16 @@ import { cast, part } from './sculpt'
 import { brass, ivory } from './turning'
 import { finish } from './finish'
 import { hashId } from './puppet'
-import { changed } from './load'
+import { Cameo } from './cameo'
 import { paintTexture } from './table'
 import { glyphs } from '../ui/icons'
 
-const share=new Map<string, MeshBasicMaterial>()
+const share=new Map<string, MeshBasicMaterial|MeshPhongMaterial>()
 const medalDisc=new CircleGeometry(.135,36)
-const photoDisc=new CircleGeometry(.18,48)
-const loader=new TextureLoader()
 const scale:Record<Role,number>={p:.87,r:1,b:1,n:1,q:1.027,k:1.07}
 
-function insignia(role:Role,color:Color) {
-  const tag=role+color
+function insignia(role:Role,color:Color,close:boolean) {
+  const tag=role+color+Number(close)
   let mat=share.get(tag)
   if(!mat) {
     const map=paintTexture(192,192,ctx=>{
@@ -38,7 +36,8 @@ function insignia(role:Role,color:Color) {
       ctx.textBaseline='middle'
       ctx.fillText(glyphs[role],96,100)
     })
-    mat=new MeshBasicMaterial({map})
+    mat=close?new MeshPhongMaterial({map,emissiveMap:map,emissive:0x494645,
+      color:0xd3d0cc,specular:0x363020,shininess:33}):new MeshBasicMaterial({map})
     share.set(tag,mat)
   }
   return new Mesh(medalDisc,mat)
@@ -74,10 +73,9 @@ export class Player implements Figure {
   private readonly medallion:Mesh
   private readonly turn:number
   private url?:string
-  private rim?:Mesh
-  private photo?:Mesh<typeof photoDisc, MeshBasicMaterial>
+  private photo?:Cameo
 
-  constructor(readonly piece:Piece,era:Era) {
+  constructor(readonly piece:Piece,era:Era,close=false) {
     const person=appearance(piece,era)
     const {color,role}=piece
     this.seed=person.seed
@@ -93,51 +91,58 @@ export class Player implements Figure {
         [.326,.105],[.299,.138],[.277,.142],[.26,.171],[0,.18]])
       m.lathe(c.raised,[[.27,.136],[.28,.145],[.276,.153],[.239,.182],[0,.19]])
     })
-    const metal=cast('brass-edge',m=>{
+    const badge=close ? .645 : 1, y=close ? .131 : .158, z=close ? .307 : .321
+    const metal=cast('brass-edge'+badge,m=>{
       m.ring(brass,[0,.095,0],.338,.007)
       m.ring(brass,[0,.03,0],.327,.006)
+      // A turned brass setting joins the enamel disc to the sloped base.
+      // Bake it with the other metalwork to keep the same number of draws.
+      const r=.135*badge
+      m.lathe('#aa8243',[[0,-.071],[r*.55,-.071],[r*.78,-.039],[r,-.016],
+        [r+.005,-.01],[r+.005,-.003],[r,-.001],[0,-.001]],
+        [0,y,z],[Math.PI/2-.77,0,0],36)
+      m.ring(brass,[0,y,z],r,.005,[-.77,0,0],40)
     })
-    this.medallion=insignia(role,color)
-    this.medallion.position.set(0,.158,.321)
+    this.medallion=insignia(role,color,close)
+    this.medallion.scale.setScalar(badge)
+    this.medallion.position.set(0,y,z)
     this.medallion.rotation.x=-.77
     this.shell.add(part(plinth,finish('wood')),part(metal,finish('brass'),false),this.medallion,this.dress.body,this.head)
     this.root.add(this.shell)
   }
 
   setPhoto(url?:string) {
-    if(this.url===url) return
+    if(this.url===url)return
     this.url=url
-    if(this.photo){
-      this.photo.material.map?.dispose()
-      this.photo.material.dispose()
-      this.photo.removeFromParent()
-      this.photo=undefined
-    }
-    if(this.rim) this.rim.visible=!!url
-    if(!url) return
-    const map=loader.load(url,changed)
-    map.colorSpace=SRGBColorSpace
-    this.photo=new Mesh(photoDisc,new MeshBasicMaterial({map}))
-    this.photo.position.set(0,-.006,.217)
-    this.photo.rotation.x=-.28
+    this.photo?.dispose()
+    this.photo=undefined
+    this.face.mask(!!url)
+    this.dress.hat.rotation.x=url?-.19:0
+    this.dress.hat.scale.z=url ? .953 : 1
+    if(!url)return
+    this.photo=new Cameo(url,.169)
+    this.photo.position.set(0,-.027,.197)
+    this.photo.rotation.x=.07
     this.head.add(this.photo)
-    if(!this.rim){
-      this.rim=part(cast('humanRim',m=>m.ring(brass,[0,0,0],.179,.012,[0,0,0],40)),finish('brass'),false)
-      this.rim.position.set(0,-.006,.216)
-      this.rim.rotation.x=-.28
-      this.head.add(this.rim)
-    }
   }
 
   pose(p:Pose,yaw:number,lookUp:number,bearing=0) {
     this.root.visible=p.scale>.002
     this.root.rotation.y=yaw+p.aim*bearing
     const scaleY=1+(p.stretch-1)*.73
-    const size=p.scale*scale[this.piece.role], w=size/Math.sqrt(scaleY)
-    this.shell.scale.set(w,size*scaleY,w)
+    const size=p.scale*scale[this.piece.role],width=1/Math.sqrt(scaleY)
+    // All the movement in the chest and shoulders still reaches the
+    // choreographed hand marks, but a helmet, base and face stay rigid.
+    this.shell.scale.setScalar(size)
+    this.dress.body.scale.set(width,scaleY,width)
+    const sink=Math.min(0,.18-.142*scaleY)
+    this.dress.body.position.y=sink
+    const tuck=Math.max(0,1-scaleY)
+    this.head.position.set(0,humanEyeY[this.piece.role]*scaleY+sink-tuck*.085,.023*width)
+    this.head.scale.setScalar(Math.min(1,scaleY/.6))
     this.shell.rotation.set(p.pitch,p.yaw,p.roll,'YXZ')
-    this.head.rotation.set(-Math.min(.566,lookUp*.95)+p.headPitch*.78,this.turn+p.headYaw,p.headRoll*.84,'YXZ')
-    this.face.express(p.face,p.blink)
+    this.head.rotation.set(-Math.min(this.photo ? .71 : .566,lookUp*(this.photo?1.19:.95))+p.headPitch*.78,this.turn+p.headYaw,p.headRoll*.84,'YXZ')
+    if(!this.photo)this.face.express(p.face,p.blink)
     this.dress.gesture(p)
   }
 

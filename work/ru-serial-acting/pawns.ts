@@ -21,6 +21,8 @@ const iron:Routine={
     p.face=setup?'oops':middle?(t<.489?'neutral':t<.641?'smile':'scared'):
       last?(t<.5?'smile':'shock'):take?'scared':'angry'
     arm(p,-1,-.261+.087*hold,.435+.104*hold-.121*drop,.189+.081*hold,.26,'fist')
+    p.left.grasp=beat(t,.015,.149,last ? .355 : .865,last ? .491 : .993)
+    if(last&&t>.415)p.left.gesture='open'
     if(setup)arm(p,1,.31,.551+.113*search,.178,-.654,'point')
     if(middle)arm(p,1,.176,.401+.272*worry,.234,-.259,'open')
     if(move)arm(p,1,.207,.376,.207,-.62,'open')
@@ -51,16 +53,23 @@ const iron:Routine={
       m.lathe(ivory,[[0,.051],[.109,.051],[.104,.065],[.049,.087],[0,.087]])
       m.ball(coal,[0,.095,0],[.021,.019,.021])
     })
+    const handle=new Vector3()
     return (a,{t,visible,move,last})=>{
       const out=last?ramp(t,.371,.609):0
       tool.position.copy(a.left)
-      tool.position.x-=.012
-      tool.position.y-=.024
-      tool.position.z+=.048
+      tool.rotation.set(-.099*(1-out),-.291,.078*(1-out))
+      if(a.human){
+        // Place the actual midpoint of the grip in its socket at every size.
+        handle.set(-.031,.049,0).multiplyScalar(visible).applyQuaternion(tool.quaternion)
+        tool.position.sub(handle)
+      }else {
+        tool.position.x-=.012
+        tool.position.y-=.024
+        tool.position.z+=.048
+      }
       tool.position.x+=out*(-.067-tool.position.x)
       tool.position.y+=out*(.122-tool.position.y)
       tool.position.z+=out*(.406-tool.position.z)
-      tool.rotation.set(-.099*(1-out),-.291,.078*(1-out))
       reveal(tool,visible)
       pot.position.copy(a.right)
       pot.position.y+=.062

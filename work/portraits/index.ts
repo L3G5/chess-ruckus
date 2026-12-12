@@ -44,6 +44,14 @@ export function portrait(person:Casting):Portrait {
   root.add(head,face)
   return {
     root,skin:h.skin,
+    mask(covered){
+      face.visible=!covered
+      // The portrait replaces the brows, eyes and lips. Keep the original
+      // ears and hair behind the setting, with room at the bridge.
+      head.scale.z=covered ? .924 : 1
+      head.position.z=covered?-.006:0
+      head.morphTargetInfluences![0]=covered?0:jawAmount(lastFace)
+    },
     express(face,blink) {
       if(face===lastFace && blink===lastBlink) return
       expression(features,h,face,blink)

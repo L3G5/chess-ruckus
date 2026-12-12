@@ -20,6 +20,8 @@ export interface Glove {
   roll: number
   scale: number
   gesture: Gesture
+  /** Blend into an overhand grasp of a horizontal handle, from 0 to 1. */
+  grasp?: number
 }
 
 export interface Pose {

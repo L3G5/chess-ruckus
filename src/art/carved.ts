@@ -1,11 +1,11 @@
-import { changed } from './load'
-import { CircleGeometry, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader } from 'three'
+import { Cameo } from './cameo'
+import { Group, Mesh } from 'three'
 import type { Color, Piece, Role } from '../../work/chess/types'
 import { appearanceKey } from '../../work/writers-room/cast'
 import type { Face, Gesture, Glove, Pose } from '../../work/choreography/model'
 import { hashId } from './puppet'
 import { cast, type Clay, details, part } from './sculpt'
-import { brass, carveHand, coronet, finial, goldwork, ivory, neckOf, pedestal, radiusOf } from './turning'
+import { carveHand, coronet, finial, goldwork, ivory, neckOf, pedestal, radiusOf } from './turning'
 import { finish } from './finish'
 import { Arm } from './arms'
 
@@ -21,8 +21,6 @@ export interface Figure {
   dispose():void
 }
 
-const disk=new CircleGeometry(.218,48)
-const loader=new TextureLoader()
 
 function glove(color:Color,side:number,gesture:Gesture) {
   return cast('woodHand'+color+side+gesture,m=>carveHand(m,color,side,gesture))
@@ -66,6 +64,10 @@ const depth:Record<Role,number>={p:.175,n:.19,b:.174,r:.232,q:.165,k:.19}
 // lip in head coordinates, even when the player looks steeply down on it.
 const relief:Record<Role,number>={p:0,n:0,b:.03,r:.08,q:.064,k:.078}
 const lip:Record<Role,number>={p:0,n:0,b:.169,r:.251,q:.214,k:.222}
+// The print is wider than the inlaid expression. These depths leave room
+// for the crown, and let the central boss sit just inside the carving.
+const frame:Record<Role,number>={p:0,n:0,k:.245,b:.237,q:.298,r:.313}
+const photoRadius:Record<Role,number>={p:.215,n:.215,k:.215,b:.215,q:.194,r:.194}
 export class Carved implements Figure {
   readonly root=new Group()
   readonly head=new Group()
@@ -77,8 +79,7 @@ export class Carved implements Figure {
   private expression:Mesh
   private cheek?:Mesh
   private url?:string
-  private photo?:Mesh<typeof disk,MeshBasicMaterial>
-  private rim?:Mesh
+  private photo?:Cameo
   private readonly turn:number
 
   constructor(readonly piece:Piece) {
@@ -113,25 +114,14 @@ export class Carved implements Figure {
   }
 
   setPhoto(url?:string) {
-    if(this.url===url) return
+    if(this.url===url)return
     this.url=url
-    if(this.photo) {
-      this.photo.material.map?.dispose()
-      this.photo.material.dispose()
-      this.photo.removeFromParent()
-      this.photo=undefined
-    }
-    if(this.rim) this.rim.visible=!!url
-    if(!url) return
-    const tex=loader.load(url,changed)
-    tex.colorSpace=SRGBColorSpace
-    this.photo=new Mesh(disk,new MeshBasicMaterial({map:tex}))
+    this.photo?.dispose()
+    this.photo=undefined
+    if(!url)return
+    this.photo=new Cameo(url,photoRadius[this.piece.role])
     this.photo.position.z=.006
     this.mask.add(this.photo)
-    if(!this.rim) {
-      this.rim=part(cast('woodPhoto',m=>m.ring(brass,[0,0,0],.214,.014,[0,0,0],44)),finish('brass'),false)
-      this.mask.add(this.rim)
-    }
   }
 
   pose(p:Pose,yaw:number,lookUp:number,bearing=0,reveal=0) {
@@ -143,19 +133,23 @@ export class Carved implements Figure {
     const w=p.scale/Math.sqrt(Math.max(.1,stretch))
     this.shell.scale.set(w,p.scale*stretch,w)
     this.head.rotation.set(p.headPitch*.72,p.headYaw,p.headRoll*.65,'YXZ')
-    this.mask.rotation.set(-lookUp*1.29,-this.turn,0,'YXZ')
+    // A rook has a projecting battlement all the way around its head.
+    const tilt=this.photo ? Math.min(role==='r' ? .213 : .495,lookUp) : lookUp*1.29
+    this.mask.rotation.set(-tilt,-this.turn,0,'YXZ')
     this.mask.visible=!!this.photo||reveal>.02
     if(this.mask.visible) {
       this.expression.visible=!this.photo&&role!=='n'
       if(this.cheek)this.cheek.visible=!this.photo
       if(this.expression.visible) this.expression.geometry=this.geo(p.face,p.blink>.49)
-      const z=this.photo?(role==='n'?.323:.244):depth[role]
+      const z=this.photo ? (role==='n' ? .307 : .223) : depth[role]
       this.mask.position.set(0,0,0)
       this.mask.translateZ(z)
       const ahead=this.photo?0:relief[role]
-      this.mask.position.z=Math.max(lip[role],this.mask.position.z+ahead)
+      const edge=this.photo ? frame[role] : lip[role]
+      this.mask.position.z=Math.max(edge,this.mask.position.z+ahead)
       if(role==='b'||role==='k'||role==='q') this.mask.position.y-=.138
       if(role==='r') this.mask.position.y-=.111
+      if(this.photo&&(role==='r'||role==='q'))this.mask.position.y-=.097
       this.mask.scale.setScalar(this.photo?1:reveal)
     }
     this.hand(0,p.left,reveal)

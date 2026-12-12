@@ -71,6 +71,10 @@ export class Actor {
     this.face.multiplyMatrices(this.inverse,(actor.mask??actor.head).matrixWorld)
     this.torso.multiplyMatrices(this.inverse,actor.head.parent!.matrixWorld)
     this.palm(this.left,actor.handAnchor(-1))
+    if(this.human&&pose.left.grasp){
+      // Axis of the closed fingers in the moving hand's own coordinates.
+      this.left.set(0,.042,.047).applyMatrix4(this.wrist)
+    }
     this.palm(this.right,actor.handAnchor(1))
     this.middle.copy(this.left).lerp(this.right,.5)
     const pitch=this.carved?-(actor.mask?.rotation.x??0)/1.29:
