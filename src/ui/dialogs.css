@@ -122,6 +122,7 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 .remarks>div{display:flex;gap:.8em;align-items:center;background:#d8b6840c;padding:.5em;border-radius:8px;margin-bottom:.4em}
 .remarks .sample{width:62px}
 .remarks strong{display:block;color:var(--gold)}
+.remarks small{display:block;margin-top:.21em;color:var(--faint)}
 .guide section+section{margin-top:1em}
 .guide h3{font-size:1.23em;margin-bottom:.22em}
 .guide p{color:#ecddc9;line-height:1.43}

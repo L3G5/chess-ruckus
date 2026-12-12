@@ -1,0 +1,515 @@
+{
+  "faults": [],
+  "online": {
+    "start": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4"
+      ],
+      "mainStage": {
+        "square": 24,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": true,
+      "otherBusy": false,
+      "waiting": false,
+      "remaining": 2431,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle"
+      ],
+      "archive": 3,
+      "caption": "",
+      "firstReserve": [],
+      "secondReserve": [
+        "A:a2"
+      ],
+      "view": 0
+    },
+    "immediate": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4",
+        "P@a3"
+      ],
+      "secondStage": {
+        "square": 16,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": true,
+      "remaining": -14357,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle",
+        "taken"
+      ],
+      "archive": 4,
+      "caption": "ПИП БЕЛАЯ ПЕШКА\nУра, домой! Ой. Утюг на доске!",
+      "firstReserve": [],
+      "secondReserve": [],
+      "view": 0
+    },
+    "dropped": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4",
+        "P@a3"
+      ],
+      "secondStage": {
+        "square": 16,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": false,
+      "remaining": -15123,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle",
+        "taken"
+      ],
+      "archive": 4,
+      "caption": "ПИП БЕЛАЯ ПЕШКА\nУра, домой! Ой. Утюг на доске!",
+      "firstReserve": [],
+      "secondReserve": [],
+      "view": 0
+    },
+    "next": {
+      "after": {
+        "parcels": [],
+        "turns": [
+          "a3",
+          "c6",
+          "a4",
+          "Rxa4",
+          "P@a3",
+          "g6",
+          "a4"
+        ],
+        "secondStage": {
+          "square": 24,
+          "role": "p"
+        },
+        "actorId": "A:a2",
+        "mainBusy": false,
+        "otherBusy": false,
+        "remaining": -16391,
+        "nextMoveBlocked": false,
+        "saved": [
+          "setup",
+          "middle",
+          "taken"
+        ],
+        "archive": 4,
+        "caption": "ПИП БЕЛАЯ ПЕШКА\nУра, домой! Ой. Утюг на доске!",
+        "firstReserve": [],
+        "secondReserve": [],
+        "view": 0
+      },
+      "done": {
+        "parcels": [],
+        "turns": [
+          "a3",
+          "c6",
+          "a4",
+          "Rxa4",
+          "P@a3",
+          "g6",
+          "a4"
+        ],
+        "secondStage": {
+          "square": 24,
+          "role": "p"
+        },
+        "actorId": "A:a2",
+        "mainBusy": false,
+        "otherBusy": false,
+        "remaining": -18270,
+        "nextMoveBlocked": false,
+        "saved": [
+          "setup",
+          "middle",
+          "taken"
+        ],
+        "archive": 4,
+        "caption": "",
+        "firstReserve": [],
+        "secondReserve": [],
+        "view": 0
+      }
+    }
+  },
+  "parcel": {
+    "flying": {
+      "parcels": [
+        "A:a2"
+      ],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4"
+      ],
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": false,
+      "remaining": -34659,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle",
+        "taken"
+      ],
+      "archive": 4,
+      "caption": "ПИП БЕЛАЯ ПЕШКА\nУра, домой! Ой. Утюг на доске!",
+      "firstReserve": [],
+      "secondReserve": [
+        "A:a2"
+      ],
+      "view": 0
+    },
+    "dropped": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4",
+        "P@a3"
+      ],
+      "secondStage": {
+        "square": 16,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": true,
+      "remaining": -34659,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle",
+        "taken"
+      ],
+      "archive": 4,
+      "caption": "ПИП БЕЛАЯ ПЕШКА\nУра, домой! Ой. Утюг на доске!",
+      "firstReserve": [],
+      "secondReserve": [],
+      "view": 0
+    }
+  },
+  "unrelated": {
+    "dropped": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4",
+        "P@a3"
+      ],
+      "mainStage": {
+        "square": 24,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": true,
+      "otherBusy": true,
+      "waiting": false,
+      "remaining": 2431,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle"
+      ],
+      "archive": 3,
+      "caption": "",
+      "firstReserve": [],
+      "secondReserve": [
+        "A:a2"
+      ],
+      "view": 0
+    },
+    "finished": {
+      "parcels": [
+        "A:a2"
+      ],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4",
+        "P@a3"
+      ],
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": false,
+      "remaining": -51047,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle",
+        "taken"
+      ],
+      "archive": 4,
+      "caption": "ПИП БЕЛАЯ ПЕШКА\nУра, домой! Ой. Утюг на доске!",
+      "firstReserve": [],
+      "secondReserve": [
+        "A:a2"
+      ],
+      "view": 0
+    }
+  },
+  "reverse": {
+    "outgoing": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4"
+      ],
+      "secondStage": {
+        "square": 24,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": true,
+      "remaining": -56495,
+      "nextMoveBlocked": true,
+      "saved": [],
+      "archive": 0,
+      "caption": "",
+      "firstReserve": [],
+      "secondReserve": [
+        "A:a2"
+      ],
+      "view": 1
+    },
+    "immediate": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4",
+        "P@a3"
+      ],
+      "mainStage": {
+        "square": 16,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": true,
+      "otherBusy": false,
+      "waiting": false,
+      "remaining": 980,
+      "nextMoveBlocked": true,
+      "saved": [],
+      "archive": 0,
+      "caption": "",
+      "firstReserve": [],
+      "secondReserve": [],
+      "view": 1
+    },
+    "done": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4",
+        "P@a3"
+      ],
+      "mainStage": {
+        "square": 16,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": false,
+      "remaining": -57475,
+      "nextMoveBlocked": true,
+      "saved": [],
+      "archive": 1,
+      "caption": "ПИП ПЕШКА A3\nГосподин новый. Шлем всё тот же.",
+      "firstReserve": [],
+      "secondReserve": [],
+      "view": 1
+    }
+  },
+  "local": {
+    "before": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4"
+      ],
+      "mainStage": {
+        "square": 24,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": true,
+      "otherBusy": false,
+      "waiting": true,
+      "remaining": 5323,
+      "nextMoveBlocked": false,
+      "activity": "taken",
+      "saved": [
+        "setup",
+        "middle",
+        "taken"
+      ],
+      "archive": 4,
+      "caption": "ПИП ПЕШКА A4\nУра, домой! Ой. Утюг на доске!",
+      "firstReserve": [],
+      "secondReserve": [
+        "A:a2"
+      ],
+      "view": 0
+    },
+    "pendingSwitch": true,
+    "switched": {
+      "parcels": [
+        "A:a2"
+      ],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4"
+      ],
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": false,
+      "remaining": -77576,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle",
+        "taken"
+      ],
+      "archive": 4,
+      "caption": "",
+      "firstReserve": [],
+      "secondReserve": [
+        "A:a2"
+      ],
+      "view": 1
+    },
+    "dropped": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4",
+        "P@a3",
+        "g6",
+        "a4"
+      ],
+      "mainStage": {
+        "square": 24,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": false,
+      "remaining": -90621,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle",
+        "taken"
+      ],
+      "archive": 7,
+      "caption": "",
+      "firstReserve": [],
+      "secondReserve": [],
+      "view": 1
+    },
+    "undone": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4"
+      ],
+      "mainStage": {
+        "square": 24,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": false,
+      "remaining": -90621,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle"
+      ],
+      "archive": 3,
+      "caption": "",
+      "firstReserve": [],
+      "secondReserve": [],
+      "view": 0
+    },
+    "redone": {
+      "parcels": [],
+      "turns": [
+        "a3",
+        "c6",
+        "a4",
+        "Rxa4",
+        "P@a3",
+        "g6",
+        "a4"
+      ],
+      "mainStage": {
+        "square": 24,
+        "role": "p"
+      },
+      "actorId": "A:a2",
+      "mainBusy": false,
+      "otherBusy": false,
+      "remaining": -90621,
+      "nextMoveBlocked": false,
+      "saved": [
+        "setup",
+        "middle",
+        "taken"
+      ],
+      "archive": 7,
+      "caption": "",
+      "firstReserve": [],
+      "secondReserve": [],
+      "view": 1
+    }
+  },
+  "found": {
+    "origin": 0,
+    "actor": "A:a2",
+    "beats": 3,
+    "historyAvailable": true
+  },
+  "focused": 1
+}

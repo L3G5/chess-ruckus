@@ -1,0 +1,100 @@
+{
+  "faults": [],
+  "runs": {
+    "overlap": [
+      {
+        "san": "a3",
+        "proposed": "setup",
+        "scene": "setup",
+        "accepted": "setup",
+        "remarks": 1,
+        "heard": true,
+        "cooldown": -2043.8,
+        "active": true,
+        "before": false
+      },
+      {
+        "san": "c6",
+        "remarks": 1,
+        "cooldown": -1519.1,
+        "active": true,
+        "before": false
+      },
+      {
+        "san": "a4",
+        "proposed": "middle",
+        "scene": "middle",
+        "remarks": 0,
+        "heard": true,
+        "cooldown": -3470.2,
+        "active": true,
+        "before": false
+      },
+      {
+        "san": "c5",
+        "remarks": 0,
+        "cooldown": -1729.1,
+        "active": false,
+        "before": false
+      },
+      {
+        "san": "a5",
+        "proposed": "middle",
+        "remarks": 0,
+        "heard": true,
+        "cooldown": -3616.2,
+        "active": false,
+        "before": false
+      }
+    ],
+    "control": [
+      {
+        "san": "a3",
+        "proposed": "setup",
+        "scene": "setup",
+        "accepted": "setup",
+        "remarks": 1,
+        "heard": true,
+        "cooldown": -14397.2,
+        "active": true,
+        "before": false
+      },
+      {
+        "san": "c6",
+        "remarks": 1,
+        "cooldown": -1519.1,
+        "active": true,
+        "before": false
+      },
+      {
+        "san": "a4",
+        "proposed": "middle",
+        "scene": "middle",
+        "accepted": "middle",
+        "remarks": 1,
+        "heard": true,
+        "cooldown": -1651.1,
+        "active": true,
+        "before": false
+      },
+      {
+        "san": "c5",
+        "remarks": 0,
+        "cooldown": -1729.1,
+        "active": false,
+        "before": false
+      },
+      {
+        "san": "a5",
+        "proposed": "move",
+        "scene": "move",
+        "accepted": "move",
+        "remarks": 1,
+        "heard": true,
+        "cooldown": -3616.2,
+        "active": true,
+        "before": false
+      }
+    ]
+  }
+}

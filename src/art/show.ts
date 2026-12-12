@@ -1,3 +1,6 @@
+import { SerialProps, serialPose } from '../../work/ru-serial-acting'
+import { scoreSerial } from '../../work/ru-serial-foley'
+import { latest, type Chapter } from '../../work/russian-comedy/serials'
 import {storyBox} from '../../work/russian-comedy/frame'
 import {artRevision} from './load'
 import { Vector3 } from 'three'
@@ -17,7 +20,8 @@ import type { Figure } from './carved'
 import { sideView, sightline, type Angle } from './framing'
 import { Stage, center, shortest, type Frame, type Photos } from './stage'
 
-type Motion = { turn:Turn, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle }
+type Solo = { chapter:Chapter,start:number,end:number }
+type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle }
 type Direction = { toward?:string, variant?:Variation, name?:string, stretch?:number }
 type LinePart = { act:TableAct, seed:number, part:0|1, line:0|1, side:1|-1 }
 type Bit = Direction & { kind:Reaction, start:number, end:number, exchange?:LinePart }
@@ -63,6 +67,8 @@ export class Show {
   readonly stage:Stage
   private bits=new Map<string,Bit>()
   private motion?:Motion
+  private solo?:Solo
+  private props?:SerialProps
   private cutaway?:Cutaway
   private photos:Photos=new Map()
   private options!:Options
@@ -75,9 +81,9 @@ export class Show {
   constructor(readonly canvas:HTMLCanvasElement,private sound:Foley,readonly mini=false) {
     this.stage=new Stage(canvas,mini)
   }
-  dispose(){this.stage.dispose()}
+  dispose(){this.props?.dispose();this.stage.dispose()}
   get busy(){return !!this.motion}
-  get tracking(){return !!this.motion?.zoom||!!this.cutaway}
+  get tracking(){return !!this.motion?.zoom&&!this.motion.waiting||!!this.cutaway}
   get watchingAntics(){return !!this.cutaway}
   get ends(){return this.until}
   get playing(){return this.motion?.turn}
@@ -101,6 +107,8 @@ export class Show {
   clear(pos:Position,options:Options,photos:Photos) {
     this.manual()
     this.motion=undefined
+    this.solo=undefined
+    this.props?.clear()
     this.drag=undefined
     this.bits.clear()
     this.until=0
@@ -112,11 +120,12 @@ export class Show {
     this.stage.sync(pos,photos)
     this.invalidate()
   }
-  move(turn:Turn,scene:Scene|null,now:number) {
+  move(turn:Turn,scene:Scene|null,now:number,intro=0) {
     if(this.cutaway)this.manual()
     const {result:{move,piece}}=turn
     this.drag=undefined
     this.bits.delete(piece.id)
+    if(this.solo&&!intro&&[piece.id,turn.result.captured?.id].includes(this.solo.chapter.actor.id))this.solo=undefined
     if(turn.result.captured) this.bits.delete(turn.result.captured.id)
     if(move.drop) this.stage.put(piece,move.to,this.photos)
     const spec=movement(turn,this.options,scene,!this.mini)
@@ -124,10 +133,10 @@ export class Show {
     const duration=zoom&&!spec.captured?Math.max(1630,Math.round(moveDuration(spec)*2.14))
       :Math.round(moveDuration(spec)*(this.options.speed==='fast'?.55:
         this.mini||spec.reduced||spec.slow?1:zoom?1.58:1.28))
-    this.motion={turn,start:now,duration,spec,changed:false,scene,zoom}
+    this.motion={turn,start:now+intro,duration,spec,changed:false,scene,zoom,waiting:!!intro}
     if(zoom) this.motion.angle=this.planView(this.motion)
-    if(!this.mini) this.sound.move(spec,duration,this.pan(move.to))
-    return duration
+    if(!this.mini&&!intro) this.sound.move(spec,duration,this.pan(move.to))
+    return duration+intro
   }
   private pan(sq:number) {
     return Math.max(-.72,Math.min(.72,(this.stage.where(sq).x/this.stage.width-.5)*1.55))
@@ -172,7 +181,30 @@ export class Show {
     }
     this.invalidate()
   }
+  monologue(chapter:Chapter,now:number,duration:number,name:string,square:number){
+    const {actor,id}=chapter
+    const {moment,seed}=latest(chapter)
+    this.sound.line(scoreSerial(id,moment,seed,{name,role:actor.role},duration),this.pan(square))
+    if(this.stage.reduced||!this.stage.actors.has(actor.id))return
+    if(!this.props){
+      this.props=new SerialProps()
+      this.stage.scene.add(this.props.root)
+    }
+    this.bits.delete(actor.id)
+    this.solo={chapter,start:now,end:now+duration}
+    // A departing piece speaks just before a slow capture. Its close-up
+    // follows the capture directly, so spare the audience a second zoom.
+    if(moment!=='taken'&&this.options.speed==='normal'&&this.options.zoomAntics){
+      const at=center(square)
+      const angle=sightline(this.stage,[at],[square],this.stage.yaw,.73)
+      this.cutaway={angle,from:square,to:square,start:now,duration}
+      this.until=Math.max(this.until,now+duration)
+    }
+    this.invalidate()
+  }
   endSpeech(){
+    this.solo=undefined
+    this.props?.clear()
     for(const [id,bit] of this.bits)if(bit.exchange)this.bits.delete(id)
     this.invalidate()
   }
@@ -220,6 +252,15 @@ export class Show {
     if(scene?.stunt&&scene.exchange&&!turn.remarks?.length)this.stunt(scene.stunt,now)
     this.invalidate()
   }
+  /** A drop has priority over the ending of its own capture on the other
+   * board. The actor can be in only one place at a time. */
+  release(piece:Piece,now:number){
+    const motion=this.motion
+    if(!motion||motion.turn.result.captured?.id!==piece.id)return
+    if(!this.mini)this.sound.stop()
+    if(this.solo?.chapter.actor.id===piece.id)this.endSpeech()
+    this.finish(now,motion)
+  }
   setDrag(id?:string,at?:Vector3|null){
     this.drag=id&&at?{id,at}:undefined
     this.invalidate()
@@ -229,6 +270,12 @@ export class Show {
       const pose=restPose()
       pose.lift=.26
       return {pose,at:this.drag.at}
+    }
+    const solo=this.solo
+    if(solo&&solo.chapter.actor.id===model.piece.id){
+      const {moment,seed}=latest(solo.chapter)
+      const t=normal((now-solo.start)/(solo.end-solo.start))
+      return {pose:serialPose(solo.chapter.id,moment,t,seed),at:center(square),bearing:0,reveal:entrance(t)}
     }
     const bit=this.bits.get(model.piece.id)
     if(bit&&now>=bit.start&&(now<bit.end||bit.exchange?.line===0)) {
@@ -332,7 +379,19 @@ export class Show {
     this.canvas.style.setProperty('--feather',(weight*5).toFixed(2)+'%')
   }
   tick(now:number) {
-    const clip=this.motion
+    let clip=this.motion
+    if(this.solo&&now>=this.solo.end){
+      this.solo=undefined
+      this.props?.clear()
+      this.invalidate()
+    }
+    if(clip?.waiting){
+      if(now<clip.start)clip=undefined
+      else{
+        clip.waiting=false
+        this.sound.move(clip.spec,clip.duration,this.pan(clip.turn.result.move.to))
+      }
+    }
     if(clip) {
       const clock=normal((now-clip.start)/clip.duration)
       const t=actionTime(clock,clip.spec.slow)
@@ -349,20 +408,30 @@ export class Show {
       this.bits.delete(id)
       this.invalidate()
     }
-    const animate=!!this.motion||this.bits.size>0
+    const animate=!!this.motion||!!this.solo||this.bits.size>0
     const idle=this.stage.reduced||this.mini||this.stage.style==='court'
     if(!animate&&!this.dirty&&this.revision===artRevision()&&(idle||now-this.lastFrame<1000/24)) return
     const business=clip&&this.motion&&this.options.antics&&!this.mini?{
       spec:clip.spec,t:actionTime(normal((now-clip.start)/clip.duration),clip.spec.slow),
       lead:clip.turn.result.piece.id,victim:clip.turn.result.captured?.id,
     }:undefined
-    this.stage.draw(now/1000,(model,sq)=>{
-      if(this.motion) {
+    const arranged=this.stage.arrange(now/1000,(model,sq)=>{
+      if(clip&&this.motion) {
         const value=this.moving(model,now,this.motion)
         if(value) return value
       }
       return this.acting(model,sq,now)
-    },business,this.tracking)
+    },business)
+    this.props?.clear()
+    if(this.solo&&this.props){
+      const {chapter,start,end}=this.solo
+      const {actor,id}=chapter
+      const model=this.stage.actors.get(actor.id)?.model
+      const pose=arranged.get(actor.id)?.pose
+      if(model&&pose&&this.drag?.id!==actor.id)
+        this.props.update(id,latest(chapter).moment,normal((now-start)/(end-start)),model,pose,this.stage.style)
+    }
+    this.stage.renderArranged(arranged,this.tracking)
     this.dirty=false
     this.revision=artRevision()
     this.lastFrame=now

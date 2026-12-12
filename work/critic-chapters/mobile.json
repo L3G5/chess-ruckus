@@ -1,0 +1,1751 @@
+{
+  "faults": [],
+  "profiles": [
+    {
+      "width": 320,
+      "height": 568,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          14,
+          23,
+          292,
+          523
+        ],
+        "preview": [
+          24,
+          107,
+          272,
+          139
+        ],
+        "scroll": [
+          0,
+          20
+        ],
+        "list": [
+          14,
+          463,
+          292,
+          104
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          10,
+          13,
+          300,
+          543
+        ],
+        "preview": [
+          14,
+          68,
+          291,
+          308
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          13,
+          21,
+          293,
+          526
+        ],
+        "preview": [
+          23,
+          106,
+          273,
+          140
+        ],
+        "scroll": [
+          0,
+          22
+        ],
+        "list": [
+          13,
+          465,
+          293,
+          104
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          10,
+          13,
+          300,
+          543
+        ],
+        "preview": [
+          14,
+          68,
+          291,
+          308
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "height": 640,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          14,
+          23,
+          332,
+          594
+        ],
+        "preview": [
+          24,
+          109,
+          312,
+          158
+        ],
+        "scroll": [
+          0,
+          29
+        ],
+        "list": [
+          14,
+          488,
+          332,
+          158
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          11,
+          13,
+          339,
+          613
+        ],
+        "preview": [
+          15,
+          68,
+          330,
+          374
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "height": 640,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          14,
+          23,
+          332,
+          594
+        ],
+        "preview": [
+          24,
+          109,
+          312,
+          158
+        ],
+        "scroll": [
+          0,
+          32
+        ],
+        "list": [
+          14,
+          491,
+          332,
+          158
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          11,
+          13,
+          339,
+          613
+        ],
+        "preview": [
+          15,
+          68,
+          330,
+          374
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          15,
+          96,
+          360,
+          712
+        ],
+        "preview": [
+          25,
+          191,
+          340,
+          201
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          15,
+          630,
+          360,
+          177
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          11,
+          15,
+          368,
+          813
+        ],
+        "preview": [
+          16,
+          70,
+          358,
+          564
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          15,
+          96,
+          360,
+          712
+        ],
+        "preview": [
+          25,
+          191,
+          340,
+          201
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          15,
+          630,
+          360,
+          177
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          11,
+          15,
+          368,
+          813
+        ],
+        "preview": [
+          16,
+          70,
+          358,
+          564
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [
+          {
+            "node": "try-style",
+            "text": "Эбен\nСредневековье\nXXI век\nФэнтези",
+            "overflow": false,
+            "clipped": true,
+            "hit": "modal",
+            "rect": [
+              182,
+              298,
+              116,
+              28
+            ]
+          },
+          {
+            "node": "queue",
+            "text": "",
+            "overflow": false,
+            "clipped": true,
+            "hit": "modal",
+            "rect": [
+              355,
+              298,
+              36,
+              27
+            ]
+          },
+          {
+            "node": "vary",
+            "text": "Ещё дубль",
+            "overflow": false,
+            "clipped": true,
+            "hit": "modal",
+            "rect": [
+              448,
+              298,
+              92,
+              27
+            ]
+          },
+          {
+            "node": "long",
+            "text": "Анекдоты",
+            "overflow": false,
+            "clipped": true,
+            "hit": "ok",
+            "rect": [
+              11,
+              48,
+              58,
+              49
+            ]
+          }
+        ],
+        "clip": [
+          18,
+          15,
+          531,
+          290
+        ],
+        "preview": [
+          183,
+          78,
+          355,
+          107
+        ],
+        "scroll": [
+          0,
+          23
+        ],
+        "list": [
+          18,
+          99,
+          153,
+          229
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          13,
+          10,
+          543,
+          300
+        ],
+        "preview": [
+          19,
+          43,
+          529,
+          121
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [
+          {
+            "node": "try-style",
+            "text": "Ebony\nMedieval\n21st century\nFantasy",
+            "overflow": false,
+            "clipped": true,
+            "hit": "modal",
+            "rect": [
+              182,
+              298,
+              97,
+              28
+            ]
+          },
+          {
+            "node": "queue",
+            "text": "",
+            "overflow": false,
+            "clipped": true,
+            "hit": "modal",
+            "rect": [
+              339,
+              298,
+              36,
+              27
+            ]
+          },
+          {
+            "node": "vary",
+            "text": "Another take",
+            "overflow": false,
+            "clipped": true,
+            "hit": "modal",
+            "rect": [
+              435,
+              298,
+              105,
+              27
+            ]
+          },
+          {
+            "node": "long",
+            "text": "Anecdotes",
+            "overflow": false,
+            "clipped": true,
+            "hit": "ok",
+            "rect": [
+              10,
+              48,
+              58,
+              49
+            ]
+          }
+        ],
+        "clip": [
+          18,
+          15,
+          531,
+          290
+        ],
+        "preview": [
+          183,
+          78,
+          355,
+          107
+        ],
+        "scroll": [
+          0,
+          23
+        ],
+        "list": [
+          18,
+          99,
+          153,
+          229
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          13,
+          10,
+          543,
+          300
+        ],
+        "preview": [
+          19,
+          43,
+          529,
+          121
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          20,
+          17,
+          600,
+          327
+        ],
+        "preview": [
+          205,
+          80,
+          404,
+          120
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          20,
+          88,
+          173,
+          256
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          13,
+          11,
+          613,
+          339
+        ],
+        "preview": [
+          21,
+          44,
+          598,
+          161
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          20,
+          17,
+          600,
+          327
+        ],
+        "preview": [
+          205,
+          80,
+          404,
+          120
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          20,
+          100,
+          173,
+          243
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          13,
+          11,
+          613,
+          339
+        ],
+        "preview": [
+          21,
+          44,
+          598,
+          161
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          20,
+          22,
+          626,
+          332
+        ],
+        "preview": [
+          213,
+          85,
+          423,
+          126
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          20,
+          93,
+          181,
+          261
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          14,
+          11,
+          640,
+          354
+        ],
+        "preview": [
+          21,
+          44,
+          624,
+          175
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          20,
+          22,
+          626,
+          332
+        ],
+        "preview": [
+          213,
+          85,
+          423,
+          126
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          20,
+          105,
+          181,
+          248
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          14,
+          11,
+          640,
+          354
+        ],
+        "preview": [
+          21,
+          44,
+          624,
+          175
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 736,
+      "height": 414,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          22,
+          38,
+          693,
+          338
+        ],
+        "preview": [
+          234,
+          101,
+          470,
+          132
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          22,
+          109,
+          200,
+          267
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          14,
+          11,
+          707,
+          392
+        ],
+        "preview": [
+          23,
+          44,
+          691,
+          214
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 736,
+      "height": 414,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          22,
+          38,
+          693,
+          338
+        ],
+        "preview": [
+          234,
+          101,
+          470,
+          132
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          22,
+          109,
+          200,
+          267
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          14,
+          11,
+          707,
+          392
+        ],
+        "preview": [
+          23,
+          44,
+          691,
+          214
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 740,
+      "height": 360,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          22,
+          17,
+          696,
+          327
+        ],
+        "preview": [
+          235,
+          80,
+          472,
+          120
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          22,
+          88,
+          201,
+          256
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          14,
+          11,
+          711,
+          339
+        ],
+        "preview": [
+          23,
+          44,
+          694,
+          161
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 740,
+      "height": 360,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          22,
+          17,
+          696,
+          327
+        ],
+        "preview": [
+          235,
+          80,
+          472,
+          120
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          22,
+          88,
+          201,
+          256
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          14,
+          11,
+          711,
+          339
+        ],
+        "preview": [
+          23,
+          44,
+          694,
+          161
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 741,
+      "height": 360,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          22,
+          18,
+          697,
+          325
+        ],
+        "preview": [
+          235,
+          81,
+          473,
+          120
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          22,
+          89,
+          201,
+          254
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          14,
+          11,
+          712,
+          339
+        ],
+        "preview": [
+          23,
+          44,
+          695,
+          165
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 741,
+      "height": 360,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          22,
+          18,
+          697,
+          325
+        ],
+        "preview": [
+          235,
+          81,
+          473,
+          120
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          22,
+          89,
+          201,
+          254
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          14,
+          11,
+          712,
+          339
+        ],
+        "preview": [
+          23,
+          44,
+          695,
+          165
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 812,
+      "height": 375,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          23,
+          23,
+          766,
+          330
+        ],
+        "preview": [
+          256,
+          86,
+          522,
+          126
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          23,
+          94,
+          221,
+          259
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          15,
+          11,
+          782,
+          354
+        ],
+        "preview": [
+          24,
+          44,
+          764,
+          179
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 812,
+      "height": 375,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          23,
+          23,
+          766,
+          330
+        ],
+        "preview": [
+          256,
+          86,
+          522,
+          126
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          23,
+          94,
+          221,
+          259
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          15,
+          11,
+          782,
+          354
+        ],
+        "preview": [
+          24,
+          44,
+          764,
+          179
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          24,
+          28,
+          796,
+          335
+        ],
+        "preview": [
+          266,
+          91,
+          543,
+          131
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          24,
+          99,
+          230,
+          264
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          15,
+          11,
+          813,
+          368
+        ],
+        "preview": [
+          25,
+          44,
+          794,
+          194
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          24,
+          28,
+          796,
+          335
+        ],
+        "preview": [
+          266,
+          91,
+          543,
+          131
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          24,
+          99,
+          230,
+          264
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          15,
+          11,
+          813,
+          368
+        ],
+        "preview": [
+          25,
+          44,
+          794,
+          194
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 976,
+      "height": 550,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [
+          {
+            "node": "0",
+            "text": "Ещё ход",
+            "overflow": false,
+            "clipped": true,
+            "hit": "shell",
+            "rect": [
+              513,
+              515,
+              74,
+              32
+            ]
+          },
+          {
+            "node": "1",
+            "text": "Берёт фигуру",
+            "overflow": false,
+            "clipped": true,
+            "hit": "shell",
+            "rect": [
+              591,
+              515,
+              109,
+              32
+            ]
+          },
+          {
+            "node": "2",
+            "text": "Под шахом",
+            "overflow": false,
+            "clipped": true,
+            "hit": "shell",
+            "rect": [
+              704,
+              515,
+              91,
+              32
+            ]
+          },
+          {
+            "node": "try-style",
+            "text": "Эбен\nСредневековье\nXXI век\nФэнтези",
+            "overflow": false,
+            "clipped": true,
+            "hit": null,
+            "rect": [
+              324,
+              559,
+              132,
+              34
+            ]
+          },
+          {
+            "node": "queue",
+            "text": "Все подряд",
+            "overflow": false,
+            "clipped": true,
+            "hit": null,
+            "rect": [
+              578,
+              558,
+              117,
+              36
+            ]
+          },
+          {
+            "node": "vary",
+            "text": "Ещё дубль",
+            "overflow": false,
+            "clipped": true,
+            "hit": null,
+            "rect": [
+              816,
+              558,
+              112,
+              36
+            ]
+          }
+        ],
+        "clip": [
+          27,
+          71,
+          923,
+          459
+        ],
+        "preview": [
+          325,
+          181,
+          602,
+          213
+        ],
+        "scroll": [
+          0,
+          79
+        ],
+        "list": [
+          27,
+          169,
+          276,
+          439
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          17,
+          13,
+          942,
+          525
+        ],
+        "preview": [
+          28,
+          71,
+          921,
+          257
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 976,
+      "height": 550,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [
+          {
+            "node": "0",
+            "text": "Moves again",
+            "overflow": false,
+            "clipped": true,
+            "hit": "shell",
+            "rect": [
+              500,
+              515,
+              97,
+              32
+            ]
+          },
+          {
+            "node": "1",
+            "text": "Takes a piece",
+            "overflow": false,
+            "clipped": true,
+            "hit": "shell",
+            "rect": [
+              601,
+              515,
+              102,
+              32
+            ]
+          },
+          {
+            "node": "2",
+            "text": "Gets checked",
+            "overflow": false,
+            "clipped": true,
+            "hit": "shell",
+            "rect": [
+              707,
+              515,
+              102,
+              32
+            ]
+          },
+          {
+            "node": "try-style",
+            "text": "Ebony\nMedieval\n21st century\nFantasy",
+            "overflow": false,
+            "clipped": true,
+            "hit": null,
+            "rect": [
+              324,
+              559,
+              111,
+              34
+            ]
+          },
+          {
+            "node": "queue",
+            "text": "Play list",
+            "overflow": false,
+            "clipped": true,
+            "hit": null,
+            "rect": [
+              574,
+              558,
+              93,
+              36
+            ]
+          },
+          {
+            "node": "vary",
+            "text": "Another take",
+            "overflow": false,
+            "clipped": true,
+            "hit": null,
+            "rect": [
+              805,
+              558,
+              123,
+              36
+            ]
+          }
+        ],
+        "clip": [
+          27,
+          71,
+          923,
+          459
+        ],
+        "preview": [
+          325,
+          181,
+          602,
+          213
+        ],
+        "scroll": [
+          0,
+          79
+        ],
+        "list": [
+          27,
+          173,
+          276,
+          436
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          17,
+          13,
+          942,
+          525
+        ],
+        "preview": [
+          28,
+          71,
+          921,
+          257
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 1280,
+      "height": 760,
+      "lang": "ru",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          157,
+          97,
+          966,
+          621
+        ],
+        "preview": [
+          469,
+          209,
+          632,
+          294
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          157,
+          196,
+          289,
+          522
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          20,
+          15,
+          1240,
+          731
+        ],
+        "preview": [
+          34,
+          77,
+          1213,
+          459
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "width": 1280,
+      "height": 760,
+      "lang": "en",
+      "normal": {
+        "expanded": false,
+        "outside": [],
+        "clip": [
+          157,
+          97,
+          966,
+          621
+        ],
+        "preview": [
+          469,
+          209,
+          632,
+          294
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          157,
+          200,
+          289,
+          518
+        ]
+      },
+      "expanded": {
+        "expanded": true,
+        "outside": [],
+        "clip": [
+          20,
+          15,
+          1240,
+          731
+        ],
+        "preview": [
+          34,
+          77,
+          1213,
+          459
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

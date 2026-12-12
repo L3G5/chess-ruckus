@@ -1,0 +1,145 @@
+{
+  "faults": [],
+  "runs": {
+    "settings": [
+      {
+        "san": "a3",
+        "proposed": "setup",
+        "scene": "setup",
+        "accepted": "setup",
+        "remarks": 1,
+        "heard": false,
+        "cooldown": -1777,
+        "active": true,
+        "before": false
+      },
+      {
+        "san": "c6",
+        "remarks": 0,
+        "cooldown": -1519.1,
+        "active": false,
+        "before": false
+      },
+      {
+        "san": "a4",
+        "scene": "middle",
+        "visible": false,
+        "directorSpoke": 3,
+        "active": false,
+        "mainBusy": false
+      },
+      {
+        "san": "c5",
+        "remarks": 0,
+        "cooldown": -10035.7,
+        "active": false,
+        "before": false
+      },
+      {
+        "san": "a5",
+        "proposed": "middle",
+        "scene": "middle",
+        "accepted": "middle",
+        "remarks": 1,
+        "heard": false,
+        "cooldown": -11922.8,
+        "active": true,
+        "before": false
+      }
+    ],
+    "undoRedo": [
+      {
+        "san": "a3",
+        "proposed": "setup",
+        "scene": "setup",
+        "accepted": "setup",
+        "remarks": 1,
+        "heard": false,
+        "cooldown": -12899.9,
+        "active": true,
+        "before": false
+      },
+      {
+        "san": "c6",
+        "remarks": 0,
+        "cooldown": -1519.1,
+        "active": false,
+        "before": false
+      },
+      {
+        "san": "a4",
+        "scene": "middle",
+        "visible": false,
+        "directorSpoke": 3,
+        "active": false,
+        "mainBusy": false
+      },
+      {
+        "san": "c5",
+        "remarks": 0,
+        "cooldown": -21158.6,
+        "active": false,
+        "before": false
+      },
+      {
+        "san": "a5",
+        "proposed": "middle",
+        "scene": "middle",
+        "accepted": "middle",
+        "remarks": 1,
+        "heard": false,
+        "cooldown": -23045.7,
+        "active": true,
+        "before": false
+      }
+    ],
+    "control": [
+      {
+        "san": "a3",
+        "proposed": "setup",
+        "scene": "setup",
+        "accepted": "setup",
+        "remarks": 1,
+        "heard": false,
+        "cooldown": -24022.8,
+        "active": true,
+        "before": false
+      },
+      {
+        "san": "c6",
+        "remarks": 0,
+        "cooldown": -1519.1,
+        "active": false,
+        "before": false
+      },
+      {
+        "san": "a4",
+        "scene": "middle",
+        "accepted": "middle",
+        "remarks": 1,
+        "visible": true,
+        "directorSpoke": 3,
+        "active": true,
+        "mainBusy": false
+      },
+      {
+        "san": "c5",
+        "remarks": 0,
+        "cooldown": -1729.1,
+        "active": false,
+        "before": false
+      },
+      {
+        "san": "a5",
+        "proposed": "move",
+        "scene": "move",
+        "accepted": "move",
+        "remarks": 1,
+        "heard": false,
+        "cooldown": -3616.2,
+        "active": true,
+        "before": false
+      }
+    ]
+  }
+}

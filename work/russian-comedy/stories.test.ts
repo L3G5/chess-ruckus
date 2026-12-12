@@ -48,7 +48,7 @@ test('28 anecdotes and all eligible exchanges are discoverable by name and dialo
       assert.ok(findClips(clips,name,full).some(r=>r.clip===c),name)
       assert.equal(findClips(catalogue(true),name,full)[0].clip.id,c.id,name)
     }
-    const count=c.sketch?1:scriptsFor(c,full).length
+    const count=c.sketch?1:c.serial?3:scriptsFor(c,full).length
     for(let i=0;i<count;i++){
       const seq=sequenceFor(c,full,i)!
       assert.ok(seq,c.id)
@@ -56,7 +56,7 @@ test('28 anecdotes and all eligible exchanges are discoverable by name and dialo
       for(const last of [seq.beats.at(-1)!.ru,seq.beats.at(-1)!.en]){
         const match=findClips([c],last,full)[0]
         assert.ok(match,last+' in '+c.id)
-        if(c.table)assert.equal(match.line,i,last)
+        if(c.table||c.serial)assert.equal(match.line,i,last)
       }
     }
   }
@@ -93,6 +93,7 @@ test('both oaths about dark squares are true in all Chess960 layouts, and friend
   const board1=createPosition()
   for(const clip of clips){
     const {lead,partner}=castFor(clip,[board1],41)
+    if(clip.serial){assert.equal(partner,undefined);continue}
     assert.ok(partner&&lead.id!==partner.id)
     if(clip.sketch==='farewell')assert.equal(lead.color,partner.color)
     if(clip.sketch==='lower-bunk')assert.equal(partner.color,'w')

@@ -58,3 +58,38 @@
 }
 /* Give the row of roses a clear strip beneath the two queens. */
 #cinema[data-clip-id=a-curtain-call] #watch{left:auto;right:8px;bottom:7px;transform:none}
+/* Alternate endings stay visible while the audience reads the setup. */
+#cinema #endings{display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:.9em;color:var(--faint);margin-top:6px;min-width:0}
+#endings span{margin-right:8px;color:var(--gold);font-size:.85em;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+#endings button{border-radius:6px;min-height:32px;padding:5px 12px;font-weight:600;line-height:1.06}
+#endings button[aria-pressed=true]{color:var(--bright);background:#f6cd7e23;box-shadow:inset 0 0 0 1px #c29c6188}
+@media(max-width:740px),(max-height:540px){
+  #cinema #endings{font-size:.89em;gap:1px;margin-top:2px}
+  #endings span{font-size:.78em;margin-right:5px}
+  #endings button{padding-inline:7px;min-height:31px}
+}
+@media(max-width:370px),(max-height:460px){
+  #endings span{display:none}
+  #endings button{font-size:.95em;padding-block:2px;min-height:28px}
+}
+/* Narrow sidebars have room for two columns. Keep search within reach. */
+@media(min-width:741px) and (max-width:944px),
+      (max-height:540px) and (max-width:740px) and (min-aspect-ratio:6/5){
+  #collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+  #collection button{padding:2px 1px;font-size:clamp(11px,1.47vw,13px);min-height:29px}
+  #collection button:nth-child(3):last-child{grid-column:1/-1}
+}
+@media(min-width:741px) and (min-height:541px) and (max-height:719px){
+  .library:not(.enlarged) .film-heading{padding:5px 0}
+  .library:not(.enlarged) .reels button{padding-block:8px}
+  .library:not(.enlarged) .viewfinder{height:clamp(172px,calc(95dvh - 344px),36dvh)}
+  #cinema .patter.spoken{min-height:3.7em;padding-block:5px;margin-top:5px}
+  #cinema .transport,#cinema .takes-bar{margin-top:5px}
+}
+@media(max-height:349px) and (min-aspect-ratio:6/5){
+  .library:not(.enlarged) .viewfinder{height:31dvh}
+  #cinema .patter.spoken{min-height:2.35em;margin-block:1px}
+  #cinema .takes-bar,.library #cinema .transport{margin-top:1px}
+  .library:not(.enlarged) .film-heading .control{min-height:27px;padding:2px}
+}

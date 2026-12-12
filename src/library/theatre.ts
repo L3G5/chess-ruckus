@@ -170,6 +170,12 @@ export class Theatre {
       this.height=pawns?1.6:2.15
       this.span=1.14
       this.padding=pawns?1.55:1.76
+      if(sequence.serial){
+        this.pivot.y=lead.role==='p'?.47:.77
+        this.height=lead.role==='p'?1.5:2.05
+        this.span=0
+        this.padding=1.68
+      }
     }
     this.draw(0)
   }

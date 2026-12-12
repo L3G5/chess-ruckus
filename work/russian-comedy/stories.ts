@@ -1,3 +1,4 @@
+import type { Run } from './serials'
 import { anecdotes } from '../anekdot'
 import { liveBits } from '../ru-live'
 import type { Role } from '../chess'
@@ -12,6 +13,7 @@ export type Beat={speaker:Part,ru:string,en:string,start:number,duration:number}
 export type Sequence={
   sketch?:StoryId
   table?:Situation
+  serial?:Run
   row:number
   beats:Beat[]
   duration:number

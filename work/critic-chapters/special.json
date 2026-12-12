@@ -1,0 +1,277 @@
+{
+  "faults": [],
+  "promotion": {
+    "after": [
+      {
+        "san": "a6",
+        "proposed": "setup",
+        "scene": "setup",
+        "accepted": "setup",
+        "remarks": 1,
+        "heard": false,
+        "cooldown": -1290.1,
+        "active": true,
+        "before": false,
+        "actor": "A:a5",
+        "piece": {
+          "id": "A:a5",
+          "color": "w",
+          "role": "p"
+        },
+        "pose": true,
+        "caption": "ПИП ПЕШКА A6\nКрошу хлеб. Выйду в ферзи — вернусь."
+      },
+      {
+        "san": "c6",
+        "remarks": 1,
+        "cooldown": -1512.1,
+        "active": true,
+        "before": false,
+        "actor": "A:a5",
+        "piece": {
+          "id": "A:a5",
+          "color": "w",
+          "role": "p"
+        },
+        "pose": false,
+        "caption": "ВИ ПЕШКА C6\nОформите как время в пути."
+      },
+      {
+        "san": "a7",
+        "proposed": "middle",
+        "scene": "middle",
+        "accepted": "middle",
+        "remarks": 1,
+        "heard": false,
+        "cooldown": -1696.1,
+        "active": true,
+        "before": false,
+        "actor": "A:a5",
+        "piece": {
+          "id": "A:a5",
+          "color": "w",
+          "role": "p"
+        },
+        "pose": true,
+        "caption": "ПИП ПЕШКА A7\nГолубь! Ты зачем мою дорогу клюёшь?!"
+      },
+      {
+        "san": "c5",
+        "remarks": 1,
+        "cooldown": -1724.1,
+        "active": true,
+        "before": false,
+        "actor": "A:a5",
+        "piece": {
+          "id": "A:a5",
+          "color": "w",
+          "role": "p"
+        },
+        "pose": false,
+        "caption": "ВИ ПЕШКА C5\nЯ ведь приманка, да?"
+      },
+      {
+        "san": "a8=Q+",
+        "remarks": 1,
+        "cooldown": -2003.1,
+        "active": true,
+        "before": false,
+        "actor": "A:a5",
+        "piece": {
+          "id": "A:a5",
+          "color": "w",
+          "role": "q",
+          "promoted": true
+        },
+        "pose": false,
+        "caption": "ПИП ФЕРЗЬ A8\nВсё та же я. Корона больше. Паркинг мой."
+      },
+      {
+        "san": "Kh7",
+        "remarks": 1,
+        "cooldown": -1611.1,
+        "active": true,
+        "before": false,
+        "actor": "A:a5",
+        "piece": {
+          "id": "A:a5",
+          "color": "w",
+          "role": "q",
+          "promoted": true
+        },
+        "pose": false,
+        "caption": "ОСВАЛЬД КОРОЛЬ H7\nУ нас это называется инспекцией."
+      },
+      {
+        "san": "Qa6",
+        "remarks": 1,
+        "cooldown": -1800.1,
+        "active": true,
+        "before": false,
+        "actor": "A:a5",
+        "piece": {
+          "id": "A:a5",
+          "color": "w",
+          "role": "q",
+          "promoted": true
+        },
+        "pose": false,
+        "caption": "ПИП ФЕРЗЬ A6\nМилочка, проход и ЕСТЬ сцена."
+      }
+    ],
+    "revert": {
+      "id": "A:a5",
+      "color": "w",
+      "role": "p"
+    },
+    "back": {
+      "id": "A:a5",
+      "color": "w",
+      "role": "q",
+      "promoted": true
+    },
+    "chapterCount": 2,
+    "replay": {
+      "actor": {
+        "id": "A:a5",
+        "color": "w",
+        "role": "p"
+      },
+      "steps": 2
+    }
+  },
+  "pass": [
+    {
+      "san": "e5",
+      "proposed": "setup",
+      "scene": "setup",
+      "accepted": "setup",
+      "remarks": 1,
+      "heard": false,
+      "cooldown": -30522.8,
+      "active": true,
+      "before": false,
+      "actor": "A:e4",
+      "piece": {
+        "id": "A:e4",
+        "color": "w",
+        "role": "p"
+      },
+      "pose": false,
+      "caption": "ПИП ПЕШКА E5\nМне на обед дали соль. В бумажке."
+    },
+    {
+      "san": "d5",
+      "remarks": 2,
+      "cooldown": -1549.1,
+      "active": true,
+      "before": false,
+      "actor": "A:e4",
+      "piece": {
+        "id": "A:e4",
+        "color": "w",
+        "role": "p"
+      },
+      "pose": false,
+      "caption": "ВИ ПЕШКА D5\nНу и вид у тебя."
+    },
+    {
+      "san": "exd6",
+      "proposed": "take",
+      "scene": "take",
+      "accepted": "take",
+      "remarks": 1,
+      "heard": false,
+      "cooldown": -3086.1,
+      "active": true,
+      "before": false,
+      "actor": "A:e4",
+      "piece": {
+        "id": "A:e4",
+        "color": "w",
+        "role": "p"
+      },
+      "pose": false,
+      "caption": "ПИП ПЕШКА D6\nОбед! Постойте, я соль разверну."
+    }
+  ],
+  "early": {
+    "before": [
+      {
+        "san": "a3",
+        "proposed": "setup",
+        "scene": "setup",
+        "accepted": "setup",
+        "remarks": 1,
+        "heard": false,
+        "cooldown": -44637.1,
+        "active": true,
+        "before": false,
+        "actor": "A:a2",
+        "piece": {
+          "id": "A:a2",
+          "color": "w",
+          "role": "p"
+        },
+        "pose": true,
+        "caption": "ПИП ПЕШКА A3\nКто тут назад умеет? Гляньте мой утюг!"
+      },
+      {
+        "san": "Rxa3",
+        "proposed": "taken",
+        "scene": "taken",
+        "accepted": "taken",
+        "remarks": 1,
+        "heard": false,
+        "cooldown": -2343.1,
+        "active": true,
+        "before": false,
+        "actor": "A:a2",
+        "pose": false,
+        "caption": "ПИП БЕЛАЯ ПЕШКА\nУра, домой! Ой. Утюг на доске!"
+      }
+    ],
+    "variants": [
+      {
+        "frequency": "often",
+        "style": "court",
+        "archive": [
+          "A:a2",
+          "A:a2"
+        ],
+        "moments": [
+          "setup",
+          "taken"
+        ]
+      },
+      {
+        "frequency": "off",
+        "style": "court",
+        "archive": [],
+        "moments": []
+      },
+      {
+        "frequency": "rare",
+        "style": "modern",
+        "archive": [
+          "A:a2",
+          "A:a2"
+        ],
+        "moments": [
+          "setup",
+          "taken"
+        ]
+      }
+    ],
+    "replay": {
+      "actor": {
+        "id": "A:a2",
+        "color": "w",
+        "role": "p"
+      },
+      "steps": 2,
+      "script": "К сцене\n1\nПип Кто тут назад умеет? Гляньте мой утюг!\n2\nПип Ура, домой! Ой. Утюг на доске!",
+      "disabled": true
+    }
+  }
+}

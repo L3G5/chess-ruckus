@@ -1,5 +1,6 @@
 import { roleName, type Options } from '../game/options'
 import { ru } from '../i18n'
+import { dialogue, endings } from '../../work/russian-comedy/serials'
 import { stories } from '../../work/russian-comedy/stories'
 import { groups, scriptsFor, type Clip } from './catalogue'
 
@@ -19,6 +20,7 @@ const pieceKey:Record<string,string>={
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
 function tags(clip:Clip) {
+  if(clip.serial)return 'stories three moves ending outcome serial recurring Russian три хода история финал истории сериал концовки'
   if(clip.sketch)return 'sketches stories anecdote anecdotes Russian skits байки истории русские анекдоты сценки'
   if(clip.table)return 'on the board banter реплики обмен разговоры за доской '+({
     castle:'castling рокировка',shuffle:'960 Chess960 рокировка',pass:'en passant взятие на проходе',mock:'mock queen передразнить',
@@ -79,6 +81,16 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     const remaining=words.filter(word=>!title.includes(word))
     if(!remaining.length) headings.push({clip})
     else if(options.frequency!=='off') {
+      if(clip.serial){
+        const id=clip.serial
+        const shared=['setup','middle'].map(m=>both(dialogue(id,m as 'setup'|'middle')![1])).join(' ')
+        const line=endings(id).findIndex(m=>{
+          const text=fold(shared+' '+both(dialogue(id,m)![1]))
+          return remaining.every(word=>text.includes(word))
+        })
+        if(line!==-1)results.push({clip,line})
+        continue
+      }
       if(clip.sketch){
         const text=fold(stories.get(clip.sketch)!.lines.map(([,,ru,en])=>ru+' '+en).join(' '))
         if(remaining.every(word=>text.includes(word)))results.push({clip})
@@ -101,6 +113,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
 /** A shared URL may select a clean line even though another cast has a
  * different number of scripts, and cannot convey an opt-in setting. */
 export function cleanLine(clip:Clip,options:Options,index:number,seed:number){
+  if(clip.serial)return (index>>>0)%3
   if(options.frequency==='off') return
   const scripts=scriptsFor(clip,options)
   const chosen=scripts[(index>>>0)%scripts.length]

@@ -6,12 +6,13 @@ import {t,pieceName} from '../i18n'
 import { roleName, type Options } from '../game/options'
 import { audible, record, type Remark } from '../game/remarks'
 import type { Turn } from '../game/match'
+import { beatFor, latest, type Chapter } from '../../work/russian-comedy/serials'
 import { prepareExchange, type Performance } from '../game/exchange'
 import { placeSpeech } from './placement'
 import { thumb } from './portraits'
 import { $, icon } from './icons'
 
-type Delivery={line:Line,remaining:Line[],end:number,silent:boolean,performance?:Performance}
+type Delivery={line:Line,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter}
 
 export class Bubbles {
   readonly spoken:Remark[]=[]
@@ -65,7 +66,7 @@ export class Bubbles {
     const remarks=record(scene,move,this.actors)
     this.spoken.push(...remarks)
     const performance=scene.exchange?prepareExchange(scene.exchange,seed,this.actors):undefined
-    this.next(scene.lines,now,!!scene.stunt,performance)
+    this.next(scene.lines,now,!!scene.stunt,performance,scene.serial)
     return remarks
   }
   /** Leave the quip up through the computer's reply. A capture gets the
@@ -79,17 +80,19 @@ export class Bubbles {
       this.el.hidden=true
     }
   }
-  private next([line,...lines]:Line[],now:number,silent=false,performance?:Performance) {
+  private next([line,...lines]:Line[],now:number,silent=false,performance?:Performance,chapter?:Chapter) {
     const index=lines.length?0:1
-    const duration=performance?.beats[index].duration??1420+Math.max(10,t(line.text).length)*40
-    this.current={line,remaining:lines,end:now+duration,silent,performance}
+    const duration=chapter?beatFor(chapter.id,latest(chapter).moment).duration:
+      performance?.beats[index].duration??1420+Math.max(10,t(line.text).length)*40
+    this.current={line,remaining:lines,end:now+duration,silent,performance,chapter}
+    if(chapter&&this.options.antics)this.show.monologue(chapter,now,duration,this.actors(chapter.actor).name,line.square)
     if(performance&&this.options.antics)this.show.speak(performance,index,now)
     this.placed=''
     this.captionAt=undefined
     this.el.hidden=false
     this.place()
     this.el.getAnimations().forEach(a=>{a.cancel();a.play()})
-    if(this.options.antics&&!silent&&!performance) {
+    if(this.options.antics&&!silent&&!performance&&!chapter) {
       const show=this.show
       const name=this.actors(line.speaker).name
       const stretch=1.46
@@ -118,7 +121,7 @@ export class Bubbles {
   }
 
   hide(){
-    if(this.current?.performance)this.show.endSpeech()
+    if(this.current?.performance||this.current?.chapter)this.show.endSpeech()
     this.el.hidden=true
     this.el.replaceChildren()
     this.current=undefined
@@ -184,6 +187,14 @@ export class Bubbles {
   }
 }
 
+export function endParcel(id:string){
+  for(const token of document.querySelectorAll<HTMLElement>('.parcel')){
+    if(token.dataset.parcel!==id)continue
+    for(const animation of token.getAnimations())animation.cancel()
+    token.remove()
+  }
+}
+
 export function parcel(from:Show,to:Show,source:number,piece:Piece,ours:boolean) {
   const stage=from.stage
   const origin=stage.where(source,.48)
@@ -193,6 +204,7 @@ export function parcel(from:Show,to:Show,source:number,piece:Piece,ours:boolean)
   const x=start.left+origin.x,y=start.top+origin.y
   const dx=end.left+end.width/2-x,dy=end.top+end.height/2-y
   const token=document.createElement('div')
+  token.dataset.parcel=piece.id
   token.className='parcel '+piece.color
   token.innerHTML=icon(piece.promoted?'p':piece.role,26)
   token.style.left=x+'px'

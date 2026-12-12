@@ -65,3 +65,19 @@ A second pass with two people at one board caught a conflict between automatical
 ### 20:14 · A face in the wood
 
 In the realistic ebony set, a change of camera elevation put the faces of the king and rook inside their collars. A reviewer measured it by sending a ray from the camera to each eye. I tried a shallow carved surface in the same material as the figure. It supports the eyes and mouth when seen from one side. A second set of rays found the relief visible in the test poses and a look at several rotations confirmed the mouth remained attached. The ordinary resting silhouettes remain unchanged.
+
+### 20:24 · A life across the game
+
+We now have a comedy a piece carries from move to move. The scripts started with a thing someone would rather keep to themselves. A king takes his parrot everywhere until it starts calling check. A pawn carries a paper packet of salt. A bishop offers to demonstrate his skill on his own moustache.
+
+The player can interrupt the middle of a story by capturing its actor. Each ending has to make sense in two or three lines. In [90 scripted games](balance.ts) I tried letting a piece that had stood still for five half-moves inspect its prop while someone else moved. That took us from 31 full stories to 47, with the normal dialogue rate going from 22.5% to 22.8% of 6,658 moves. Rare offered speech on 9.4% of moves and Off gave us silence. This simulation counts a proposal as accepted. In a live game the board can decline it if someone else is still talking.
+
+### 20:32 · The unspoken line
+
+The second reading made the pawn turn waiter when captured. Its last line is «Так это я обед?! Вам посолить?» The packet stays in the hand. The bishop trims his own moustache, the knight negotiates the return of a prize ice-cream stick, and the court stands up at the dentist's.
+
+A critic playing at computer speed found one lost middle line could mute the character for the rest of the game. The director had stored the suggestion in the same list as a spoken line. A story now uses the accepted game history to decide if that line belongs here. This also works if a change of settings or an undo interrupts the move. The playbill in the record identifies the part and lets you go back to the line you came from.
+
+### 20:37 · One delivery at a time
+
+Another rehearsal had an iron-carrying pawn talking on A and playing on B at the same time. A drop settles only the capture of the very same piece, and its actor leaves the other stage before the drop starts. The farewell in online Bughouse can come from the portrait without holding up a drop. We verified this in both directions, including dropping an earlier pawn with the same role. The 568 × 320 landscape phone now has the whole story menu visible and the endings fit a short laptop window. The normal and enlarged preview screens kept their actors and props in the frame in four sets, ten seeds and both desktop and phone projections.

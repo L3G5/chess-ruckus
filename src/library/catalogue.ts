@@ -5,6 +5,7 @@ import {
 } from '../../work/choreography'
 import { productionFor } from '../../work/eras'
 import { friends, sketches, shortScripts, situations, stories, titles, type Situation, type StoryId } from '../../work/russian-comedy/stories'
+import { excerptFor, serialSequence, series, type SerialId } from '../../work/russian-comedy/serials'
 import { captureDialogue } from '../../work/russian-comedy/pairs'
 import { encoreScripts } from '../../work/encore-writing'
 import { gagLines } from '../../work/gag-lines'
@@ -38,6 +39,11 @@ export type Clip={
   interlude?:boolean
   sketch?:StoryId
   table?:Situation
+  serial?:SerialId
+}
+export type Shelf='long'|'short'|'serial'
+export function shelfOf(clip:Clip):Shelf{
+  return clip.serial?'serial':clip.table?'short':'long'
 }
 type Extras=Partial<Omit<Clip,'id'|'name'|'group'|'role'>>
 
@@ -103,6 +109,7 @@ export function catalogue(cheeky=false):Clip[] {
     const [,title,role,partner]=titles[key]
     show('stories','bit-'+key,title,role,{partner,table:key})
   }
+  for(const {id,title,role} of series.values())show('stories','s-'+id,title[1],role,{serial:id})
   return out
 }
 
@@ -137,6 +144,7 @@ export function alternatives(clip:Clip,clips:Clip[]):Clip[]{
 export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) {
   if(turn){
     const {move,piece,captured,position}=turn.result
+    if(clip.serial&&turn.scene?.serial?.id===clip.serial)return {lead:turn.scene.serial.actor,partner:undefined}
     const act=turn.scene?.exchange
     if(act&&clip.table===act.key)return {lead:act.cast[0],partner:act.cast[1]}
     if(clip.react) {
@@ -160,7 +168,7 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) 
   // The pawn with the lower bunk is travelling towards rank eight. The two
   // bishops who talk about their square color need the dark-squared actor,
   // including in a Chess960 seating plan.
-  const lead=select(clip.role,clip.sketch==='lower-bunk'?'b':'w')
+  const lead=select(clip.role,clip.sketch==='lower-bunk'||clip.serial&&((seed>>>4)&1)?'b':'w')
   const color=same?lead.color:opposite(lead.color)
   const dark=clip.sketch==='solemn-oath'||clip.sketch==='kitchen-duty'
   const bishop=dark?board.find((p,i):p is Piece=>!!p&&p.role==='b'&&p.color===color&&((i^(i>>3))&1)===0):undefined
@@ -171,7 +179,7 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) 
 export function scriptsFor(clip:Clip,options:Options) {
   const {book,captures,flirt,conversation}=productionFor(options.style)
   let pool:Script[]=[]
-  if(clip.sketch)return []
+  if(clip.sketch||clip.serial)return []
   if(clip.table)pool=clip.table==='rude'&&(!options.antics||!options.cheeky)?[]:shortScripts[clip.table]
   else if(clip.duo) pool=[conversation(...clip.duo)!]
   else if(clip.solo) pool=audition(clip.solo,options.style).lines
@@ -199,6 +207,7 @@ export function scriptsFor(clip:Clip,options:Options) {
 }
 
 export function linesFor(clip:Clip,options:Options,seed:number) {
+  if(clip.serial)return serialSequence(excerptFor(clip.serial,0,seed)).beats.map(b=>({partner:false,text:b.en}))
   if(clip.sketch)return stories.get(clip.sketch)!.lines.map(([part,,,text])=>({partner:!!part,text}))
   const valid=scriptsFor(clip,options)
   const script=valid[(seed>>>0)%valid.length]

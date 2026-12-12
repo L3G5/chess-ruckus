@@ -2,12 +2,14 @@ import { createBot, kingSquare, legalMoves, play, squareName, type Bot, type Mov
 import { Director, type Scene } from '../../work/writers-room/index'
 import { Foley } from '../../work/foley/index'
 import { Show } from '../art/show'
+import { proposeChapter } from './serial'
+import { latest } from '../../work/russian-comedy/serials'
 import { nextGag } from './reactions'
 import { shortest, type Photos } from '../art/stage'
 import { BoardInput } from '../ui/input'
 import { Hud } from '../ui/hud'
 import { $ } from '../ui/icons'
-import { Bubbles, parcel } from '../ui/bubbles'
+import { Bubbles, parcel, endParcel } from '../ui/bubbles'
 import { Dialogs } from '../ui/dialogs'
 import { Room } from '../online/room'
 import { color,optionsFor,where } from '../online/table'
@@ -422,7 +424,14 @@ export class Session {
     if(!show||show.busy||this.match.outcome||this.disposed) return
     const turn=this.match.push(board,move,seed)
     this.jobs[board]=undefined
+    if(move.drop){
+      const {piece}=turn.result
+      endParcel(piece.id)
+      const other=home?this.partner:this.main
+      other?.release(piece,this.time)
+    }
     let scene:Scene|null=null
+    let intro=0
     if(home) {
       this.hover=-1
       this.handoff=false
@@ -431,10 +440,19 @@ export class Session {
       this.activeMoves.clear()
       const acted=this.options.speed!=='reduced'&&this.options.antics
       scene=this.director.afterMove(turn.before,turn.result,this.match.local?this.match.turns.length:this.match.moves(board).length,this.options,
-        acted&&turn.encore,kind=>nextGag(this.match.turns,kind,turn.seed),turn.interlude)
+        acted&&turn.encore,kind=>nextGag(this.match.turns,kind,turn.seed),turn.interlude,
+        proposeChapter(this.match.turns,turn,this.options))
       turn.scene=scene
+      if(scene?.serial&&latest(scene.serial).moment==='taken'&&acted&&
+          this.options.speed==='normal'&&this.options.slowCaptures&&!(this.match.online&&this.match.bughouse)){
+        // The actor needs its last moment on the actual board. Hold only
+        // the animation, and only when the audience has accepted the line.
+        const at=this.match.local?this.match.turns.length:this.match.moves(board).length
+        turn.remarks=this.voice.say(scene,this.time,at,false,move,turn.seed)
+        if(turn.remarks.length)intro=this.voice.speechEnd-this.time
+      }
     }
-    const duration=show.move(turn,scene,this.time)
+    const duration=show.move(turn,scene,this.time,intro)
     if(home) this.voice.avoid(move,this.time)
     if(this.match.outcome) {
       this.selection=null
@@ -458,7 +476,7 @@ export class Session {
     const {board,result:{status,move,piece,captured}}=turn
     const home=board===this.match.view
     const here=home?this.main:this.partner!
-    if(this.match.bughouse&&captured) {
+    if(this.match.bughouse&&captured&&this.match.positions[otherBoard(board)].pockets[captured.color].some(p=>p.id===captured.id)) {
       const to=home?this.partner!:this.main
       const recipient=this.match.positions[otherBoard(board)]
       const royal=recipient.board[kingSquare(recipient,captured.color)]!
@@ -467,7 +485,7 @@ export class Session {
       this.sound.cue('parcel',captured.role,home?.62:-.45)
     }
     if(home) {
-      turn.remarks=this.voice.say(scene,this.time,this.match.local?this.match.turns.indexOf(turn)+1:this.match.moves(board).length,status.over,move,turn.seed)
+      turn.remarks??=this.voice.say(scene,this.time,this.match.local?this.match.turns.indexOf(turn)+1:this.match.moves(board).length,status.over,move,turn.seed)
       if(this.match.bothSides&&!this.match.outcome){
         this.input.startAs(this.match.home.turn)
         if(this.options.turnBoard){

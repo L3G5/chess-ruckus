@@ -1,4 +1,5 @@
 import type { Piece } from '../chess/index'
+import type { Chapter } from '../russian-comedy/serials'
 import type { Situation } from '../russian-comedy/stories'
 
 export interface BanterSettings {
@@ -41,6 +42,7 @@ export interface TableAct {
 
 export interface Scene {
   exchange?: TableAct
+  serial?: Chapter
   /** Sequential. An empty array denotes a silent gag. */
   lines: Line[]
   /** Preserve the line's original rating for the game record and replay. */

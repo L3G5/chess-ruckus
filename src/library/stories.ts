@@ -1,3 +1,7 @@
+import { serialPose, SerialProps } from '../../work/ru-serial-acting'
+import { scoreSerial } from '../../work/ru-serial-foley'
+import { Score, scoreCue } from '../../work/foley/score'
+import { excerptFor, posters, serialSequence, type Run } from '../../work/russian-comedy/serials'
 import { sketchPose } from '../../work/ru-acting'
 import { livePose } from '../../work/ru-live-acting'
 import { SketchProps } from '../../work/ru-sketch-props'
@@ -24,10 +28,17 @@ const stills:Record<StoryId,number>={
 }
 
 export function storyPoster(sequence:Sequence){
+  if(sequence.serial){
+    const pose=posters[sequence.serial.id]
+    const slot=Math.floor(pose)
+    // A recorded story may still be waiting for its middle or ending.
+    return atLine(sequence,sequence.serial.steps[slot]?.moment===['setup','middle','move'][slot]?pose:.46)
+  }
   return atLine(sequence,sequence.sketch?stills[sequence.sketch]:.54)
 }
 
-export function sequenceFor(clip:Clip,options:Options,index:number):Sequence|undefined{
+export function sequenceFor(clip:Clip,options:Options,index:number,recorded?:Run,seed=index):Sequence|undefined{
+  if(clip.serial)return serialSequence(recorded?.id===clip.serial?recorded:excerptFor(clip.serial,seed,index))
   if(clip.sketch)return sketchSequence(clip.sketch)
   if(!clip.table)return
   const allowed=scriptsFor(clip,options)
@@ -37,6 +48,19 @@ export function sequenceFor(clip:Clip,options:Options,index:number):Sequence|und
 
 type Cast=readonly [{name:string,role:Role},{name:string,role:Role}]
 export function storySound(s:Sequence,seed:number,cast:Cast,voices:boolean){
+  if(s.serial){
+    const score=new Score(seed,s.duration/1000,voices)
+    const add=(part:Score,start:number,gain=1)=>{
+      for(const hit of part.hits)score.hits.push({...hit,at:hit.at+start/1000,gain:hit.gain*gain})
+    }
+    for(const [line,step] of s.serial.steps.entries()){
+      const beat=s.beats[line]
+      if(step.moment==='check')add(scoreCue('check','k',step.seed,false,voices),beat.start,.72)
+      add(scoreSerial(s.serial.id,step.moment,step.seed,cast[0],beat.duration,voices),beat.start)
+    }
+    score.hits.sort((a,b)=>a.at-b.at)
+    return score
+  }
   return s.sketch?scoreSketch(s.sketch,seed,s.beats,cast,s.duration,voices):
     scoreLive(s.table!,s.row,seed,s.beats,cast,s.duration,voices)
 }
@@ -45,13 +69,24 @@ export function storySound(s:Sequence,seed:number,cast:Cast,voices:boolean){
  * then render once. Everything derives from a single seekable clock. */
 export class StoryStage {
   private props=new SketchProps()
+  private solo=new SerialProps()
   constructor(private stage:Stage){
-    stage.scene.add(this.props.root)
+    stage.scene.add(this.props.root,this.solo.root)
   }
-  clear(){this.props.clear()}
+  clear(){this.props.clear();this.solo.clear()}
   draw(s:Sequence,seed:number,clock:number){
     const {stage}=this
     const {line,t}=atBeat(s,clock)
+    if(s.serial){
+      const {id,steps}=s.serial
+      const beat=steps[line]
+      const pose=serialPose(id,beat.moment,t,beat.seed)
+      const actors=stage.arrange(0,(_model,square)=>({pose,at:center(square),bearing:0,reveal:1}))
+      const actor=stage.actors.values().next().value?.model
+      if(actor)this.solo.update(id,beat.moment,t,actor,pose,stage.style)
+      stage.renderArranged(actors,true)
+      return
+    }
     const cast:Figure[]=[]
     const sample=(i:0|1)=>s.sketch?sketchPose(s.sketch,i,line,t,i?-1:1,seed):
       livePose(s.table!,s.row,i,line as 0|1,t,i?-1:1,seed)
@@ -68,6 +103,8 @@ export class StoryStage {
     stage.renderArranged(actors,true)
   }
   dispose(){
+    this.solo.root.removeFromParent()
+    this.solo.dispose()
     this.props.root.removeFromParent()
     this.props.dispose()
   }

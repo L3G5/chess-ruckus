@@ -8,6 +8,8 @@ import { $, button, escapeHTML, icon, type Icon } from './icons'
 import { castPanel, comedyPanel, matchPanel, settingsPanel, tips, wardrobes } from './panels'
 import { Crop, loadPhoto, recastPhotos, sample, thumb } from './portraits'
 import { Library, libraryMarkup, type ReplayPart } from '../library/library'
+import { recordedStory } from '../game/serial'
+import { series } from '../../work/russian-comedy/serials'
 import { recordedAct } from '../game/exchange'
 import type { Screening } from '../library/links'
 import type { Turn } from '../game/match'
@@ -54,6 +56,7 @@ export class Dialogs {
   private randomSide=false
   private crop?:Crop
   private library?:Library
+  private bookmark?:{tab:string,scroll:number,turn:number}
   private io=0
   private joining=false
   private invite=''
@@ -171,6 +174,7 @@ export class Dialogs {
   private close(){
     this.library?.dispose()
     this.library=undefined
+    this.bookmark=undefined
     this.io++
     this.crop=undefined
     this.dialog.close()
@@ -249,8 +253,11 @@ export class Dialogs {
   }
 
   rehearse(turn?:Turn,screening?:Screening,part?:ReplayPart) {
+    if(turn&&this.open&&this.mode==='moves'){
+      this.bookmark={tab:this.active,scroll:$('.contents',this.dialog).scrollTop,turn:this.game.match.turns.indexOf(turn)}
+    }
     this.mode=this.active='library'
-    this.frame('Move library',libraryMarkup(!!turn))
+    this.frame('Move library',libraryMarkup(!!turn,this.bookmark?.tab==='banter'))
     this.library=new Library(this.game,turn,screening,part)
   }
 
@@ -454,7 +461,16 @@ export class Dialogs {
       g.takeBack(action==='redo')
     }
     if(action==='new'||action==='moves'||action==='room') {
+      const bookmark=action==='moves'?this.bookmark:undefined
       this.close()
+      if(bookmark){
+        this.mode='moves'
+        this.active=bookmark.tab
+        this.history()
+        $('.contents',this.dialog).scrollTop=bookmark.scroll
+        this.dialog.querySelector<HTMLButtonElement>('[data-replay="'+bookmark.turn+'"]')?.focus({preventScroll:true})
+        return
+      }
       if(r&&action!=='moves')this.showRoom()
       else this.show(action)
     }
@@ -524,13 +540,19 @@ export class Dialogs {
     let body=''
     if(this.active==='banter') {
       const remarks=voice.archive
-      const stages=new Map(match.turns.flatMap((turn,index)=>
-        recordedAct(turn,options)?[[turn.remarks![0],index] as const]:[]))
+      const stages=new Map(match.turns.flatMap((turn,index)=>{
+        const story=recordedStory(turn,options)
+        const part=story?'serial':recordedAct(turn,options)?'exchange':undefined
+        return part?[[turn.remarks![0],{index,part,story}] as const]:[]
+      }))
       body='<div class="remarks">'+(remarks.length?remarks.map(s=>{
-        const index=stages.get(s)
-        const replay=index===undefined?'':'<button class="aside-play" data-replay="'+index+
-          '" data-part="exchange" title="Watch exchange" aria-label="Watch exchange">'+icon('CirclePlay',21)+'</button>'
-        return `<div>${thumb(s.piece,options.style,this.game.photos.get(s.piece.id))}<p><strong>${escapeHTML(t(s.name))} · ${pieceName(s.piece.color,s.piece.role)}</strong>${escapeHTML(s.text)}</p>${replay}</div>`
+        const show=stages.get(s)
+        const story=show?.story
+        const title=story?'<small>'+escapeHTML(t(series.get(story.id)!.title[1]))+' · '+story.steps.length+'</small>':''
+        const label=show?.part==='serial'?'Watch story':'Watch exchange'
+        const replay=!show?'':'<button class="aside-play" data-replay="'+show.index+
+          '" data-part="'+show.part+'" title="'+label+'" aria-label="'+label+'">'+icon('CirclePlay',21)+'</button>'
+        return `<div>${thumb(s.piece,options.style,this.game.photos.get(s.piece.id))}<p><strong>${escapeHTML(t(s.name))} · ${pieceName(s.piece.color,s.piece.role)}</strong>${escapeHTML(s.text)}${title}</p>${replay}</div>`
       }).join(''):message(options.frequency==='off'?'Piece chatter is off.':'No one’s said a word yet.'))+'</div>'
     } else {
       const board=this.active==='other'?1:0
