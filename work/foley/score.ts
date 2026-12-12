@@ -4,6 +4,7 @@ import { random } from '../choreography/motion'
 import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
+import { scoreInterlude } from '../ru-foley'
 
 export type Cue = 'select' | 'place' | 'ui' | 'slap' | 'mock' | 'rude' | 'parcel' |
   'shuffle' | 'check' | 'mate' | 'win' | 'draw' | 'talk' |
@@ -12,6 +13,8 @@ export type Cue = 'select' | 'place' | 'ui' | 'slap' | 'mock' | 'rude' | 'parcel
 type Hit = {
   sound: Sound
   at: number
+  /** Seconds from a soft sound's onset to its audible accent. */
+  attack?: number
   gain: number
   rate: number
   offset: number
@@ -247,6 +250,8 @@ function capture(s: Score, spec: MoveSpec, victim: Victim) {
   } else if (spec.cheeky && (role === 'q' && victim === 'n' || role === 'n' && victim === 'q')) {
     s.add('cork', .442, .154, role === 'q' ? 1.24 : 1.08)
     s.add('glass', .589, .1, 1.175, side)
+  } else if (spec.interlude && !spec.special) {
+    scoreInterlude(s,role,victim,side)
   } else {
     const score=spec.encore&&!spec.special?encores:duets
     score[role][victim].forEach(([sound, t, gain, rate], i) =>

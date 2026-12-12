@@ -18,6 +18,7 @@ const pieceKey:Record<string,string>={
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
 function tags(clip:Clip) {
+  if(clip.interlude)return 'stories Russian skits anecdote байки анекдоты русские сценки'
   if(clip.castle)return 'castle castling рокировка'
   if(clip.react==='slap')return 'slap slapstick dodge miss пощечина оплеуха промах'
   if(clip.react==='mock')return 'mock mimic queen caught передразнить ферзь королева'

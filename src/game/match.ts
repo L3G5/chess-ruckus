@@ -19,6 +19,7 @@ export type Turn = {
   seed:number
   routine?:number
   encore?:boolean
+  interlude?:boolean
   scene?:Scene|null
   remarks?:Remark[]
   reaction?:PlayedReaction
@@ -40,16 +41,18 @@ function nextRoutine(turns:Turn[],board:BoardId,result:Played,seed:number) {
   return bag[(seed>>>0)%bag.length]
 }
 
-/** Choose an opening sketch from both actors' identities and the take seed.
- * The next capture with these two roles on this board gets its other sketch. */
+/** The two actor identities and match seed choose the first take. Deal
+ * each pair's three routines before repeating, including across an undo. */
 function nextCapture(turns:Turn[],board:BoardId,{piece,captured,move}:Played,seed:number) {
-  if(!captured||move.promotion||move.capture!==move.to) return
-  const previous=turns.findLast(turn=>turn.board===board&&turn.encore!==undefined&&
+  if(!captured||move.promotion||move.capture!==move.to)return {}
+  const history=turns.filter(turn=>turn.board===board&&turn.encore!==undefined&&
     turn.result.piece.role===piece.role&&turn.result.captured?.role===captured.role)
-  if(previous) return !previous.encore
+  const used:number[]=history.slice(-Math.max(1,history.length%3)).map(t=>t.interlude?2:t.encore?1:0)
+  const bag=[0,1,2].filter(n=>!used.includes(n))
   let code=seed
-  for(const char of piece.id+'/'+captured.id) code=Math.imul(code^char.charCodeAt(0),16777619)
-  return code<0
+  for(const char of piece.id+'/'+captured.id)code=Math.imul(code^char.charCodeAt(0),16777619)
+  const choice=bag[(code>>>0)%bag.length]
+  return {encore:choice===1,interlude:choice===2}
 }
 
 export function startingBoards(options:GameOptions) {
@@ -151,7 +154,7 @@ export class Match {
       positions[partner]=transfer(positions[partner],result.captured)
     }
     const turn:Turn={board,before,result,positions,seed,
-      routine:nextRoutine(this.turns,board,result,seed),encore:nextCapture(this.turns,board,result,seed)}
+      routine:nextRoutine(this.turns,board,result,seed),...nextCapture(this.turns,board,result,seed)}
     this.turns.push(turn)
     this.available[board]=legalMoves(positions[board])
     if(this.bughouse&&result.captured)this.available[otherBoard(board)]=legalMoves(positions[otherBoard(board)])

@@ -92,7 +92,7 @@ test('a checkmating turn can replay its final reaction with the fallen king',()=
   assert.equal(cast.partner?.color,'w')
 })
 
-test('repeated pawn captures use both sketches and replay the chosen pair and score',()=>{
+test('repeated pawn captures use all three sketches and replay the chosen pair and score',()=>{
   const options=defaults(),m=new Match(options),clips=availableClips(options)
   // 1.e4 d5 2.exd5 c6 3.dxc6 bxc6
   for(const [from,to] of [[12,28],[51,35],[28,35],[50,42],[35,42],[49,42]]){
@@ -100,10 +100,10 @@ test('repeated pawn captures use both sketches and replay the chosen pair and sc
   }
   const takes=m.turns.filter(t=>t.result.captured)
   assert.equal(takes.length,3)
-  assert.notEqual(takes[0].encore,takes[1].encore)
-  assert.equal(takes[0].encore,takes[2].encore)
+  assert.equal(takes.filter(t=>t.encore).length,1)
+  assert.equal(takes.filter(t=>t.interlude).length,1)
   const original=takes.map(t=>clipFromTurn(t,options,clips).id)
-  assert.deepEqual(new Set(original),new Set(['pxp','pxp-encore']))
+  assert.deepEqual(new Set(original),new Set(['pxp','pxp-encore','pxp-story']))
   assert.ok(m.undo())
   assert.ok(m.redo())
   for(const turn of takes){
@@ -111,6 +111,7 @@ test('repeated pawn captures use both sketches and replay the chosen pair and sc
     const clip=clipFromTurn(turn,options,clips)
     const screen=staging(clip,turn.seed,turn)
     assert.equal(!!spec.encore,!!screen.spec.encore)
+    assert.equal(!!spec.interlude,!!screen.spec.interlude)
     assert.deepEqual(scoreMove(screen.spec,2350).hits,scoreMove(spec,2350).hits)
   }
 })

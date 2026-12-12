@@ -5,10 +5,11 @@ await start(async p=>{
  await p.keyboard.press('l')
  await p.waitForSelector('#preview')
  const large=process.argv.includes('--large')
- const seeds=process.argv.slice(2).filter(arg=>arg!=='--large').map(Number)
+ const group=process.argv.find(a=>a.startsWith('--group='))?.slice(8)
+ const seeds=process.argv.slice(2).filter(arg=>!arg.startsWith('--')).map(Number)
  for (const seed of seeds.length?seeds:[43])
  for(const style of ['court','modern','medieval','festival']){
-   const findings=await p.evaluate(async ({style,seed,large})=>{
+   const findings=await p.evaluate(async ({style,seed,large,group})=>{
       const l=game.menu.library,t=l.theatre,s=t.stage
       const Vector3=s.camera.position.constructor, Matrix4=s.camera.projectionMatrix.constructor
       const projected=new Matrix4(),point=new Vector3()
@@ -19,6 +20,7 @@ await start(async p=>{
        if(large)t.enlarge(true)
        const samples=large?61:30
        for(const clip of l.clips) {
+         if(group&&(group==='interludes'?!clip.interlude:clip.group!==group))continue
          t.load(clip,style,seed)
          for(let i=0;i<=samples;i++) {
            const tick=i/samples
@@ -60,8 +62,8 @@ await start(async p=>{
        }
       } finally {s.paint.render=render;s.resize()}
       return results
-   },{style,seed,large})
+   },{style,seed,large,group})
    console.log(seed,style,'geometric clipping',Object.keys(findings).length,Object.entries(findings).sort((a,b)=>b[1].overflow-a[1].overflow).slice(0,14))
-   writeFileSync(dest+(large?'large-':'')+seed+"-"+style+'-clipping.json',JSON.stringify(findings,null,2))
+   writeFileSync(dest+(group?group+'-':'')+(large?'large-':'')+seed+"-"+style+'-clipping.json',JSON.stringify(findings,null,2))
  }
 })

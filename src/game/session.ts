@@ -425,7 +425,7 @@ export class Session {
       this.activeMoves.clear()
       const acted=this.options.speed!=='reduced'&&this.options.antics
       scene=this.director.afterMove(turn.before,turn.result,this.match.local?this.match.turns.length:this.match.moves(board).length,this.options,
-        acted&&turn.encore,kind=>nextGag(this.match.turns,kind,turn.seed))
+        acted&&turn.encore,kind=>nextGag(this.match.turns,kind,turn.seed),turn.interlude)
       turn.scene=scene
     }
     const duration=show.move(turn,scene,this.time)

@@ -12,7 +12,19 @@ const poses:Record<Role,readonly number[]>={
   k:[.44,.49,.42,.46,.50,.42,.41,.50,.46,.48,.45,.55],
 }
 
+// Times on the slowed viewing clock. Show the pancake in flight, the
+// accordion open and the pigeon just before it chooses its landing spot.
+const still:Record<string,number>={
+  pp:.415,pn:.442,pb:.345,pr:.502,pq:.361,
+  np:.309,nn:.323,nb:.394,nr:.423,nq:.307,
+  bp:.353,bn:.443,bb:.387,br:.433,bq:.461,
+  rp:.561,rn:.409,rb:.538,rr:.392,rq:.368,
+  qp:.432,qn:.306,qb:.314,qr:.405,qq:.353,
+  kp:.41,kn:.322,kb:.402,kr:.479,kq:.403,
+}
+
 export function posterPose(clip:Clip) {
+  if(clip.interlude)return still[clip.role+clip.partner]
   if(clip.group==='moves')return poses[clip.role][clip.variant!]
   if(clip.duo)return .26
   if(clip.solo)return .32

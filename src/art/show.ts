@@ -1,3 +1,4 @@
+import {storyBox} from '../../work/russian-comedy/frame'
 import {artRevision} from './load'
 import { Vector3 } from 'three'
 import type { Position, Piece, Role } from '../../work/chess/index'
@@ -36,7 +37,7 @@ export function movement(turn:Turn,options:Options,scene:Scene|null,main=turn.bo
   return {
     role:piece.role,seed:turn.seed,variant:turn.routine,distance,special,captured:captured?.role,
     promotion:choice!=='k'&&choice!=='p'?choice:undefined,stationary,
-    encore:!!turn.encore&&!scene?.flirt,
+    encore:!!turn.encore&&!scene?.flirt,interlude:!!turn.interlude&&!scene?.flirt,
     slow:!!captured&&options.slowCaptures&&options.speed==='normal'&&main,
     reduced:options.speed==='reduced',cheeky:!!scene?.flirt&&options.antics&&options.cheeky,
   }
@@ -259,9 +260,11 @@ export class Show {
     const focus=at.lerp(victim,.54)
     const knight=spec.role==='n'||(spec.role==='k'&&spec.captured==='n')
     const flying=spec.encore&&['br','bp','pb','qr','kp'].includes(spec.role+spec.captured)
-    focus.y+=knight?1.14:flying?.96:.61
+    const frame=spec.interlude?storyBox[spec.role+spec.captured]:undefined
+    focus.y+=frame?frame[0]:knight?1.14:flying?.96:.61
     const weight=captureWeight(clock)
-    const height=Math.max(knight?3.82:flying?3.54:3.12,(span+1.9)*Math.max(.75,stage.height/stage.width))
+    const height=Math.max(frame?Math.max(2.57,frame[1]+.4):knight?3.82:flying?3.54:3.12,
+      (span+(frame?Math.max(1.95,frame[2]+.22):1.9))*Math.max(.75,stage.height/stage.width))
     this.lens(focus,height,clip.angle!,weight)
   }
   private followReaction(shot:Cutaway,now:number){

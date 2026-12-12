@@ -34,11 +34,11 @@ Classic and Chess960 take threefold repetition and fifty-move draws automaticall
 
 ## See what happened
 
-Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 296 entries by default, with three additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
+Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 326 entries by default, with three additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
 
 | Section | What to try |
 | --- | --- |
-| Captures | Each pairing has two clean scenes. Try [the queen offering roses](https://l3g5.github.io/chess-ruckus/?clip=qxp&set=medieval&take=42) and press **T** to compare the second scene. |
+| Captures | Each pairing has three clean scenes. Press **T** to compare them. Try [the first pancake](https://l3g5.github.io/chess-ruckus/?clip=nxp-story&set=medieval&take=42) or [Матрёшка](https://l3g5.github.io/chess-ruckus/?clip=qxq-story&set=modern&take=42&lang=ru). |
 | Moves | Every role has twelve routines, dealt once each before a repeat. Try [Acting manager](https://l3g5.github.io/chess-ruckus/?clip=p3&set=court&take=42) and [Borrowed swagger](https://l3g5.github.io/chess-ruckus/?clip=p10&set=modern&take=42). |
 | Antics | See [The mosquito clap](https://l3g5.github.io/chess-ruckus/?clip=slap-clap&set=court&take=42), [a bad royal impression](https://l3g5.github.io/chess-ruckus/?clip=mock-crown&set=medieval&take=42) and the reactions to check and checkmate. |
 | Rivals | Watch 68 conversations with a setup, a timed reply and two voices. |

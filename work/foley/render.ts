@@ -6,7 +6,7 @@ import type { Score } from './score'
 export function render(context: BaseAudioContext, score: Score, pan: number) {
   const parts = score.hits.map(hit => ({
     ...hit,
-    start: Math.round(Hz * hit.at),
+    start: Math.round(Hz * (hit.attack ? Math.max(.003, hit.at - hit.attack) : hit.at)),
     data: sample(hit.sound, hit.take),
   }))
   const end = Math.max(0, ...parts.map(p => p.start + Math.ceil(p.data.length / p.rate)))

@@ -7,6 +7,7 @@ import {
 
 import { retire, type Act, type Scene } from './duet'
 import { encores } from '../encore'
+import { interludeActs } from '../ru-staging'
 
 /** Partners mirror hands, so a pair of lead palms can meet. Each scene
  * authors both sides of the exchange, including how the loser leaves. */
@@ -726,6 +727,7 @@ function duet(spec: MoveSpec): Act | undefined {
   if (spec.special === 'enPassant') return passBy
   if (spec.cheeky && spec.role === 'n' && spec.captured === 'q') return tip
   if (spec.cheeky && spec.role === 'q' && spec.captured === 'n') return court
+  if (spec.interlude && !spec.special) return interludeActs[spec.role][spec.captured]
   if (spec.encore && !spec.special) return encores[spec.role][spec.captured]
   return duets[spec.role][spec.captured]
 }

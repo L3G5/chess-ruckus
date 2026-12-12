@@ -51,8 +51,8 @@ test('either company can be previewed in Classic with voices from the right side
 test('search covers routines, pairs, exchange text and names from the currently selected set',()=>{
   const matching=(query:string,style:SetStyle='court')=>findClips(clips,query,{...opts,style})
   assert.equal(matching('cArPet inspection')[0].clip.id,'rxq-encore')
-  assert.deepEqual(matching('Knight takes Queen').map(r=>r.clip.id),['nxq','nxq-encore'])
-  assert.deepEqual(matching('R x Q').map(r=>r.clip.id),['rxq','rxq-encore'])
+  assert.deepEqual(matching('Knight takes Queen').map(r=>r.clip.id),['nxq','nxq-encore','nxq-story'])
+  assert.deepEqual(matching('R x Q').map(r=>r.clip.id),['rxq','rxq-encore','rxq-story'])
   assert.equal(matching('castle').length,6)
   assert.deepEqual(matching('slap').slice(0,3).map(m=>m.clip.id),['slap','slap-clap','slap-return'])
   assert.deepEqual(matching('mock queen').slice(0,3).map(m=>m.clip.id),['mock','mock-crown','mock-bow'])

@@ -1,3 +1,4 @@
+import {storyBox} from '../../work/russian-comedy/frame'
 import { Vector3 } from 'three'
 import { rehearse } from './lens'
 import { type Position, type Piece } from '../../work/chess'
@@ -113,6 +114,12 @@ export class Theatre {
     if(clip.special==='drop'||clip.id==='n10') this.pivot.y+=.15
     if(clip.id==='n10'||clip.id==='pass'||clip.id==='castle960'||clip.special==='drop') this.height+=.21
     this.padding=['p2','p3','p10','q2','bxn','b9','qxn-flirt','r1'].includes(clip.id)?1.98:1.45
+    if(clip.interlude){
+      const [y,height,padding]=storyBox[pair]
+      this.pivot.y=y
+      this.height=height
+      this.padding=padding
+    }
     if(clip.encore) {
       // The winding key, rocket, fishing line and lifting act leave the board.
       const lift:Record<string,number>={pb:.44,br:.64,bp:.35,rp:.16,qr:.4}

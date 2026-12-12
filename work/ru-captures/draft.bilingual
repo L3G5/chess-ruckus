@@ -1,0 +1,244 @@
+// First letter captures the second. In a row, 0 gives the mover the first line,
+// 1 gives it to the departing piece. Each speaker gets Russian then English.
+export const interludes = {
+  pp: {
+    title: ['Я за вами', 'Next in line'],
+    lines: [
+      [1, 'Вы же за мной занимали!', 'You said you were after me!', 'За вами. Не за колбасой же.', 'I am. I’m not here for sausages.'],
+      [0, 'Тут ферзей дают?', 'Are they giving out queens?', 'Кончились. По пешке в одни руки.', 'All gone. One pawn per customer now.'],
+      [1, 'Подержите мне место, я мигом!', 'Hold my spot? I’ll be right back!', 'Держу. Обеими руками. Не отдам.', 'Got it. Both hands. It’s mine now.'],
+    ],
+  },
+  pn: {
+    title: ['Шапку надень!', 'Cover those ears!'],
+    lines: [
+      [1, 'Я ж в этой шапке ничего не вижу!', 'I can’t see a thing in this hat!', 'А вы как хотели играть вслепую?', 'First time playing blindfold chess?'],
+      [0, 'Зачем ушанку на глаза?', 'Why pull it down so low?', 'Я на этой улице всем должен.', 'I owe this whole street money.'],
+      [1, 'Да она мне до хвоста!', 'It comes all the way down to my tail!', 'Отлично. На шарфе сэкономим.', 'Good. Saves us buying a scarf.'],
+    ],
+  },
+  pb: {
+    title: ['Из мухи слон', 'A tiny scoop'],
+    lines: [
+      [0, 'Да там муха пролетела!', 'It was one little fly!', 'Уже две. И под ручку.', 'Two now. Arm in arm.'],
+      [1, 'Сколько у вас слов для печати?', 'How much have you got for the paper?', 'Два. Вам на полосу хватит.', 'Two words. You can fill a page.'],
+      [0, 'Муху-то отпустить?', 'Shall I let the fly go?', 'Приберегите. Завтра ещё слон нужен.', 'Keep it. We need news tomorrow too.'],
+    ],
+  },
+  pr: {
+    title: ['Субботник', 'Spring cleaning'],
+    lines: [
+      [1, 'Надо было только пыль смахнуть!', 'You were only meant to dust!', 'А вы на ней держались.', 'It was holding you up.'],
+      [0, 'Всё. Во дворе теперь чисто.', 'There. The whole yard’s clean.', 'Хоть адрес оставьте!', 'At least leave us our address!'],
+      [1, 'А дом-то где?', 'Where’s the building?', 'В совке. Берите за ручку.', 'In the dustpan. Lift by the handle.'],
+    ],
+  },
+  pq: {
+    title: ['Передайте кабачок', 'Pass the zucchini'],
+    lines: [
+      [1, 'Я вообще-то люблю цветы!', 'I prefer flowers, actually!', 'На нём и были. В июне.', 'It had flowers. In June.'],
+      [0, 'Вам от мамы кабачок.', 'My mom sent you a zucchini.', 'Передай ей мой. Он в багажнике.', 'Give her mine. It’s in the trunk.'],
+      [0, 'А кому бы второй пристроить?', 'Who can I give the other one to?', 'Видишь того, что кричал «Бис»?', 'See the man who yelled “Encore”?'],
+    ],
+  },
+  np: {
+    title: ['Первый блин', 'The first pancake'],
+    lines: [
+      [1, 'А начинка где?', 'Where’s the filling?', 'О! Уже разговаривает.', 'Oh! It can talk.'],
+      [0, 'Ну как вам моя подача?', 'How’s my delivery?', 'А следующий можно самовывозом?', 'Can I pick the next one up myself?'],
+      [0, 'С чем вам блинчик?', 'What would you like with your pancake?', 'С инструкцией. Как его снять?', 'Instructions. How do I get it off?'],
+    ],
+  },
+  nn: {
+    title: ['Ложкари', 'Playing the spoons'],
+    lines: [
+      [1, 'А на вилках сыграешь?', 'Can you do that with forks?', 'Я же конь! Это мой коронный номер.', 'I’m a knight! Forks are my specialty.'],
+      [0, 'Где ты так выучился на ложках?', 'Where’d you learn to play the spoons?', 'Здесь. Обед четвёртый час несут.', 'Right here. Lunch is three hours late.'],
+      [1, 'Почему на деревянных?', 'Why wooden spoons?', 'От серебряных повар просыпается.', 'The silver ones wake the cook.'],
+    ],
+  },
+  nb: {
+    title: ['С лёгким паром!', 'Steam room secrets'],
+    lines: [
+      [1, 'Мне бы пару слов о вашей свадьбе…', 'Any steamy details about the wedding?', 'Пару? С удовольствием!', 'Steam? Say when!'],
+      [0, 'Может, ещё веничком пройтись?', 'Another go with the birch twigs?', 'Оставьте нас с веником. Он всё видел.', 'Leave us alone. The twigs saw it all.'],
+      [1, 'Ну и пар! Ничего не видно!', 'I can’t see a thing through this steam!', 'Хоть раз уйдёшь без новостей.', 'No gossip to take home for once!'],
+    ],
+  },
+  nr: {
+    title: ['Чай на перроне', 'Platform tea'],
+    lines: [
+      [0, 'Я ж только за чаем вышел!', 'I only got off to get tea!', 'Мы с этим и отправляемся.', 'That’s our signal to leave.'],
+      [1, 'А подстаканник кто вернёт?', 'How do I get my cup holder back?', 'Догоню. Я верхом.', 'I’ll catch up. I’m on horseback.'],
+      [0, 'Да я ложечкой раз звякнул…', 'One little clink of a teaspoon…', 'А у нас поезд на этом и ходит.', 'That’s what powers the whole train.'],
+    ],
+  },
+  nq: {
+    title: ['Танец маленьких лебедей', 'Dance of the Little Swans'],
+    lines: [
+      [1, 'Я вообще-то умирающий лебедь!', 'I’m meant to be a dying swan!', 'А под гармонь, гляжу, ожили!', 'Good thing I brought my accordion!'],
+      [0, 'Ну как вам наша музыка?', 'How do you like our music?', 'Я чуть в присядку не пошла!', 'I nearly did a squat kick!'],
+      [1, 'У вас лебеди на свадьбах пляшут?', 'Your swans dance at weddings?', 'А чем им за озеро платить?', 'How else can they afford the lake?'],
+    ],
+  },
+  bp: {
+    title: ['У подъезда', 'The gossip bench'],
+    lines: [
+      [1, 'А вы давно тут на лавочке?', 'Been on this bench long?', 'Ещё король с ключом на шее бегал.', 'The king still had his baby teeth.'],
+      [0, 'Тут раньше проходные пешки были.', 'We used to get passed pawns here.', 'А потом вы лавочку поставили.', 'Then you put in that bench.'],
+      [1, 'Вы все ходы записываете?', 'Do you write down every move?', 'Только кто к кому и во сколько.', 'Just who visits whom and at what hour.'],
+    ],
+  },
+  bn: {
+    title: ['Тихая охота', 'Mushroom season'],
+    lines: [
+      [0, 'А вы точно съедобный?', 'Are you sure you’re edible?', 'Сперва съедят, потом спрашивают.', 'Eat first, ask later. Typical.'],
+      [1, 'Главное, грибницу не повредите!', 'Careful with the roots!', 'Конечно. Пусть ещё пони растут.', 'Of course. We want more ponies.'],
+      [1, 'Только не выдавайте, где я рос!', 'Don’t tell a soul where you found me!', 'А в газету можно?', 'Can I tell the paper?'],
+    ],
+  },
+  bb: {
+    title: ['Испорченный телефон', 'Telephone'],
+    lines: [
+      [1, 'Я передаю слово в слово!', 'I’m repeating your exact words!', 'А где в слове «шах» вы нашли свадьбу?', 'Where in “check” did you get a wedding?'],
+      [0, 'Алло, вы одни?', 'Hello? Are you alone?', 'Да. Ну, и хор.', 'Yes. Well, and the choir.'],
+      [0, 'Как у вас там со слухом?', 'Any word on that rumor?', 'Со вчерашним плохо. Новый есть?', 'It’s a day old. Got a fresh one?'],
+    ],
+  },
+  br: {
+    title: ['Соседи сверху', 'The upstairs neighbors'],
+    lines: [
+      [0, 'Что у вас там в три ночи упало?', 'What dropped at three in the morning?', 'Цены на квартиры под нами.', 'The rent on the flats below us.'],
+      [0, 'Тише! Мне соседей не слышно!', 'Quiet! I can’t hear the neighbors!', 'Которые слева? Они помирились.', 'Next door? They made up.'],
+      [1, 'Хватит стучать в потолок!', 'Stop banging on the ceiling!', 'А как у вас песню заказать?', 'How else do we request a song?'],
+    ],
+  },
+  bq: {
+    title: ['По заявкам', 'By popular request'],
+    lines: [
+      [1, 'Вы меня хорошо слышите?', 'Can you hear me clearly?', 'Прекрасно. Приёмник в ремонте.', 'Perfectly. The radio’s in the shop.'],
+      [0, 'А новости когда?', 'When’s the news on?', 'В третьем куплете. Король уходит к другой.', 'Verse three. The king’s leaving her.'],
+      [1, 'Вам не нравится моя песня?', 'Don’t you like my song?', 'Очень нравится. А про кого?', 'I love it. Who’s it about?'],
+    ],
+  },
+  rp: {
+    title: ['Бахилы', 'Shoe covers'],
+    lines: [
+      [1, 'Зачем мне две бахилы?', 'Why do I need two shoe covers?', 'Одна вам, вторая сменщику.', 'One for you, one for the next shift.'],
+      [0, 'Медленнее! Пол только что вымыт!', 'Slow down! I just mopped!', 'А вы наклон выключите!', 'Then switch off the slope!'],
+      [0, 'Где вторая бахила?', 'Where’s the other shoe cover?', 'Вон она. Я в ней.', 'Over there. I’m in it.'],
+    ],
+  },
+  rn: {
+    title: ['На счастье', 'For good luck'],
+    lines: [
+      [1, 'Над дверью вешают одну подкову!', 'You only hang one horseshoe!', 'А так за раз все четыре.', 'This way we get all four at once.'],
+      [0, 'Ну, счастье в дом пошло?', 'Any luck coming in yet?', 'Погоди, я ещё в дверь не пролез.', 'Hang on, I’m stuck in the doorway.'],
+      [1, 'Я уже принёс удачу?', 'Have I brought you good luck yet?', 'Да. Вы мимо люстры.', 'Yes. You missed the chandelier.'],
+    ],
+  },
+  rb: {
+    title: ['По зебре', 'Zebra crossing'],
+    lines: [
+      [0, 'Вы опять наискосок!', 'You’re crossing at an angle again!', 'А вы зебру поверните.', 'Then turn the zebra crossing.'],
+      [1, 'А по диагонали у вас можно?', 'May I cross diagonally anywhere?', 'Можно. На той стороне.', 'Yes. On the other side.'],
+      [0, 'Вы не видели красный?', 'Didn’t you see the red light?', 'Я с детства только два цвета знаю.', 'I grew up with just two colors.'],
+    ],
+  },
+  rr: {
+    title: ['На меже', 'The garden fence'],
+    lines: [
+      [1, 'На сколько вы забор перенесли?', 'How far did you move that fence?', 'На одну картошку. Вдоль.', 'One potato. Lengthwise.'],
+      [0, 'Чей у нас забор по документам?', 'Who legally owns this fence?', 'Пока стоит, ваш. Упадёт — наш.', 'Yours till it falls down. Then ours.'],
+      [1, 'Да тут же всего сантиметр!', 'It’s only half an inch!', 'А в высоту девять этажей.', 'Nine stories high.'],
+    ],
+  },
+  rq: {
+    title: ['Тихий час', 'Nap time'],
+    lines: [
+      [1, 'Кто там так скверно подпевает?', 'Who’s singing along so horribly?', 'Ему два месяца.', 'He’s two months old.'],
+      [0, 'Оркестр хоть на ночь распустите!', 'Give the orchestra the night off!', 'Оркестр спит. Это я на цыпочках.', 'They’re asleep. That’s me tiptoeing.'],
+      [1, 'Ну как вам моя колыбельная?', 'How was my lullaby?', 'Второй час спит. Я про весь дом.', 'Out cold for an hour. The whole block.'],
+    ],
+  },
+  qp: {
+    title: ['Гардероб', 'Coat check'],
+    lines: [
+      [1, 'Вы же в одной шубе пришли!', 'You only came in wearing one coat!', 'Милый мой, я здесь с октября.', 'Darling, I’ve been here since October.'],
+      [0, 'А где горжетка, душечка?', 'Where’s my fur stole, sweetheart?', 'Если она дышит, то это я!', 'If it’s breathing, that’s me!'],
+      [1, 'Все шубы сразу наденете?', 'You’ll wear all the coats at once?', 'А ты предлагаешь мне дважды уходить?', 'You expect me to make two exits?'],
+    ],
+  },
+  qn: {
+    title: ['Карусель', 'The carousel'],
+    lines: [
+      [0, 'Ты обещал довезти меня до дома!', 'You promised me a ride home!', 'Машите! Уже третий раз проезжаем.', 'Give it a wave! Third time past!'],
+      [1, 'А где же мой всадник?', 'Where’s my rider?', 'На первом круге стал зрителем.', 'Joined the audience on the first turn.'],
+      [0, 'Ну что, ещё по кругу?', 'How about another round?', 'А ведь я вас в буфет звал.', 'I had the bar in mind.'],
+    ],
+  },
+  qb: {
+    title: ['Суфлёр', 'The prompter'],
+    lines: [
+      [1, 'Я же вам подсказываю!', 'I’m just feeding you your lines!', 'Ты уже и кланяешься за меня.', 'You’re taking my bows too.'],
+      [0, 'Там правда такая длинная пауза?', 'Is the pause really that long?', 'Тсс! В первом ряду объясняются.', 'Shh! A proposal in the front row.'],
+      [1, 'Где же моё имя на афише?', 'Where’s my name on the poster?', 'Загляни под афишу.', 'Lift the poster.'],
+    ],
+  },
+  qr: {
+    title: ['Часы с кукушкой', 'The cuckoo clock'],
+    lines: [
+      [0, 'Где ваша примадонна?', 'Where’s your leading lady?', 'Кукушка? Съехала.', 'The cuckoo? Quit. Hated the hours.'],
+      [1, 'Мы же только что куковали!', 'We just did the cuckoo bit!', 'Это называется «бис», деточка.', 'It’s called an encore, dear.'],
+      [0, 'Что ж так скупо? Всего два «ку»?', 'Is that all? Just two cuckoos?', 'Дальше по ночному тарифу.', 'After two we charge overtime.'],
+    ],
+  },
+  qq: {
+    title: ['Матрёшка', 'Nesting dolls'],
+    lines: [
+      [1, 'Что значит «маленькая роль»?', 'What do you mean, a small part?', 'Примерь. Велика — внутри ещё одна.', 'Try it. Too big? There’s one inside.'],
+      [0, 'Хор уже приехал?', 'Has the choir arrived?', 'Тише. У меня внутри распеваются.', 'Shh. They’re warming up inside me.'],
+      [0, 'Куколка, ты там одна?', 'Are you alone in there, doll?', 'Секундочку. Я спрошу у себя.', 'One moment. Let me ask myself.'],
+    ],
+  },
+  kp: {
+    title: ['Верхняя полка', 'The top bunk'],
+    lines: [
+      [1, 'Вы же обещали повышение!', 'You promised me a promotion!', 'Вы уже у потолка. Куда ещё?', 'You’ve hit the ceiling. What’s left?'],
+      [0, 'На какой станции вас разбудить?', 'Which stop do we wake you at?', 'Где пешки в ферзи пересаживаются.', 'Where pawns change for queens.'],
+      [1, 'А почему это вам нижнюю?', 'Why do you get the lower bunk?', 'Падать недалеко. Мы замеряли.', 'Shorter fall. We measured.'],
+    ],
+  },
+  kn: {
+    title: ['Конный памятник', 'The bronze horse'],
+    lines: [
+      [0, 'Мы будем на коне!', 'We shall sit astride a horse!', 'А вон те голуби на ком?', 'And who will the pigeons sit on?'],
+      [1, 'А вы на памятнике будете?', 'Will you be on the statue too?', 'Мы переждём перелётный сезон.', 'Once the birds have flown south.'],
+      [0, 'Памятник простоит века!', 'This monument will stand for centuries!', 'Минуточку. Я на два часа нанимался.', 'Hang on. I only signed up for two hours.'],
+    ],
+  },
+  kb: {
+    title: ['Антенна', 'Rabbit ears'],
+    lines: [
+      [0, 'Вас хорошо ловят во дворце?', 'Can they pick you up at the palace?', 'Пусть присылают машину.', 'Tell them to send a car.'],
+      [1, 'Государь, у меня вас двое!', 'Your Majesty, I see two of you!', 'Так это и есть мы.', 'That’s the royal we.'],
+      [1, 'Можно руки опустить?', 'May I put my arms down?', 'Погодите. Мы как раз вошли в кадр.', 'Wait. We’ve just come on screen.'],
+    ],
+  },
+  kr: {
+    title: ['Репка', 'The giant turnip'],
+    lines: [
+      [0, 'Где бабка? Где внучка?', 'Where’s Granny? And the little girl?', 'Обе у нас на третьем этаже.', 'Both upstairs. Third floor.'],
+      [1, 'Вы тут что весной посадили?', 'What did you plant here in spring?', 'Одного сторожа. С будкой.', 'One guard. In his little hut.'],
+      [1, 'А обратно кто сажать будет?', 'Who’s going to plant me again?', 'А вы многолетняя?', 'Oh, are you a perennial?'],
+    ],
+  },
+  kq: {
+    title: ['На горошине', 'The royal pea'],
+    lines: [
+      [0, 'Что вам мешало спать?', 'What kept you awake?', 'Сорок матрасов. Я боюсь высоты.', 'Forty mattresses. I hate heights.'],
+      [1, 'Я из-за вас глаз не сомкнула!', 'You kept me up all night!', 'Мы тоже. Ждали результата.', 'We stayed up too. Awaiting results.'],
+      [0, 'Всего одна горошина!', 'It was one little pea!', 'А вы её из супа хоть вынули?', 'Did you take it out of the soup?'],
+    ],
+  },
+} as const

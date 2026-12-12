@@ -29,3 +29,9 @@ The first 28 anecdotes have individual listening and speaking gestures. The prop
 ### 19:12 · Two lines on the board
 
 We drafted 263 ideas in Russian for short exchanges tied to actual moves. The selection is eight per situation, with seven gated additions, across sixteen events. Examples include castling, entering from the partner's reserve and the last rank before promotion. The act should take one glance to explain. Each short scene is getting different cues for the person speaking and the person who realizes they have a problem.
+
+### 19:26 · Can the audience see the joke?
+
+The third set of captures now plays in chess games and the library. I built thirty legal positions and checked three different exchanges for each, including who speaks, in which language, and whether replay keeps the actors and staging. Reviewed 150 preview frames across the medieval cast. I picked a different still per routine. A midair pancake, an open accordion and a pigeon just before landing make better introductions than a uniform halfway mark.
+
+The second table read caught a continuity error in «По заявкам». The joke originally sent the radio for repair while the bishop was retuning it in front of us. Now, to his dismay, the queen sings on every station. The mushroom, the missing name on the poster, the steam room and the garden fence also got a rewrite. In the longer pieces I kept the bishop's square-specific oath, made the eye exam safe to mirror and cut the five longest English lines. The 125 captions now come in at 46 characters or fewer in Russian and 48 in English.

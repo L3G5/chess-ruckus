@@ -2,6 +2,7 @@ import type { Piece, Position, Played, Square } from '../chess/index'
 import { attacks } from '../chess/legal'
 import { companyFor, standIn, type Performer } from './cast'
 import { productionFor, type Era, type Production } from '../eras'
+import { captureDialogue } from '../russian-comedy/pairs'
 import { encoreScripts } from '../encore-writing'
 import { gagLines } from '../gag-lines'
 import { other, say, type Script } from './scripts'
@@ -80,7 +81,7 @@ export class Director {
   }
 
   afterMove(before: Position, result: Played, ply: number, settings: BanterSettings,
-            encore=false, draw?: (kind:'slap'|'mock')=>1|2|undefined): Scene | null {
+            encore=false, draw?: (kind:'slap'|'mock')=>1|2|undefined, interlude=false): Scene | null {
     // On undo, forget cues and line history from the discarded future.
     if (ply <= this.ply) {
       this.spoke = this.acted = -Infinity
@@ -91,7 +92,7 @@ export class Director {
       this.missed = undefined
     }
     this.ply = ply
-    const prompt = this.choosePrompt(before, result, settings, encore)
+    const prompt = this.choosePrompt(before, result, settings, encore, interlude)
     const stunt = prompt.stunt
     if (stunt && stunt.kind !== 'rude') {
       const variant = draw?.(stunt.kind)
@@ -160,7 +161,7 @@ export class Director {
     return scene
   }
 
-  private choosePrompt(before: Position, result: Played, settings: BanterSettings, encore:boolean): Prompt {
+  private choosePrompt(before: Position, result: Played, settings: BanterSettings, encore:boolean, interlude:boolean): Prompt {
     const { book, captures, flirt } = this.production
     const { position, move, status, captured } = result
     const piece = position.board[move.to]!
@@ -202,6 +203,9 @@ export class Director {
       const target = { piece: captured, square: move.capture ?? move.to }
       if (move.capture !== move.to) {
         return { actor, other: target, scripts: book.enPassant, chance: 1 }
+      }
+      if (interlude && !move.promotion) {
+        return { actor, other: target, scripts: captureDialogue[role+captured.role], chance: 0.82 }
       }
       if (settings.antics && settings.cheeky && this.ply - this.acted >= 2 &&
         ((role === 'n' && captured.role === 'q') || (role === 'q' && captured.role === 'n')) &&

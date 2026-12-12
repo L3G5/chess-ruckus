@@ -4,6 +4,7 @@ import {
   type MoveSpec, type Reaction, type Special,
 } from '../../work/choreography'
 import { productionFor } from '../../work/eras'
+import { captureDialogue } from '../../work/russian-comedy/pairs'
 import { encoreScripts } from '../../work/encore-writing'
 import { gagLines } from '../../work/gag-lines'
 import type { Script } from '../../work/writers-room/scripts'
@@ -33,6 +34,7 @@ export type Clip={
   answer?:Reaction
   flirt?:boolean
   encore?:boolean
+  interlude?:boolean
 }
 type Extras=Partial<Omit<Clip,'id'|'name'|'group'|'role'>>
 
@@ -56,6 +58,10 @@ export function catalogue(cheeky=false):Clip[] {
     for(const partner of roles) {
       if(partner==='k') continue
       show('captures',role+'x'+partner+'-encore',captureName({...spec,captured:partner,encore:true})!,role,{partner,encore:true})
+    }
+    for(const partner of roles) {
+      if(partner==='k') continue
+      show('captures',role+'x'+partner+'-story',captureName({...spec,captured:partner,interlude:true})!,role,{partner,interlude:true})
     }
   }
   for(const react of ['slap','mock'] as const){
@@ -98,7 +104,7 @@ export function clipFromTurn(turn:Turn, options:Options, clips:Clip[]) {
     spec.special==='drop'?'drop-'+spec.role:
     spec.special==='promotion'?'promote-'+turn.result.move.promotion:
     spec.special==='enPassant'?'pass':spec.special??
-    (spec.captured?spec.role+'x'+spec.captured+(spec.cheeky?'-flirt':spec.encore?'-encore':''):spec.role+moveVariant(spec))
+    (spec.captured?spec.role+'x'+spec.captured+(spec.cheeky?'-flirt':spec.interlude?'-story':spec.encore?'-encore':''):spec.role+moveVariant(spec))
   return clips.find(c=>c.id===id)!
 }
 
@@ -148,6 +154,7 @@ export function scriptsFor(clip:Clip,options:Options) {
   if(clip.duo) pool=[conversation(...clip.duo)!]
   else if(clip.solo) pool=audition(clip.solo,options.style).lines
   else if(clip.flirt&&options.cheeky) pool=flirt[clip.role as 'n'|'q']
+  else if(clip.interlude) pool=captureDialogue[clip.role+clip.partner]
   else if(clip.encore) pool=encoreScripts[clip.role][clip.partner as Exclude<Role,'k'>]
   else if(clip.group==='captures') pool=captures[clip.role][clip.partner as Exclude<Role,'k'>]
   else if(clip.special==='promotion') pool=book.promotion[clip.promotion as 'q'|'n'|'b'|'r']
@@ -205,6 +212,6 @@ export function staging(clip:Clip,seed:number,turn?:Turn){
   const captured=clip.react?undefined:turn?.result.captured?.role??(clip.group==='captures'||special==='enPassant'?partner:undefined)
   const stationary=clip.castle?(from===to?'king':other===otherTo?'rook':undefined):undefined
   const spec:MoveSpec={role,variant,seed,special,distance,captured,stationary,promotion:clip.promotion,
-    slow:!!captured,cheeky:clip.flirt,encore:clip.encore}
+    slow:!!captured,cheeky:clip.flirt,encore:clip.encore,interlude:clip.interlude}
   return {spec,from,to,other,otherTo}
 }

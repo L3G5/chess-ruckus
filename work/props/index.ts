@@ -8,6 +8,7 @@ import {
   across, bronze, face, flat, gold, ink, leaf, make, PropFrame, reveal, ruby, sides, silk, straw,
   type Animate, type Builder, type Props,
 } from './frame'
+import { interludeProps } from '../ru-props'
 import { encores, microphone, stamp, wheel } from './captures'
 import { eyewear, manager, swagger } from './pawns'
 
@@ -507,10 +508,10 @@ export class StageProps {
   update(spec:MoveSpec,t:number,actor:Figure,pose:Pose,style:SetStyle,victim=false) {
     if(spec.reduced||spec.special||t<=0||t>=1) return this.clear()
     const pair=spec.captured && spec.role+spec.captured
-    const name=pair?(spec.encore?'encore:'+pair:pair==='nn'?'Double toast':'capture:'+pair):moveName(spec)
+    const name=pair?(spec.interlude?'interlude:'+pair:spec.encore?'encore:'+pair:pair==='nn'?'Double toast':'capture:'+pair):moveName(spec)
     let act=this.cache.get(name)
     if(!act){
-      const build=pair?(spec.encore?encores:captures)[pair]:acts[name]&&{lead:acts[name]}
+      const build=pair?(spec.interlude?interludeProps:spec.encore?encores:captures)[pair]:acts[name]&&{lead:acts[name]}
       if(!build) return this.clear()
       act=assemble(name,build)
       this.cache.set(name,act)

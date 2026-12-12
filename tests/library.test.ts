@@ -13,14 +13,14 @@ test('library gate covers both mature captures and the caught gesture',()=>{
   assert.equal(o.cheeky,false)
   assert.equal(o.language,false)
   const clean=catalogue(o.cheeky), adult=catalogue(true)
-  assert.equal(clean.length,296)
-  assert.equal(adult.length,299)
+  assert.equal(clean.length,326)
+  assert.equal(adult.length,329)
   assert.equal(new Set(adult.map(c=>c.id)).size,adult.length)
   assert.deepEqual(adult.filter(c=>!clean.some(v=>v.id===c.id)).map(c=>c.id),['nxq-flirt','qxn-flirt','rude'])
   for(const role of roles){
     const clips=clean.filter(c=>c.role===role)
     assert.equal(clips.filter(c=>c.group==='moves').length,12)
-    assert.equal(clips.filter(c=>c.group==='captures').length,10)
+    assert.equal(clips.filter(c=>c.group==='captures').length,15)
   }
 })
 

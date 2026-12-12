@@ -43,7 +43,7 @@ await launch(async p=>{
   await button('Move library').click()
   const clips=await p.evaluate(()=>game.menu.library.clips)
   console.log('Controls, modal pause, game isolation and set switch passed. Clips',clips.length)
-  assert.equal(clips.length,299)
+  assert.equal(clips.length,329)
   if(large)await button('Enlarge preview').click()
   if(sweep){
     const errors=await p.evaluate(()=>{

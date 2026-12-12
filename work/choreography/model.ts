@@ -69,6 +69,8 @@ export interface MoveSpec {
   cheeky?: boolean
   /** Select the second performance for this pair of roles. */
   encore?: boolean
+  /** Third capture, from the Russian sketch repertoire. */
+  interlude?: boolean
   /** Stretch the approach and exit on the shared presentation clock. */
   slow?: boolean
 }
