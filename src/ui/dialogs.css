@@ -182,3 +182,19 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
   .invite strong{font-size:21px}
   .network-note{font-size:13px}
 }
+
+/* A short scene for this result. Keep rematch and the move record accessible. */
+.ending .finale{display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:8px 20px;margin:.32em auto;min-width:min(290px,100%);max-width:100%;
+  border-radius:10px;border:1px solid #cba56288;background:linear-gradient(110deg,#f5c98515,#f5c98508);color:var(--gold)}
+.ending .finale .icon{flex:none}
+.ending .finale span{display:grid;gap:2px;text-align:left}
+.ending .finale small{font:650 .78em var(--body);letter-spacing:.08em;text-transform:uppercase}
+.ending .finale b{font:650 1.21em/1.1 var(--display);color:var(--bright)}
+.ending .finale:hover{background-color:#ffd49312;border-color:var(--gold)}
+@media(max-height:650px){
+  .ending .figure{width:74px}
+  .ending .finale{margin:0 auto;padding-block:5px}
+}
+
+#rematch-status{color:var(--gold);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}

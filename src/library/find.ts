@@ -2,6 +2,7 @@ import { roleName, type Options } from '../game/options'
 import { ru } from '../i18n'
 import { dialogue, endings } from '../../work/russian-comedy/serials'
 import { stories } from '../../work/russian-comedy/stories'
+import { curtains, finaleReasons } from '../../work/russian-comedy/finales'
 import { plays } from '../../work/russian-comedy/trios'
 import { groups, scriptsFor, type Clip } from './catalogue'
 
@@ -22,6 +23,15 @@ const pieceKey:Record<string,string>={
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
 function tags(clip:Clip) {
+  if(clip.finale){
+    const id=clip.finale
+    const extra=id==='rush'?'bughouse drops reserve шведские шахматы сброс выброс высадка':
+      id==='castle'?'castle castling 960 рокировка':id==='hatch'?'underpromotion pawn превращение пешки':
+      id==='repeat'||id==='fifty'||id==='quiet'||id==='bare'?'draw ничья':
+      id==='resign'?'resign сдался сдаюсь':''
+    const mate=clip.role!=='k'||id==='double'||id==='rush'?'checkmate мат':''
+    return 'finales curtain call game over после партии финал '+finaleReasons[id].join(' ')+' '+extra+' '+mate
+  }
   if(clip.trio){
     const mode=plays.get(clip.trio)!.mode
     const kind=mode==='chess960'?'960 Chess960 Fischer random шахматы Фишера':
@@ -100,8 +110,8 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
         if(line!==-1)results.push({clip,line})
         continue
       }
-      if(clip.sketch||clip.trio){
-        const story=clip.trio?plays.get(clip.trio)!:stories.get(clip.sketch!)!
+      if(clip.sketch||clip.trio||clip.finale){
+        const story=clip.finale?curtains.get(clip.finale)!:clip.trio?plays.get(clip.trio)!:stories.get(clip.sketch!)!
         const text=fold(story.lines.map(([,,ru,en])=>ru+' '+en).join(' '))
         if(remaining.every(word=>text.includes(word)))results.push({clip})
         continue

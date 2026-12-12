@@ -10,6 +10,8 @@ import { roleName, type SetStyle } from '../game/options'
 import { audible } from '../game/remarks'
 import { recordedStory } from '../game/serial'
 import { endings, type Ending } from '../../work/russian-comedy/serials'
+import { curtainFor, type Curtain } from '../game/finale'
+import { finaleReasons } from '../../work/russian-comedy/finales'
 import { takeTiming } from '../game/capture'
 import { recordedAct } from '../game/exchange'
 import type { Session } from '../game/session'
@@ -33,7 +35,7 @@ const select=(id:string,name:string,items:Record<string,string>)=>
   '<select aria-label="'+name+'" id="'+id+'">'+Object.entries(items).map(([key,label])=>
     '<option value="'+key+'">'+label+'</option>').join('')+'</select>'
 
-export function libraryMarkup(fromHistory=false,fromBanter=false) {
+export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=false) {
   return `<div id="cinema">
     <nav class="reels" aria-label="Animation type">${Object.entries(groups).map(([key,label])=>
       '<button data-reel="'+key+'">'+label+'</button>').join('')}</nav>
@@ -70,6 +72,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false) {
         <div id="endings" role="group" aria-label="Choose an ending" hidden></div>
         <div id="after-move" hidden></div>
         <div class="takes-bar">
+          ${fromResult?'<button class="simple" data-do="result">'+icon('ArrowLeft',16)+'Result</button>':''}
           ${fromHistory?'<button class="simple" data-do="moves">'+icon('ArrowLeft',16)+(fromBanter?'Banter':'Moves')+'</button>':''}
           ${select('try-style','Preview piece set',sets)}
           ${control('queue','ListVideo','Play list',true,'aria-pressed="false"')}
@@ -85,6 +88,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false) {
           <button data-shelf="short">On the board</button>
           <button data-shelf="serial">In three moves</button>
           <button data-shelf="trio">Trios</button>
+          <button data-shelf="finale">Finales</button>
         </div>
         ${control('search','Search','Search library',true,'aria-expanded="false"')}
         <div class="film-search" hidden>
@@ -97,13 +101,14 @@ export function libraryMarkup(fromHistory=false,fromBanter=false) {
     </div></div>`
 }
 
-export type ReplayPart='exchange'|'serial'
+export type ReplayPart='exchange'|'serial'|'finale'
 
 export class Library {
   private clips:Clip[]
   private list:Clip[]=[]
   private clip:Clip
   private theatre:Theatre
+  readonly curtain?:Curtain
   private turn?:Turn
   private style:SetStyle
   private playing=false
@@ -143,7 +148,11 @@ export class Library {
     this.clip=turn?clipFromTurn(turn,opts,this.clips):this.find(screening?.id??'')??this.find(opts.antics?'slap':'p0')
     if(part==='exchange') this.clip=this.recordedExchange(turn)??this.clip
     if(part==='serial')this.clip=this.serialClip(turn)??this.clip
-    this.theatre=new Theatre(this.canvas,this.style,game.match.initial,game.photos)
+    if(part==='finale'){
+      this.curtain=curtainFor(game.match)
+      if(this.curtain)this.clip=this.find('f-'+this.curtain.id)
+    }
+    this.theatre=new Theatre(this.canvas,this.style,game.match.initial,game.photos,this.curtain)
     this.observer=new ResizeObserver(()=>{
       this.theatre.resize()
       this.revealSelection()
@@ -251,7 +260,7 @@ export class Library {
         this.command('play')
       }
     },{signal})
-    this.load(this.clip,turn,screening?.seed,!!screening,screening?.line)
+    this.load(this.clip,turn,screening?.seed??this.curtain?.seed,!!screening,screening?.line)
     if(screening) $('#watch').focus({preventScroll:true})
     this.clockId=requestAnimationFrame(this.frame)
   }
@@ -381,7 +390,7 @@ export class Library {
       list.innerHTML=entries.map((clip,i)=>{
         const marker=clip.group==='moves'&&!this.searching?String(i+1).padStart(2,'0'):
           icon(clip.group==='captures'?clip.partner!:clip.role,19)
-        const sub=this.searching?groups[clip.group]+' · '+billing(clip):
+        const sub=clip.finale?finaleReasons[clip.finale][1]:this.searching?groups[clip.group]+' · '+billing(clip):
           clip.group==='captures'||clip.duo||clip.group==='stories'?billing(clip):''
         return '<button data-clip="'+clip.id+'"><span>'+marker+'</span><span>'+escapeHTML(t(clip.name))+
           (sub?'<small>'+escapeHTML(translatedLabel(sub))+'</small>':'')+'</span></button>'
@@ -410,7 +419,7 @@ export class Library {
     const label=clip.trio?billing(clip):roleName[lead.role]+(partner?action+roleName[partner.role]:'')
     $('#clip-name').textContent=t(clip.name)
     const sketch=!!(clip.trio||clip.sketch)
-    $('#billing').textContent=turn?(sketch?either('Inspired by','По мотивам хода')+' ':t('Game replay')+' · ')+turn.result.san+' · '+t(label):
+    $('#billing').textContent=clip.finale?t(finaleReasons[clip.finale][1])+' · '+t(label):turn?(sketch?either('Inspired by','По мотивам хода')+' ':t('Game replay')+' · ')+turn.result.san+' · '+t(label):
       t(clip.solo?(lead.color==='w'?'White ':'Black ')+label.toLowerCase()+' · Board '+lead.id[0]:label)
     const compare=$<HTMLButtonElement>('[data-film="compare"]')
     const next=this.nextRoutine()
@@ -436,6 +445,12 @@ export class Library {
         if(serial&&!clip.serial)watch('serial',t('Watch story'))
         if(play)watch('sketch',either('Sketch','Сценка')+' · '+t(play.name))
       }
+    }
+    if(this.curtain){
+      const result=this.game.match.outcome
+      const ending=result&&result.reason!=='resign'?this.game.match.last(result.board):undefined
+      if(ending&&clip.finale===this.curtain.id)watch('last-move',t('Replay')+' '+ending.result.san)
+      if(turn&&turn===ending)watch('curtain',t('Watch finale'))
     }
     after.hidden=!steps.length
     after.innerHTML=steps.join('')
@@ -611,6 +626,12 @@ export class Library {
       this.exchange()
       if(this.playing&&previous!==this.theatre.duration)this.audio()
     }
+    if(command==='last-move'&&this.curtain){
+      const result=this.game.match.outcome
+      const last=result&&this.game.match.last(result.board)
+      if(last)this.load(clipFromTurn(last,this.game.options,this.clips),last)
+    }
+    if(command==='curtain'&&this.curtain)this.load(this.find('f-'+this.curtain.id),undefined,this.curtain.seed)
     if(command==='original'&&this.turn)this.load(clipFromTurn(this.turn,this.game.options,this.clips),this.turn)
     if(command==='sketch'&&this.turn){
       const clip=this.related(this.turn)

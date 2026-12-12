@@ -282,6 +282,33 @@ test('Classic accepts a move on the 3D board, replies and replays the same pair 
   await expect(button(dialog, 'Replay e4')).toBeVisible()
 })
 
+test('the result uses the mating move and one history click undoes just one local turn',async ({page})=>{
+  const dialog=page.getByRole('dialog'),board=page.locator('#board')
+  await button(page,'New game').click()
+  await button(dialog,'Same device').click()
+  await button(dialog,'Start game').click()
+  for(const uci of ['f2f3','e7e5','g2g4','d8h4']){
+    await page.waitForFunction(()=>!window.game.main.busy&&window.game.match.playersTurn)
+    for(const sq of [uci.slice(0,2),uci.slice(2)])await board.click({position:await square(page,sq)})
+  }
+  await expect(dialog.locator('.finale b')).toHaveText('Before Breakfast')
+  await dialog.locator('[data-do=finale]').click()
+  await expect(dialog.locator('#billing')).toContainText('Fool’s mate')
+  await button(dialog,'Replay Qh4#').click()
+  await expect(dialog.locator('#billing')).toContainText('Qh4#')
+  await button(dialog,'Watch finale').click()
+  await page.keyboard.press('Escape')
+  await button(dialog,'Moves').click()
+  await button(dialog,'Undo').click()
+  await expect(page.locator('#last')).toHaveText(/g4$/)
+  await button(page,'Moves').click()
+  await expect(dialog.locator('.history-list button')).toHaveText(['f3','e5','g4'])
+  await button(dialog,'Redo').click()
+  await expect(page.locator('#last')).toHaveText(/Qh4#$/)
+  await button(page,'Result').click()
+  await expect(dialog.locator('.finale b')).toHaveText('Before Breakfast')
+})
+
 test('Chess960 validates its number and allows the opening king and rook swap in position 3', async ({ page }) => {
   const dialog = page.getByRole('dialog')
   await button(page, 'New game').click()
@@ -312,6 +339,35 @@ test('Chess960 validates its number and allows the opening king and rook swap in
 
 test.describe('Portrait phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+
+  test('a room link keeps its code across language changes, and a finale leaves the result available', async ({ page }) => {
+    const dialog = page.getByRole('dialog')
+    const code = 'ABCDE-FGHJK-LMNPQ'
+    await page.goto('/?lang=ru#room=' + code)
+    await expect(dialog.locator('#join-code')).toHaveValue(code)
+    // Exercise a real pointer press. A vertical jump on :active once lost
+    // the click when motion reduction removed the transition.
+    await dialog.locator('.locale-choice').click()
+    await expect(page.locator('html')).toHaveAttribute('lang','en')
+    await expect(dialog.locator('#join-code')).toHaveValue(code)
+    await dialog.locator('.locale-choice').tap()
+    await expect(page.locator('html')).toHaveAttribute('lang','ru')
+    await page.keyboard.press('Escape')
+    await page.locator('nav [data-do=resign]').tap()
+    await dialog.locator('[data-do=giveup]').tap()
+    await expect(dialog.locator('.finale b')).toHaveText('Погромче')
+    await dialog.locator('[data-do=finale]').tap()
+    await expect(dialog.locator('#clip-name')).toHaveText('Погромче')
+    await expect(dialog.locator('#watch')).toBeVisible()
+    await expect(dialog.locator('[data-film=last-move]')).toHaveCount(0)
+    await dialog.locator('[data-film=locale]').tap()
+    await expect(dialog.locator('#clip-name')).toHaveText('A Little Louder')
+    await dialog.locator('[data-do=result]').tap()
+    await expect(dialog.locator('.finale b')).toHaveText('A Little Louder')
+    await button(dialog,'Rematch').tap()
+    await expect(dialog).toBeHidden()
+    await expect(page.locator('#turn')).toHaveText('Your move')
+  })
 
   test('Bughouse accepts taps and records moves on both boards', async ({ page }) => {
     const dialog = page.getByRole('dialog')

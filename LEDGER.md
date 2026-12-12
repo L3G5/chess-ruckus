@@ -188,3 +188,11 @@ A camera review showed that the clock, doll, prompter and pigeon sometimes appea
 The original approach to slow motion let the first line appear only after an actor left the scene. A [timing pass](work/russian-comedy/cinema.test.ts) now reserves both lines together. The answer comes on contact in all 90 of the new exchanges. Reduced motion, fast moves, check, quiet mode and online Bughouse keep their own pace. Turning off automatic zoom still lets the pieces speak. A skipped joke stays skipped.
 
 I also reworked the late physical reveals for the pawn's spare zucchini and the king's pea. Both are visible at full size for over a third of a second. A live test on three browser engines checked [30 captures and their replays](work/russian-comedy/take-browser.mjs). The critic's small-screen review exposed a rook disappearing behind its own words. Reserving the paths of the moving pieces fixed the overlap in all 360 wide shots in that review.
+
+### When the two kings finally get to talk
+
+After the game, **Watch finale** offers one of [17 original scenes](work/ru-finales/index.ts) written first in Russian. The same cast takes a curtain call. A discovered mate credits the actual checking piece. An underpromoted knight keeps the pawn's identity. On board B in Bughouse a winning delivery gets its own joke. The [director](src/game/finale.ts) handles a resignation without a first move as well.
+
+I used [a second reading](work/critic-finales/REPORT.md) to make the English and Russian endings fit what we see, then checked the [17 finishes](work/russian-comedy/finales.test.ts) with legal play. [Browser trials](work/russian-comedy/finale-browser.mjs) in Chromium, Firefox and WebKit covered 88 lines, both languages, actor identities, a last-move replay and the way back to the result.
+
+The multiplayer critic caught three bugs outside the theatre. Tapping the language button could miss it during a reduced-motion game. Opening the game record and clicking Undo could also send the click to the main game and undo two turns. A seat changing hands could leave a player without a rematch button. I fixed all three. Two new Playwright scenarios exercise the invitation, resignation, rematch, Fool's Mate and one-click undo. In an extra test four tabs played a Bughouse drop mate and voted for a new game.

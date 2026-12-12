@@ -89,6 +89,9 @@ export class Session {
     document.addEventListener('visibilitychange',()=>{if(document.hidden) this.sound.stop();this.previous=0},{signal})
     document.addEventListener('fullscreenchange',()=>this.hud.fullScreen(!!document.fullscreenElement),{signal})
     $('#game').addEventListener('click',e=>{
+      // The dialog may already have removed the clicked button, for example
+      // just after Undo. Its original event path still includes the modal.
+      if(e.composedPath().includes($('#modal')))return
       if(e.target===$('#other')&&!this.menu.open){this.command(this.match.local&&!this.hud.expanded?'switch':'expand');return}
       const button=(e.target as Element).closest<HTMLButtonElement>('button')
       if(!button||this.menu.open||button.closest('dialog')||button.disabled) return

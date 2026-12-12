@@ -5,6 +5,10 @@ import { excerptFor, posters, serialSequence, type Run } from '../../work/russia
 import { sketchPose } from '../../work/ru-acting'
 import { livePose } from '../../work/ru-live-acting'
 import { SketchProps } from '../../work/ru-sketch-props'
+import { finalePose, finaleOffset } from '../../work/ru-finale-acting'
+import { FinaleProps } from '../../work/ru-finale-props'
+import { scoreFinale } from '../../work/ru-finale-foley'
+import { finaleSequence, finaleStills } from '../../work/russian-comedy/finales'
 import { trioPose, trioOffset } from '../../work/ru-trio-acting'
 import { TrioProps } from '../../work/ru-trio-props'
 import { scoreTrio } from '../../work/ru-trio-foley'
@@ -32,6 +36,7 @@ const stills:Record<StoryId,number>={
 }
 
 export function storyPoster(sequence:Sequence){
+  if(sequence.finale)return atLine(sequence,finaleStills[sequence.finale])
   if(sequence.trio)return atLine(sequence,trioStills[sequence.trio])
   if(sequence.serial){
     const pose=posters[sequence.serial.id]
@@ -43,6 +48,7 @@ export function storyPoster(sequence:Sequence){
 }
 
 export function sequenceFor(clip:Clip,options:Options,index:number,recorded?:Run,seed=index):Sequence|undefined{
+  if(clip.finale)return finaleSequence(clip.finale)
   if(clip.trio)return trioSequence(clip.trio)
   if(clip.serial)return serialSequence(recorded?.id===clip.serial?recorded:excerptFor(clip.serial,seed,index))
   if(clip.sketch)return sketchSequence(clip.sketch)
@@ -73,6 +79,7 @@ export function storySound(s:Sequence,seed:number,cast:Cast,voices:boolean){
     return score
   }
   const pair=[cast[0],cast[1]] as const
+  if(s.finale)return scoreFinale(s.finale,seed,s.beats,pair,s.duration,voices)
   return s.sketch?scoreSketch(s.sketch,seed,s.beats,pair,s.duration,voices):
     scoreLive(s.table!,s.row,seed,s.beats,pair,s.duration,voices)
 }
@@ -83,11 +90,13 @@ export class StoryStage {
   private props=new SketchProps()
   private solo=new SerialProps()
   private trio=new TrioProps()
+  private finale=new FinaleProps()
   constructor(private stage:Stage){
     this.trio.root.position.copy(center(27))
-    stage.scene.add(this.props.root,this.solo.root,this.trio.root)
+    this.finale.root.position.copy(center(27))
+    stage.scene.add(this.props.root,this.solo.root,this.trio.root,this.finale.root)
   }
-  clear(){this.props.clear();this.solo.clear();this.trio.clear()}
+  clear(){this.props.clear();this.solo.clear();this.trio.clear();this.finale.clear()}
   draw(s:Sequence,seed:number,clock:number){
     const {stage}=this
     const {line,t}=atBeat(s,clock)
@@ -106,6 +115,23 @@ export class StoryStage {
         return {pose:poses[seat],at,bearing:0,reveal:1}
       })
       if(cast[0]&&cast[1]&&cast[2])this.trio.update(id,line,t,[cast[0],cast[1],cast[2]],poses,stage.style)
+      stage.renderArranged(actors,true)
+      return
+    }
+    if(s.finale){
+      const id=s.finale
+      const cast:Figure[]=[]
+      const poses=[finalePose(id,0,line,t,seed),finalePose(id,1,line,t,seed)] as const
+      const actors=stage.arrange(0,(model,square)=>{
+        const seat=square===27?0:1
+        const [x,z]=finaleOffset(id,seat,line,t,seed)
+        const at=center(27)
+        at.x+=(seat?.57:-.57)+x
+        at.z+=z
+        cast[seat]=model
+        return {pose:poses[seat],at,bearing:0,reveal:1}
+      })
+      if(cast[0]&&cast[1])this.finale.update(id,line,t,[cast[0],cast[1]],poses,stage.style)
       stage.renderArranged(actors,true)
       return
     }
@@ -135,6 +161,8 @@ export class StoryStage {
     stage.renderArranged(actors,true)
   }
   dispose(){
+    this.finale.root.removeFromParent()
+    this.finale.dispose()
     this.trio.root.removeFromParent()
     this.trio.dispose()
     this.solo.root.removeFromParent()

@@ -8,6 +8,8 @@ import { $, button, escapeHTML, icon, type Icon } from './icons'
 import { castPanel, comedyPanel, matchPanel, settingsPanel, tips, wardrobes } from './panels'
 import { Crop, loadPhoto, recastPhotos, sample, thumb } from './portraits'
 import { Library, libraryMarkup, type ReplayPart } from '../library/library'
+import { curtainFor } from '../game/finale'
+import { curtains } from '../../work/russian-comedy/finales'
 import { recordedStory } from '../game/serial'
 import { series } from '../../work/russian-comedy/serials'
 import { recordedAct } from '../game/exchange'
@@ -17,7 +19,7 @@ import {languages,localize,localeCode,localeTitle,otherLocale,pieceName,russian,
 import {guideRu} from '../i18n/guide'
 import { Room } from '../online/room'
 import { readCode,pretty } from '../online/invite'
-import { type Seat,seats } from '../online/table'
+import { humans,type Seat,seats } from '../online/table'
 import { roomPanel, inviteLink } from './rooms'
 
 type Tab = [string,string,Icon]
@@ -159,6 +161,7 @@ export class Dialogs {
   }
 
   private cancel() {
+    if(this.library?.curtain&&this.game.match.outcome){this.click('result');return}
     if(this.mode==='leaving'){this.showRoom();return}
     if(this.mode==='room'&&this.game.room){
       if(this.game.room.playing)this.returnToGame()
@@ -212,11 +215,30 @@ export class Dialogs {
 
   refreshRoom(){
     const r=this.game.room
-    if(!r||this.mode!=='room')return
+    if(!r)return
+    if(this.mode==='result'&&this.game.match.online){
+      this.refreshRematch(r)
+      return
+    }
+    if(this.mode!=='room')return
     const focus=this.dialog.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.do:undefined
     const {body,actions}=roomPanel(r)
     this.frame(r.host?'Your room':'Online room',body,actions)
     if(focus)this.dialog.querySelector<HTMLButtonElement>('[data-do="'+focus+'"]')?.focus({preventScroll:true})
+  }
+
+  private refreshRematch(r:Room){
+    const vote=this.dialog.querySelector<HTMLButtonElement>('[data-do=again]')
+    const ready=this.dialog.querySelector<HTMLElement>('#rematch-status')
+    if(!vote||!ready)return
+    const f=r.frame
+    const chosen=f?.votes.includes(f.you)
+    vote.hidden=!r.complete||!!chosen
+    vote.disabled=r.blocked||!!chosen
+    ready.hidden=!chosen
+    ready.textContent=chosen&&f?t('Ready')+' · '+f.votes.length+'/'+humans(f.rules).length:''
+    if(vote.hidden&&document.activeElement===vote)
+      this.dialog.querySelector<HTMLButtonElement>('[data-do=room]')?.focus({preventScroll:true})
   }
 
   returnToGame(){
@@ -257,7 +279,7 @@ export class Dialogs {
       this.bookmark={tab:this.active,scroll:$('.contents',this.dialog).scrollTop,turn:this.game.match.turns.indexOf(turn)}
     }
     this.mode=this.active='library'
-    this.frame('Move library',libraryMarkup(!!turn,this.bookmark?.tab==='banter'))
+    this.frame('Move library',libraryMarkup(!!turn,this.bookmark?.tab==='banter',part==='finale'))
     this.library=new Library(this.game,turn,screening,part)
   }
 
@@ -448,6 +470,16 @@ export class Dialogs {
       else this.photos.delete(this.positions[this.board].board[this.seat]!.id)
       this.refreshCast()
     }
+    if(action==='finale'&&g.match.outcome){
+      this.rehearse(undefined,undefined,'finale')
+      return
+    }
+    if(action==='result'){
+      this.close()
+      this.result()
+      this.dialog.querySelector<HTMLButtonElement>('[data-do=finale]')?.focus({preventScroll:true})
+      return
+    }
     if(action==='giveup'){
       this.close()
       if(r?.frame){if(r.complete)r.act({type:'resign',round:r.frame.round});else this.showRoom();return}
@@ -518,8 +550,13 @@ export class Dialogs {
     const encore=lines.length?'<div class="remarks epilogue">'+lines.map(s=>
       `<div>${thumb(s.piece,g.options.style,g.photos.get(s.piece.id))}<p><strong>${escapeHTML(s.name)}</strong>${escapeHTML(s.text)}</p></div>`
     ).join('')+'</div>':''
-    this.frame(title,`<div class="ending">${sample('k',g.options.style,o.winner)}<h3>${result}</h3><p>${explanation}</p></div>${encore}`,
-      (m.online?button('Room','Users','room','simple',true):button('New game','Plus','new','simple',true))+button('Moves','ScrollText','moves','simple',true)+(m.online&&!this.game.room?.complete?'':mainButton('Rematch','again','RotateCcw')))
+    const cast=curtainFor(m)
+    const finale=cast?'<button type="button" class="finale" data-do="finale">'+icon('CirclePlay',25)+
+      '<span><small>Watch finale</small><b>'+escapeHTML(curtains.get(cast.id)!.title[1])+'</b></span></button>':''
+    this.frame(title,`<div class="ending">${sample('k',g.options.style,o.winner)}<h3>${result}</h3><p>${explanation}</p>${finale}</div>${encore}`,
+      (m.online?button('Room','Users','room','simple',true):button('New game','Plus','new','simple',true))+button('Moves','ScrollText','moves','simple',true)+
+      mainButton('Rematch','again','RotateCcw')+(m.online?'<span id="rematch-status" role="status" hidden></span>':''))
+    if(m.online&&g.room)this.refreshRematch(g.room)
   }
 
   private download() {

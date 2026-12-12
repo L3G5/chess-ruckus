@@ -1,0 +1,102 @@
+{
+  "mate-p": {
+    "2": [
+      "Что ты поставила мат королю?",
+      "To say you checkmated a king?"
+    ],
+    "3": [
+      "Что я с двух до трёх была у вас.",
+      "Just that I was here from two to three."
+    ],
+    "4": [
+      "А где ты в это время должна была быть?",
+      "And where were you supposed to be?"
+    ]
+  },
+  "mate-n": {
+    "5": [
+      "А я нет! Вы мне глаза закрыли!",
+      "I can’t! You’re covering MY eyes!"
+    ]
+  },
+  "mate-b": {
+    "2": [
+      "Ещё бы! С неё я вам мат поставил!",
+      "Love it! I just won the game on it!"
+    ],
+    "5": [
+      "Вырежу. Будешь дома по ней ходить.",
+      "I’ll cut it out. Go play on it at home."
+    ]
+  },
+  "mate-r": {
+    "5": [
+      "У них с поворотом вдвое дороже.",
+      "They charge double for corners."
+    ]
+  },
+  "mate-q": {
+    "2": [
+      "Разумеется, сударыня!",
+      "Indeed I did, my lady!"
+    ],
+    "5": [
+      "А что же стоим? Мат я вам уже поставила.",
+      "Still standing? That was checkmate."
+    ]
+  },
+  "smother": {
+    "2": [
+      "Я третью остановку выхожу! Свои зажали!",
+      "I’ve tried! My own men won’t budge!"
+    ],
+    "5": [
+      "Да не мелочь! Меня!",
+      "Keep the change! Pass ME!"
+    ]
+  },
+  "scholar": {
+    "5": [
+      "Пап, а ты завтра тоже сможешь?",
+      "Dad? Can you make it tomorrow too?"
+    ]
+  },
+  "fool": {
+    "5": [
+      "Ещё шесть. На седьмой уже вкрутую.",
+      "Six more. Seven and it’s hard-boiled."
+    ]
+  },
+  "hatch": {
+    "2": [
+      "Всю жизнь об этом мечтал!",
+      "I’ve dreamed of this my whole life!"
+    ],
+    "5": [
+      "Ох, за ушком почесать! У пешек ушей нет!",
+      "Ahh, a good scratch! Pawns have no ears."
+    ]
+  },
+  "castle": {
+    "5": [
+      "Беру нашему кровать. Вы ж одного роста?",
+      "Buying a bed. You’re both king-size."
+    ]
+  },
+  "rush": {
+    "1": [
+      "Заберите ваш мат обратно!",
+      "I’d like to return this checkmate!"
+    ],
+    "5": [
+      "Так я ж валенки выписал!",
+      "But I ordered snow boots!"
+    ]
+  },
+  "quiet": {
+    "5": [
+      "Да я за шляпой! Тебе уже мелочь кидают!",
+      "I’ll get a hat! They’re tipping you!"
+    ]
+  }
+}

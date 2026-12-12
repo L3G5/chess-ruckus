@@ -2,6 +2,7 @@
 .modal-head .locale-choice{position:absolute;left:1.1em;top:50%;transform:translateY(-50%);gap:4px;
   font:650 .92em/1.25 var(--body);color:var(--gold);padding:.38em .63em;border:1px solid #d6b07260;border-radius:7px}
 .modal-head .locale-choice:hover{background:#e6c68b21}
+.modal-head .locale-choice:enabled:active{transform:translateY(-48%)}
 .modal-head .short-lang{display:none}
 :lang(ru) .modal:not(.library) h2{letter-spacing:.02em}
 html:lang(ru){--title:Alegreya, Georgia, serif}

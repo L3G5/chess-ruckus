@@ -21,7 +21,7 @@ await start(async p=>{
        if(large)t.enlarge(true)
        const samples=large?61:30
        for(const clip of l.clips) {
-         if(group&&(group==='interludes'?!clip.interlude:clip.group!==group))continue
+         if(group&&(group==='interludes'?!clip.interlude:group==='finales'?!clip.finale:clip.group!==group))continue
          t.load(clip,style,seed,undefined,sequenceFor(clip,game.options,seed))
          for(let i=0;i<=samples;i++) {
            const tick=i/samples
@@ -31,7 +31,7 @@ await start(async p=>{
              s.width=test==='desktop'?(large?1366:633):(large?358:275)
              s.height=test==='desktop'?(large?606:310):(large?595:164)
              t.draw(tick)
-             const props=[s.props.root,t.stories.props.root,t.stories.solo.root,t.stories.trio.root]
+             const props=[s.props.root,t.stories.props.root,t.stories.solo.root,t.stories.trio.root,t.stories.finale.root]
              for(const root of [...Array.from(s.actors.values(),a=>a.model.root),...props]){
               const prop=props.includes(root)
               if(prop)root.updateMatrixWorld(true)

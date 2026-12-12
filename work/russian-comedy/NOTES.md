@@ -103,3 +103,17 @@ The [first visual review](../critic-cinema/REPORT.md) showed what we'd missed in
 In «Передайте кабачок» the second squash gets 410 ms at full size in the seed 42 rehearsal. The timing test keeps that beat and the pea in «На горошине» above 350 ms across 64 seeds. The pawn now turns the second one to the audience. I adjusted the corresponding sound marks and kept the camera closer through both late reveals.
 
 One last surprise came from a rook coming down the a-file from a8 to a2. Its speech balloon hid its eyes all the way down. In a wide view I now sample the two actors' upcoming positions, including lift and size. The critic's repeated sweep found 0 covered speaking heads during the middle of the move in 360 wide takes, down from 23. A close-up reserves room for a strip above the pair, then lets go of that space as soon as you move the camera or the capture ends.
+
+### 21:18 · An invitation when the game ends
+
+Every game gets an optional last scene, depending on what happened. I chose to keep the rematch button right where it was. A player who wants to see the act can also switch to a close-up of the final move and back without losing the result screen. On resignation this works even when no one has played yet. A friend can open the same story from its link with their own cast. Their link carries neither the match record nor anyone's photo.
+
+We try 17 [legal finishes](finales.test.ts), then rehearse them all again with the [browser](finale-browser.mjs). In one extra case a knight gets out of the way to reveal the bishop's diagonal. The knight's move gets a replay but the bishop gets the curtain call. For the third repetition two kings stop to look for a pair of spectacles. The payoff belongs to the one who knew where they were all along.
+
+All 88 speaking turns passed in Chromium and Firefox with both scripts. At 320 px the collection buttons now take two rows to leave room for more titles. The camera test across all four sets flagged the top of a single leather strap. It hangs from the ceiling of a tram, so I left the end outside the frame and checked the handle separately.
+
+### 21:23 · Four players share the same finish
+
+We tried a mate by a queen dropped on the second board, with four separate players. We also tried the announcer switching language during playback. After the scene the move list, result, room and new game stay available. A player who already voted for another game now sees a count of votes. Closing the room doesn't prevent a guest from starting a local match.
+
+We found a double Undo in the result’s game record. Closing the dialog removed its button before the pointer event reached the board. The board now checks where the click started. Playing Fool’s Mate, watching the egg timer, returning to the result and taking back one move must leave that game at 2. g4.

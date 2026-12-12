@@ -88,7 +88,7 @@ export const uiRu:Record<string,string>={
   'Watch story':'Смотреть историю','Moves again':'Ещё ход','Takes a piece':'Берёт фигуру',
   'Is taken':'В плену','Gets checked':'Под шахом',
   'Anecdotes':'Анекдоты','On the board':'За доской','Choose a collection':'Выберите подборку',
-  'Trios':'На троих',
+  'Trios':'На троих','Finales':'После партии','Watch finale':'Смотреть финал',
   'Show script':'Весь диалог','Hide script':'Скрыть диалог','Line':'Реплика','Back to scene':'К сцене',
   'Antics':'Шалости','Rivals':'Дуэты','Solos':'Соло','Specials':'Особые',
   'Previous animation':'Предыдущая сцена','Next animation':'Следующая сцена','Compare':'Сравнить','Compare routines':'Сравнить сцены',

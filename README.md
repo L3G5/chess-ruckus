@@ -36,7 +36,7 @@ Classic and Chess960 take threefold repetition and fifty-move draws automaticall
 
 ## See what happened
 
-Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 399 entries by default, with four additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
+Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 416 entries by default, with four additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
 
 | Section | What to try |
 | --- | --- |
@@ -44,6 +44,7 @@ Open **Move library** or press **L** to watch the cast perform in close-up witho
 | Sketches | Choose **Anecdotes** for 28 short plays. Start with [На бис](https://l3g5.github.io/chess-ruckus/?clip=a-curtain-call&lang=ru&set=medieval&take=42) or [Pas de Deux](https://l3g5.github.io/chess-ruckus/?clip=a-pas-de-deux&lang=en&set=modern&take=42). **On the board** collects 135 exchanges that the same actors can perform in play. Try [waiting for the king's reply](https://l3g5.github.io/chess-ruckus/?clip=bit-check&lang=ru&set=modern&take=42&line=0) or [a Bughouse delivery](https://l3g5.github.io/chess-ruckus/?clip=bit-deliver&lang=en&set=medieval&take=42&line=1). |
 | Trios | Three actors share a stage in 12 plays, including three for Chess960 and three for Bughouse. Try [the train](https://l3g5.github.io/chess-ruckus/?clip=t-compartment&set=medieval&take=42&lang=ru), [Five More Minutes](https://l3g5.github.io/chess-ruckus/?clip=t-snooze&set=court&take=42&lang=en) or [Новость](https://l3g5.github.io/chess-ruckus/?clip=t-promotion&set=modern&take=42&lang=ru). |
 | In three moves | Under **Sketches**, choose one of 18 stories and press **T** or pick an ending. The story follows its actor in real games. The last line depends on the moves. Try [the pawn’s packed lunch](https://l3g5.github.io/chess-ruckus/?clip=s-salt&set=medieval&take=42&line=2&lang=en) or [Кеша и король](https://l3g5.github.io/chess-ruckus/?clip=s-parrot&set=modern&take=42&line=2&lang=ru). |
+| Finales | **Watch finale** on the result screen gives the real players one of 17 endings. You can also find them under **Sketches**. Try [the checkmate on a tram](https://l3g5.github.io/chess-ruckus/?clip=f-smother&set=medieval&take=42&lang=en), [На прогулке](https://l3g5.github.io/chess-ruckus/?clip=f-repeat&set=modern&take=42&lang=ru) or [the kings' mysterious phone call](https://l3g5.github.io/chess-ruckus/?clip=f-resign&set=medieval&take=42&lang=en). |
 | Moves | Every role has twelve routines, dealt once each before a repeat. Try [Acting manager](https://l3g5.github.io/chess-ruckus/?clip=p3&set=court&take=42) and [Borrowed swagger](https://l3g5.github.io/chess-ruckus/?clip=p10&set=modern&take=42). |
 | Antics | See [The mosquito clap](https://l3g5.github.io/chess-ruckus/?clip=slap-clap&set=court&take=42), [a bad royal impression](https://l3g5.github.io/chess-ruckus/?clip=mock-crown&set=medieval&take=42) and the reactions to check and checkmate. |
 | Rivals | Watch 68 conversations with a setup, a timed reply and two voices. |

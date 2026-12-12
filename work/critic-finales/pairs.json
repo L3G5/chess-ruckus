@@ -1,0 +1,45 @@
+{
+  "mate-p": {
+    "2": ["О победе над самим королём?", "To say you checkmated a king?"],
+    "3": ["Что я у вас с двух до трёх на приёме.", "Just that I was here from two to three."],
+    "4": ["А где тебе в это время надо было быть?", "And where were you supposed to be?"]
+  },
+  "mate-n": {
+    "5": ["А я нет! Мне вам на голову сесть?", "I can’t! Want me to land on YOU?!"]
+  },
+  "mate-b": {
+    "2": ["Ещё бы! Отсюда я вам и ставлю мат!", "Love it! I got checkmate from here!"],
+    "5": ["Вырежу. В прихожей себе постелешь.", "I’ll cut it out. It’ll make a nice rug."]
+  },
+  "mate-r": {
+    "5": ["За поворот у них ещё один трон!", "One turn costs a whole throne!"]
+  },
+  "mate-q": {
+    "2": ["Разумеется, от меня!", "Naturally, my dearest!"],
+    "5": ["А что же стоим? Вам ведь уже мат, милый.", "Still standing? That was checkmate."]
+  },
+  "smother": {
+    "2": ["Я третью остановку выхожу! Свои зажали!", "Three stops! My own side’s boxed me in!"],
+    "5": ["Да не мелочь! Меня!", "No, not my fare! Pass ME!"]
+  },
+  "scholar": {
+    "5": ["Слон, ты завтра опять за папу, а?", "Bishop? Can you play my dad again?"]
+  },
+  "fool": {
+    "5": ["Мне ещё три партии. Я люблю всмятку.", "Three games. I like mine soft-boiled."]
+  },
+  "hatch": {
+    "2": ["Мечта всей моей жизни!", "I’ve dreamed of this my whole life!"],
+    "5": ["С дебюта чешется! А пешке назад нельзя!", "Itched all game! Pawns can’t reach back!"]
+  },
+  "castle": {
+    "5": ["Нашему кровать беру. Вы ж одного роста?", "Buying a bed. You’re both king-size."]
+  },
+  "rush": {
+    "1": ["Это мат! Я валенки выписывал!", "Checkmate? I ordered winter boots!"],
+    "5": ["А на вторую ногу где мат?", "I need one for EACH foot!"]
+  },
+  "quiet": {
+    "5": ["Я за шляпой. Что накидают, всё пополам!", "You pose. I pass the hat. Fifty-fifty."]
+  }
+}

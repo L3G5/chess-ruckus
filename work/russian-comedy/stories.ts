@@ -1,4 +1,5 @@
 import type { Run } from './serials'
+import type { FinaleId } from './finales'
 import type { TrioId } from './trios'
 import { anecdotes } from '../anekdot'
 import { liveBits } from '../ru-live'
@@ -15,6 +16,7 @@ type Timing={
   sketch?:StoryId
   table?:Situation
   serial?:Run
+  finale?:FinaleId
   row:number
   duration:number
 }
@@ -87,7 +89,7 @@ const longPauses:Partial<Record<StoryId,Record<number,number>>>={
 }
 type Line=readonly [Part,string,string]
 
-function schedule(lines:readonly Line[],sketch?:StoryId,table?:Situation,row=0):PairSequence{
+export function schedule(lines:readonly Line[],sketch?:StoryId,table?:Situation,row=0):PairSequence{
   let total=0
   const beats=lines.map(([speaker,ru,en],i)=>{
     const start=total

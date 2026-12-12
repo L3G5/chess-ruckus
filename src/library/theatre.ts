@@ -15,6 +15,7 @@ import type { Cue } from '../../work/foley'
 import { Stage, center, type Photos, type FrameSource } from '../art/stage'
 import { entrance, path } from '../art/show'
 import type { SetStyle } from '../game/options'
+import type { Curtain } from '../game/finale'
 import type { TakeTiming } from '../game/capture'
 import type { Turn } from '../game/match'
 import { type Clip, staging, castFor } from './catalogue'
@@ -42,7 +43,7 @@ export class Theatre {
   private lens:ReturnType<typeof rehearse>
   private large=false
 
-  constructor(canvas:HTMLCanvasElement,style:SetStyle,private initial:Position[],private photos:Photos) {
+  constructor(canvas:HTMLCanvasElement,style:SetStyle,private initial:Position[],private photos:Photos,private curtain?:Curtain) {
     this.stage=new Stage(canvas,false,style)
     this.stories=new StoryStage(this.stage)
     this.stage.table.labels.visible=false
@@ -87,7 +88,7 @@ export class Theatre {
     const stage=this.stage
     stage.setStyle(style)
     stage.table.labels.visible=false
-    this.actors=castFor(clip,this.initial,seed,turn)
+    this.actors=castFor(clip,this.initial,seed,turn,this.curtain)
     this.places=staging(clip,seed,turn)
     const {lead,partner}=this.actors
     const {from,to,other,otherTo,spec}=this.places
@@ -182,14 +183,14 @@ export class Theatre {
         this.span=0
         this.padding=1.68
       }
-      if(sequence.trio){
+      if(sequence.trio||sequence.finale){
         this.pivot.copy(center(27))
-        this.pivot.y+=.68
+        this.pivot.y+=sequence.trio?.68:.72
         this.angle=this.facing=0
         this.stage.poseView={yaw:0,elevation:this.tilt}
-        this.height=2.22
-        this.span=2.28
-        this.padding=2.18
+        this.height=sequence.trio?2.22:2.25
+        this.span=sequence.trio?2.28:1.14
+        this.padding=sequence.trio?2.18:1.96
       }
     }
     this.draw(0)

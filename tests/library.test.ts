@@ -13,8 +13,8 @@ test('library gate covers both mature captures and the caught gesture',()=>{
   assert.equal(o.cheeky,false)
   assert.equal(o.language,false)
   const clean=catalogue(o.cheeky), adult=catalogue(true)
-  assert.equal(clean.length,399)
-  assert.equal(adult.length,403)
+  assert.equal(clean.length,416)
+  assert.equal(adult.length,420)
   assert.equal(new Set(adult.map(c=>c.id)).size,adult.length)
   assert.deepEqual(adult.filter(c=>!clean.some(v=>v.id===c.id)).map(c=>c.id),['nxq-flirt','qxn-flirt','rude','bit-rude'])
   for(const role of roles){
@@ -31,7 +31,7 @@ test('every library entry has an actor, available lines and finite staging acros
     const seed=413
     for(const style of ['court','medieval','modern','festival'] as const){
       const scripts=linesFor(clip,{...options,style},seed)
-      assert.ok(clip.trio?scripts.length>=5&&scripts.length<=7:clip.serial?scripts.length===3:clip.sketch?scripts.length>=3&&scripts.length<=6:scripts.length>0&&scripts.length<=2,clip.id)
+      assert.ok(clip.finale?scripts.length>=4&&scripts.length<=6:clip.trio?scripts.length>=5&&scripts.length<=7:clip.serial?scripts.length===3:clip.sketch?scripts.length>=3&&scripts.length<=6:scripts.length>0&&scripts.length<=2,clip.id)
       for(const s of scripts)assert.ok(s.text&&(!s.partner||clip.partner),clip.id)
     }
     const {lead,partner}=castFor(clip,game.initial,seed)
