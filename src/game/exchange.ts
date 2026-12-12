@@ -1,5 +1,7 @@
 import type { Actor, BanterSettings, TableAct } from '../../work/writers-room'
 import type { Piece } from '../../work/chess'
+import { personalSequence, type PersonalAct } from '../../work/russian-comedy/personal'
+import { scorePersonal } from '../../work/ru-personal-foley'
 import { scoreLive } from '../../work/ru-stage-foley'
 import { livePose } from '../../work/ru-live-acting'
 import { liveSequence, shortScripts, type Part } from '../../work/russian-comedy/stories'
@@ -8,8 +10,17 @@ import { audible } from './remarks'
 
 /** The board has other things to read. Stretch the two lines a little,
  * keeping each sound and gesture on its landmark inside that line. */
-export function prepareExchange(act:TableAct,seed:number,actor:(p:Piece)=>Actor){
-  const {key,row,cast}=act
+export function prepareExchange(act:TableAct|PersonalAct,seed:number,actor:(p:Piece)=>Actor){
+  const {cast}=act
+  const voice=(i:Part)=>({role:cast[i].role,name:actor(cast[i]).name})
+  if(!act.key){
+    const {beats,duration}=personalSequence(act.name,act.era)
+    // Use the same sound decisions on the board and through a seek or
+    // replay. The return lives on the third beat with its original seed.
+    const score=scorePersonal(act.name,act.era,act.seed,beats,[voice(0),voice(1)],duration)
+    return {act,seed:act.seed,beats,score,duration:act.returning?beats[2].duration:beats[2].start}
+  }
+  const {key,row}=act
   const beats=liveSequence(key,row).beats
   let duration=0
   for(const beat of beats){
@@ -17,7 +28,6 @@ export function prepareExchange(act:TableAct,seed:number,actor:(p:Piece)=>Actor)
     beat.duration=1420+Math.max(10,beat.ru.length,beat.en.length)*40
     duration+=beat.duration
   }
-  const voice=(i:Part)=>({role:cast[i].role,name:actor(cast[i]).name})
   const score=scoreLive(key,row,seed,beats,[voice(0),voice(1)],duration)
   return {act,seed,beats,score,duration}
 }

@@ -3,6 +3,7 @@ import { Director, type Scene } from '../../work/writers-room/index'
 import { Foley } from '../../work/foley/index'
 import { movement, Show } from '../art/show'
 import { liveTake, type TakeTiming } from './capture'
+import { proposePersonal } from './personal'
 import { proposeChapter } from './serial'
 import { latest } from '../../work/russian-comedy/serials'
 import { nextGag } from './reactions'
@@ -449,7 +450,8 @@ export class Session {
       const acted=this.options.speed!=='reduced'&&this.options.antics
       scene=this.director.afterMove(turn.before,turn.result,this.match.local?this.match.turns.length:this.match.moves(board).length,this.options,
         acted&&turn.encore,kind=>nextGag(this.match.turns,kind,turn.seed),turn.interlude,
-        proposeChapter(this.match.turns,turn,this.options),previous)
+        proposeChapter(this.match.turns,turn,this.options),previous,
+        proposePersonal(this.match.turns,turn,this.options,this.options.style,p=>this.director.actor(p)))
       turn.scene=scene
       const at=this.match.local?this.match.turns.length:this.match.moves(board).length
       const offer=turn.result.captured&&liveTake(turn,movement(turn,this.options,scene,true),scene,this.options)

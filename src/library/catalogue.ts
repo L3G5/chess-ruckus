@@ -5,6 +5,7 @@ import {
 } from '../../work/choreography'
 import { productionFor } from '../../work/eras'
 import { friends, sketches, shortScripts, situations, stories, titles, type Situation, type StoryId } from '../../work/russian-comedy/stories'
+import { partFor,type Character } from '../../work/russian-comedy/personal'
 import { excerptFor, serialSequence, series, type SerialId } from '../../work/russian-comedy/serials'
 import { curtains, type FinaleId } from '../../work/russian-comedy/finales'
 import { specialPlays, type VariantId } from '../../work/russian-comedy/variants'
@@ -17,10 +18,10 @@ import type { Script } from '../../work/writers-room/scripts'
 import type { Options } from '../game/options'
 import type { Turn } from '../game/match'
 import { movement } from '../art/show'
-import { doubleActs, scenePartners, performer, auditions, audition } from './rivals'
+import { doubleActs, scenePartners, performer, auditions, audition, personalPlays } from './rivals'
 import { gags, type Variation } from '../game/reactions'
 
-export const groups = {captures:'Captures', stories:'Sketches', moves:'Moves', antics:'Antics', rivals:'Rivals', solos:'Solos', specials:'Specials'}
+export const groups = {captures:'Captures', stories:'Sketches', moves:'Moves', antics:'Antics', rivals:'Rivals', solos:'Cast', specials:'Specials'}
 export type Category=keyof typeof groups
 export const roles:Role[]=['p','n','b','r','q','k']
 export type Clip={
@@ -36,6 +37,8 @@ export type Clip={
   castle?:[number,number,number,number]
   duo?:[string,string]
   solo?:string
+  personal?:Character
+  friend?:string
   gag?:Variation
   react?:Reaction
   answer?:Reaction
@@ -95,7 +98,7 @@ export function catalogue(cheeky=false):Clip[] {
     r:'Measure twice',q:'An audience',k:'The royal address',
   }
   for(const role of roles) show('antics','talk-'+role,turns[role],role,{react:'talk'})
-  out.push(...doubleActs(),...auditions())
+  out.push(...doubleActs(),...auditions(),...personalPlays())
   show('specials','castle','Kingside castling','k',{partner:'r',special:'castle',castle:[4,6,7,5]})
   show('specials','castle-queen','Queenside castling','k',{partner:'r',special:'castle',castle:[4,2,0,3]})
   show('specials','castle960','Chess960 swap','k',{partner:'r',special:'castle960',castle:[5,6,6,5]})
@@ -145,7 +148,7 @@ export function clipFromTurn(turn:Turn, options:Options, clips:Clip[]) {
 
 export function availableClips(options:Options) {
   return catalogue(options.cheeky&&options.antics).filter(clip=>{
-    if(clip.react==='talk')return options.frequency!=='off'
+    if(clip.react==='talk'||clip.personal)return options.frequency!=='off'
     return clip.group!=='antics'||options.antics
   })
 }
@@ -161,6 +164,11 @@ export function alternatives(clip:Clip,clips:Clip[]):Clip[]{
 export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn, curtain?:Curtain):{lead:Piece,partner?:Piece,third?:Piece} {
   if(curtain&&clip.finale===curtain.id)return {lead:curtain.lead,partner:curtain.partner}
   if(clip.trio)return trioCast(clip.trio,initial,seed)
+  if(clip.personal){
+    const part=turn?.scene?.personal
+    if(part?.name===clip.personal)return {lead:part.cast[0],partner:part.cast[1]}
+    return scenePartners([clip.personal,clip.friend!],initial)
+  }
   if(turn&&!clip.sketch&&!clip.finale){
     const {move,piece,captured,position}=turn.result
     if(clip.specialPlay){
@@ -202,7 +210,7 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn, 
 export function scriptsFor(clip:Clip,options:Options) {
   const {book,captures,flirt,conversation}=productionFor(options.style)
   let pool:Script[]=[]
-  if(clip.sketch||clip.serial||clip.trio||clip.finale||clip.specialPlay)return []
+  if(clip.sketch||clip.serial||clip.personal||clip.trio||clip.finale||clip.specialPlay)return []
   if(clip.table)pool=clip.table==='rude'&&(!options.antics||!options.cheeky)?[]:shortScripts[clip.table]
   else if(clip.duo) pool=[conversation(...clip.duo)!]
   else if(clip.solo) pool=audition(clip.solo,options.style).lines
@@ -230,6 +238,7 @@ export function scriptsFor(clip:Clip,options:Options) {
 }
 
 export function linesFor(clip:Clip,options:Options,seed:number) {
+  if(clip.personal)return partFor(clip.personal,options.style).map(([,text],i)=>({partner:i===1,text}))
   if(clip.specialPlay)return specialPlays.get(clip.specialPlay)!.lines.map(([part,,,text])=>({partner:!!part,text}))
   if(clip.finale)return curtains.get(clip.finale)!.lines.map(([part,,,text])=>({partner:!!part,text}))
   if(clip.trio)return plays.get(clip.trio)!.lines.map(([part,,,text])=>({partner:!!part,text}))
@@ -248,7 +257,7 @@ export function linesFor(clip:Clip,options:Options,seed:number) {
  * A replay keeps the actual squares, cast, variant, random seed and distance. */
 export function staging(clip:Clip,seed:number,turn?:Turn){
   const {role,partner,special,variant}=clip
-  const staged=clip.group==='stories'||!!clip.react
+  const staged=clip.group==='stories'||!!clip.personal||!!clip.react
   const actual=staged?undefined:turn?.result.move
   const pairs: Record<Role,[number,number]>={
     p:[11,27],n:[26,36],b:[18,36],r:[26,29],q:[26,29],k:[27,28],

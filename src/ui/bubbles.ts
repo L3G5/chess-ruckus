@@ -69,7 +69,8 @@ export class Bubbles {
     // Save the complete exchange even if a player moves before the retort.
     const remarks=record(scene,move,this.actors)
     this.spoken.push(...remarks)
-    const performance=scene.exchange?prepareExchange(scene.exchange,seed,this.actors):undefined
+    const duo=scene.exchange??scene.personal
+    const performance=duo?prepareExchange(duo,seed,this.actors):undefined
     const interval=scene.stunt&&this.show.speakStunt(scene.stunt)
     this.next(scene.lines,now,!!scene.stunt||!!capture,performance,scene.serial,capture,interval)
     return remarks
@@ -99,10 +100,11 @@ export class Bubbles {
     }
   }
   private next([line,...lines]:Line[],now:number,silent=false,performance?:Performance,chapter?:Chapter,capture?:TakeTiming,interval?:number) {
-    const index=lines.length?0:1
+    const act=performance?.act
+    const index=act&&!act.key&&act.returning?2:lines.length?0:1
     const duration=interval??(capture?(index?capture.reply:capture.opening):chapter?beatFor(chapter.id,latest(chapter).moment).duration:
       performance?.beats[index].duration??1420+Math.max(10,t(line.text).length)*40)
-    const duet=lines.length>0||!!this.current?.remaining.length
+    const duet=lines.length>0||!!this.current?.remaining.length||index===2
     this.current={line,duet,remaining:lines,end:now+duration,silent,performance,chapter,capture,interval}
     if(chapter&&this.options.antics)this.show.monologue(chapter,now,duration,this.actors(chapter.actor).name,line.square)
     if(performance&&this.options.antics)this.show.speak(performance,index,now)

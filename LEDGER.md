@@ -238,3 +238,11 @@ The [multiplayer review](work/critic-tables/REPORT.md) found that a Firefox tab 
 ### 12 Dec, 23:23 UTC · Borrowed faces and a firm grip
 
 The [close-up review](work/critic-appearance/REVIEW.md) found an open back on the photo frame, duplicate eyes and hats flattening with a duck. The [new mounts](work/appearance/NOTES.md) passed front and back checks for 768 combinations of actor, promotion and costume. The helmet, head and base stay in proportion through a missed slap. Full-size badges remain in play, with smaller enamel insets in the library. The forgetful pawn now grasps the iron by its handle and releases it on the last line. The rehearsal test checks the grip through all five parts of the story.
+
+### 12 Dec, 23:43 UTC · Let the cast get to know one another
+
+A quiet move can now start one of [192 new personal scenes](work/russian-comedy/personal.ts). A teammate answers. If the original actor sticks around, there may be a third line a few moves later. The [bilingual review](work/critic-personal/REPORT.md) read each scene with that last line hidden and I adopted or adapted 30 edits. The pawn selling a corner flat calls the missing walls a selling point. In the medieval cast, nobody dares disturb the fly hiding a negative on the royal pay decree.
+
+The [rehearsal](work/russian-comedy/personal-report.mjs) found named appearances beyond the opening in 107 of 120 games, up from 65. The first two lines of a scene play together. A later retort requires the original piece and an accepted first exchange. A capture or a promotion ends the opportunity. The record only gives away lines the audience got to hear. [Motion](work/ru-personal-acting/NOTES.md) and [sound](work/ru-personal-foley/NOTES.md) use the individual part and the production.
+
+In the library, go to Cast and switch between Solos and With a friend. Each person has one role as a guest as well as their own number. Searching for either name finds the pair. The [casting test](work/russian-comedy/casting-browser.mjs) also caught an unfinished photo crop disappearing during a language change. The same canvas now keeps the exact crop and zoom. A draft portrait can go onstage straight from setup and come back to the same seat, without starting the game.

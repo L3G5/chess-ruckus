@@ -1,6 +1,6 @@
 import { atBeat, type Sequence } from '../../work/russian-comedy/stories'
 import { $, escapeHTML, icon } from '../ui/icons'
-import { russian, t } from '../i18n'
+import { either, russian, t } from '../i18n'
 
 export const captionsButton='<button data-film="script" class="control" aria-expanded="false" aria-controls="script" hidden></button>'
 export const scriptPanel='<div id="script" role="region" aria-labelledby="clip-name" hidden></div>'
@@ -38,7 +38,8 @@ export class Captions{
     const i=poster?0:atBeat(this.sequence,position).line
     if(i===this.line)return
     this.line=i
-    this.exchange.innerHTML=(i?'<p class="previous" aria-hidden="true">'+this.written[i-1]+'</p>':'')+
+    const previous=i===2&&this.sequence.personal?either('A few moves later…','Несколько ходов спустя…'):this.written[i-1]
+    this.exchange.innerHTML=(i?'<p class="previous" aria-hidden="true">'+previous+'</p>':'')+
       '<p class="current">'+this.written[i]+'</p>'
     this.panel.querySelectorAll('button[data-line]').forEach((el,j)=>el.setAttribute('aria-current',String(i===j)))
     this.button()

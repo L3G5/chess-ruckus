@@ -1,4 +1,5 @@
 import { createPosition, type Piece, type Position } from '../../work/chess'
+import { character } from '../../work/russian-comedy/personal'
 import { companyFor } from '../../work/writers-room/cast'
 import { productionFor, type Era } from '../../work/eras'
 import { say } from '../../work/writers-room/scripts'
@@ -39,6 +40,21 @@ export function auditions():Clip[] {
   return [...stock].map(([name,p])=>({
     group:'solos', id:'solo-'+name.toLowerCase(), name, solo:name, role:p.role, react:'talk',
   }))
+}
+
+export function personalPlays():Clip[]{
+  const clips:Clip[]=[]
+  for(const [name,p] of stock){
+    if(!character(name))continue
+    // A touring actor keeps the same company even in a one-board game.
+    // Give everyone one reply as well as a turn in the spotlight.
+    const company=[...stock].filter(([,piece])=>piece.color===p.color&&piece.id[0]===p.id[0])
+    const i=company.findIndex(([actor])=>actor===name)
+    const [friend,partner]=company[(i+5)%company.length]
+    clips.push({group:'solos',id:'who-'+name.toLowerCase(),role:p.role,name,
+      personal:name,friend,partner:partner.role})
+  }
+  return clips
 }
 
 export function audition(name:string,era:Era){

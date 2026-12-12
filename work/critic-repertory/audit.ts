@@ -46,11 +46,11 @@ function run({game,variant,index,moves},style='court',pace=3200,frequency='norma
   const two=lines.length===2
   const profile=lines.some(l=>{const a=director.actor(l.speaker);return [a.move,a.takes,a.sample,a.exits].includes(l.text)})
   const rivalry=lead.has(lines[0]?.text)
-  const type=!lines.length?'none':rivalry?'rivalry':profile?'profile':scene.exchange?'exchange':scene.serial?'serial':scene.stunt?'stunt':
+  const type=!lines.length?'none':rivalry?'rivalry':profile?'profile':scene.personal?'personal':scene.exchange?'exchange':scene.serial?'serial':scene.stunt?'stunt':
     turn?.interlude?'interlude':turn?.encore?'encore':turn?.result.captured?'capture':'book'
   const who=lines.map(l=>director.actor(l.speaker).name)
   const row={at:match.moves(0).length,san:turn?.result.san??'opening',reaction:turn?.reaction,proposal:chance,club,
-    on:!!remarks?.length,type,context:scene?.exchange?.key,which:scene?.exchange?.row,series:scene?.serial?.id,
+    on:!!remarks?.length,type,actor:scene?.personal?.name,callback:scene?.personal?.returning,context:scene?.exchange?.key,which:scene?.exchange?.row,series:scene?.serial?.id,
     step:scene?.serial?latest(scene.serial).moment:undefined,who,lines:lines.map(l=>({ru:ru(l.text),en:l.text,ms:0}))}
   outcomes.push(row)
   lines.forEach((line,i)=>durations.set(line,row.lines[i]))

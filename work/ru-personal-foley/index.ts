@@ -1,0 +1,88 @@
+import type { Role } from '../choreography/model'
+import { random } from '../choreography/motion'
+import type { Era } from '../eras'
+import { isVoice, type Sound } from '../foley/instruments'
+import { Score } from '../foley/score'
+import { personalLine } from '../foley/speech'
+import { court } from './court'
+import { medieval } from './medieval'
+import { modern } from './modern'
+import type { Book, Character, Cue, Delivery } from './model'
+
+export type Beats = readonly {start:number, duration:number, speaker:0|1}[]
+type Actor = {role:Role, name:string}
+export type Cast = readonly [Actor,Actor]
+const books: Record<Era,Book> = {court,festival:court,medieval,modern}
+
+// A hard contact needs more peak level than a long note. Leave the foreground
+// free for the actual chess move, including when the other board is in play.
+const level:Record<Sound,number> = {
+  wood:.121, knock:.123, stamp:.137, cork:.132, glass:.067, string:.062,
+  glove:.076, felt:.085, paper:.099, air:.068, clap:.135,
+  hinge:.044, skid:.047, spring:.054, reverse:.041, ascend:.027, descend:.026,
+  shutter:.122, ratchet:.084, reel:.079,
+  grunt:.101, chirp:.084, squeak:.087, hum:.091, gasp:.092, aria:.079,
+  yap:.1, ask:.092, mutter:.079, whisper:.106, hic:.108,
+}
+// In seconds, measured from the start of the sample at its natural pitch.
+const rise:Partial<Record<Sound,number>> = {
+  glove:.115, felt:.078, paper:.092, air:.134, hinge:.115, skid:.103,
+  ascend:.113, descend:.147, grunt:.084, chirp:.045, squeak:.074, hum:.1,
+  gasp:.059, aria:.192, yap:.054, ask:.067, mutter:.086, whisper:.063, hic:.065,
+}
+
+const fallback:Record<Role,Sound> = {p:'yap',r:'grunt',n:'hic',b:'whisper',q:'aria',k:'hum'}
+const delivery:Record<Delivery, [note:'first'|'last'|'question', volume:number, pitch:number, delay?:number]> = {
+  tell:['first',.81,1], ask:['question',.79,1.082], call:['last',.89,1.086],
+  snap:['last',.84,1.015], soft:['first',.63,.952], flat:['first',.73,.891],
+  wait:['last',.78,.973,.53], after:['last',.8,1.033,.696],
+}
+
+export function scorePersonal(
+  name:string, era:Era, seed:number, beats:Beats, cast:Cast, totalMs:number, voices=true,
+):Score {
+  const score = new Score(seed,totalMs/1000,voices)
+  const book = books[era]
+  if (!(totalMs>0) || !Object.hasOwn(book,name)) return score
+  const [lines,...business] = book[name as Character]
+  const places = [-.32,.32,0] // The returning lead is alone.
+
+  function play([mark,sound,pitch=1,pan,weight=1]:Cue, gain=level[sound]) {
+    const i = Math.floor(mark)
+    const beat = beats[i]
+    if (!beat || beat.duration<=0) return
+    const at = beat.start + beat.duration * (mark-i)
+    if (!(at>=0 && at<totalMs)) return
+    const spread = sound==='string' || sound==='reverse' || sound==='hum' ? 0 : sound==='glass' ? .008 : .031
+    score.add(sound,at/totalMs,gain*weight,pitch,pan??places[i],spread)
+    const lead = rise[sound]
+    if (lead) {
+      const hit = score.hits.at(-1)!
+      hit.attack = lead/hit.rate
+    }
+  }
+
+  // Score.add assigns takes in insertion order. Lay down the props first so
+  // muting speech also removes the extras without changing any prop takes.
+  for (const cue of business) if (!isVoice(cue[1])) play(cue)
+  if (voices) {
+    for (const cue of business) if (isVoice(cue[1])) play(cue)
+    lines.forEach((direction,i)=>{
+      if (!beats[i]) return
+      const {name,role} = cast[beats[i].speaker]
+      const notes = personalLine(role,name)?.filter(([sound])=>isVoice(sound))
+      const [which,volume,pitch,delay] = delivery[direction]
+      const note = which==='first' ? notes?.[0] : which==='last' ? notes?.at(-1)
+        : notes?.find(([sound])=>sound==='ask') ?? notes?.at(-1)
+      const [sound,,gain,rate] = note ?? [fallback[role],0,.124,1]
+      // A sung vowel has a longer intake of breath than a pawn's chirrup.
+      const head = sound==='aria' ? .273 : [.21,.19,.22][i]
+      const shift = random(seed,131+i)-.5
+      // After a prop gag the long note fits between the impact and the cut.
+      const mark = i+(sound==='aria'&&direction==='after' ? .75+.008*shift : (delay??head)+.03*shift)
+      play([mark,sound,rate*pitch],gain*volume)
+    })
+  }
+  score.hits.sort((a,b)=>a.at-b.at)
+  return score
+}

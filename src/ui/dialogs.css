@@ -99,6 +99,9 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 .performer .sample{width:22%;max-width:130px}
 .performer h3,.guide h3,.ending h3{font:650 1.48em/1.24 var(--display);color:var(--bright)}
 .performer p{color:#eadbc7;line-height:1.18;margin:.14em 0 .27em}
+.performer-name{display:flex;align-items:center;gap:0 12px;flex-wrap:wrap}
+.performer-name .simple{font-size:.88em;padding:4px 0;gap:4px;color:var(--gold)}
+.performer-name .icon{width:17px}
 .performer q{font:500 1.1em/1.24 var(--display);color:#f6d6a6}
 .photo-actions{display:flex;align-items:center;gap:.55em}
 .photo-actions .action{padding:.55em .84em}

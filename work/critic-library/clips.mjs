@@ -23,7 +23,7 @@ await start(async p=>{
        const samples=large?61:30
        for(const clip of l.clips) {
          if(group&&(group==='club'?!Object.hasOwn(clubBits,clip.table):group==='interludes'?!clip.interlude:group==='variants'?!clip.specialPlay:group==='finales'?!clip.finale:clip.group!==group))continue
-         t.load(clip,style,seed,undefined,sequenceFor(clip,game.options,seed))
+         t.load(clip,style,seed,undefined,sequenceFor(clip,{...game.options,style},seed,undefined,seed))
          for(let i=0;i<=samples;i++) {
            const tick=i/samples
            t.draw(tick)

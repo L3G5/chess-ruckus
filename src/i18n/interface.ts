@@ -91,6 +91,8 @@ export const uiRu:Record<string,string>={
   'Variants':'Варианты','Trios':'На троих','Finales':'После партии','Watch finale':'Смотреть финал',
   'Show script':'Весь диалог','Hide script':'Скрыть диалог','Line':'Реплика','Back to scene':'К сцене',
   'Antics':'Шалости','Rivals':'Дуэты','Solos':'Соло','Specials':'Особые',
+  'Cast':'Герои','With a friend':'В паре','Cast programme':'Выступления героев',
+  'Watch sketch':'Смотреть сценку','Back to cast':'К героям',
   'Previous animation':'Предыдущая сцена','Next animation':'Следующая сцена','Compare':'Сравнить','Compare routines':'Сравнить сцены',
   '3D performance. Drag to orbit. Scroll or pinch to zoom.':'Сцена в 3D. Вращайте её перетаскиванием. Приближайте колёсиком или двумя пальцами.',
   'Reset preview camera':'Вернуть камеру','Enlarge preview':'Развернуть сцену','Enlarge preview (F)':'Развернуть сцену (F)',

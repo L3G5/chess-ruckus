@@ -1,6 +1,9 @@
 import { serialPose, SerialProps } from '../../work/ru-serial-acting'
+import { personalPose } from '../../work/ru-personal-acting'
+import { scorePersonal } from '../../work/ru-personal-foley'
+import { personalSequence, type PersonalAct } from '../../work/russian-comedy/personal'
 import { scoreSerial } from '../../work/ru-serial-foley'
-import { Score, scoreCue } from '../../work/foley/score'
+import { Score, scoreCue, excerpt } from '../../work/foley/score'
 import { excerptFor, posters, serialSequence, type Run } from '../../work/russian-comedy/serials'
 import { sketchPose } from '../../work/ru-acting'
 import { livePose } from '../../work/ru-live-acting'
@@ -52,7 +55,8 @@ export function storyPoster(sequence:Sequence){
   return atLine(sequence,sequence.sketch?stills[sequence.sketch]:.54)
 }
 
-export function sequenceFor(clip:Clip,options:Options,index:number,recorded?:Run,seed=index):Sequence|undefined{
+export function sequenceFor(clip:Clip,options:Options,index:number,recorded?:Run,seed=index,played?:PersonalAct):Sequence|undefined{
+  if(clip.personal)return personalSequence(clip.personal,played?.era??options.style,!played||played.returning)
   if(clip.specialPlay)return variantSequence(clip.specialPlay)
   if(clip.finale)return finaleSequence(clip.finale)
   if(clip.trio)return trioSequence(clip.trio)
@@ -70,6 +74,12 @@ export function storySound(s:Sequence,seed:number,cast:Cast,voices:boolean){
   if(s.trio){
     if(!cast[2])throw Error('Missing third performer for '+s.trio)
     return scoreTrio(s.trio,seed,s.beats,[cast[0],cast[1],cast[2]],s.duration,voices)
+  }
+  if(s.personal){
+    const {name,era}=s.personal
+    const all=personalSequence(name,era)
+    const score=scorePersonal(name,era,seed,all.beats,[cast[0],cast[1]],all.duration,voices)
+    return s.beats.length<3?excerpt(score,0,s.duration):score
   }
   if(s.serial){
     const score=new Score(seed,s.duration/1000,voices)
@@ -153,6 +163,18 @@ export class StoryStage {
       const actors=stage.arrange(0,(_model,square)=>({pose,at:center(square),bearing:0,reveal:1}))
       const actor=stage.actors.values().next().value?.model
       if(actor)this.solo.update(id,beat.moment,t,actor,pose,stage.style)
+      stage.renderArranged(actors,true)
+      return
+    }
+    if(s.personal){
+      const {name,era}=s.personal
+      const actors=stage.arrange(0,(model,square)=>{
+        const part=square===27?0:1,side=part?-1:1
+        const pose=personalPose(name,era,model.piece.role,part,line as 0|1|2,t,side,seed)
+        const at=center(square)
+        at.x=-side*.57
+        return {pose,at,bearing:side*Math.PI/2,reveal:1}
+      })
       stage.renderArranged(actors,true)
       return
     }

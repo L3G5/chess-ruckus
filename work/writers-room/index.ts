@@ -1,6 +1,7 @@
 import type { Move, Piece, Position, Played, Square } from '../chess/index'
 import { clubPair } from './club'
 import { attacks, kingSquare } from '../chess/legal'
+import { partFor, type PersonalAct } from '../russian-comedy/personal'
 import { latest, dialogue, type Chapter } from '../russian-comedy/serials'
 import { shortScripts, type Situation } from '../russian-comedy/stories'
 import { companyFor, standIn, type Performer } from './cast'
@@ -20,6 +21,7 @@ type Prompt = {
   scripts: Script[]
   situation?: Situation
   serial?: Chapter
+  character?: PersonalAct
   /** Chance to speak at normal frequency if the cooldown has elapsed. */
   chance: number
   stunt?: Stunt
@@ -91,7 +93,8 @@ export class Director {
   }
 
   afterMove(before: Position, result: Played, ply: number, settings: BanterSettings,
-            encore=false, draw?: (kind:'slap'|'mock')=>Stunt['variant'], interlude=false, serial?:Chapter, previous?:Move): Scene | null {
+            encore=false, draw?: (kind:'slap'|'mock')=>Stunt['variant'], interlude=false, serial?:Chapter, previous?:Move,
+            character?:PersonalAct): Scene | null {
     // On undo, forget cues and line history from the discarded future.
     if (ply <= this.ply) {
       this.spoke = this.acted = -Infinity
@@ -115,6 +118,22 @@ export class Director {
       // promised callback all get priority over starting another anecdote.
       if (line && square>=0 && (!(start||waiting) || (!prompt.situation && prompt.chance<=.26))) {
         prompt = {actor:{piece:member,square}, scripts:[say(line[1])], serial, chance:start?.25:waiting?.56:1}
+      }
+    }
+    // Reserve these for an ordinary lull. A gesture, problem on the board,
+    // rival or chapter which has already begun takes precedence.
+    if (character && !prompt.stunt && !prompt.flirt && !prompt.situation &&
+        !result.status.check && !result.status.over && !result.captured &&
+        !result.move.promotion && !result.move.drop && !result.move.castle &&
+        (prompt.serial ? character.returning && latest(prompt.serial).moment === 'setup' : prompt.chance <= .26)) {
+      const [piece,friend] = character.cast
+      const square = result.position.board.findIndex(p=>p?.id===piece.id)
+      const near = result.position.board.findIndex(p=>p?.id===friend.id)
+      if (square >= 0 && (character.returning || near >= 0)) {
+        const [first,reply,tag] = partFor(character.name,character.era)
+        prompt = character.returning ?
+          {actor:{piece,square}, scripts:[say(tag[1])], character, chance:.79} :
+          {actor:{piece,square}, other:{piece:friend,square:near}, scripts:[say(first[1],reply[1])], character, chance:.34}
       }
     }
     const stunt = prompt.stunt
@@ -180,6 +199,7 @@ export class Director {
       scene.exchange = { key: prompt.situation, row, cast: [actor.piece,other.piece] }
     }
     if (prompt.serial) scene.serial = prompt.serial
+    if (prompt.character) scene.personal = prompt.character
     if (script.language) scene.language = true
     if (script.cheeky) scene.cheeky = true
     const [first, second] = script.lead === 'actor' ? [actor, other] : [other!, actor]
@@ -192,7 +212,7 @@ export class Director {
     // The board may still decline a line or interrupt the move. Chapters
     // have their own history of accepted lines. Reserve this speaking slot
     // but leave the same chapter eligible the next time its actor moves.
-    if (prompt.serial) return scene
+    if (prompt.serial || prompt.character) return scene
     for (const line of scene.lines) {
       this.heard.add(line.text)
       this.tags.delete(line.speaker.id)

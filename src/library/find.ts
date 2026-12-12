@@ -1,5 +1,6 @@
 import { roleName, type Options } from '../game/options'
 import { ru } from '../i18n'
+import { partFor, personalTitle } from '../../work/russian-comedy/personal'
 import { dialogue, endings } from '../../work/russian-comedy/serials'
 import { stories } from '../../work/russian-comedy/stories'
 import { curtains, finaleReasons } from '../../work/russian-comedy/finales'
@@ -69,6 +70,7 @@ function tags(clip:Clip) {
   if(clip.id==='mate')return 'checkmate мат'
   if(clip.id==='parcel')return 'transfer reserve передача резерв'
   if(clip.special==='drop')return 'reserve высадка резерв'
+  if(clip.personal)return 'sketch characters voices friends with a friend stories actors cast сценки сюжеты персонажи друзья в паре актёры герои'
   if(clip.solo)return 'bio audition voice character биография голос персонаж'
   if(clip.duo)return 'conversation dialogue разговор диалог'
   return ''
@@ -103,7 +105,13 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     // routine. This matters for short replies such as “Ой! И я!”.
     const line=normalized&&clip.table&&options.frequency!=='off'?scriptsFor(clip,options).findIndex(s=>
       [s.line,s.reply].some(text=>text&&[text,ru(text)].some(value=>fold(value)===normalized))):-1
-    if(normalized&&!clip.solo&&[clip.name,ru(clip.name)].some(title=>fold(title)===normalized)){
+    if(normalized&&clip.personal){
+      const titles=personalTitle(clip.personal,options.style)
+      const lines=partFor(clip.personal,options.style)
+      if(titles.some(s=>fold(s)===normalized)){exact.push({clip});continue}
+      if(options.frequency!=='off'&&lines.some(row=>row.some(s=>fold(s)===normalized))){quotes.push({clip});continue}
+    }
+    if(normalized&&!clip.personal&&!clip.solo&&[clip.name,ru(clip.name)].some(title=>fold(title)===normalized)){
       exact.push(line===-1?{clip}:{clip,line})
       continue
     }
@@ -111,7 +119,12 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
       quotes.push({clip,line})
       continue
     }
-    const title=fold(both(clip.name)+' '+both(groups[clip.group])+' '+both(billing(clip))+' '+tags(clip))
+    const personal=clip.personal?personalTitle(clip.personal,options.style).join(' ')+' '+both(clip.friend!)+' ':''
+    const title=fold(personal+both(clip.name)+' '+both(groups[clip.group])+' '+both(billing(clip))+' '+tags(clip))
+    if(clip.personal&&words.length>1&&words.every(w=>fold(both(clip.name)+' '+both(clip.friend!)).split(' ').includes(w))){
+      names.push({clip})
+      continue
+    }
     if(words.length&&words.every(w=>fold(both(clip.name)).split(' ').includes(w))){
       names.push({clip})
       continue
@@ -119,6 +132,11 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     const remaining=words.filter(word=>!title.includes(word))
     if(!remaining.length) headings.push({clip})
     else if(options.frequency!=='off') {
+      if(clip.personal){
+        const text=fold(partFor(clip.personal,options.style).flat().join(' '))
+        if(remaining.every(w=>text.includes(w)))results.push({clip})
+        continue
+      }
       if(clip.serial){
         const id=clip.serial
         const shared=['setup','middle'].map(m=>both(dialogue(id,m as 'setup'|'middle')![1])).join(' ')

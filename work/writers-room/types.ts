@@ -1,5 +1,6 @@
 import type { Variation } from '../russian-comedy/street'
 import type { Piece } from '../chess/index'
+import type { PersonalAct } from '../russian-comedy/personal'
 import type { Chapter } from '../russian-comedy/serials'
 import type { Situation } from '../russian-comedy/stories'
 
@@ -44,6 +45,7 @@ export interface TableAct {
 export interface Scene {
   exchange?: TableAct
   serial?: Chapter
+  personal?: PersonalAct
   /** Sequential. An empty array denotes a silent gag. */
   lines: Line[]
   /** Preserve the line's original rating for the game record and replay. */

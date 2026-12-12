@@ -12,7 +12,8 @@ import {
   actionTime, captureWeight, moveDuration, promotionAt, reactionDuration, restPose, sampleMove, samplePartner,
   sampleVictim, type MoveSpec, type Pose, type Reaction,
 } from '../../work/choreography/index'
-import type { Scene, Stunt, TableAct } from '../../work/writers-room/index'
+import { personalPose } from '../../work/ru-personal-acting'
+import type { Scene, Stunt } from '../../work/writers-room/index'
 import type { Turn } from '../game/match'
 import type { TakeTiming } from '../game/capture'
 import { boardPose, type Performance } from '../game/exchange'
@@ -32,7 +33,7 @@ type Prank = {
 type Solo = { chapter:Chapter,start:number,end:number }
 type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, dialogue:boolean }
 type Direction = { toward?:string, variant?:Variation, name?:string, stretch?:number }
-type LinePart = { act:TableAct, seed:number, part:0|1, line:0|1, side:1|-1 }
+type LinePart = { act:Performance['act'], seed:number, part:0|1, line:0|1|2, side:1|-1 }
 type Bit = Direction & { kind:Reaction, start:number, end:number, exchange?:LinePart }
 type Cutaway = { angle:Angle, from:number, to:number, start:number, duration:number }
 
@@ -182,10 +183,10 @@ export class Show {
   }
   /** Both players react on the same line. Never hold up a move to finish
    * a conversation. Only an explicitly requested close-up waits for bots. */
-  speak(performance:Performance,line:0|1,now:number){
+  speak(performance:Performance,line:0|1|2,now:number){
     const {act,seed,beats,score,duration}=performance
     const [a,b]=act.cast
-    const from=this.stage.actors.get(a.id)?.square,to=this.stage.actors.get(b.id)?.square
+    const from=this.stage.actors.get(a.id)?.square,to=line===2?undefined:this.stage.actors.get(b.id)?.square
     if(from===undefined&&to===undefined)return
     const paired=from!==undefined&&to!==undefined
     const beat=beats[line]
@@ -203,11 +204,12 @@ export class Show {
       this.until=Math.max(this.until,now+duration)
     }
     for(const part of [0,1] as const){
+      if(line===2&&part===1)continue
       const id=act.cast[part].id
       if(!stage.actors.has(id))continue
       const previous=this.bits.get(id)?.exchange
       const side=previous?.act===act?previous.side:first===(part===0)?1:-1
-      this.bits.set(id,{kind:'talk',toward:act.cast[part?0:1].id,start:now,end:now+beat.duration,
+      this.bits.set(id,{kind:'talk',toward:line===2?undefined:act.cast[part?0:1].id,start:now,end:now+beat.duration,
         exchange:{act,seed,part,line,side}})
     }
     this.invalidate()
@@ -353,8 +355,15 @@ export class Show {
       if(bit.exchange){
         const {act,part,line,seed}=bit.exchange
         // Re-evaluate left and right when the board turns between players.
-        const facing=toward===undefined?bit.exchange.side:side
-        return {...boardPose(act.key,act.row,part,line,t,facing,seed),at:center(square),bearing:facing*Math.PI/2}
+        const facing=toward===undefined||Math.abs(this.stage.where(toward).x-this.stage.where(square).x)<.01?
+          bit.exchange.side:side
+        const bearing=facing*Math.PI/2
+        if(!act.key){
+          const pose=personalPose(act.name,act.era,model.piece.role,part,line,t,facing,seed)
+          const reveal=entrance(line===2?t:(line+t)/2)
+          return {pose,at:center(square),reveal,bearing}
+        }
+        return {...boardPose(act.key,act.row,part,line===0?0:1,t,facing,seed),at:center(square),bearing}
       }
       const pose=perform(bit.kind,model.piece.role,model.seed,t,side,bit.variant,bit.name)
       return path(pose,square,square,this.stage.heading,entrance(t),toward)

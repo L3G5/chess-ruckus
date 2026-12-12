@@ -17,6 +17,7 @@ export type Situation=keyof typeof liveBits
 export type Part=0|1
 export type Beat<Seat extends Part|2=Part>={speaker:Seat,ru:string,en:string,start:number,duration:number}
 type Timing={
+  personal?:import('./personal').PersonalScene
   sketch?:StoryId
   table?:Situation
   serial?:Run

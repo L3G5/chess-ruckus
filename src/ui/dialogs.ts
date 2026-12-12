@@ -1,23 +1,24 @@
 import { squareName, type Move, type Position, type Color } from '../../work/chess/index'
 import { Director } from '../../work/writers-room/index'
 import type { Session } from '../game/session'
-import { promotions, startingBoards, type BoardId } from '../game/match'
+import { Match, promotions, startingBoards, type BoardId } from '../game/match'
 import { roleName, shuffledIndex, sideName, type Options } from '../game/options'
 import { Stage, type Photos } from '../art/stage'
 import { $, button, escapeHTML, icon, type Icon } from './icons'
 import { castPanel, comedyPanel, matchPanel, settingsPanel, tips, wardrobes } from './panels'
 import { Crop, loadPhoto, recastPhotos, sample, thumb } from './portraits'
-import { Library, libraryMarkup, type ReplayPart } from '../library/library'
+import { Library, libraryMarkup, type Programme, type ReplayPart } from '../library/library'
 import { curtainFor } from '../game/finale'
 import { variantStory } from '../library/variants'
 import { specialPlays } from '../../work/russian-comedy/variants'
 import { curtains } from '../../work/russian-comedy/finales'
 import { recordedStory } from '../game/serial'
 import { series } from '../../work/russian-comedy/serials'
+import { recordedPersonal } from '../game/personal'
 import { recordedAct } from '../game/exchange'
 import type { Screening } from '../library/links'
 import type { Turn } from '../game/match'
-import {languages,localize,localeCode,localeTitle,otherLocale,pieceName,russian,t} from '../i18n'
+import {bindText,languages,localize,localeCode,localeTitle,otherLocale,pieceName,russian,t} from '../i18n'
 import {guideRu} from '../i18n/guide'
 import { Room } from '../online/room'
 import { readCode,pretty } from '../online/invite'
@@ -59,6 +60,8 @@ export class Dialogs {
   private moves:Move[]=[]
   private randomSide=false
   private crop?:Crop
+  private cropLabels?:()=>void
+  private casting?:{mode:string,scroll:number}
   private library?:Library
   private preview?:Stage
   private bookmark?:{tab:string,scroll:number,turn:number,part?:ReplayPart}
@@ -164,6 +167,16 @@ export class Dialogs {
   }
 
   private cancel() {
+    if(this.casting&&this.library){
+      const mark=this.casting
+      this.casting=undefined
+      this.mode=mark.mode
+      this.active='cast'
+      this.render()
+      $('.contents',this.dialog).scrollTop=mark.scroll
+      this.dialog.querySelector<HTMLButtonElement>('[data-do=cast-show]')?.focus({preventScroll:true})
+      return
+    }
     if(this.library?.curtain&&this.game.match.outcome){this.click('result');return}
     if(this.mode==='leaving'){this.showRoom();return}
     if(this.mode==='room'&&this.game.room){
@@ -193,6 +206,8 @@ export class Dialogs {
   private close(){
     this.releasePreview()
     this.bookmark=undefined
+    this.casting=undefined
+    this.cropLabels=undefined
     this.io++
     this.crop=undefined
     this.dialog.close()
@@ -218,7 +233,19 @@ export class Dialogs {
       <header class="modal-head">${localeControl}<h2 id="modal-title">${title}</h2>${button('Close','X','cancel','close')}</header>
       ${strip}<div class="contents">${body}</div>
       ${actions?'<footer>'+actions+'</footer>':''}</div>`
-    if(this.mode!=='library')localize(this.dialog)
+    this.cropLabels=undefined
+    if(title==='Fit the photo'){
+      // Replacing the modal here would throw away a partially framed image.
+      const update=bindText(this.dialog)
+      this.cropLabels=()=>{
+        update()
+        const locale=$('[data-do=locale]',this.dialog)
+        locale.setAttribute('aria-label',locale.title=localeTitle())
+        $('.short-lang',locale).textContent=localeCode()
+        $('.long-lang',locale).textContent=languages[otherLocale()]
+      }
+      this.cropLabels()
+    }else if(this.mode!=='library')localize(this.dialog)
     if(!this.open) this.dialog.showModal()
     if(old===this.active) $('.contents',this.dialog).scrollTop=last
   }
@@ -290,12 +317,12 @@ export class Dialogs {
     this.render()
   }
 
-  rehearse(turn?:Turn,screening?:Screening,part?:ReplayPart) {
+  rehearse(turn?:Turn,screening?:Screening,part?:ReplayPart,programme?:Programme) {
     if(turn&&this.open&&this.mode==='moves'){
       this.bookmark={tab:this.active,scroll:$('.contents',this.dialog).scrollTop,turn:this.game.match.turns.indexOf(turn),part}
     }
     this.mode=this.active='library'
-    this.frame('Move library',libraryMarkup(!!turn,this.bookmark?.tab==='banter',part==='finale'))
+    this.frame('Move library',libraryMarkup(!!turn,this.bookmark?.tab==='banter',part==='finale',!!programme))
     // WebKit can count discarded canvases towards its WebGL limit long
     // after forceContextLoss. Reattach one stage for the whole session.
     const slot=$<HTMLCanvasElement>('#preview')
@@ -305,7 +332,7 @@ export class Dialogs {
       slot.replaceWith(canvas)
       this.preview.resize()
     }else this.preview=new Stage(slot,false,screening?.style??this.game.options.style)
-    this.library=new Library(this.game,this.preview,turn,screening,part)
+    this.library=new Library(programme??this.game,this.preview,turn,screening,part)
   }
 
   private recast(){
@@ -417,12 +444,26 @@ export class Dialogs {
     const g=this.game
     if(action==='locale'){
       this.game.language()
-      if(this.mode==='room')this.refreshRoom()
+      if(this.cropLabels)this.cropLabels()
+      else if(this.mode==='room')this.refreshRoom()
       else this.render()
       this.dialog.querySelector<HTMLButtonElement>('[data-do=locale]')?.focus({preventScroll:true})
       return
     }
-    if(action==='cancel'){this.cancel();return}
+    if(action==='cancel'||action==='cast-back'){this.cancel();return}
+    if(action==='cast-show'){
+      const actor=this.director.actor(this.positions[this.board].board[this.seat]!)
+      const preview={id:'who-'+actor.name.toLowerCase(),style:this.draft.style,seed:Math.floor(Math.random()*0x7fffffff)}
+      // The draft can belong to a future Chess960 position or Bughouse
+      // team. Give the stage that lineup and only the local draft photos.
+      this.casting={mode:this.mode,scroll:$('.contents',this.dialog).scrollTop}
+      this.previewSound()
+      this.rehearse(undefined,preview,undefined,{
+        options:this.draft,match:new Match(this.draft,this.positions),photos:this.photos,
+        director:this.director,sound:g.sound,language:()=>g.language(),
+      })
+      return
+    }
     const r=g.room
     if(r&&this.mode==='leaving'&&action==='exit'){
       this.returnToGame()
@@ -608,7 +649,7 @@ export class Dialogs {
       const stages=new Map(match.turns.flatMap((turn,index)=>{
         const story=recordedStory(turn,options)
         const paired=options.antics&&turn.reaction&&turn.scene?.stunt&&turn.remarks?.length
-        const part=story?'serial':recordedAct(turn,options)?'exchange':paired?'reaction':undefined
+        const part=story?'serial':recordedAct(turn,options)||recordedPersonal(turn,options)?'exchange':paired?'reaction':undefined
         return part?[[turn.remarks![0],{index,part,story}] as const]:[]
       }))
       body='<div class="remarks">'+(remarks.length?remarks.map(s=>{

@@ -1,0 +1,484 @@
+{
+  "court": {
+    "Rita": [
+      [
+        "Сколько пешек спасли на батуте?",
+        "How many pawns did we save?"
+      ],
+      [
+        "Одну. Уже в девятый раз.",
+        "One. That was its ninth bounce."
+      ],
+      [
+        "Хватайте её на спуске!",
+        "Catch it on the way down!"
+      ]
+    ],
+    "Perry": [
+      [
+        "Уже открыл! Кому налить?",
+        "It’s open! Who wants a glass?"
+      ],
+      [
+        "Окно, Перри! Мы просили окно!",
+        "The window, Perry! The window!"
+      ],
+      [
+        "Слышу «Перри»! Открываю вторую!",
+        "Heard “Perry”! Bottle two!"
+      ]
+    ],
+    "Ace": [
+      [
+        "Назначил себя начальником!",
+        "I just made myself the boss!"
+      ],
+      [
+        "И сам себе в отпуске отказал?!",
+        "And denied yourself a day off?!"
+      ],
+      [
+        "Завтра пойду к себе жаловаться.",
+        "I’ll take it up with myself."
+      ]
+    ],
+    "Gail": [
+      [
+        "Шторм! Держитесь за меня!",
+        "Gale warning! Hang on to me!"
+      ],
+      [
+        "Гейл, торт уже у соседей!",
+        "Gail! The cake’s next door!"
+      ],
+      [
+        "В укрытие! Несут второй торт!",
+        "Take cover! A second cake!"
+      ]
+    ],
+    "Velvet": [
+      [
+        "А кроха с прощального тура?",
+        "That baby on my farewell tour?"
+      ],
+      [
+        "Дирижирует. Вон, седой.",
+        "He’s conducting. The grey one."
+      ],
+      [
+        "В антракте на пенсию проводим!",
+        "He retires at intermission!"
+      ]
+    ],
+    "Oswald": [
+      [
+        "Дверь хлопнула?! Всё, выходной!",
+        "A slam?! Take the day off!"
+      ],
+      [
+        "Ещё хлопните! Мне бы до пятницы!",
+        "Keep slamming till Friday!"
+      ],
+      [
+        "Хватит! Уже январь!",
+        "Enough! We’re into next year!"
+      ]
+    ],
+    "Dot": [
+      [
+        "Купила корону! В рассрочку!",
+        "Got a crown on instalments!"
+      ],
+      [
+        "А правую половину когда дадут?",
+        "When do you get the right half?"
+      ],
+      [
+        "Подданные! Подходить слева!",
+        "My subjects! Stand to my left!"
+      ]
+    ],
+    "Mae": [
+      [
+        "Что в кармане было, не помните?",
+        "What was in your coat pocket?"
+      ],
+      [
+        "Больше, Мэй. Гораздо больше.",
+        "More, Mae. A lot more."
+      ],
+      [
+        "Я все семь монет обратно сунула!",
+        "I put all seven coins back!"
+      ]
+    ],
+    "Val": [
+      [
+        "Накопила! Купила свою клетку!",
+        "At last! A nest of my own!"
+      ],
+      [
+        "Вэл, а канарейка в курсе?",
+        "Does the canary know?"
+      ],
+      [
+        "Соседка! Дай и мне на качелях!",
+        "Move over! My turn on the swing!"
+      ]
+    ],
+    "Inky": [
+      [
+        "В протоколе рисую только руки.",
+        "I draw hands to record the vote."
+      ],
+      [
+        "А у кого это две правые руки?",
+        "Who’s got two right hands?"
+      ],
+      [
+        "Ладно, дорисую ещё человека.",
+        "Fine. I’ll draw one more voter."
+      ]
+    ],
+    "Nan": [
+      [
+        "До дворца довезу за два рубля!",
+        "Cab to the palace? Two bucks!"
+      ],
+      [
+        "За одну-то клетку?!",
+        "Two bucks for one square?!"
+      ],
+      [
+        "Проскочили. С вас три рубля!",
+        "Missed it. Make that three."
+      ]
+    ]
+  },
+  "medieval": {
+    "Dom": [
+      [
+        "На указе о жалованье муха!",
+        "A fly on the royal pay decree!"
+      ],
+      [
+        "Не спугни! Она закрыла «не»!",
+        "Shh! It’s covering “don’t”!"
+      ],
+      [
+        "Моя прибавка села графу в суп.",
+        "My raise is in the earl’s soup."
+      ]
+    ],
+    "Lou": [
+      [
+        "Упал за короля. Синяк-то чей?",
+        "I took the fall. My bruise?"
+      ],
+      [
+        "Королевский! Сдавай в казну.",
+        "Crown property. Hand it over."
+      ],
+      [
+        "Синяк в карете едет. Я пешком.",
+        "The bruise gets a coach. I walk."
+      ]
+    ],
+    "Moss": [
+      [
+        "А вот наша башня с привидением!",
+        "Our tower comes with a ghost!"
+      ],
+      [
+        "Мох, это призрак самой башни!",
+        "Moss, that’s the tower’s ghost!"
+      ],
+      [
+        "До рассвета подлатаю крышу.",
+        "I’ve till dawn to fix the roof."
+      ]
+    ],
+    "Pedro": [
+      [
+        "Трубачам — что с ветки упадёт.",
+        "I pay the band in fallen apples."
+      ],
+      [
+        "Вот зачем дудят прямо в яблоки!",
+        "They’re aiming at the branches!"
+      ],
+      [
+        "Полегче с басами! Я разорюсь!",
+        "Less bass! You’ll ruin me!"
+      ]
+    ],
+    "Oswald": [
+      [
+        "Дурные вести? Жарить гуся?",
+        "Bad news? Roast a goose?"
+      ],
+      [
+        "Сразу двух. Замок в осаде.",
+        "Two, Sire. We’re under siege."
+      ],
+      [
+        "Мир?! Умоляю, повару ни слова!",
+        "Peace?! Please don’t tell Cook!"
+      ]
+    ],
+    "Sal": [
+      [
+        "Бом! Бом! Пропал колокол! Бом!",
+        "Ding! Dong! Missing bell! Ding!"
+      ],
+      [
+        "Да вон же! Сам себя ищет!",
+        "There! It’s looking for itself!"
+      ],
+      [
+        "Я на звонницу не полезу!",
+        "I’m not climbing that belfry!"
+      ]
+    ],
+    "Vee": [
+      [
+        "Карта на пузе. До замка три дня.",
+        "Three days by my belly map."
+      ],
+      [
+        "Живот втяни. К обеду поспеем.",
+        "Suck in. We’ll be there by noon."
+      ],
+      [
+        "Ой. Проскочили замок.",
+        "Oops. We’ve passed the castle."
+      ]
+    ],
+    "Ivy": [
+      [
+        "Кому палец с памятника королю?",
+        "Who wants a royal bronze finger?"
+      ],
+      [
+        "Третий раз левый мизинец?!",
+        "His third left little finger?!"
+      ],
+      [
+        "Сейчас я с него сапог стяну.",
+        "One moment. This boot’s tight."
+      ]
+    ],
+    "Hush": [
+      [
+        "Тсс. Исповедь слышно за стеной.",
+        "Shh. Confessions carry."
+      ],
+      [
+        "Оттуда просят с самого начала.",
+        "Next door wants it from the top."
+      ],
+      [
+        "У стены! Грехи не подсказывать!",
+        "You at the wall! No hints!"
+      ]
+    ],
+    "Ted": [
+      [
+        "«Наш герцог юн, высок и строен…»",
+        "“Our duke looks young and trim…”"
+      ],
+      [
+        "Ты оду пишешь или сказку?",
+        "An ode or a fairy tale?"
+      ],
+      [
+        "«Его портной наград достоин!»",
+        "“Hail the man who dresses him!”"
+      ]
+    ]
+  },
+  "modern": {
+    "Flo": [
+      [
+        "Вас нет в списке! Шаг назад!",
+        "You’re not on the list! Back up!"
+      ],
+      [
+        "Фло, отойди от зеркала.",
+        "Flo, step away from the mirror."
+      ],
+      [
+        "Хам! Ещё и свистит в ответ!",
+        "The nerve! He whistles back!"
+      ]
+    ],
+    "Hector": [
+      [
+        "Созвать прессу! У меня ик… ик…",
+        "Call the press! Hic… hic…"
+      ],
+      [
+        "Вы икнули — и биржа рухнула!",
+        "One hic and the market crashed!"
+      ],
+      [
+        "Ой, спасибо! Икота прошла.",
+        "Oh, thank you! Hiccups gone."
+      ]
+    ],
+    "Agnes": [
+      [
+        "Тема подкаста — «Кто виноват?»",
+        "Today’s podcast. Who’s to blame?"
+      ],
+      [
+        "Агнес, ты не включила запись.",
+        "Agnes, you forgot to hit record."
+      ],
+      [
+        "У микрофона виноватая. Снова.",
+        "Your guilty host is back."
+      ]
+    ],
+    "Brio": [
+      [
+        "Кто мне подпевал в караоке?",
+        "Who sang along at karaoke?"
+      ],
+      [
+        "«Хватит»? Это все механики.",
+        "On “Make it stop”? The pit crew."
+      ],
+      [
+        "Кто на припев вызвал эвакуатор?",
+        "Who called a tow truck mid-song?"
+      ]
+    ],
+    "Lou": [
+      [
+        "Меня вписали в сценарий!",
+        "I made it into the script!"
+      ],
+      [
+        "«Убрать Лу из кадра»?",
+        "“Get Lou out of the shot”?"
+      ],
+      [
+        "В сиквеле добавят «пожалуйста»!",
+        "In the sequel they say “please”!"
+      ]
+    ],
+    "Val": [
+      [
+        "Я купила стол у окошка!",
+        "Got my own desk by a window!"
+      ],
+      [
+        "А нам теперь где брать зарплату?",
+        "How do we get to Payroll now?"
+      ],
+      [
+        "Какой вид! Пачка за пачкой!",
+        "What a view! Stacks of cash!"
+      ]
+    ],
+    "Pedro": [
+      [
+        "На бис? Ещё кусок арбуза?",
+        "Encore? More watermelon?"
+      ],
+      [
+        "Контрабас уже плюётся семечками!",
+        "The bass is spitting seeds!"
+      ],
+      [
+        "Контрабас потом сами отмоют.",
+        "They can hose down the bass."
+      ]
+    ],
+    "Vic": [
+      [
+        "Гримёрка звёзд на четвёртом!",
+        "Stars! Dressing rooms on four!"
+      ],
+      [
+        "Вик, там швабры переодеваются!",
+        "Vic, the mops are changing!"
+      ],
+      [
+        "Одну взяли на подпевки.",
+        "One’s on backing vocals now."
+      ]
+    ],
+    "Vesper": [
+      [
+        "Фанат пишет хору «Вы боги!»",
+        "A fan called our choir divine!"
+      ],
+      [
+        "У вас с ним одна аватарка.",
+        "Your fan’s got your profile pic."
+      ],
+      [
+        "У меня с фанатами общий пароль.",
+        "My fans and I share a password."
+      ]
+    ],
+    "Gail": [
+      [
+        "Включить ветер посильнее?",
+        "Turn up the wind machine?"
+      ],
+      [
+        "Дуй обратно! Там оклад шефа!",
+        "Blow it back! The boss’s pay!"
+      ],
+      [
+        "Внимание, с юга летят премии!",
+        "Gusts of bonuses from the south!"
+      ]
+    ],
+    "Taffeta": [
+      [
+        "Слева софит и два на волосы!",
+        "One light here. Two on my hair!"
+      ],
+      [
+        "Тебе в домофон ответить надо.",
+        "It’s only the doorbell camera."
+      ],
+      [
+        "Курьер просит второй дубль.",
+        "The courier wants another take."
+      ]
+    ],
+    "Gus": [
+      [
+        "Картошку точно никто не будет?",
+        "Sure nobody wants chips?"
+      ],
+      [
+        "Нет. Вилочек возьми семь.",
+        "No. Get seven forks, though."
+      ],
+      [
+        "И мне оставили… вилку.",
+        "They saved me something! A fork."
+      ]
+    ],
+    "Encore": [
+      [
+        "Ну как вам мой третий поклон?",
+        "How was my third bow?"
+      ],
+      [
+        "Ноутбук поклонился. До щелчка.",
+        "The laptop bowed shut."
+      ],
+      [
+        "Зал погас. Требуют на бис!",
+        "House lights out! Another bow!"
+      ]
+    ]
+  }
+}

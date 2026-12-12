@@ -4,6 +4,7 @@ import {classicRu} from '../../work/ru-classic'
 import {medievalRu} from '../../work/ru-medieval'
 import {modernRu} from '../../work/ru-modern'
 import {libraryRu} from '../../work/ru-library'
+import {personalTranslations} from '../../work/russian-comedy/personal'
 import {serialTranslations} from '../../work/russian-comedy/serials'
 import {specialPlays,variantTranslations} from '../../work/russian-comedy/variants'
 import {finaleTranslations} from '../../work/russian-comedy/finales'
@@ -45,7 +46,7 @@ export const localeCode=()=>otherLocale().toUpperCase()
 // Keep the source line and the cast's stable English identity in the record.
 // Only the text crossing the screen boundary uses this table.
 export const translations:Record<string,string>=Object.assign(Object.create(null),classicRu,medievalRu,modernRu,
-  libraryRu,streetTranslations,captureTranslations,sceneTranslations,serialTranslations,trioTranslations,finaleTranslations,variantTranslations,uiRu,roomRu,{'Show animation list':'Показать список сцен'})
+  libraryRu,streetTranslations,captureTranslations,sceneTranslations,serialTranslations,personalTranslations,trioTranslations,finaleTranslations,variantTranslations,uiRu,roomRu,{'Show animation list':'Показать список сцен'})
 for(const {cast} of specialPlays.values()){
   const roles=cast.map(r=>roleName[r])
   translations[roles.join(' & ')]=roles.map(r=>translations[r].toLowerCase()).join(' и ')

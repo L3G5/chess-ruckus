@@ -197,3 +197,21 @@ The on-board releases also passed the public site checks. The twelve position ro
 A profile replay of «Перед выходом» revealed a floating handle even when the dialogue was clear. I [retuned the human rigs](../appearance/NOTES.md) and checked the overhand grip by position against the moving handle. At full size the missed slap still clears the ducking pawn. The four portrait sets now have a raised metal rim and opaque back. Photo coverage was measured for all the ordinary and promoted identities. The working tree passed 373 tests including two tests from the forthcoming court dialogue.
 
 The [repertory review](../critic-repertory/REPORT.md) found how little chance players had to get to know an individual cast member. At 23:17 UTC, writers had drafted 64 three-part personal scenes in each of three productions. A second reading with the third line hidden flagged a repeated fly gag and several exchanges that leaned too hard on a future payoff. This matters in chess because someone can leave the board before they get to say it.
+
+### 23:43 UTC · A second visit
+
+Three [court](../ru-personal-court/index.ts), [medieval](../ru-personal-medieval/index.ts) and [modern](../ru-personal-modern/index.ts) books give each of 64 people an opening, a reply and an optional tag. The festival and ebony sets share the court book. The [titles](../ru-personal-titles/index.ts) and 1,152 lines are original Russian and English pairs. Each joke has a different action and sound motif. I worked through the [bilingual reader's suggestions](../critic-personal/rationale.md) and revised 30 scenes. I kept the birthday candles in Gail’s court sketch and the toe in Ivy’s medieval sketch because those reveals make the return pay off.
+
+I replayed the same 120 games from the earlier study at default frequency and 3.2 seconds of thinking time up to 48 half-moves on the main board. In the table, named appearances include a character-specific line, a rivalry or a personal scene, excluding the opening. A callback is a separate turn. No accepted line repeated within any of these games.
+
+| Variant | Games with a named appearance, before → after | By ply 16 | New pairs | Callbacks |
+| --- | --- | --- | --- | --- |
+| Classic | 26 → 37 | 30 | 48 | 33 |
+| Chess960 | 19 → 39 | 30 | 64 | 35 |
+| Bughouse | 20 → 31 | 23 | 25 | 11 |
+
+Reproduce with `sh work/critic-repertory/run.sh` followed by `node work/russian-comedy/personal-report.mjs`. A separate 8,814-ply search check shows normal frequency scheduling 24.5% of turns, including 243 new exchanges and 156 returns. The minimum spacing of three half-moves between ordinary speaking turns still applies at normal frequency. Nothing occupies the board when chatter and gestures are both off.
+
+I checked the [opening and continuation](personal-board.mjs) on the actual boards, including Tess's gardening plans on board B. Switching from a capture or move to an exchange in the record preserves the original performers. An early entry only replays the two lines that happened by then. The third is available from its own entry. A full [library pass](personal-browser.mjs) covered all 256 actor and costume combinations in Chromium. The framing sweep now passes the current production into the sampler. It found the very top of a Festival crown beyond the screen. After adding headroom, both sizes were clear at seven seeds. The [photo preview](casting-browser.mjs) keeps the chosen actor while switching a draft position or language. A provisional photo stays in memory on that device.
+
+Russian-first writing, staging, instrumentation and rehearsal have run since 18:17 UTC on December 12. This checkpoint is over five hours into the fourth stage.
