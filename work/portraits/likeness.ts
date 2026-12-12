@@ -14,6 +14,9 @@ const hairGrey=new Color('#b2a396')
 
 export function likeness(person:Casting) {
   const { piece:{ role }, era, feminine:f } = person
+  // The new role fits the hair to the hat. Keep the pawn's original
+  // facial proportions and random draw order, including complexion.
+  const origin=person.piece.promoted?'p':role
   let state=person.seed>>>0
   function roll() {
     state=(Math.imul(1664525,state)+1013904223)>>>0
@@ -24,7 +27,7 @@ export function likeness(person:Casting) {
   const king=role==='k'
   const period=era==='medieval'
   const hat=period || !('bpq'.includes(role))
-  const age=king?.95:role==='b'?.73:role==='r'?.56:role==='p'?.16+roll()*.43:.28+roll()*.19
+  const age=king?.95:origin==='b'?.73:origin==='r'?.56:origin==='p'?.16+roll()*.43:.28+roll()*.19
   const type=Math.floor(roll()*complexions.length)
   const [skin,hairTint,irisTint] = complexions[type]
   const flesh=new Color(skin)
@@ -37,13 +40,13 @@ export function likeness(person:Casting) {
     flesh.clone().multiply(new Color('#e5baba'))
   const lash=brow.clone().multiplyScalar(.31)
   const iris=new Color(irisTint)
-  const growth=king || (period && role==='b')?1:f?0:roll()
-  const beard=!f && (growth>.74 || (period && role==='r') || (period && growth>.68))
-  const moustache=!f && (beard || growth>.635 || (period && growth>.55 && role==='n'))
-  const beardLength=king&&period?53+person.seed%22:period&&role==='b'?43:period?22:5
+  const growth=king || (period && origin==='b')?1:f?0:roll()
+  const beard=!f && (growth>.74 || (period && origin==='r') || (period && growth>.68))
+  const moustache=!f && (beard || growth>.635 || (period && growth>.55 && origin==='n'))
+  const beardLength=king&&period?53+person.seed%22:period&&origin==='b'?43:period?22:5
   const stubble=!f && !beard && roll()>.38
   const width=1+variation(.069)+(f?-.025:.006)
-  const square=role==='r'?1:role==='n'?-.72:king?.62:variation(1)
+  const square=origin==='r'?1:origin==='n'?-.72:king?.62:variation(1)
   const jaw=max(width*.827,min(width*1.107,(f?.938:1.045)+square*.119))
   const nose=(f?.91:1.03)+variation(.146)
   const bridge=variation(5.6)+(f?-1:2.5)

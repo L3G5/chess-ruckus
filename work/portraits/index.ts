@@ -26,7 +26,7 @@ function articulateJaw(g:BufferGeometry) {
 
 export function portrait(person:Casting):Portrait {
   const h=likeness(person), root=new Group()
-  const key=[person.era,person.piece.role,person.feminine,person.seed].join('/')
+  const key=[person.era,person.piece.role,!!person.piece.promoted,person.feminine,person.seed].join('/')
   let shape=molds.get(key)
   if(!shape) {
     const skull=new Surface()

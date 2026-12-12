@@ -1,6 +1,7 @@
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader } from 'three'
 import { portrait } from '../../work/portraits/index'
-import { appearanceKey } from '../../work/writers-room/cast'
+import { appearanceKey, companyFor, standIn } from '../../work/writers-room/cast'
+import { createPosition } from '../../work/chess/fen'
 import { wardrobe } from '../../work/wardrobe/index'
 import type { Color, Piece, Role } from '../../work/chess/types'
 import type { Pose } from '../../work/choreography/model'
@@ -43,14 +44,20 @@ function insignia(role:Role,color:Color) {
   return new Mesh(medalDisc,mat)
 }
 
-function appearance(piece:Piece,era:Era) {
-  const {role,color}=piece
+// appearanceKey resolves a shuffled back rank to the performer's original
+// company. Keep the same casting when a pawn changes job or boards.
+const company=companyFor([createPosition('bughouse'),createPosition('bughouse',518,'B')])
+const feminineCast=new Set([
+  'Nell','Dot','Kit','Winnie','Rita','Velvet',
+  'Vee','Sal','Mae','Cal','Una','Julep','Agnes','Fern','Sopra',
+  'Max','Gail','Lena','Taffeta',
+  'Rob','Ted','Val','Fay','Dolly','Pearl','Soot','Encore',
+])
+
+export function appearance(piece:Piece,era:Era) {
   const id=appearanceKey(piece)
-  const file=id.charCodeAt(id.length-2)-97
-  const feminine=role==='q'||(role!=='k'&&(
-    role==='p'?(file%2===1)!==(color==='b'):
-    role==='r'?file>=4:role==='b'?file<4&&color==='b':file>=4&&color==='b'
-  ))
+  const actor=company.get(id)??standIn(piece)
+  const feminine=feminineCast.has(actor.name)
   let seed=hashId(id)
   seed=Math.imul(seed^(seed>>>16),0x45d9f3b)
   seed=Math.imul(seed^(seed>>>16),0x45d9f3b)

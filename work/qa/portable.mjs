@@ -66,11 +66,11 @@ try{
       const img=new Image()
       img.src=src
       try{await img.decode()}catch{throw Error('Portrait failed to load '+src.slice(0,70))}
-      if(img.naturalWidth<=0||!src.startsWith('blob:')) return false
+      if(img.naturalWidth!==1536||img.naturalHeight!==192||!src.startsWith('data:image/webp')) return false
     }
-    return urls.size
+    return urls.size===1&&new Set(figures.map(el=>getComputedStyle(el).backgroundPosition)).size===8
   })
-  assert.equal(decoded,4)
+  assert.equal(decoded,true)
   await click('Bughouse')
   await click('21st century')
   await click('Start game')

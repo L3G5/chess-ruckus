@@ -3,7 +3,7 @@ import type { Director } from '../../work/writers-room/index'
 import { type Options, type SetStyle, levelName, roleName, sideName, variantName } from '../game/options'
 import type { Photos } from '../art/stage'
 import { button, escapeHTML, icon, type Icon } from './icons'
-import { sample, thumb } from './portraits'
+import { thumb } from './portraits'
 import { joinPanel, roomNote } from './rooms'
 import {pieceName} from '../i18n'
 
@@ -27,10 +27,16 @@ export function toggle(id:string,on:boolean,label:string,hint:string) {
 
 export const field=(label:string,options:string)=>'<section class="setting"><h3>'+label+'</h3>'+options+'</section>'
 
+// The picker only needs eight portraits. Its small strip is embedded in
+// the stylesheet so opening setup never waits on a separate image request.
+function tile(column:number){
+  return '<i aria-hidden="true" class="figure" style="--x:'+column*100/7+'%;--y:0%"></i>'
+}
+
 export function wardrobes(o:Options) {
-  return field('Piece set','<div class="sets">'+(Object.entries(sets) as [SetStyle,string][]).map(([style,name])=>
+  return field('Piece set','<div class="sets">'+(Object.entries(sets) as [SetStyle,string][]).map(([style,name],i)=>
     `<button class="set" data-field="style" data-value="${style}" aria-pressed="${o.style===style}">
-      <span class="pair">${sample('q',style,'b')}${sample('k',style)}</span>
+      <span class="pair">${tile(i*2)}${tile(i*2+1)}</span>
       <b>${name}</b>${icon('Check',16)}
     </button>`
   ).join('')+'</div>')

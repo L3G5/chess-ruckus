@@ -12,8 +12,11 @@ export function portraitIndex(piece:Piece) {
 }
 
 export function imageOf(piece:Piece,style:SetStyle) {
-  const n=portraitIndex(piece)
-  const partner=(style==='modern'||style==='medieval')&&piece.id.startsWith('B:')
+  const human=style==='modern'||style==='medieval'
+  // A promoted speaker's headshot is still their own. The role tile would
+  // show a different member of the company in the dialogue history.
+  const n=portraitIndex(human&&piece.promoted?{...piece,role:'p'}:piece)
+  const partner=human&&piece.id.startsWith('B:')
   // Resolve the sheet at the document URL. A relative URL in a CSS variable
   // was resolved by the consuming stylesheet under assets/ in the Pages build.
   return '<i aria-hidden="true" class="figure" style="background-image:url('+import.meta.env.BASE_URL+

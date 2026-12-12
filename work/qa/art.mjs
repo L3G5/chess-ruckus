@@ -31,19 +31,22 @@ try{
  await page.locator('[data-do=new]').first().click()
  await page.locator('.sets').waitFor()
  await page.waitForLoadState('networkidle')
- const sprites=await page.locator('.sets .figure').evaluateAll(els=>els.map(el=>{
+ const sprites=await page.locator('.sets .figure').evaluateAll(els=>Promise.all(els.map(async el=>{
    const {width,height}=el.getBoundingClientRect()
    const css=getComputedStyle(el)
-   return {width,height,url:css.backgroundImage.slice(0,140),pos:css.backgroundPosition}
- }))
+   const img=new Image()
+   img.src=css.backgroundImage.slice(4,-1).replace(/["']/g,'')
+   await img.decode()
+   return {width,height,inline:img.src.startsWith('data:image/webp'),pos:css.backgroundPosition,
+     size:css.backgroundSize,w:img.naturalWidth,h:img.naturalHeight}
+ })))
  console.log(engine,root,'Set sampler',sprites[0],Array.from(art),issues)
  await page.screenshot({path:'work/qa/screens/'+engine+(live?'-pages-ru':'')+'-sets.png'})
  assert.equal(sprites.length,8)
- assert.ok(sprites.every(s=>s.width>20&&s.height>20&&s.url!=='none'))
+ assert.ok(sprites.every(s=>s.width>20&&s.height>20&&s.inline&&s.w===1536&&s.h===192))
+ assert.equal(new Set(sprites.map(s=>s.pos)).size,8)
+ assert.ok(sprites.every(s=>s.size==='800% 100%'))
  assert.deepEqual(issues,[])
- for(const name of ['court','modern','medieval','festival']){
-   assert.ok(art.has(root+'art/'+name+'.webp'),name+' missing')
- }
  await page.keyboard.press('Escape')
  const decoded=await page.evaluate(async files=>Promise.all(files.map(async f=>{
    const img=new Image()
