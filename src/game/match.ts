@@ -90,11 +90,15 @@ export class Match {
   readonly options:GameOptions
   outcome?:Outcome
   private future:Turn[][]=[]
-  private available:Move[]
+  private available:Move[][]
+  view:BoardId
+  /** While an online move awaits host confirmation no second move can start. */
+  waiting=false
   constructor(options:GameOptions, initial=startingBoards(options)) {
     this.options={...options}
     this.initial=initial
-    this.available=legalMoves(initial[0])
+    this.available=initial.map(pos=>legalMoves(pos))
+    this.view=initial.length===2?options.seatBoard??0:0
     for(let i=0;i<initial.length;i++) {
       const state=status(initial[i])
       if(state.over) this.outcome={board:i as BoardId,reason:state.reason!,winner:state.winner}
@@ -102,13 +106,27 @@ export class Match {
   }
 
   get positions() {return this.turns.at(-1)?.positions??this.initial}
-  get home() {return this.positions[0]}
-  get legal(){return this.available}
-  get playersTurn(){return !this.outcome&&this.home.turn===this.options.side}
-  get canUndo(){return this.turns.some(t=>t.board===0&&t.before.turn===this.options.side)}
-  get canRedo(){return this.future.length>0}
+  get home() {return this.positions[this.view]}
+  get away(){return otherBoard(this.view)}
+  get legal(){return this.available[this.view]}
+  get local(){return this.options.players==='local'}
+  get online(){return this.options.players==='online'}
+  get bothSides(){return this.local&&(!this.bughouse||this.options.lineup==='four')}
+  get movable(){return this.bothSides?this.home.turn:this.side(this.view)}
+  get playersTurn(){return !this.waiting&&!this.outcome&&this.home.turn===this.movable}
+  get canUndo(){return !this.online&&this.turns.some(t=>this.human(t.board,t.before.turn))}
+  get canRedo(){return !this.online&&this.future.length>0}
   get bughouse(){return this.initial.length===2}
-  side(board:BoardId) {return board===0?this.options.side:opposite(this.options.side)}
+  side(board:BoardId) {return board===(this.bughouse?this.options.seatBoard??0:0)?this.options.side:opposite(this.options.side)}
+  human(board:BoardId,color:Color){
+    if(this.local||this.online)return !this.bughouse||this.options.lineup==='four'||color===this.side(board)
+    return board===0&&color===this.options.side
+  }
+  switchBoard(){
+    if(!this.bughouse||!this.local)return false
+    this.view=this.away
+    return true
+  }
   last(board:BoardId):Turn|undefined {
     for(let i=this.turns.length-1;i>=0;i--) if(this.turns[i].board===board) return this.turns[i]
   }
@@ -134,40 +152,57 @@ export class Match {
     const turn:Turn={board,before,result,positions,seed,
       routine:nextRoutine(this.turns,board,result,seed),encore:nextCapture(this.turns,board,result,seed)}
     this.turns.push(turn)
-    if(board===0||result.captured) this.available=legalMoves(positions[0])
+    this.available[board]=legalMoves(positions[board])
+    if(this.bughouse&&result.captured)this.available[otherBoard(board)]=legalMoves(positions[otherBoard(board)])
     this.future=[]
     if(result.status.over) this.outcome={board,winner:result.status.winner,reason:result.status.reason!}
     return turn
   }
-  resign() {
-    if(!this.outcome) this.outcome={board:0,winner:opposite(this.options.side),reason:'resign'}
+  resign(board:BoardId=this.view,side:Color=this.movable) {
+    if(!this.outcome) this.outcome={board,winner:opposite(side),reason:'resign'}
   }
 
   undo() {
-    const target=this.turns.findLastIndex(t=>t.board===0&&t.before.turn===this.options.side)
+    if(this.online)return false
+    const target=this.turns.findLastIndex(t=>this.human(t.board,t.before.turn))
     if(target<0) return false
+    if(this.local)this.view=this.turns[target].board
     this.future.push(this.turns.splice(target))
     this.outcome=undefined
-    this.available=legalMoves(this.home)
+    this.available=this.positions.map(pos=>legalMoves(pos))
     return true
   }
   redo() {
+    if(this.online)return false
     const next=this.future.pop()
     if(!next) return false
+    if(this.local)this.view=next[0].board
     this.turns.push(...next)
-    this.available=legalMoves(this.home)
+    this.available=this.positions.map(pos=>legalMoves(pos))
     const {board,result}=next.at(-1)!
     this.outcome=result.status.over?{board,winner:result.status.winner,reason:result.status.reason!}:undefined
     return true
   }
 
+  resultTitle() {
+    const o=this.outcome
+    if(!o?.winner)return 'Draw'
+    if(this.bothSides)return o.winner==='w'?'White wins':'Black wins'
+    if(o.winner===this.side(o.board))return this.bughouse&&(this.local||this.online)?'Your team wins!':'You win!'
+    if(this.bughouse)return 'Rivals win'
+    if(this.online)return 'Opponent wins'
+    return o.winner==='b'?'Oswald wins':'Edwin wins'
+  }
+
   exportMoves() {
     const out=this.outcome
     const score=!out?'*':!out.winner?'1/2-1/2':out.winner===(out.board===0?'w':'b')?'1-0':'0-1'
+    const who=(board:BoardId,color:Color)=>this.human(board,color)?
+      (this.local||this.online?(this.bughouse?(board?'B ':'A '):'')+(color==='w'?'White':'Black'):'Player'):'CPU'
     const tags=['[Event "Chess Ruckus"]','[Site "Browser"]', '[Date "'+new Date().toISOString().slice(0,10).replaceAll('-','.')+'"]','[Round "1"]',
-      '[White "'+(this.options.side==='w'?'Player':'CPU')+'"]','[Black "'+(this.options.side==='b'?'Player':'CPU')+'"]','[Result "'+score+'"]']
+      '[White "'+who(0,'w')+'"]','[Black "'+who(0,'b')+'"]','[Result "'+score+'"]']
     if(this.options.variant==='chess960') tags.push('[Variant "Chess960"]','[SetUp "1"]','[FEN "'+toFen(this.initial[0])+'"]')
-    if(this.bughouse) tags.push('[Variant "Bughouse"]')
+    if(this.bughouse) tags.push('[Variant "Bughouse"]','[WhiteB "'+who(1,'w')+'"]','[BlackB "'+who(1,'b')+'"]')
     const moves=this.turns.map(({board,before,result})=>{
       const label=this.bughouse ? before.fullmove+String.fromCharCode((before.turn==='w'?65:97)+board)+'. '
         :before.turn==='w'?before.fullmove+'. ':''

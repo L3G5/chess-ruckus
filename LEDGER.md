@@ -126,3 +126,8 @@ The New game portraits disappeared only after bundling. The browser resolved a C
 
 ### Next round
 The new comedy work began at 18:17 UTC on 12 December. Set aside at least four hours for writing in Russian, adapting into English, staging, playtesting and revision. The [comedy journal](work/russian-comedy/NOTES.md) records the work. Translation of the existing scripts and of the interface is a separate task. For multiplayer, support both local and invited players. The user wants four human seats in Bughouse and a two-person team against two bots. Retain single-player play as the default.
+
+### A table for two or four
+The local game now tracks who may play on each board independently of which one fills the screen. This lets two people pass a device back and forth, four take turns in Bughouse, or two team up against two live computer players. A captured piece keeps its identity through deliveries, drops and takebacks. The camera can turn automatically after each move.
+
+The [seat tests](work/multiplayer/seats.test.ts) covered moves on both boards, including promotion on B, a two-way delivery and mate. In a [browser playthrough](work/multiplayer/local.mjs) I tried both team sizes, replayed the transfer, switched the boards on narrow and landscape screens and checked both bots replied. The twelve existing browser flows passed too.

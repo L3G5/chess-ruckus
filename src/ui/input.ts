@@ -126,7 +126,7 @@ export class BoardInput {
     const match=a.match()
     const allowed=!a.blocked()&&match.playersTurn
     const {yaw,elevation}=this.stage.view
-    const own=!!match.home.board[square]&&match.home.board[square]?.color===match.options.side
+    const own=!!match.home.board[square]&&match.home.board[square]?.color===match.movable
     if(allowed&&own&&!prev&&!a.destination(square)) {
       a.select(square)
       this.pickedAt={x,y,square}

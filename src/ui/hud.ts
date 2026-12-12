@@ -32,7 +32,7 @@ export const room = `
   </div>
   <button id="backdrop" data-do="expand" tabindex="-1" aria-label="Back to your board"></button>
   <section id="partner" aria-label="Partner board" hidden>
-    <header><b>Partner</b><span id="b-turn"></span></header>
+    <header><b>Partner</b><button id="switch-board" data-do="switch" aria-keyshortcuts="B" hidden></button><span id="b-turn"></span></header>
     <canvas id="other" aria-label="Live partner board"></canvas>
     <div id="b-reserve"></div>
     <button type="button" id="partner-expand" data-do="expand" aria-controls="other" aria-label="Enlarge partner board">${icon('ZoomIn',18)}</button>
@@ -87,6 +87,9 @@ export class Hud {
     document.body.dataset.style=options.style
     const bug=options.variant==='bughouse'
     this.root.classList.toggle('tandem',bug)
+    this.root.classList.toggle('local',options.players==='local')
+    $('#switch-board').hidden=options.players!=='local'
+    $('#partner b').hidden=options.players==='local'
     this.expand(false,false)
     $('#partner').hidden=$('#pockets').hidden=!bug
     $('#partner').dataset.ally=opposite(options.side)
@@ -123,33 +126,43 @@ export class Hud {
   }
 
   private player(match:Match,side:Color) {
-    const isPlayer=side===match.options.side
+    const isPlayer=side===match.side(match.view)
+    const shared=match.bothSides
+    const human=match.human(match.view,side)
+    const boardName=match.view?'Board B':'Board A'
     const box=$(isPlayer?'#player':'#opponent')
     box.dataset.color=side
     box.classList.toggle('active',match.home.turn===side&&!match.outcome)
-    $('h2',box).textContent=isPlayer?'You':(side==='b'?'Oswald':'Edwin')
-    $('p',box).textContent=isPlayer?sideName[side]:('CPU · '+levelName[match.options.level])
-    $('.takes',box).innerHTML=match.bughouse?'':pocketTokens(match.capturedBy(side))
-    box.setAttribute('aria-label',(isPlayer?'Player':'Computer')+', '+sideName[side])
+    const name=shared?sideName[side]:isPlayer?(match.local&&match.view===1?'Teammate':'You'):
+      human?'Opponent':side==='b'?'Oswald':'Edwin'
+    $('h2',box).textContent=name
+    $('p',box).textContent=shared?(match.bughouse?boardName:side==='w'?'Player 1':'Player 2'):
+      human?sideName[side]:('CPU · '+levelName[match.options.level])
+    $('.takes',box).innerHTML=match.bughouse?'':pocketTokens(match.capturedBy(side,match.view))
+    box.setAttribute('aria-label',name+', '+(shared&&match.bughouse?boardName:sideName[side]))
   }
 
   update(match:Match,selection:Selection|null=null,playing=false) {
     this.player(match,'w')
     this.player(match,'b')
-    const side=match.options.side
+    const side=match.movable
     const outcome=match.outcome
-    const status=match.status(0)
-    const last=match.last(0)
+    const status=match.status(match.view)
+    const last=match.last(match.view)
     const turn=$('#turn')
     const picked=selection&&('square' in selection?match.home.board[selection.square]:selection.reserve)
     if(picked&&selection){
-      $('#player h2').textContent=this.identify(picked)
-      $('#player p').innerHTML=roleName[picked.role]+('square' in selection?' · '+squareName(selection.square):
+      const box=$(picked.color===match.side(match.view)?'#player':'#opponent')
+      $('h2',box).textContent=this.identify(picked)
+      $('p',box).innerHTML=roleName[picked.role]+('square' in selection?' · '+squareName(selection.square):
         '<span class="reserve-label"> · reserve</span>')
     }
-    const caption=outcome?(outcome.winner?outcome.winner===match.side(outcome.board)?'You win':'You lose':'Draw')
-      :playing?'Moving…':(status.check?'Check!  ':'')+(match.playersTurn?'Your move':'Thinking…')
-    turn.textContent=caption
+    const toMove=(side:Color)=>sideName[side]+' to move'
+    const action=match.waiting?'Sending…':match.bothSides||match.local?toMove(match.home.turn):
+      match.playersTurn?'Your move':match.online?'Their move':'Thinking…'
+    const caption=outcome?(match.local||match.online?match.resultTitle():outcome.winner?outcome.winner===match.side(outcome.board)?'You win':'You lose':'Draw')
+      :playing?'Moving…':(status.check?'Check!  ':'')+action
+    turn.textContent=(match.bughouse&&(match.local||match.online)&&!outcome?(match.view?'B · ':'A · '):'')+caption
     turn.classList.toggle('warning',status.check&&!outcome)
     $('#last').hidden=!last
     if(last) {
@@ -168,16 +181,25 @@ export class Hud {
     }
     if(!match.bughouse) return
     const reserves=match.home.pockets
-    const partner=match.positions[1]
-    $('#b-turn').textContent=outcome?'Finished':partner.turn===side?'Rival to move':'Ally to move'
+    const partner=match.positions[match.away]
+    const ally=match.side(match.away)
+    $('#partner').dataset.ally=ally
+    if(match.local){
+      const board=match.away?'B':'A'
+      const control=$('#switch-board')
+      control.innerHTML='Board '+board+icon('ArrowLeftRight',16)
+      control.dataset.turn=partner.turn
+      control.setAttribute('aria-label',control.title='Play on board '+board+' · '+toMove(partner.turn)+' (B)')
+    }
+    $('#b-turn').textContent=outcome?'Finished':match.local?toMove(partner.turn):partner.turn===ally?'Ally to move':'Rival to move'
     $('#b-reserve').innerHTML=['w','b'].map(c=>{
       const color=c as Color
-      return `<span>${color===side?'Rival':'Ally'} ${pocketTokens(partner.pockets[color],true)||'—'}</span>`
+      return `<span>${match.bothSides?sideName[color]:color===ally?'Ally':'Rival'} ${pocketTokens(partner.pockets[color],true)||'—'}</span>`
     }).join('')
-    $('#them-pocket').innerHTML='<span>Their reserve</span>'+(pocketTokens(reserves[opposite(side)])||'<span>—</span>')
+    $('#them-pocket').innerHTML='<span>'+(match.bothSides?sideName[opposite(side)]+' reserve':'Their reserve')+'</span>'+(pocketTokens(reserves[opposite(side)])||'<span>—</span>')
     const mine=reserves[side]
     const pocket=$('#my-pocket')
-    const html='<span>Your reserve</span>'+(mine.length?mine.map((p,i)=>{
+    const html='<span>'+(match.bothSides?sideName[side]+' reserve':'Your reserve')+'</span>'+(mine.length?mine.map((p,i)=>{
       const name=escapeHTML(this.identify(p)),photo=this.photos.get(p.id)
       const token=(photo?'<img alt="" src="'+escapeHTML(photo)+'">':'')+icon(p.role,22)
       const active=!!(selection&&'reserve' in selection&&p.id===selection.reserve.id)
@@ -209,7 +231,7 @@ export class Hud {
     el.style.top=y+'px'
   }
   announce(match:Match) {
-    const last=match.last(0)
+    const last=match.last(match.view)
     if(!last) return
     const {piece,move,status}=last.result
     const prep=move.capture===undefined?' to ':' captures on '

@@ -45,6 +45,7 @@ export class Session {
   private observer:ResizeObserver
   private events=new AbortController()
   private lastHover?:string
+  private switching=false
 
   constructor(options=defaults(),initial?:Position[]) {
     const {signal}=this.events
@@ -75,12 +76,12 @@ export class Session {
     document.addEventListener('visibilitychange',()=>{if(document.hidden) this.sound.stop();this.previous=0},{signal})
     document.addEventListener('fullscreenchange',()=>this.hud.fullScreen(!!document.fullscreenElement),{signal})
     $('#game').addEventListener('click',e=>{
-      if(e.target===$('#other')&&!this.menu.open){this.command('expand');return}
+      if(e.target===$('#other')&&!this.menu.open){this.command(this.match.local&&!this.hud.expanded?'switch':'expand');return}
       const button=(e.target as Element).closest<HTMLButtonElement>('button')
       if(!button||this.menu.open||button.closest('dialog')||button.disabled) return
       if(button.dataset.do) this.command(button.dataset.do)
       if(button.dataset.drop) {
-        const piece=this.match.home.pockets[this.options.side][Number(button.dataset.drop)]
+        const piece=this.match.home.pockets[this.match.movable][Number(button.dataset.drop)]
         if(piece&&this.match.playersTurn&&!this.main.busy) {
           const prev=this.selection
           this.select(prev&&'reserve' in prev&&prev.reserve.id===piece.id?null:{reserve:piece})
@@ -100,6 +101,7 @@ export class Session {
     this.tween=undefined
     this.endingAt=0
     this.handledResult=false
+    this.switching=false
     this.openingAt=0
     this.sound.stop()
     this.selection=null
@@ -115,7 +117,7 @@ export class Session {
     this.director=new Director(this.match.initial,undefined,options.style)
     this.voice.spoken.length=0
     this.apply(options,photos,true)
-    this.input.startAs(options.side)
+    this.input.startAs(this.match.movable)
     this.openingAt=this.time+850
     if(options.variant==='chess960'&&options.antics) {
       this.main.crowd(this.match.home,this.time,p=>p.role==='p'?undefined:'shuffle')
@@ -136,12 +138,12 @@ export class Session {
     this.hud.init(this.options,p=>this.director.actor(p).name,this.photos)
     this.voice.reset(p=>this.director.actor(p),this.options,this.photos)
     this.main.clear(this.match.home,this.options,this.photos)
-    if(orient) this.main.stage.orient(seatView(options.side==='b'),defaultAngle,1)
+    if(orient) this.main.stage.orient(seatView(this.bottom==='b'),defaultAngle,1)
     if(this.match.bughouse) {
       this.partner??=new Show($('#other'),this.sound,true)
       this.partner.onLand=(turn,scene)=>this.landed(turn,scene)
-      this.partner.clear(this.match.positions[1],this.options,this.photos)
-      this.partner.stage.orient(seatView(options.side==='w'))
+      this.partner.clear(this.match.positions[this.match.away],this.options,this.photos)
+      this.partner.stage.orient(seatView(this.match.side(this.match.away)==='b'))
     } else if(this.partner) {
       this.partner.dispose()
       this.partner=undefined
@@ -149,9 +151,37 @@ export class Session {
     this.repaint()
     this.resize()
     if(!orient) {
-      this.plan(0,420)
-      if(!this.match.canRedo) this.plan(1,1600)
+      this.plan(this.match.view,420)
+      if(!this.match.canRedo) this.plan(this.match.away,1600)
     }
+  }
+
+  private get bottom(){
+    const m=this.match
+    return m.bothSides&&this.options.turnBoard?m.home.turn:m.side(m.view)
+  }
+
+  /** Local Bughouse keeps both matches and bot jobs live. Only the main
+   * stage changes, after any in-flight deliveries have left both boards. */
+  private switchBoard(){
+    const m=this.match
+    if(!this.partner||!m.local)return
+    this.switching=false
+    if(!m.switchBoard())return
+    this.tween=undefined
+    this.openingAt=0
+    this.input.reset()
+    this.selection=null
+    this.activeMoves.clear()
+    this.hover=this.focus=-1
+    this.voice.hide()
+    this.main.clear(m.home,this.options,this.photos)
+    this.main.stage.orient(seatView(this.bottom==='b'),defaultAngle,1)
+    this.partner.clear(m.positions[m.away],this.options,this.photos)
+    this.partner.stage.orient(seatView(m.side(m.away)==='b'))
+    this.input.startAs(m.movable)
+    this.repaint()
+    this.input.refreshCursor()
   }
 
   private resize() {
@@ -163,6 +193,10 @@ export class Session {
     if(redo?!this.match.redo():!this.match.undo()) return
     this.voice.restore(this.match.turns)
     this.apply(this.options,this.photos)
+    if(this.match.local) {
+      this.main.stage.orient(seatView(this.bottom==='b'),defaultAngle,1)
+      this.input.startAs(this.match.movable)
+    }
     this.input.refreshCursor()
     this.sound.cue('place')
   }
@@ -171,9 +205,9 @@ export class Session {
     this.hud.update(this.match,this.selection,this.main.busy)
     this.marks()
     if(this.partner) {
-      const status=this.match.status(1)
-      const p=this.match.positions[1]
-      this.partner.stage.markers.paint({last:this.match.last(1)?.result.move,check:status.check?kingSquare(p,p.turn):undefined})
+      const status=this.match.status(this.match.away)
+      const p=this.match.positions[this.match.away]
+      this.partner.stage.markers.paint({last:this.match.last(this.match.away)?.result.move,check:status.check?kingSquare(p,p.turn):undefined})
       this.partner.invalidate()
     }
   }
@@ -181,9 +215,9 @@ export class Session {
   private marks(){
     const m=this.match
     const pos=m.home
-    const previous=m.last(0)
+    const previous=m.last(m.view)
     const selected=this.selection
-    const check=m.status(0).check&&!this.main.busy
+    const check=m.status(m.view).check&&!this.main.busy
     this.main.stage.markers.paint({
       current:selected&&'square' in selected?selected.square:undefined,
       last:previous?.result.move,
@@ -204,7 +238,7 @@ export class Session {
     }
     if(!this.options) return
     const piece=this.match.home.board[square]
-    const can=!!piece&&piece.color===this.options.side
+    const can=!!piece&&piece.color===this.match.movable
     this.main.canvas.classList.toggle('selectable',!this.main.busy&&this.match.playersTurn&&(can||this.activeMoves.has(square)))
     const title=piece?this.director.actor(piece).name+' · '+roleName[piece.role]+' '+squareName(square):''
     if(this.lastHover!==title) {
@@ -238,7 +272,7 @@ export class Session {
     const options=this.activeMoves.get(square)
     if(options?.length) {
       if(options[0].promotion) this.menu.promote(options,m.home.turn)
-      else this.play(0,options[0])
+      else this.play(m.view,options[0])
       return
     }
     const s=this.selection
@@ -249,36 +283,37 @@ export class Session {
   }
 
   play(board:BoardId,move:Move) {
-    const show=board===0?this.main:this.partner
+    const home=board===this.match.view
+    const show=home?this.main:this.partner
     if(!show||show.busy||this.match.outcome||this.disposed) return
     const turn=this.match.push(board,move)
     this.jobs[board]=undefined
     let scene:Scene|null=null
-    if(board===0) {
+    if(home) {
       this.hover=-1
       this.openingAt=0
       this.selection=null
       this.activeMoves.clear()
       const acted=this.options.speed!=='reduced'&&this.options.antics
-      scene=this.director.afterMove(turn.before,turn.result,this.match.moves(0).length,this.options,
+      scene=this.director.afterMove(turn.before,turn.result,this.match.local?this.match.turns.length:this.match.moves(board).length,this.options,
         acted&&turn.encore,kind=>nextGag(this.match.turns,kind,turn.seed))
       turn.scene=scene
     }
     const duration=show.move(turn,scene,this.time)
-    if(board===0) this.voice.avoid(move,this.time)
+    if(home) this.voice.avoid(move,this.time)
     if(this.match.outcome) {
       this.selection=null
       this.activeMoves.clear()
       this.jobs=[]
       this.bots.forEach(b=>b.cancel())
     } else {
-      this.plan(board,duration+(board===1?2000+Math.random()*1520:this.options.speed==='normal'?360:160))
+      this.plan(board,duration+(!home?2000+Math.random()*1520:this.options.speed==='normal'?360:160))
       if(this.match.bughouse) {
         const other=otherBoard(board)
         const job=this.jobs[other]
         // A freshly delivered piece can block a check or win immediately.
         if(job&&turn.result.captured) this.plan(other,Math.max(0,job.readyAt-this.time))
-        else if(!job&&other===1) this.plan(other,1600)
+        else if(!job&&other===this.match.away) this.plan(other,1600)
       }
     }
     this.repaint()
@@ -286,23 +321,28 @@ export class Session {
 
   private landed(turn:Turn,scene:Scene|null) {
     const {board,result:{status,move,piece,captured}}=turn
-    const here=board===0?this.main:this.partner!
+    const home=board===this.match.view
+    const here=home?this.main:this.partner!
     if(this.match.bughouse&&captured) {
-      const to=board===0?this.partner!:this.main
+      const to=home?this.partner!:this.main
       const recipient=this.match.positions[otherBoard(board)]
       const royal=recipient.board[kingSquare(recipient,captured.color)]!
       if(this.options.antics) to.gesture(royal,'parcel',this.time+365)
-      if(this.options.speed!=='reduced') parcel(here,to,move.capture!,captured,captured.color===this.options.side)
-      this.sound.cue('parcel',captured.role,board===0?.62:-.45)
+      if(this.options.speed!=='reduced') parcel(here,to,move.capture!,captured,captured.color===this.match.movable)
+      this.sound.cue('parcel',captured.role,home?.62:-.45)
     }
-    if(board===0) {
-      turn.remarks=this.voice.say(scene,this.time,this.match.moves(0).length,status.over,move)
+    if(home) {
+      turn.remarks=this.voice.say(scene,this.time,this.match.local?this.match.turns.indexOf(turn)+1:this.match.moves(board).length,status.over,move)
+      if(this.match.bothSides&&!this.match.outcome){
+        this.input.startAs(this.match.home.turn)
+        if(this.options.turnBoard)this.look(false)
+      }
       this.input.refreshCursor()
       this.hud.announce(this.match)
       if(status.check&&!status.over) this.sound.cue('check',piece.role)
     }
     const job=this.jobs[board]
-    if(job&&board===0) {
+    if(job&&home) {
       const reading=turn.remarks?.length&&this.options.speed==='normal'?1050:0
       job.readyAt=Math.max(job.readyAt,here.ends+20,this.time+reading)
     }
@@ -316,7 +356,7 @@ export class Session {
 
   private plan(board:BoardId,delay:number) {
     const match=this.match,pos=match.positions[board]
-    if(!pos||match.outcome||board===0&&match.playersTurn) return
+    if(!pos||match.outcome||match.online||match.human(board,pos.turn)) return
     const job:Search={readyAt:this.time+delay}
     this.jobs[board]=job
     this.bots[board].choose(pos,this.options.level,{partner:match.positions[otherBoard(board)]})
@@ -332,7 +372,7 @@ export class Session {
     const stage=this.main.stage
     const {yaw,elevation,zoom}=stage.view
     const currentSide=Math.cos(yaw)<0
-    const black=flip?!currentSide:this.options.side==='b'
+    const black=flip?!currentSide:this.bottom==='b'
     const to=yaw+shortest(seatView(black)-yaw)
     if(this.options.speed==='reduced') {
       stage.orient(to,defaultAngle,1)
@@ -367,6 +407,7 @@ export class Session {
     this.main.tick(now)
     this.partner?.tick(now)
     this.voice.tick(now)
+    if(this.switching&&!this.main.busy&&!this.partner?.busy)this.switchBoard()
     if(this.openingAt&&now>=this.openingAt) {
       this.openingAt=0
       if(!this.main.busy&&!this.match.outcome&&!this.selection) this.voice.say(this.director.opening(this.match.home,this.options),now,0)
@@ -417,9 +458,18 @@ export class Session {
         this.main.invalidate()
         break
       case 'replay': {
-        const turn=this.match.last(0)
+        const turn=this.match.last(this.match.view)
         if(turn)this.menu.rehearse(turn)
         else this.hud.notice('Make a move to see its replay.')
+        break
+      }
+      case 'switch': {
+        if(!this.match.bughouse||!this.match.local)return
+        if(this.hud.expanded)this.command('expand')
+        if(this.main.busy||this.partner?.busy){
+          this.switching=true
+          this.hud.notice('Switching after this move…',1250)
+        }else this.switchBoard()
         break
       }
       case 'expand': {
@@ -445,7 +495,7 @@ export class Session {
       }
       return
     }
-    const action=({f:'flip',r:'reset',m:'sound',u:'undo',y:'redo',n:'new',c:'cast',l:'library',v:'replay','?':'help',h:'moves','+':'in','-':'out'} as Record<string,string>)[key]
+    const action=({f:'flip',r:'reset',m:'sound',u:'undo',y:'redo',n:'new',c:'cast',l:'library',v:'replay',b:'switch','?':'help',h:'moves','+':'in','-':'out'} as Record<string,string>)[key]
     if(action) {e.preventDefault();this.command(action)}
     if(key==='escape') this.select(null)
   }

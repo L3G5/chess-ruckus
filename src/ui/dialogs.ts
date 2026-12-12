@@ -24,6 +24,12 @@ const reasons={
   resign:'You resigned',checkmate:'Checkmate',stalemate:'Stalemate',insufficient:'Insufficient material',
   threefold:'Threefold repetition','fifty-move':'Fifty-move rule',
 }
+function giveUpTitle(game:Session) {
+  const m=game.match
+  if(m.bothSides||m.local&&m.bughouse)return 'Resign as '+sideName[m.movable]+(m.bughouse?' on board '+(m.view?'B':'A'):'')+'?'
+  return 'Resign game?'
+}
+
 const message=(text:string)=>'<p class="empty">'+text+'</p>'
 
 export class Dialogs {
@@ -161,10 +167,11 @@ export class Dialogs {
     if(mode==='library'){this.rehearse();return}
     if(mode==='resign'&&this.game.match.outcome) {this.result();return}
     this.mode=mode
-    this.active=mode==='new'?'match':mode
-    this.board=0
+    this.active=mode==='new'?'match':mode==='moves'&&this.game.match.view===1?'other':mode
+    this.board=mode==='new'?0:this.game.match.view
     this.side=this.game.options.side
     this.draft={...this.game.options}
+    if(mode==='new')this.draft.seatBoard=0
     this.photos=new Map(this.game.photos)
     this.positions=this.game.match.initial
     this.randomSide=false
@@ -204,7 +211,7 @@ export class Dialogs {
     }
     if(this.mode==='moves') {this.history();return}
     if(this.mode==='resign') {
-      this.frame('Resign game?',message('This gives the win to your opponent.'),cancel+mainButton('Resign','giveup','Flag',danger))
+      this.frame(giveUpTitle(this.game),message('This gives the win to your opponent.'),cancel+mainButton('Resign','giveup','Flag',danger))
       return
     }
     if(this.mode==='help') this.frame('How to play',tips,mainButton('Back to game','cancel','ArrowLeft'))
@@ -317,7 +324,7 @@ export class Dialogs {
     if(action.startsWith('promote-')) {
       const move=this.moves.find(m=>m.promotion===action.slice(-1))!
       this.close()
-      g.play(0,move)
+      g.play(g.match.view,move)
     }
   }
 
@@ -334,11 +341,13 @@ export class Dialogs {
     const g=this.game,m=g.match,o=m.outcome
     if(!o) return
     this.mode=this.active='result'
-    const title=o.winner?(o.winner===m.side(o.board)?'You win!':m.bughouse?'Rivals win':(o.winner==='b'?'Oswald wins':'Edwin wins')):'Draw'
-    const result=reasons[o.reason]+(m.bughouse?(o.board===1?' on the partner board':' on your board'):'')
-    const explanation=o.winner&&o.reason==='checkmate'?sideName[o.winner]+' delivered mate.':''
-    const last=m.moves(0).length
-    const lines=o.board===0&&o.reason!=='resign'&&g.options.frequency!=='off'
+    const title=m.resultTitle()
+    const result=reasons[o.reason]+(m.bughouse?(m.local||m.online?' on board '+(o.board?'B':'A'):o.board===1?' on the partner board':' on your board'):'')
+    const explanation=o.winner&&m.bughouse&&m.bothSides?
+      (o.winner===(o.board?'b':'w')?'White on A and Black on B win.':'Black on A and White on B win.'):
+      o.winner&&o.reason==='checkmate'?sideName[o.winner]+' delivered mate.':''
+    const last=m.local?m.turns.length:m.moves(m.view).length
+    const lines=o.board===m.view&&o.reason!=='resign'&&g.options.frequency!=='off'
       ?g.voice.archive.filter(s=>s.move===last):[]
     const encore=lines.length?'<div class="remarks epilogue">'+lines.map(s=>
       `<div>${thumb(s.piece,g.options.style,g.photos.get(s.piece.id))}<p><strong>${escapeHTML(s.name)}</strong>${escapeHTML(s.text)}</p></div>`
@@ -359,8 +368,8 @@ export class Dialogs {
 
   private history(){
     const {match,voice,options}=this.game
-    const tabs:Tab[]=[['moves',match.bughouse?'Your board':'Moves','ScrollText']]
-    if(match.bughouse) tabs.push(['other','Partner','Boxes'])
+    const tabs:Tab[]=[['moves',match.bughouse?(match.local||match.online?'Board A':'Your board'):'Moves','ScrollText']]
+    if(match.bughouse) tabs.push(['other',match.local||match.online?'Board B':'Partner','Boxes'])
     tabs.push(['banter','Banter','Speech'])
     let body=''
     if(this.active==='banter') {

@@ -3,7 +3,13 @@ import type { BanterSettings } from '../../work/writers-room/index'
 
 export type SetStyle = 'court' | 'festival' | 'medieval' | 'modern'
 export type Speed = 'normal'|'fast'|'reduced'
+export type Players='cpu'|'local'|'online'
+export type Lineup='team'|'four'
 export type GameOptions = {
+  players?:Players
+  lineup?:Lineup
+  /** The board on which the player has their permanent seat. */
+  seatBoard?:0|1
   variant:Variant
   index:number
   side:Color
@@ -20,6 +26,7 @@ export type Options = GameOptions & BanterSettings & {
   volume:number
   hints:boolean
   coordinates:boolean
+  turnBoard?:boolean
 }
 
 export const variantName: Record<Variant,string> = {
@@ -35,6 +42,7 @@ export const sideName: Record<Color,string> = {w:'White',b:'Black'}
 
 export function defaults():Options {
   return {
+    players:'cpu',lineup:'team',seatBoard:0,turnBoard:false,
     variant:'standard',index:Math.floor(Math.random()*960),side:'w',level:'intermediate',
     frequency:'normal', language:false, cheeky:false, antics:true,
     style:'court', speed:typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'normal',

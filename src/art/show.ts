@@ -25,7 +25,7 @@ export function entrance(t:number) {
   return f*f*(3-2*f)
 }
 
-export function movement(turn:Turn,options:Options,scene:Scene|null):MoveSpec {
+export function movement(turn:Turn,options:Options,scene:Scene|null,main=turn.board===0):MoveSpec {
   const {piece,captured,move}=turn.result
   const distance=center(move.from??move.to).distanceTo(center(move.to))
   const special=move.castle?(turn.before.variant==='chess960'?'castle960':'castle')
@@ -37,7 +37,7 @@ export function movement(turn:Turn,options:Options,scene:Scene|null):MoveSpec {
     role:piece.role,seed:turn.seed,variant:turn.routine,distance,special,captured:captured?.role,
     promotion:choice!=='k'&&choice!=='p'?choice:undefined,stationary,
     encore:!!turn.encore&&!scene?.flirt,
-    slow:!!captured&&options.slowCaptures&&options.speed==='normal'&&turn.board===0,
+    slow:!!captured&&options.slowCaptures&&options.speed==='normal'&&main,
     reduced:options.speed==='reduced',cheeky:!!scene?.flirt&&options.antics&&options.cheeky,
   }
 }
@@ -115,7 +115,7 @@ export class Show {
     this.bits.delete(piece.id)
     if(turn.result.captured) this.bits.delete(turn.result.captured.id)
     if(move.drop) this.stage.put(piece,move.to,this.photos)
-    const spec=movement(turn,this.options,scene)
+    const spec=movement(turn,this.options,scene,!this.mini)
     const zoom=!this.mini&&this.options.speed==='normal'&&(spec.captured?this.options.autoZoom:this.options.zoomMoves)
     const duration=zoom&&!spec.captured?Math.max(1630,Math.round(moveDuration(spec)*2.14))
       :Math.round(moveDuration(spec)*(this.options.speed==='fast'?.55:

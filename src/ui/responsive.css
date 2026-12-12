@@ -427,3 +427,17 @@ body[data-style=festival] .tandem .player-data{padding:4px 7px}
   #game.tandem .minor-actions [data-do=library]::after{content:"Library"}
   #game.tandem .quiet-action{font-size:15px}
 }
+
+#switch-board{display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 4px;color:var(--gold);
+  background:#392a1f;border:1px solid #c199555c;border-radius:6px;font-weight:700;line-height:1.16;white-space:nowrap}
+#switch-board:hover{background:#59442f}
+#switch-board::before{content:'';width:.59em;height:.59em;border:1px solid #dcc39c;border-radius:50%;background:#27232b}
+#switch-board[data-turn=w]::before{background:#fff8e6}
+#game.local #other{cursor:pointer}
+@media (max-width:740px),(max-height:580px){
+  #switch-board{font-size:clamp(11px,3.7vw,14px);gap:4px;padding:2px 5px}
+}
+@media (min-width:741px){
+  .modal.new[data-tab=match]{--gap:clamp(12px,1.8dvh,22px)}
+  .new .setting+.switches{margin-top:6px}
+}

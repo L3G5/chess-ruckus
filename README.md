@@ -2,7 +2,7 @@
 
 [Play on GitHub Pages](https://l3g5.github.io/chess-ruckus/) · [Watch a double toast](https://l3g5.github.io/chess-ruckus/?clip=nxn&set=medieval&take=42) · [Len asks the boss](https://l3g5.github.io/chess-ruckus/?clip=rival-len-oswald&set=modern&take=32) · [Meet the pawns](https://l3g5.github.io/chess-ruckus/?clip=slap&set=court&take=43)
 
-Play 3D chess against a computer and a cast of 32 opinionated pieces. A pawn negotiates his salary one square at a time. The knights have been at the drinks cabinet. The queen expects a standing ovation, even from the piece she just took.
+Play 3D chess with friends or against the computer. Every board has a cast of 32 opinionated pieces. A pawn negotiates his salary one square at a time. The knights have been at the drinks cabinet. The queen expects a standing ovation, even from the piece she just took.
 
 ![The carved Ebony set at the start of a game](docs/board.webp)
 
@@ -10,13 +10,15 @@ Play 3D chess against a computer and a cast of 32 opinionated pieces. A pawn neg
 
 The page opens on your turn as White. Pick a piece and a marked destination, or drag it there. **New game** lets you change sides, choose Easy, Medium or Hard, pick a cast and set up the comedy before the first move.
 
+**New game → Same device** lets two people take turns in Classic or Chess960. You can have the board turn with you. For Bughouse, choose **4 players** or **2 vs bots**. Tap the small board or press **B** to play on it. White on A teams up with Black on B. When you play together against the bots, pick your color on A and your teammate takes the opposite color on B.
+
 | Game | How to play |
 | --- | --- |
 | Classic | Standard chess, including castling, en passant and a choice of promotions. |
 | Chess960 | Choose a position from 0 to 959 or shuffle it. Pick the king and then its rook to castle. This works even when the king stays put. Position 518 has the familiar starting order. |
-| Bughouse | Play one board with a computer partner on the other, against two computer opponents. Your teammate plays the opposite color. Captured pieces cross the table and keep their color. Select a piece from **Your reserve** and an empty square to drop it. |
+| Bughouse | In single-player mode, play one board with a computer partner on the other against two computer opponents. Your teammate plays the opposite color. Captured pieces cross the table and keep their color. Select a piece from **Your reserve** and an empty square to drop it. |
 
-Bughouse is untimed. The first checkmate on either board wins the match. A stalemate draws it. Pawns cannot drop on ranks one or eight, and captured promoted pieces go back to being pawns. Select the partner board to enlarge it. Undo rewinds both boards to just before your last move, including deliveries and drops.
+Bughouse is untimed. The first checkmate on either board wins the match. A stalemate draws it. Pawns cannot drop on ranks one or eight, and captured promoted pieces go back to being pawns. The magnifying glass enlarges the other board. Undo rewinds both boards to just before your last move, including deliveries and drops.
 
 Classic and Chess960 take threefold repetition and fifty-move draws automatically. The engine recognizes common insufficient-material draws. It does not attempt to prove every possible blocked position is dead.
 

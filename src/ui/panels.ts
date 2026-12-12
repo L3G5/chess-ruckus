@@ -35,12 +35,24 @@ export function wardrobes(o:Options) {
 }
 
 export function matchPanel(o:Options,randomSide:boolean) {
-  return field('Game type',segmented('variant',variantName,o.variant,variants)+
-      '<p class="tip">'+explainer[o.variant]+'</p>'+
+  const friends=o.players==='local'||o.players==='online'
+  const same=o.players==='local'
+  const twoBoards=o.variant==='bughouse'
+  const bots=!friends||twoBoards&&o.lineup!=='four'
+  const shared=same&&!bots
+  const hint=!friends?explainer[o.variant]:twoBoards?
+    (bots?'Play as teammates on opposite colors against two bots.':'White on A teams up with Black on B. The other two players form the second team.')+
+    (same?' Tap the smaller board or press B to switch.':''):
+    (same?'Take turns on this board.':'Invite someone to play against you.')
+  return field('Players',segmented('players',{cpu:'Computer',local:'Same device'},o.players??'cpu'))+
+    (friends&&twoBoards?field('Bughouse seats',segmented('lineup',{team:'2 vs bots',four:'4 players'},o.lineup??'team')):'')+
+    field('Game type',segmented('variant',variantName,o.variant,variants)+
+      '<p class="tip">'+hint+'</p>'+
       (o.variant==='chess960'?`<div class="number-row"><label>Position <input id="scharnagl" type="number" min="0" max="959" step="1" value="${o.index}"></label>
        ${button('Shuffle','Shuffle','shuffle','simple',true)}<small>0 – 959</small></div>`:''))+
-    '<div class="choice-pair">'+field('Play as',segmented('side',{w:'White',b:'Black',random:'Random'},randomSide?'random':o.side))+
-    field('Difficulty',segmented('level',levelName,o.level))+'</div>'+wardrobes(o)
+    (shared?'<div class="switches">'+toggle('turnBoard',!!o.turnBoard,'Turn board after moves','Face the player whose turn it is.')+'</div>':
+    '<div class="'+(bots?'choice-pair':'')+'">'+field(friends&&twoBoards?'Board A color':'Play as',segmented('side',{w:'White',b:'Black',random:'Random'},randomSide?'random':o.side))+
+    (bots?field('Difficulty',segmented('level',levelName,o.level)):'')+'</div>')+wardrobes(o)
 }
 
 function cameraSettings(o:Options) {
@@ -79,7 +91,7 @@ export function castPanel(o:Options,photos:Photos,positions:Position[],director:
       ${thumb(p,o.style,photos.get(p.id))}<small>${squareName(i)}</small></button>`
   }).join('')
   return `<div class="cast-select">${segmented('color',sideName,side)}
-    ${positions.length===2?segmented('board',{'0':'Your board','1':'Partner board'},String(board)):'<span>Starting squares</span>'}</div>
+    ${positions.length===2?segmented('board',o.players==='local'||o.players==='online'?{'0':'Board A','1':'Board B'}:{'0':'Your board','1':'Partner board'},String(board)):'<span>Starting squares</span>'}</div>
     <section class="seat-grid">${troupe}</section>
     <section class="performer">
       ${thumb(piece,o.style,photos.get(piece.id))}
@@ -103,7 +115,8 @@ export const tips=`
     <section><h3>Meet the cast</h3><p>Open Cast &amp; photos to meet every piece, add a face or change the set. Settings lets you change the banter, sound and animation speed.</p></section>
     <section><h3>Move library</h3><p>Open Rivals to watch the characters trade lines or Solos for individual auditions. Use the magnifier or press <b>/</b> to search for a name, phrase or capture like RxQ. Play list runs the results in order.</p><p>Press <b>F</b> or use the expand button for a larger preview. Esc brings the list back. Scrub, orbit or zoom to see a gesture. Use <b>,</b> and <b>.</b> to step through the action. Pause and select Compare or press <b>T</b> to switch routines at the same point. Another take varies a performance. The speech icon cycles lines. Copy a clean preview without sharing your game or photos. Tap the latest move beside the play icon or press <b>V</b> for an instant replay. Choose any earlier move in the game record to replay it and its reaction in close-up.</p></section>
     <section><h3>Chess960</h3><p>Both armies share a shuffled back rank. Select the king, then its rook, to castle. The king finishes on c or g even if it started there.</p></section>
-    <section><h3>Bughouse</h3><p>You and the computer ally play opposite colors on two boards. A captured piece joins your partner’s reserve, keeping its color. Select your reserve piece and an empty square to drop it as your move. Pawns can’t drop on the first or last rank. Captured promotions return as pawns. First checkmate wins the match. Stalemate draws it.</p></section>
+    <section><h3>Same device</h3><p>In New game select Same device to play both colors. Choose whether to turn the board automatically. In Bughouse play on two boards with a teammate against two bots, or fill all four seats. Tap the mini board or press B to switch. White on A and Black on B are teammates.</p></section>
+    <section><h3>Bughouse</h3><p>Teammates play opposite colors on two boards. A captured piece joins your partner’s reserve, keeping its color. Select your reserve piece and an empty square to drop it as your move. Pawns can’t drop on the first or last rank. Captured promotions return as pawns. First checkmate wins the match. Stalemate draws it.</p></section>
     <section><h3>Draws &amp; takebacks</h3><p>Classic and Chess960 accept repetition and fifty-move draws automatically. Undo returns to just before your last move, rewinding both boards in bughouse. Find Redo in Moves.</p></section>
     <section><h3>Keyboard</h3><p>Tab to the board, navigate with the arrow keys and choose with Enter or Space. Escape cancels a selection.</p><p><b>U</b> undo · <b>Y</b> redo · <b>F</b> flip · <b>R</b> reset view · <b>M</b> mute · <b>N</b> new game · <b>C</b> cast · <b>H</b> moves · <b>L</b> library · <b>V</b> instant replay · <b>?</b> help</p></section>
   </div>`

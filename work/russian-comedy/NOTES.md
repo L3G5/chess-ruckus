@@ -1,0 +1,19 @@
+# Russian comedy journal
+
+## 12 December 2026, UTC
+
+### 18:17 · Two writing tables
+
+One team started miniature anecdotes in Russian. The other is devising new ways of taking a piece, pairing each of the six attackers with each of the five legal victims. The English edition comes after the Russian. The existing game’s Russian localization has a separate translator. The brief calls for at least four hours of actual work on the new comedy.
+
+I reread passages on comic opposites, priorities, sketch construction and cuts in the three supplied books. Our board lends itself to a peculiar kind of joke. Two pieces can agree entirely on a problem, but each is making a different inference about the rules. A whole dilemma can fit between the announcement of check and the instant the king spots the empty chair.
+
+For the first read, I want six different voices that can survive removing the nameplates, different physical beats that can survive removing the captions, and jokes that work without asking the audience to translate an idiom. Keep complete sketches in the library and find ways to give the short bits a life in matches. A forced pause on every move would ruin both the game and the comic timing.
+
+### 18:22 · First plans
+
+The [capture pitches](../ru-captures/BEATS.md) are ready for blocking. Give each pair a legible approach, decision, and exit. Check the same performances on the carved pieces, the two human sets and the festival pieces. Keep any stronger material under the existing options. The new visual and spoken choices should share a cue so that a character cannot deliver someone else's punchline.
+
+### 18:35 · From the reading to the floor
+
+There are 28 complete two-handers spanning all 21 pairings, plus three different exchanges for each of 30 legal capture pairs. The dancing queen and the knight who veers off on three need different footwork from the two kings operating a chess clock. We are giving the silent partner an actual listening part. The acting and prop cues can use shared marks for the approach and contact so the joke remains legible at different speeds.
