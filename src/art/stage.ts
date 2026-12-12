@@ -133,7 +133,7 @@ export class Stage {
 
   /** Track a performance using a separate lens. The player's orbit, zoom and
    * board orientation remain untouched, including on undo or a resize. */
-  closeup(spot:Vector3, height:number, elevation:number, yaw:number, weight=1) {
+  closeup(spot:Vector3, height:number, elevation:number, yaw:number, weight=1,headroom=0) {
     const camera=this.camera
     this.closing=true
     const w=MathUtils.clamp(weight,0,1)
@@ -144,9 +144,10 @@ export class Stage {
     camera.position.set(Math.sin(b)*Math.cos(a),Math.sin(a),Math.cos(b)*Math.cos(a)).multiplyScalar(d).add(target)
     camera.lookAt(target)
     camera.updateMatrixWorld(true)
-    const aperture=MathUtils.lerp(this.aperture,height,w)
+    const inset=MathUtils.clamp(headroom,0,this.height*.32)
+    const aperture=MathUtils.lerp(this.aperture,height/(1-inset/this.height),w)
     camera.fov=Math.atan(aperture/(2*d))*2/radians
-    camera.setViewOffset(this.width,this.height,0,this.shift*(1-w),this.width,this.height)
+    camera.setViewOffset(this.width,this.height,0,this.shift*(1-w)-inset*.5*w,this.width,this.height)
     camera.updateProjectionMatrix()
   }
 

@@ -164,7 +164,7 @@ export const kings: Row = {
     } else {
       const pea = beat(t, .118, .191, .311, .422)
       const place = accent(t, .293, .397, .491)
-      const hide = beat(t, .598, .687, .767, .85)
+      const hide = beat(t, .559, .631, .81, .881)
       hand(p, s, pea + hide, -.099, .164, .188, -.717)
       hand(p, s, place, -.103, -.039, .272, -1.156, 'open')
       hand(p, opposite(s), spring, .031, .312, .045, -.463, 'open')

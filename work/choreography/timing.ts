@@ -21,7 +21,7 @@ export function clockTime(beat:number, slow=false) {
   return (lo+hi)*.5
 }
 
-export function captureWeight(clock:number) {
-  const t=Math.min(1,Math.max(0,Math.min(clock/.32,(1-clock)/.30)))
+export function captureWeight(clock:number,story=false) {
+  const t=Math.min(1,Math.max(0,Math.min(clock/(story?.26:.32),(1-clock)/(story?.19:.30))))
   return t*t*(3-2*t)
 }

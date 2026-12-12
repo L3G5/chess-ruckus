@@ -5,6 +5,7 @@ import type { Show } from '../art/show'
 import {t,pieceName} from '../i18n'
 import { roleName, type Options } from '../game/options'
 import { audible, record, type Remark } from '../game/remarks'
+import type { TakeTiming } from '../game/capture'
 import type { Turn } from '../game/match'
 import { beatFor, latest, type Chapter } from '../../work/russian-comedy/serials'
 import { prepareExchange, type Performance } from '../game/exchange'
@@ -12,7 +13,7 @@ import { placeSpeech } from './placement'
 import { thumb } from './portraits'
 import { $, icon } from './icons'
 
-type Delivery={line:Line,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter}
+type Delivery={line:Line,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter,capture?:TakeTiming}
 
 export class Bubbles {
   readonly spoken:Remark[]=[]
@@ -32,7 +33,7 @@ export class Bubbles {
   get speechEnd(){
     const current=this.current
     if(!current)return 0
-    return current.end+(current.remaining.length&&current.performance?current.performance.beats[1].duration:0)
+    return current.end+(current.remaining.length?(current.capture?.reply??current.performance?.beats[1].duration??0):0)
   }
   get archive() {return audible(this.spoken,this.options)}
   restore(turns:Turn[]){
@@ -49,7 +50,7 @@ export class Bubbles {
     this.cooldown=0
     this.hide()
   }
-  say(scene:Scene|null,now:number,move:number,important=false,last?:Move,seed=0):Remark[] {
+  say(scene:Scene|null,now:number,move:number,important=false,last?:Move,seed=0,capture?:TakeTiming):Remark[] {
     // A close-up can follow a computer move while its opening quip is still
     // visible. Only the performers in this shot should get the caption.
     if(this.show.watchingAntics) {
@@ -66,7 +67,7 @@ export class Bubbles {
     const remarks=record(scene,move,this.actors)
     this.spoken.push(...remarks)
     const performance=scene.exchange?prepareExchange(scene.exchange,seed,this.actors):undefined
-    this.next(scene.lines,now,!!scene.stunt,performance,scene.serial)
+    this.next(scene.lines,now,!!scene.stunt||!!capture,performance,scene.serial,capture)
     return remarks
   }
   /** Leave the quip up through the computer's reply. A capture gets the
@@ -80,17 +81,17 @@ export class Bubbles {
       this.el.hidden=true
     }
   }
-  private next([line,...lines]:Line[],now:number,silent=false,performance?:Performance,chapter?:Chapter) {
+  private next([line,...lines]:Line[],now:number,silent=false,performance?:Performance,chapter?:Chapter,capture?:TakeTiming) {
     const index=lines.length?0:1
-    const duration=chapter?beatFor(chapter.id,latest(chapter).moment).duration:
+    const duration=capture?(index?capture.reply:capture.opening):chapter?beatFor(chapter.id,latest(chapter).moment).duration:
       performance?.beats[index].duration??1420+Math.max(10,t(line.text).length)*40
-    this.current={line,remaining:lines,end:now+duration,silent,performance,chapter}
+    this.current={line,remaining:lines,end:now+duration,silent,performance,chapter,capture}
     if(chapter&&this.options.antics)this.show.monologue(chapter,now,duration,this.actors(chapter.actor).name,line.square)
     if(performance&&this.options.antics)this.show.speak(performance,index,now)
     this.placed=''
     this.captionAt=undefined
     this.el.hidden=false
-    this.place()
+    this.place(index===0)
     this.el.getAnimations().forEach(a=>{a.cancel();a.play()})
     if(this.options.antics&&!silent&&!performance&&!chapter) {
       const show=this.show
@@ -111,17 +112,19 @@ export class Bubbles {
     this.captionAt=square
     const name=this.actors(piece).name
     const who=document.createElement('strong')
-    const label=square<0?pieceName(piece.color,piece.role):t(roleName[piece.role])+' '+squareName(square)
+    const label=this.current?.capture||square<0?pieceName(piece.color,piece.role):t(roleName[piece.role])+' '+squareName(square)
     const title=document.createElement('span')
     title.textContent=label
     who.append(t(name),' ',title)
     this.el.replaceChildren()
-    if(square<0||this.photos.has(piece.id))this.el.innerHTML=thumb(piece,this.options.style,this.photos.get(piece.id))
+    if(square<0||this.el.classList.contains('take')||this.photos.has(piece.id))this.el.innerHTML=thumb(piece,this.options.style,this.photos.get(piece.id))
     this.el.append(who,' ',t(text))
   }
 
   hide(){
     if(this.current?.performance||this.current?.chapter)this.show.endSpeech()
+    this.show.captionBand=0
+    this.el.classList.remove('take')
     this.el.hidden=true
     this.el.replaceChildren()
     this.current=undefined
@@ -143,23 +146,33 @@ export class Bubbles {
     return {caption:{top:edge+5-this.show.canvas.getBoundingClientRect().top,live}}
   }
 
-  private place(){
+  private place(approach=false){
     if(!this.current) return
     const {line}=this.current
     const stage=this.show.stage
     const actor=stage.actors.get(line.speaker.id)
+    // On approach the shot is still being planned. Once it ends, or if
+    // the player takes over the camera, free the distant ranks immediately.
+    const take=!!this.current.capture&&this.options.autoZoom&&(approach||this.show.tracking)
+    if(take!==this.el.classList.contains('take')){
+      this.el.classList.toggle('take',take)
+      this.captionAt=undefined
+      this.placed=''
+      this.show.captionBand=0
+    }
     // The computer can move or capture a speaker during the reply.
     if(this.captionAt!==(actor?.square??-1))this.caption(line,actor?.square??-1)
     const sq=actor?.square??line.square
     const w=this.el.offsetWidth,h=this.el.offsetHeight
     const view=stage.view
-    const close=this.show.watchingAntics
+    const close=this.show.watchingAntics||take
     const key=[stage.width,stage.height,innerHeight,w,h,sq,!!actor,this.show.busy,close,view.yaw,view.zoom,view.elevation].join('/')
     if(key===this.placed)return
     this.placed=key
     // An anchored balloon would sweep across the actors as the lens turns.
     const place=close?{top:Math.max(5,stage.height*.033),left:(stage.width-w)/2,stem:0,below:false,attached:false}
-      :placeSpeech(stage,sq,w,h,this.stars,this.last,this.speechSpace(!!actor))
+      :placeSpeech(stage,sq,w,h,this.stars,this.last,this.speechSpace(!!actor),this.current.capture?this.show.speakingPath():undefined)
+    if(take)this.show.captionBand=Math.max(this.show.captionBand,h+place.top*2)
     this.el.classList.toggle('below',place.below)
     this.el.classList.toggle('detached',!actor||!place.attached)
     this.el.style.setProperty('--stem',place.stem+'px')
@@ -177,8 +190,8 @@ export class Bubbles {
       this.placed=''
     }
     if(now>=this.current.end) {
-      const {remaining,silent,performance}=this.current
-      if(remaining.length) this.next(remaining,now,silent,performance)
+      const {remaining,silent,performance,capture,end}=this.current
+      if(remaining.length) this.next(remaining,capture?end:now,silent,performance,undefined,capture)
       else {
         this.cooldown=now+(this.options.frequency==='often'?350:1000)
         this.hide()

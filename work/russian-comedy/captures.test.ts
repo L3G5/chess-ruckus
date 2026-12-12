@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { fromFen, type Role } from '../chess'
+import { exercise } from './capture-positions'
 import { Director } from '../writers-room'
 import { interludes } from '../ru-captures'
-import { Match } from '../../src/game/match'
 import { defaults } from '../../src/game/options'
 import { ru } from '../../src/i18n'
 import { movement } from '../../src/art/show'
@@ -11,25 +10,6 @@ import { alternatives, availableClips, castFor, clipFromTurn, linesFor, staging 
 import { findClips } from '../../src/library/find'
 import { readScreening, previewLink } from '../../src/library/links'
 import { storyBox } from './frame'
-
-/** A legal position per pair, including pawn and king captures. Leave both
- * sides an extra pawn to prevent an immediate insufficient material draw. */
-function exercise(role:Role,victim:Role) {
-  const ranks=['k7','7p','8','3'+victim+'4','8','8','P7',role==='k'?'8':'7K']
-  const square=role==='r'||role==='q'?19:role==='n'?18:26
-  const file=square%8
-  ranks[7-(square>>3)]=file+role.toUpperCase()+(7-file)
-  const start=fromFen(ranks.join('/')+' w - - 0 1')
-  const o=defaults()
-  for(let seed=1;seed<200;seed++){
-    const match=new Match(o,[start])
-    const take=match.legal.find(m=>m.from===square&&m.to===35)
-    assert.ok(take,role+victim)
-    const turn=match.push(0,take,seed)
-    if(turn.interlude)return {match,turn}
-  }
-  throw Error('No third take for '+role+victim)
-}
 
 test('all 30 Russian captures play in a legal match and the replay preserves actor, beat and words',()=>{
   const o=defaults()

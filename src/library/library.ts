@@ -10,6 +10,7 @@ import { roleName, type SetStyle } from '../game/options'
 import { audible } from '../game/remarks'
 import { recordedStory } from '../game/serial'
 import { endings, type Ending } from '../../work/russian-comedy/serials'
+import { takeTiming } from '../game/capture'
 import { recordedAct } from '../game/exchange'
 import type { Session } from '../game/session'
 import type { Turn } from '../game/match'
@@ -518,7 +519,9 @@ export class Library {
         text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
       }))
     const patter=$('.patter')
-    patter.classList.toggle('duet',!!clip.duo||!!clip.interlude&&lines.length===2)
+    theatre.delivery=turn&&(turn.result.status.check||turn.result.status.over)?
+      undefined:takeTiming(theatre.spec,lines)
+    patter.classList.toggle('duet',!!clip.duo||!!theatre.delivery)
     patter.hidden=sequence?o.frequency==='off':!lines.length
     const bio=clip.solo?'<p class="bio">'+escapeHTML(t(audition(clip.solo,o.style).bio))+'</p>':''
     const label=clip.solo?['Introduction','Moving','Capturing','Exit'][this.lineIndex%4]:undefined
@@ -527,7 +530,7 @@ export class Library {
     const button=$('[data-film="lines"]')
     const count=turn?0:scriptsFor(clip,o).length
     button.hidden=count<2
-    if(this.clip.duo||this.clip.interlude)this.captions()
+    if(this.clip.duo||this.theatre.delivery)this.captions()
     this.subtitles.update(this.position,this.poster)
     if(count>1){
       button.title=t('Next exchange')+' · '+(this.lineIndex%count+1)+either(' of ',' из ')+count
@@ -537,8 +540,10 @@ export class Library {
   }
   private captions(){
     const patter=$('.patter')
-    const reveal=(!this.clip.interlude||!this.poster)&&
-      (this.position>=.477||(!this.poster&&!this.playing&&this.game.options.speed==='reduced'))
+    const timing=this.theatre.delivery
+    const cue=timing?timing.opening/timing.duration:.477
+    const reveal=(!timing||!this.poster)&&
+      (this.position>=cue||(!this.poster&&!this.playing&&this.game.options.speed==='reduced'))
     patter.classList.toggle('answer',reveal)
   }
   private playMode(mode?:'loop'|'queue'){
@@ -602,7 +607,9 @@ export class Library {
       }
       this.linkButton()
       $('#film-link').hidden=true
+      const previous=this.theatre.duration
       this.exchange()
+      if(this.playing&&previous!==this.theatre.duration)this.audio()
     }
     if(command==='original'&&this.turn)this.load(clipFromTurn(this.turn,this.game.options,this.clips),this.turn)
     if(command==='sketch'&&this.turn){
@@ -630,6 +637,7 @@ export class Library {
     }
     if(command==='reset'){
       this.theatre.load(this.clip,this.style,this.seed,this.turn,this.theatre.sequence)
+      this.exchange()
       this.theatre.draw(this.position)
     }
     if(command==='loop'){
@@ -656,7 +664,7 @@ export class Library {
   }
   private seek(clock:number){
     this.position=clock
-    if(this.clip.duo||this.clip.interlude)this.captions()
+    if(this.clip.duo||this.theatre.delivery)this.captions()
     this.subtitles.update(clock,this.poster)
     this.dial.value=String(Math.round(clock*1000))
     this.dial.setAttribute('aria-valuetext',Math.round(clock*100)+'%')
@@ -697,7 +705,11 @@ export class Library {
         this.playing=false
         this.playButton()
         if(this.queue&&this.list.at(-1)===this.clip)this.playMode()
-        if(this.queue||this.loop)this.again=now+interval(this.clip,this.loop)
+        if(this.queue||this.loop){
+          const timing=this.theatre.delivery
+          const tail=timing?(timing.opening+timing.reply-timing.duration)/this.rate:0
+          this.again=now+Math.max(tail,interval(this.clip,this.loop))
+        }
         else if(this.clip.group==='moves'||this.clip.solo)this.still=now+340
       }
     } else if(this.again&&now>this.again) {

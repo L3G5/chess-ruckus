@@ -23,7 +23,8 @@ export function moveDuration(spec: MoveSpec): number {
     : spec.special === 'promotion' ? (spec.captured ? 1118 : 965)
     : spec.captured ? (spec.cheeky ? 1071 : 948)
     : quietDuration(spec)
-  return Math.round((base + variation + travel) * (spec.slow && spec.captured ? 2.42 : 1))
+  const hold=spec.interlude?3.04:2.42
+  return Math.round((base + variation + travel) * (spec.slow && spec.captured ? hold : 1))
 }
 
 /** Keep the king clear of the rook for the entire crossing. */

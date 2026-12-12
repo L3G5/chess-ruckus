@@ -95,3 +95,11 @@ A player seeking to watch a knight fork again can follow a link to the story abo
 ### 20:52 · Make the joke visible
 
 A queen and a rook facing the wrong way could lose their whole gag. In one reverse capture the clock face disappeared completely. The director now tells four objects which way the audience is sitting. The musicians bring their hands forward and look sidelong at the listener. The [camera critic's rehearsal](../critic-cinema/implemented.mjs) covered 1,458 sight lines on legal boards and 56 orbits of the stage. A software renderer can keep moving on a smaller buffer. On pause it now returns to a full-resolution close-up once the camera stops.
+
+### 21:08 · The reply arrives on contact
+
+The [first visual review](../critic-cinema/REPORT.md) showed what we'd missed in the script. The audience could only read what the two pieces had argued about once one was already gone. Now an accepted slow take in a quiet position starts with the first line. The answer arrives when the actors meet. The slower of the two languages sets the pace. The reply stays up after the board returns. A player can cancel the camera, make the next move or open the archive.
+
+In «Передайте кабачок» the second squash gets 410 ms at full size in the seed 42 rehearsal. The timing test keeps that beat and the pea in «На горошине» above 350 ms across 64 seeds. The pawn now turns the second one to the audience. I adjusted the corresponding sound marks and kept the camera closer through both late reveals.
+
+One last surprise came from a rook coming down the a-file from a8 to a2. Its speech balloon hid its eyes all the way down. In a wide view I now sample the two actors' upcoming positions, including lift and size. The critic's repeated sweep found 0 covered speaking heads during the middle of the move in 360 wide takes, down from 23. A close-up reserves room for a strip above the pair, then lets go of that space as soon as you move the camera or the capture ends.

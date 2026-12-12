@@ -9,7 +9,7 @@ const clamp=(x:number,low:number,high:number)=>Math.max(low,Math.min(high,x))
 /** Avoid the speakers, the last move, then other occupied squares. Work in
  * projected pixels so the same rule also works on an orbiting board. */
 export function placeSpeech(stage:Stage,square:number,width:number,height:number,stars:string[],last?:Move,
-    space:SpeechSpace={}) {
+    space:SpeechSpace={},flight:{x:number,y:number}[]=[]) {
   const unit=Math.min(stage.width/9,stage.height/7.4)*stage.view.zoom
   const obstacles:Box[]=[]
   let anchor=stage.where(square,.95)
@@ -23,6 +23,10 @@ export function placeSpeech(stage:Stage,square:number,width:number,height:number
     obstacles.push({left:foot.x-radius,right:foot.x+radius,
       top:crown.y-unit*(star?.29:.10),bottom:foot.y+radius*.72,
       weight:star?17:model.piece.role==='k'?6:1})
+  }
+  for(const {x,y} of flight){
+    const r=unit*.54
+    obstacles.push({left:x-r,right:x+r,top:y-r,bottom:y+r,weight:19})
   }
   for(const s of [last?.to,last?.from]) {
     if(s==null)continue
@@ -50,7 +54,7 @@ export function placeSpeech(stage:Stage,square:number,width:number,height:number
           if(overlapX>-8&&overlapY>-8) crowded=true
           if(overlapX>0&&overlapY>0) score+=b.weight*(3+8*overlapX*overlapY/(unit*unit))
         }
-        if(score<best.score) Object.assign(best,{score,left,top,below,stem,crowded,attached:dx<15&&dy<unit*.65})
+        if(score<best.score) Object.assign(best,{score,left,top,below,stem,crowded,attached:!flight.length&&dx<15&&dy<unit*.65})
       }
     }
   }

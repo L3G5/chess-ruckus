@@ -15,6 +15,7 @@ import type { Cue } from '../../work/foley'
 import { Stage, center, type Photos, type FrameSource } from '../art/stage'
 import { entrance, path } from '../art/show'
 import type { SetStyle } from '../game/options'
+import type { TakeTiming } from '../game/capture'
 import type { Turn } from '../game/match'
 import { type Clip, staging, castFor } from './catalogue'
 
@@ -57,7 +58,9 @@ export class Theatre {
     this.scale=scale
     this.draw(this.lastClock)
   }
+  delivery?:TakeTiming
   get duration(){
+    if(this.delivery)return this.delivery.duration
     if(this.sequence)return this.sequence.duration
     if(this.clip.duo) return this.runningTime
     if(this.clip.solo) return 1840
@@ -75,6 +78,7 @@ export class Theatre {
     return kind as Cue
   }
   load(clip:Clip,style:SetStyle,seed:number,turn?:Turn,sequence?:Sequence) {
+    this.delivery=undefined
     this.sequence=sequence
     this.stories.clear()
     this.clip=clip

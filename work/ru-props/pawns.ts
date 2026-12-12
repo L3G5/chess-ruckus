@@ -145,10 +145,10 @@ const another: Builder = root => {
   const second = make(root, m=>squash(m,true))
   return c=>{
     second.position.copy(c.between(0,0))
-    second.position.y+=.066+.054*arc(c.t,.622,.757)
+    second.position.y+=.061+.054*arc(c.t,.564,.704)
     second.position.z+=.064
     second.rotation.z=.187*c.s
-    reveal(second,beat(c.t,.626,.723,.803,.899))
+    reveal(second,1.06*beat(c.t,.563,.64,.802,.895))
   }
 }
 

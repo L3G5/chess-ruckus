@@ -5,7 +5,7 @@ import { render } from '../foley/render'
 import type { Score } from '../foley/score'
 import { liveBits } from '../ru-live'
 import { pair } from '../ru-live-acting/pairs'
-import { liveSequence, sketchSequence, situations, titles, type Sequence } from '../russian-comedy/stories'
+import { liveSequence, sketchSequence, situations, titles, type PairSequence } from '../russian-comedy/stories'
 import { companyFor } from '../writers-room/cast'
 import { scoreLive, scoreSketch } from './index'
 
@@ -20,7 +20,7 @@ function choose(role: Role, index: number) {
 }
 
 export function programs(seed: number, speed = 1) {
-  function clock(sequence: Sequence) {
+  function clock(sequence: PairSequence) {
     const beats = sequence.beats.map(({speaker,start,duration}) =>
       ({speaker, start:start / speed, duration:duration / speed}))
     return { beats, totalMs:sequence.duration / speed }

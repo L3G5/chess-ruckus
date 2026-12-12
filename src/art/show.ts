@@ -11,6 +11,7 @@ import {
 } from '../../work/choreography/index'
 import type { Scene, Stunt, TableAct } from '../../work/writers-room/index'
 import type { Turn } from '../game/match'
+import type { TakeTiming } from '../game/capture'
 import { boardPose, type Performance } from '../game/exchange'
 import { excerpt } from '../../work/foley/score'
 import { performance as perform, playedGag, type Variation } from '../game/reactions'
@@ -18,10 +19,11 @@ import type { Options } from '../game/options'
 import type { Foley } from '../../work/foley/index'
 import type { Figure } from './carved'
 import { sideView, sightline, type Angle } from './framing'
+import { headY } from './costumes'
 import { Stage, center, shortest, type Frame, type Photos } from './stage'
 
 type Solo = { chapter:Chapter,start:number,end:number }
-type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle }
+type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, dialogue:boolean }
 type Direction = { toward?:string, variant?:Variation, name?:string, stretch?:number }
 type LinePart = { act:TableAct, seed:number, part:0|1, line:0|1, side:1|-1 }
 type Bit = Direction & { kind:Reaction, start:number, end:number, exchange?:LinePart }
@@ -77,6 +79,7 @@ export class Show {
   private lastFrame=-Infinity
   private drag?:{id:string,at:Vector3}
   private until=0
+  captionBand=0
   onLand?:(turn:Turn,scene:Scene|null)=>void
   constructor(readonly canvas:HTMLCanvasElement,private sound:Foley,readonly mini=false) {
     this.stage=new Stage(canvas,mini)
@@ -120,7 +123,7 @@ export class Show {
     this.stage.sync(pos,photos)
     this.invalidate()
   }
-  move(turn:Turn,scene:Scene|null,now:number,intro=0) {
+  move(turn:Turn,scene:Scene|null,now:number,intro=0,timing?:TakeTiming) {
     if(this.cutaway)this.manual()
     const {result:{move,piece}}=turn
     this.drag=undefined
@@ -130,10 +133,10 @@ export class Show {
     if(move.drop) this.stage.put(piece,move.to,this.photos)
     const spec=movement(turn,this.options,scene,!this.mini)
     const zoom=!this.mini&&this.options.speed==='normal'&&(spec.captured?this.options.autoZoom:this.options.zoomMoves)
-    const duration=zoom&&!spec.captured?Math.max(1630,Math.round(moveDuration(spec)*2.14))
+    const duration=timing?timing.duration:zoom&&!spec.captured?Math.max(1630,Math.round(moveDuration(spec)*2.14))
       :Math.round(moveDuration(spec)*(this.options.speed==='fast'?.55:
         this.mini||spec.reduced||spec.slow?1:zoom?1.58:1.28))
-    this.motion={turn,start:now+intro,duration,spec,changed:false,scene,zoom,waiting:!!intro}
+    this.motion={turn,start:now+intro,duration,spec,changed:false,scene,zoom,waiting:!!intro,dialogue:!!timing}
     if(zoom) this.motion.angle=this.planView(this.motion)
     if(!this.mini&&!intro) this.sound.move(spec,duration,this.pan(move.to))
     return duration+intro
@@ -305,6 +308,26 @@ export class Show {
       return path(samplePartner(spec,t),move.rookFrom!,move.rookTo!,view,show)
     }
   }
+  /** On the wide board the balloon stays still. Reserve the part of the
+   * move that the actors spend in conversation, including a knight's arc. */
+  speakingPath(){
+    const clip=this.motion
+    if(!clip?.dialogue||clip.zoom)return []
+    const {spec,turn:{result:{move,piece,captured}}}=clip
+    if(!captured||move.from===null)return []
+    const heads=[]
+    for(const t of [.18,.31,.385,.445,.5,.575,.64,.735,.85]){
+      for(const actor of [piece,captured]){
+        const entering=actor===piece
+        const pose=entering?sampleMove(spec,t):sampleVictim(spec,t)
+        if(pose.scale<.25)continue
+        const {at}=path(pose,entering?move.from:move.to,move.to,this.stage.heading,1)
+        at.y+=pose.lift+pose.scale*pose.stretch*headY[actor.role]
+        heads.push(this.stage.project(at))
+      }
+    }
+    return heads
+  }
   private planView(clip:Motion) {
     const {move}=clip.turn.result,stage=this.stage
     const from=move.from??move.to
@@ -357,10 +380,10 @@ export class Show {
     const flying=spec.encore&&['br','bp','pb','qr','kp'].includes(spec.role+spec.captured)
     const frame=spec.interlude?storyBox[spec.role+spec.captured]:undefined
     focus.y+=frame?frame[0]:knight?1.14:flying?.96:.61
-    const weight=captureWeight(clock)
+    const weight=captureWeight(clock,spec.interlude&&spec.slow)
     const height=Math.max(frame?Math.max(2.57,frame[1]+.4):knight?3.82:flying?3.54:3.12,
       (span+(frame?Math.max(1.95,frame[2]+.22):1.9))*Math.max(.75,stage.height/stage.width))
-    this.lens(focus,height,clip.angle!,weight)
+    this.lens(focus,height,clip.angle!,weight,clip.dialogue?this.captionBand:0)
   }
   private followReaction(shot:Cutaway,now:number){
     const t=normal((now-shot.start)/shot.duration)
@@ -373,8 +396,8 @@ export class Show {
     const blend=normal(Math.min(t/.235,(1-t)/.20))
     this.lens(focus,height,shot.angle,blend*blend*(3-2*blend))
   }
-  private lens(focus:Vector3,height:number,angle:Angle,weight:number){
-    this.stage.closeup(focus,height,angle.elevation,angle.yaw,weight)
+  private lens(focus:Vector3,height:number,angle:Angle,weight:number,headroom=0){
+    this.stage.closeup(focus,height,angle.elevation,angle.yaw,weight,headroom)
     this.canvas.classList.add('closeup')
     this.canvas.style.setProperty('--feather',(weight*5).toFixed(2)+'%')
   }

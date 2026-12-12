@@ -1,7 +1,8 @@
 import { createBot, kingSquare, legalMoves, play, squareName, type Bot, type Move, type Position, type Piece } from '../../work/chess/index'
 import { Director, type Scene } from '../../work/writers-room/index'
 import { Foley } from '../../work/foley/index'
-import { Show } from '../art/show'
+import { movement, Show } from '../art/show'
+import { liveTake, type TakeTiming } from './capture'
 import { proposeChapter } from './serial'
 import { latest } from '../../work/russian-comedy/serials'
 import { nextGag } from './reactions'
@@ -432,6 +433,7 @@ export class Session {
     }
     let scene:Scene|null=null
     let intro=0
+    let timing:TakeTiming|undefined
     if(home) {
       this.hover=-1
       this.handoff=false
@@ -443,17 +445,23 @@ export class Session {
         acted&&turn.encore,kind=>nextGag(this.match.turns,kind,turn.seed),turn.interlude,
         proposeChapter(this.match.turns,turn,this.options))
       turn.scene=scene
-      if(scene?.serial&&latest(scene.serial).moment==='taken'&&acted&&
+      const at=this.match.local?this.match.turns.length:this.match.moves(board).length
+      const offer=turn.result.captured&&liveTake(turn,movement(turn,this.options,scene,true),scene,this.options)
+      if(offer){
+        // This is the only offer for the take. A declined setup must not
+        // reappear after its partner and prop have left the board.
+        turn.remarks=this.voice.say(scene,this.time,at,false,move,turn.seed,offer)
+        if(turn.remarks.length)timing=offer
+      }else if(scene?.serial&&latest(scene.serial).moment==='taken'&&acted&&
           this.options.speed==='normal'&&this.options.slowCaptures&&!(this.match.online&&this.match.bughouse)){
         // The actor needs its last moment on the actual board. Hold only
         // the animation, and only when the audience has accepted the line.
-        const at=this.match.local?this.match.turns.length:this.match.moves(board).length
         turn.remarks=this.voice.say(scene,this.time,at,false,move,turn.seed)
         if(turn.remarks.length)intro=this.voice.speechEnd-this.time
       }
     }
-    const duration=show.move(turn,scene,this.time,intro)
-    if(home) this.voice.avoid(move,this.time)
+    const duration=show.move(turn,scene,this.time,intro,timing)
+    if(home&&!timing)this.voice.avoid(move,this.time)
     if(this.match.outcome) {
       this.selection=null
       this.activeMoves.clear()

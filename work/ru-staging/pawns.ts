@@ -154,13 +154,15 @@ export const pawns: Row = {
       emote(p, 'scared', catchIt + pass)
       retire(p, t, .566, .747, .695 * s)
     } else {
-      const second = beat(t, .592, .714, .81, .919)
+      const second = beat(t, .557, .642, .81, .919)
       const heave = beat(t, .112, .212, .482, .58)
       both(p, heave + second, -.059, .035 + .14 * offerUp + .064 * second, .198 + .089 * offerUp, -1.24, 'open')
       p.stretch += -.195 * offer + .173 * offerUp - .185 * accent(t, .519, .614, .714)
       p.pitch -= .211 * offer + .125 * second
-      p.headPitch += .19 * offer - .339 * offerUp
-      p.aim *= 1 - reply
+      p.headPitch += .19 * offer - .339 * offerUp - .29 * second
+      p.left.y -= .053 * second
+      p.right.y -= .053 * second
+      p.aim *= (1 - reply) * (1 - ramp(t,.54,.636))
       p.headRoll += s * .212 * second
       emote(p, 'angry', offer)
       emote(p, 'smile', offerUp)

@@ -111,9 +111,9 @@ const pea: Builder = root => {
   return c=>{
     const t=c.t
     atGrip(c,seed.position)
-    seed.position.y+=.093+.093*arc(t,.604,.724)
+    seed.position.y+=.093+.093*arc(t,.568,.702)
     seed.position.z+=.037
-    reveal(seed,beat(t,.139,.213,.335,.409)+beat(t,.621,.694,.764,.835))
+    reveal(seed,beat(t,.139,.213,.335,.409)+beat(t,.574,.633,.811,.879))
   }
 }
 
