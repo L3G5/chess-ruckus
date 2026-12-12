@@ -1,3 +1,5 @@
+import type {Sequence} from '../../work/russian-comedy/stories'
+import { StoryStage } from './stories'
 import {storyBox} from '../../work/russian-comedy/frame'
 import { Vector3 } from 'three'
 import { rehearse } from './lens'
@@ -18,6 +20,8 @@ import { type Clip, staging, castFor } from './catalogue'
 
 export class Theatre {
   readonly stage:Stage
+  private stories:StoryStage
+  sequence?:Sequence
   private actors!:ReturnType<typeof castFor>
   private places!:ReturnType<typeof staging>
   private clip!:Clip
@@ -38,6 +42,7 @@ export class Theatre {
 
   constructor(canvas:HTMLCanvasElement,style:SetStyle,private initial:Position[],private photos:Photos) {
     this.stage=new Stage(canvas,false,style)
+    this.stories=new StoryStage(this.stage)
     this.stage.table.labels.visible=false
     this.stage.markers.mesh.visible=false
     this.stage.reduced=true
@@ -52,6 +57,7 @@ export class Theatre {
     this.draw(this.lastClock)
   }
   get duration(){
+    if(this.sequence)return this.sequence.duration
     if(this.clip.duo) return this.runningTime
     if(this.clip.solo) return 1840
     if(this.clip.react) return reactionDuration(this.clip.react)
@@ -67,7 +73,9 @@ export class Theatre {
     if(this.clip.gag)return this.clip.id as Cue
     return kind as Cue
   }
-  load(clip:Clip,style:SetStyle,seed:number,turn?:Turn) {
+  load(clip:Clip,style:SetStyle,seed:number,turn?:Turn,sequence?:Sequence) {
+    this.sequence=sequence
+    this.stories.clear()
     this.clip=clip
     this.lens=undefined
     this.seed=seed
@@ -154,6 +162,14 @@ export class Theatre {
       this.height=royal ? 2.13 : 1.9
       this.padding=1.75
     }
+    if(sequence){
+      // The actors keep their marks for the whole conversation. Frame both of
+      // them and leave room for the open window, wardrobe and kitchen clock.
+      this.pivot.y=.72
+      this.height=2.15
+      this.span=1.14
+      this.padding=1.76
+    }
     this.draw(0)
   }
   resize(){
@@ -172,6 +188,13 @@ export class Theatre {
   }
   draw(clock:number){
     this.lastClock=clock
+    if(this.sequence){
+      const stage=this.stage
+      const h=Math.max(this.height,(this.span+this.padding)*stage.height/stage.width)
+      stage.closeup(this.pivot,h/this.scale,this.tilt,this.angle)
+      this.stories.draw(this.sequence,this.seed,clock)
+      return
+    }
     if(this.large&&!this.lens){
       const approach=!!this.spec.captured&&!this.spec.special
       this.lens=rehearse(this.stage,this.pivot,this.facing,this.stage.poseView!.elevation,
@@ -229,6 +252,7 @@ export class Theatre {
     else stage.draw(0,frame,props)
   }
   dispose(){
+    this.stories.dispose()
     this.stage.dispose()
     // This preview canvas is discarded. Release its context now so reopening
     // the library never evicts the main board or the Bughouse partner board.

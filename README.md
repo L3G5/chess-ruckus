@@ -34,11 +34,12 @@ Classic and Chess960 take threefold repetition and fifty-move draws automaticall
 
 ## See what happened
 
-Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 326 entries by default, with three additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
+Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 369 entries by default, with four additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
 
 | Section | What to try |
 | --- | --- |
 | Captures | Each pairing has three clean scenes. Press **T** to compare them. Try [the first pancake](https://l3g5.github.io/chess-ruckus/?clip=nxp-story&set=medieval&take=42) or [Матрёшка](https://l3g5.github.io/chess-ruckus/?clip=qxq-story&set=modern&take=42&lang=ru). |
+| Sketches | Choose **Anecdotes** for 28 short plays. Start with [На бис](https://l3g5.github.io/chess-ruckus/?clip=a-curtain-call&lang=ru&set=medieval&take=42) or [Pas de Deux](https://l3g5.github.io/chess-ruckus/?clip=a-pas-de-deux&lang=en&set=modern&take=42). **On the board** collects the shorter exchanges by situation. |
 | Moves | Every role has twelve routines, dealt once each before a repeat. Try [Acting manager](https://l3g5.github.io/chess-ruckus/?clip=p3&set=court&take=42) and [Borrowed swagger](https://l3g5.github.io/chess-ruckus/?clip=p10&set=modern&take=42). |
 | Antics | See [The mosquito clap](https://l3g5.github.io/chess-ruckus/?clip=slap-clap&set=court&take=42), [a bad royal impression](https://l3g5.github.io/chess-ruckus/?clip=mock-crown&set=medieval&take=42) and the reactions to check and checkmate. |
 | Rivals | Watch 68 conversations with a setup, a timed reply and two voices. |
@@ -50,6 +51,7 @@ Open **Move library** or press **L** to watch the cast perform in close-up witho
 - Use the magnifier or press **/** to search by name, action or dialogue. Try `Len`, `slap`, `mock queen`, `Red carpet`, `O-O` or `RxQ`. **Play list** runs a group or a set of search results in order.
 - Press **F** or choose **Enlarge preview** to give the actors the full window. Try it with [Royal carriage](https://l3g5.github.io/chess-ruckus/?clip=nxq&set=medieval&take=42). The camera follows the leap and keeps both characters in view. **Esc** restores the list at the same point in the performance.
 - Pause, scrub, loop or change playback speed. Drag to orbit. Use a wheel or pinch to zoom. Press **,** and **.** to step back or forward by 1/30 second.
+- In Sketches, the scroll beside a caption opens the entire script. Select a line to play from there. The **RU** and **EN** switches keep the actors on the same beat. The sound combines wordless character voices with the movement of the props. Dialogue is written in the captions.
 - Select **Compare** or press **T** to switch between moves by the same piece, captures by the same pair, or variations of the same physical gag. Pause first to keep the viewing angle and relative timing. After an ordinary move lands, the viewer returns to a still of its signature gesture. Scrub to the end to hold the landing.
 - **Another take** varies the performance. The speech icon cycles the lines without changing the pose. Try a different set right in the viewer.
 - The copy icon shares a clean library preview. The link opens on a still frame. Select **Play scene** to start from the beginning with sound. The link contains a routine, a set, a random seed and optionally an index for the chosen clean exchange. Personal photos, match data and content preferences stay out of it.

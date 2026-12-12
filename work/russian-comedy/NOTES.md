@@ -35,3 +35,17 @@ We drafted 263 ideas in Russian for short exchanges tied to actual moves. The se
 The third set of captures now plays in chess games and the library. I built thirty legal positions and checked three different exchanges for each, including who speaks, in which language, and whether replay keeps the actors and staging. Reviewed 150 preview frames across the medieval cast. I picked a different still per routine. A midair pancake, an open accordion and a pigeon just before landing make better introductions than a uniform halfway mark.
 
 The second table read caught a continuity error in «По заявкам». The joke originally sent the radio for repair while the bishop was retuning it in front of us. Now, to his dismay, the queen sings on every station. The mushroom, the missing name on the poster, the steam room and the garden fence also got a rewrite. In the longer pieces I kept the bishop's square-specific oath, made the eye exam safe to mirror and cut the five longest English lines. The 125 captions now come in at 46 characters or fewer in Russian and 48 in English.
+
+### 19:33 · Who is talking?
+
+The initial run of new captures went live as 2f8b1be. We made a separate pass through the [cast](../ru-identity/roster.md) for the human sets. Seven actors needed to match their portraits and their dialogue. A promotion was also changing a character's face. The fix preserves their facial proportions. The roster now matches the two companies on boards A and B.
+
+### 19:40 · First night
+
+The Sketches tab opens with «На бис». The other queen counts the bows. Characters keep acting as they listen. «Ночные соседи» waits for the third entrance to come in late, and the waltz has a different hesitation before the final catch. We kept «На дорожку» for the last pair of pawns. I timed the 125 beats to the longer wording in either language, with extra breaths where a thought or a visual cue has to land. The shortest anecdote takes about 7.3 seconds. The longest runs about 12.7.
+
+Alongside these are 135 exchanges from 16 different chess situations. Their acting and sound use the row from the original script, even when a player has opted out of some choices. The setup switches stay independent and shared links omit any opt-in. The script button lets the viewer jump to a line. The default poster shows the opening text to avoid giving away the last line.
+
+### 19:45 · Timing and controls
+
+Scrubbing to the fourth line of the bakery scene displayed the third by a tiny fraction of a millisecond. Corrected how we locate exact starts. The full clock test now covers every line of the 163 performances. We sampled all the new staging in four sets at two sizes on desktop and phone frustums. No geometry crossed the tolerance in those samples. A second reader found repeated Escape could close the dialog but leave the invisible cast running. The browser and the game now each handle one level of dismissal, with a cleanup if the browser closes it directly. Exact-title searches now beat partial titles. Retested the English and Russian programmes.

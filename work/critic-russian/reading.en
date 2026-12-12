@@ -1,0 +1,72 @@
+[anecdotes]
+office-hours.4|Then I was your rook. Now I’m your landlord.
+solemn-oath.0|Swear you won’t tell a soul.
+solemn-oath.1|May I never set foot on the other color!
+solemn-oath.2|You’re a bishop. You can’t anyway.
+quiet-hours.2|We banged on the pipes! Aren’t you ashamed?
+curtain-call.2|Two more! The whole house was on its feet!
+moving-day.3|Wrong building! Third floor next door!
+after-dinner.1|Two moves and I’m checkmated!
+roof-leak.3|One check and he bolts up to the attic.
+anonymous.1|Where’s your name? It says “a certain pawn.”
+kitchen-duty.1|The other bishop mops those.
+kitchen-duty.2|We lost a bishop in the opening!
+monument.4|On the diagonal. Between us. Quick!
+screen-test.3|Lovely. Wake me for the promotion.
+eye-test.0|Cover one eye. What do you see?
+eye-test.2|Now the other one.
+eye-test.4|Your Majesty, open the first eye.
+
+[interludes]
+pb.1|Just two words. Yes and no.|A scoop AND a retraction!
+pb.2|Can I let the fly go now?|No! I need a swarm by press time.
+np.2|What would you like on yours?|Instructions. How do I get it off?
+nb.0|Let’s clear the air about the wedding.|But I just got the steam going!
+nb.1|Another go with the twigs?|Leave us alone. Those twigs saw it all.
+nq.0|I’m meant to be a dying swan!|My accordion brought you back!
+bp.1|We used to get passed pawns here.|Now they all stop at your bench.
+bn.1|Mind the mushroom patch!|Of course. We want more ponies.
+bb.2|Trouble with your hearing?|Same rumor. Third day running.
+bq.0|Can you hear me clearly?|Perfectly. On every station.
+bq.2|Don’t you like my song?|I do. Could you sing his last name again?
+rb.0|You’re crossing at an angle again!|Then turn the stripes.
+rb.2|Didn’t you see the red light?|Is red a light square or a dark one?
+rr.1|Who owns this fence on paper?|You paint it. We get the shade.
+qp.0|You came in wearing one coat!|They threw the rest instead of roses.
+qn.0|You promised me a ride home!|Wave! There’s your house again!
+qn.2|Fancy another round?|Please. I’ve been thirsty for hours.
+qb.1|Is the pause really that long?|Shh! A proposal in the front row.
+qb.2|Where’s my name on the poster?|Psst. What’s your name again?
+kr.0|Get Granny! She’ll help us pull!|She’s on my third floor. Don’t shake!
+kq.1|I didn’t sleep a wink!|Neither did we. We were guarding the pea.
+
+# Alternate English readings for the original cast. Keep the existing English keys when only revising the Russian adaptation.
+[legacy]
+ru-classic/rivals/1|Your route ends in my kitchen.|That’s the tour with lunch.
+ru-classic/captures/2|Who taught you that?!|You did. Do I pass?
+ru-classic/captures/21|Bless you.|I didn’t sneeze. I quit.
+ru-classic/captures/72|One last round?|Choir! One round of “Farewell”!
+ru-classic/captures/132|May I have this dance?|Until the first fall.
+ru-classic/captures/156|We’re on equal footing now!|You’re on our foot.
+ru-medieval/medieval/Velvet.Julep|Remember the first step, Julep?|Top stair. I fell down the rest.
+ru-medieval/medieval/Jo.Val|Any land to rent?|Only at low tide.
+ru-modern/modern/moves.k.4|Do I look approachable? Fix it.
+ru-modern/modern/promotion.b.0|Can you hear me? Oh. Who else can?
+ru-modern/modern/slap.3|Want that in slow motion?|I can’t go any faster.
+ru-modern/modern/Hush.Inky|Why’s there a heart around me?|It’s a very bad circle.
+ru-modern/modern/Quill.Clem|I’ve got you on tape.|How many followers is that worth?
+ru-modern/modern-captures/n.r.1|I’m on the list. Under “risks.”
+ru-modern/modern-captures/n.b.2|Please tell me we got that in slow-mo.
+ru-library/encore/bq1|Bless you, darling!|That’s usually my line.
+ru-library/encore/qq1|I liked my old reflection.|It quit.
+ru-library/gags/mock1.court.3|“We are not amused.”|Speak for yourself.
+ru-classic/cast/Bo|Applied for a desk job.|“Room to advance.” That’s how they got me.|I was told there’d be a chair.|Can I have your desk?|Could you validate my parking?
+ru-classic/cast/Mae|Minds the coats at royal functions.|Eight hours in. Nobody’s got sleeves.|Who left a cape in the cloakroom?|Take a ticket. Off you go.|Hang on. Where’s my ticket?
+ru-classic/cast/Dom|Even reads the fine print.|Our pension’s paid in the next game.|Section two. We advance.|Clause six. You don’t.|I knew it. Two pages stuck together.
+ru-classic/cast/Zed|A night worker on the day shift.|Wake me when it’s my— already?|Five more files, Mum.|Shhh. People are napping.|Finally.
+ru-classic/cast/Fay|Court photographer for narrow escapes.|Hold still. Look less doomed.|A little further back… oh.|Make that a passport photo.|The lens cap’s still on!
+ru-classic/rivals/14|Bo! Did you ever get that desk?|A drawer so far. We share it.
+ru-classic/rivals/25|Group discount for the tour?|I am the group now.
+ru-medieval/retinue/Hal|Makes one biscuit last three sieges.|I take a little off with a file.
+ru-medieval/medieval-captures/n.p.0|You’ve had quite enough.|Is that both of you speaking?
+ru-classic/captures/18|How’s my diagonal, Your Grace?

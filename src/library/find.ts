@@ -1,5 +1,6 @@
 import { roleName, type Options } from '../game/options'
 import { ru } from '../i18n'
+import { stories } from '../../work/russian-comedy/stories'
 import { groups, scriptsFor, type Clip } from './catalogue'
 
 export function billing(clip:Clip){
@@ -18,6 +19,14 @@ const pieceKey:Record<string,string>={
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
 function tags(clip:Clip) {
+  if(clip.sketch)return 'sketches stories anecdote anecdotes Russian skits байки истории русские анекдоты сценки'
+  if(clip.table)return 'on the board banter реплики обмен разговоры за доской '+({
+    castle:'castling рокировка',shuffle:'960 Chess960 рокировка',pass:'en passant взятие на проходе',mock:'mock queen передразнить',
+    rude:'cheeky gesture жест',deliver:'bughouse drop delivery резерв передача шведские',
+    check:'check шах',mate:'checkmate мат',repetition:'threefold repetition повторение',
+    draw:'draw ничья',promotion:'promotion превращение',fork:'fork вилка',race:'last rank проходная',
+    near:'pawns соседи пешки',reversal:'retreat назад',home:'return домой',
+  })[clip.table]
   if(clip.interlude)return 'stories Russian skits anecdote байки анекдоты русские сценки'
   if(clip.castle)return 'castle castling рокировка'
   if(clip.react==='slap')return 'slap slapstick dodge miss пощечина оплеуха промах'
@@ -41,17 +50,25 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     const file=normalized.length===3?6:2
     return clips.filter(c=>c.castle?.[1]===file).map(clip=>({clip}))
   }
-  if(['castle','castling','рокировка'].includes(normalized))return clips.filter(c=>c.castle).map(clip=>({clip}))
-  if(['en passant','ep','e p','взятие на проходе','на проходе'].includes(normalized))return clips.filter(c=>c.special==='enPassant').map(clip=>({clip}))
+  if(['castle','castling','рокировка'].includes(normalized))
+    return clips.filter(c=>c.castle||c.table==='castle'||c.table==='shuffle'||c.sketch==='short-or-long'||c.sketch==='office-hours').map(clip=>({clip}))
+  if(['en passant','ep','e p','взятие на проходе','на проходе'].includes(normalized))
+    return clips.filter(c=>c.special==='enPassant'||c.table==='pass').map(clip=>({clip}))
   const words=terms(query)
   const pair=/^([a-zа-я]+?) *(?:x|х|takes|берет|бьет) *([a-zа-я]+)$/.exec(normalized)
   const a=pair&&(pieceKey[pair[1]]??pair[1]),b=pair&&(pieceKey[pair[2]]??pair[2])
   const known=(s:string|null)=>s&&/^(?:[pnbrqk]|pawn|knight|bishop|rook|queen|king)$/.test(s)
-  const names:Result[]=[],headings:Result[]=[],results:Result[]=[]
+  const exact:Result[]=[],names:Result[]=[],headings:Result[]=[],results:Result[]=[]
   for(const clip of clips){
     if(a&&b&&known(a)&&known(b)){
       if(clip.group==='captures'&&[clip.role,roleName[clip.role].toLowerCase()].includes(a)&&
           [clip.partner,roleName[clip.partner!].toLowerCase()].includes(b))results.push({clip})
+      continue
+    }
+    if(normalized&&!clip.solo&&[clip.name,ru(clip.name)].some(title=>fold(title)===normalized)){
+      const line=clip.table&&options.frequency!=='off'?scriptsFor(clip,options).findIndex(s=>
+        [s.line,s.reply].some(text=>text&&[text,ru(text)].some(s=>fold(s)===normalized))):-1
+      exact.push(line===-1?{clip}:{clip,line})
       continue
     }
     const title=fold(both(clip.name)+' '+both(groups[clip.group])+' '+both(billing(clip))+' '+tags(clip))
@@ -62,6 +79,11 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     const remaining=words.filter(word=>!title.includes(word))
     if(!remaining.length) headings.push({clip})
     else if(options.frequency!=='off') {
+      if(clip.sketch){
+        const text=fold(stories.get(clip.sketch)!.lines.map(([,,ru,en])=>ru+' '+en).join(' '))
+        if(remaining.every(word=>text.includes(word)))results.push({clip})
+        continue
+      }
       const line=scriptsFor(clip,options).findIndex(s=>{
         const exchange=fold(both(s.line)+' '+both(s.reply??''))
         return remaining.every(word=>exchange.includes(word))
@@ -69,7 +91,11 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
       if(line!==-1)results.push({clip,line})
     }
   }
-  return [...names,...headings,...results]
+  // Some older numbers share a title. Respect its printed case when a
+  // reader has typed or pasted the precise title from the programme.
+  const spelled=(c:Clip)=>Number([c.name,ru(c.name)].includes(query.trim()))
+  exact.sort((a,b)=>spelled(b.clip)-spelled(a.clip)||Number(!!b.clip.sketch)-Number(!!a.clip.sketch))
+  return [...exact,...names,...headings,...results]
 }
 
 /** A shared URL may select a clean line even though another cast has a

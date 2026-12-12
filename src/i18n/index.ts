@@ -4,6 +4,7 @@ import {classicRu} from '../../work/ru-classic'
 import {medievalRu} from '../../work/ru-medieval'
 import {modernRu} from '../../work/ru-modern'
 import {libraryRu} from '../../work/ru-library'
+import {sceneTranslations} from '../../work/russian-comedy/stories'
 import {captureTranslations} from '../../work/russian-comedy/pairs'
 import {uiRu} from './interface'
 import {roomRu} from './rooms'
@@ -39,7 +40,7 @@ export const localeCode=()=>otherLocale().toUpperCase()
 // Keep the source line and the cast's stable English identity in the record.
 // Only the text crossing the screen boundary uses this table.
 export const translations:Record<string,string>=Object.assign(Object.create(null),classicRu,medievalRu,modernRu,
-  libraryRu,captureTranslations,uiRu,roomRu,{'Show animation list':'Показать список сцен'})
+  libraryRu,captureTranslations,sceneTranslations,uiRu,roomRu,{'Show animation list':'Показать список сцен'})
 for(const role of Object.keys(roleName) as Role[]){
   const name=roleName[role]
   for(const color of ['w','b'] as Color[]){

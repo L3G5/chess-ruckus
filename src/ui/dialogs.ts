@@ -60,6 +60,12 @@ export class Dialogs {
   constructor(private game:Session) {
     const d=this.dialog
     d.addEventListener('keydown',e=>{
+      // A second native Escape can issue a non-cancelable dialog dismissal.
+      // Consume each inner layer before handing the dialog back to the browser.
+      if(e.key==='Escape'&&!e.isComposing&&this.library&&(e.repeat||this.library.restoreList())){
+        e.preventDefault()
+        return
+      }
       if(e.key==='Enter'&&(e.target as HTMLElement).id==='join-code'){
         e.preventDefault()
         this.click('apply')
@@ -68,6 +74,11 @@ export class Dialogs {
     d.addEventListener('cancel',e=>{
       e.preventDefault()
       if(!this.library?.restoreList())this.cancel()
+    })
+    d.addEventListener('close',()=>{
+      // System back gestures may close the native element directly. An older
+      // close event can also arrive after the same dialog was reopened.
+      if(!d.open&&this.library)this.close()
     })
     d.addEventListener('click',e=>{
       const target=e.target as HTMLElement

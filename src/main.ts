@@ -11,8 +11,18 @@ import { readCode } from './online/invite'
 
 async function start() {
   initLocale()
-  const sample=russian()?'Ход белых':'Your move'
-  await Promise.all([document.fonts.load('700 17px Source',sample),document.fonts.load('800 24px "Nunito Variable"',sample)])
+  // Board labels are drawn once on a canvas. Prime Latin coordinates along
+  // with the UI, requesting one alphabet per call. WebKit can keep a mixed
+  // range (even a Cyrillic phrase with a space) pending after both load.
+  if(document.fonts?.load){
+    const samples=russian()?['Ход','e4']:['e4']
+    const ready=Promise.allSettled(samples.flatMap(word=>[
+      document.fonts.load('700 17px Source',word),
+      document.fonts.load('800 24px "Nunito Variable"',word),
+    ]))
+    // A missing or slow font must never prevent a game from starting.
+    await Promise.race([ready,new Promise(resolve=>setTimeout(resolve,450))])
+  }
   const options=defaults()
   if(import.meta.env.DEV) {
     const view=new URLSearchParams(location.search).get('view')

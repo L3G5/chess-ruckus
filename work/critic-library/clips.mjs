@@ -1,7 +1,7 @@
 import {start,go,dest} from './start.mjs'
 import {writeFileSync} from 'node:fs'
 await start(async p=>{
- await go(p,{cheeky:true})
+ await go(p,{cheeky:true,language:true,frequency:'often'})
  await p.keyboard.press('l')
  await p.waitForSelector('#preview')
  const large=process.argv.includes('--large')
@@ -14,6 +14,7 @@ await start(async p=>{
       const Vector3=s.camera.position.constructor, Matrix4=s.camera.projectionMatrix.constructor
       const projected=new Matrix4(),point=new Vector3()
       const results={}
+      const {sequenceFor}=await import('/src/library/stories.ts')
       const render=s.paint.render.bind(s.paint)
       s.paint.render=()=>{}
       try{
@@ -21,7 +22,7 @@ await start(async p=>{
        const samples=large?61:30
        for(const clip of l.clips) {
          if(group&&(group==='interludes'?!clip.interlude:clip.group!==group))continue
-         t.load(clip,style,seed)
+         t.load(clip,style,seed,undefined,sequenceFor(clip,game.options,seed))
          for(let i=0;i<=samples;i++) {
            const tick=i/samples
            t.draw(tick)
@@ -30,8 +31,8 @@ await start(async p=>{
              s.width=test==='desktop'?(large?1366:633):(large?358:275)
              s.height=test==='desktop'?(large?606:310):(large?595:164)
              t.draw(tick)
-             for(const root of [...Array.from(s.actors.values(),a=>a.model.root),s.props.root]){
-              const prop=root===s.props.root
+             for(const root of [...Array.from(s.actors.values(),a=>a.model.root),s.props.root,t.stories.props.root]){
+              const prop=root===s.props.root||root===t.stories.props.root
               if(prop)root.updateMatrixWorld(true)
               root.traverseVisible(mesh=>{
                if(!mesh.isMesh)return

@@ -92,12 +92,13 @@ export class Foley {
 
   /** Resume a library clip at an arbitrary playhead without lowering pitch. */
   preview(
-    action: MoveSpec | Cue, role: Role, durationMs: number, seed: number, from: number, rate: number,
+    action: MoveSpec | Cue | Score, role: Role, durationMs: number, seed: number, from: number, rate: number,
     reply?: Role, names?: readonly [string, string?],
   ) {
     this.stop()
     if(!this.audible||!this.context) return
-    const score = reply ? scoreConversation(role, reply, seed, durationMs, names)
+    const score = typeof action==='object'&&'hits' in action ? action
+      : reply ? scoreConversation(role, reply, seed, durationMs, names)
       : typeof action === 'string' ? scoreCue(action, role, seed, false, true, 1, names?.[0])
       : scoreMove(action, durationMs)
     for(let i=score.hits.length-1;i>=0;i--){

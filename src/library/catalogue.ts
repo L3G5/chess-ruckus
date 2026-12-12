@@ -4,6 +4,7 @@ import {
   type MoveSpec, type Reaction, type Special,
 } from '../../work/choreography'
 import { productionFor } from '../../work/eras'
+import { friends, sketches, shortScripts, situations, stories, titles, type Situation, type StoryId } from '../../work/russian-comedy/stories'
 import { captureDialogue } from '../../work/russian-comedy/pairs'
 import { encoreScripts } from '../../work/encore-writing'
 import { gagLines } from '../../work/gag-lines'
@@ -14,7 +15,7 @@ import { movement } from '../art/show'
 import { doubleActs, scenePartners, performer, auditions, audition } from './rivals'
 import { gags, type Variation } from '../game/reactions'
 
-export const groups = {captures:'Captures', moves:'Moves', antics:'Antics', rivals:'Rivals', solos:'Solos', specials:'Specials'}
+export const groups = {captures:'Captures', stories:'Sketches', moves:'Moves', antics:'Antics', rivals:'Rivals', solos:'Solos', specials:'Specials'}
 export type Category=keyof typeof groups
 export const roles:Role[]=['p','n','b','r','q','k']
 export type Clip={
@@ -35,6 +36,8 @@ export type Clip={
   flirt?:boolean
   encore?:boolean
   interlude?:boolean
+  sketch?:StoryId
+  table?:Situation
 }
 type Extras=Partial<Omit<Clip,'id'|'name'|'group'|'role'>>
 
@@ -92,6 +95,14 @@ export function catalogue(cheeky=false):Clip[] {
   show('specials','parcel','Bughouse delivery','k',{react:'parcel'})
   for(const [role,name] of [['p','Pawn'],['n','Knight'],['b','Bishop'],['r','Rook'],['q','Queen']] as const)
     show('specials','drop-'+role,'Bughouse drop · '+name,role,{special:'drop'})
+  for(const {id,title,pair} of sketches){
+    show('stories','a-'+id,title[1],pair[0],{partner:pair[1],sketch:id})
+  }
+  for(const key of situations){
+    if(key==='rude'&&!cheeky)continue
+    const [,title,role,partner]=titles[key]
+    show('stories','bit-'+key,title,role,{partner,table:key})
+  }
   return out
 }
 
@@ -143,15 +154,24 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) 
     const choices=board.filter((p):p is Piece=>!!p&&p.role===role&&p.color===color)
     return choices[((seed+offset)>>>0)%choices.length]??{role,color,id:color==='w'?'A:d2':'A:d7'}
   }
-  const lead=select(clip.role,'w')
-  const same=!!clip.castle||clip.react==='shuffle'||clip.react==='mock'||clip.react==='rude'
-  return {lead,partner:clip.partner?select(clip.partner,same?lead.color:opposite(lead.color),3):undefined}
+  const same=!!clip.castle||clip.react==='shuffle'||clip.react==='mock'||clip.react==='rude'||friends(clip.sketch,clip.table)
+  // The pawn with the lower bunk is travelling towards rank eight. The two
+  // bishops who talk about their square color need the dark-squared actor,
+  // including in a Chess960 seating plan.
+  const lead=select(clip.role,clip.sketch==='lower-bunk'?'b':'w')
+  const color=same?lead.color:opposite(lead.color)
+  const dark=clip.sketch==='solemn-oath'||clip.sketch==='kitchen-duty'
+  const bishop=dark?board.find((p,i):p is Piece=>!!p&&p.role==='b'&&p.color===color&&((i^(i>>3))&1)===0):undefined
+  const partner=bishop??(clip.partner?select(clip.partner,color,3):undefined)
+  return {lead,partner}
 }
 
 export function scriptsFor(clip:Clip,options:Options) {
   const {book,captures,flirt,conversation}=productionFor(options.style)
   let pool:Script[]=[]
-  if(clip.duo) pool=[conversation(...clip.duo)!]
+  if(clip.sketch)return []
+  if(clip.table)pool=clip.table==='rude'&&(!options.antics||!options.cheeky)?[]:shortScripts[clip.table]
+  else if(clip.duo) pool=[conversation(...clip.duo)!]
   else if(clip.solo) pool=audition(clip.solo,options.style).lines
   else if(clip.flirt&&options.cheeky) pool=flirt[clip.role as 'n'|'q']
   else if(clip.interlude) pool=captureDialogue[clip.role+clip.partner]
@@ -177,6 +197,7 @@ export function scriptsFor(clip:Clip,options:Options) {
 }
 
 export function linesFor(clip:Clip,options:Options,seed:number) {
+  if(clip.sketch)return stories.get(clip.sketch)!.lines.map(([part,,,text])=>({partner:!!part,text}))
   const valid=scriptsFor(clip,options)
   const script=valid[(seed>>>0)%valid.length]
   if(!script) return []
@@ -190,13 +211,20 @@ export function linesFor(clip:Clip,options:Options,seed:number) {
  * A replay keeps the actual squares, cast, variant, random seed and distance. */
 export function staging(clip:Clip,seed:number,turn?:Turn){
   const {role,partner,special,variant}=clip
-  const actual=clip.react?undefined:turn?.result.move
+  const staged=clip.group==='stories'||!!clip.react
+  const actual=staged?undefined:turn?.result.move
   const pairs: Record<Role,[number,number]>={
     p:[11,27],n:[26,36],b:[18,36],r:[26,29],q:[26,29],k:[27,28],
   }
   let [from,to]=pairs[role]
   let other=to,otherTo=to
-  if(clip.react){from=to=27;other=otherTo=28}
+  if(staged){
+    // In the two bishop sketches the actor on the right must physically
+    // stand on a dark square. Keep the pair together on d5/e5 for these.
+    const dark=clip.sketch==='solemn-oath'||clip.sketch==='kitchen-duty'
+    from=to=dark?35:27
+    other=otherTo=from+1
+  }
   else if(clip.castle){[from,to,other,otherTo]=clip.castle}
   else if(special==='drop'){from=to=other=otherTo=27}
   else if(special==='enPassant'){from=35;to=44;other=otherTo=36}
@@ -209,7 +237,7 @@ export function staging(clip:Clip,seed:number,turn?:Turn){
     otherTo=actual.rookTo??other
   }
   const distance=Math.hypot((from&7)-(to&7),(from>>3)-(to>>3))
-  const captured=clip.react?undefined:turn?.result.captured?.role??(clip.group==='captures'||special==='enPassant'?partner:undefined)
+  const captured=staged?undefined:turn?.result.captured?.role??(clip.group==='captures'||special==='enPassant'?partner:undefined)
   const stationary=clip.castle?(from===to?'king':other===otherTo?'rook':undefined):undefined
   const spec:MoveSpec={role,variant,seed,special,distance,captured,stationary,promotion:clip.promotion,
     slow:!!captured,cheeky:clip.flirt,encore:clip.encore,interlude:clip.interlude}

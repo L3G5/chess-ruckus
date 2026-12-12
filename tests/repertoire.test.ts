@@ -121,7 +121,7 @@ test('a shared clip can open only a clean library take, without game or user dat
   const clips=availableClips({...defaults(),cheeky:true})
   for(const clip of clips){
     const url=previewLink(page,clip,'modern',153)
-    if(clip.flirt||clip.react==='rude'){
+    if(clip.flirt||clip.react==='rude'||clip.table==='rude'){
       assert.equal(url,undefined)
       assert.equal(readScreening('https://games.example/?clip='+clip.id+'&cheeky=1'),undefined)
     } else {

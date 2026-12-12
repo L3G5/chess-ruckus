@@ -1,4 +1,8 @@
 import './library.css'
+import './stories.css'
+import { Captions, captionsButton, scriptPanel } from './captions'
+import { sequenceFor, storyPoster, storySound } from './stories'
+import { atLine } from '../../work/russian-comedy/stories'
 import type { Role } from '../../work/chess'
 import { Director } from '../../work/writers-room'
 import { artRevision } from '../art/load'
@@ -42,6 +46,7 @@ export function libraryMarkup(fromHistory=false) {
           ${control('enlarge','Maximize','Enlarge preview',false,'aria-keyshortcuts="F" aria-controls="preview" aria-expanded="false"')}
           <button data-film="watch" id="watch" hidden>${icon('Play',16)}Play scene</button>
           <button id="clip-id" data-film="link" aria-label="Copy link to this routine" title="Copy link to this routine"></button>
+          ${scriptPanel}
         </div>
         <div class="transport">
           ${control('play','Play','Play animation')}
@@ -54,6 +59,7 @@ export function libraryMarkup(fromHistory=false) {
         <input readonly id="film-link" aria-label="Link to the routine" hidden>
         <div class="patter">
           <div id="exchange" aria-live="polite"></div>
+          ${captionsButton}
           ${control('lines','Speech','Next exchange')}
         </div>
         <div id="after-move" hidden></div>
@@ -68,6 +74,10 @@ export function libraryMarkup(fromHistory=false) {
         <div class="film-tools">
         <div id="reel-cast" aria-label="Choose a piece">${roles.map(r=>
           '<button data-actor="'+r+'" title="'+roleName[r]+'" aria-label="'+roleName[r]+'">'+icon(r,21)+'</button>').join('')}</div>
+        <div id="collection" role="group" aria-label="Choose a collection" hidden>
+          <button data-shelf="long">Anecdotes</button>
+          <button data-shelf="short">On the board</button>
+        </div>
         ${control('search','Search','Search library',true,'aria-expanded="false"')}
         <div class="film-search" hidden>
           <input id="query" type="search" placeholder="Name, move or line" autocomplete="off" maxlength="80" aria-label="Search library">
@@ -103,6 +113,8 @@ export class Library {
   private listeners=new AbortController()
   private seed=0
   private lineIndex=0
+  private subtitles=new Captions()
+  private names:[string,string]=['','']
   private linkTimer=0
   private revision=-1
   private dial=$<HTMLInputElement>('#playhead')
@@ -118,7 +130,7 @@ export class Library {
     for(const tab of this.host.querySelectorAll<HTMLElement>('[data-reel]')){
       tab.hidden=!this.clips.some(clip=>clip.group===tab.dataset.reel)
     }
-    this.clip=turn?clipFromTurn(turn,opts,this.clips):this.find(screening?.id??(opts.antics?'slap':'p0'))
+    this.clip=turn?clipFromTurn(turn,opts,this.clips):this.find(screening?.id??'')??this.find(opts.antics?'slap':'p0')
     this.theatre=new Theatre(this.canvas,this.style,game.match.initial,game.photos)
     this.observer=new ResizeObserver(()=>{
       this.theatre.resize()
@@ -132,7 +144,7 @@ export class Library {
       this.style=control.value as SetStyle
       const paused=!this.playing
       const at=this.position
-      this.load(this.clip,this.turn,this.seed,this.poster,undefined,paused?at:undefined)
+      this.load(this.clip,this.turn,this.seed,this.poster,(this.clip.table||this.clip.interlude||this.clip.encore)?this.lineIndex:undefined,paused?at:undefined)
     }
     const speed=$<HTMLSelectElement>('#play-rate')
     speed.value='1'
@@ -144,7 +156,16 @@ export class Library {
     this.host.onclick=e=>{
       const button=(e.target as HTMLElement).closest('button')
       if(!button) return
-      const {reel,actor,film,clip}=button.dataset
+      const {reel,actor,film,clip,shelf,line}=button.dataset
+      if(shelf)this.browse('stories',this.clip.role,shelf==='short')
+      if(line!==undefined&&this.theatre.sequence){
+        this.subtitles.close()
+        this.cover(false)
+        this.seek(atLine(this.theatre.sequence,Number(line)))
+        this.start()
+        $('[data-film="play"]').focus({preventScroll:true})
+        return
+      }
       if(reel) this.browse(reel as Category,this.clip.role)
       if(actor) this.browse(this.clip.group,actor as Role)
       if(clip) this.load(this.find(clip))
@@ -197,7 +218,8 @@ export class Library {
       } else if(tag==='SELECT'||tag==='INPUT')return
       else if(key==='/'){
         e.preventDefault()
-        this.restoreList()
+        this.subtitles.close()
+        if(this.expanded)this.enlarge(false)
         if(this.searching){
           this.query.focus()
           this.query.select()
@@ -226,6 +248,7 @@ export class Library {
   }
   private get expanded(){return this.host.closest('dialog')!.classList.contains('enlarged')}
   restoreList(){
+    if(this.subtitles.close(true))return true
     if(!this.expanded)return false
     this.enlarge(false)
     return true
@@ -258,10 +281,10 @@ export class Library {
     this.poster=enabled
     $('#watch').hidden=!enabled
   }
-  private browse(group:Category,role:Role){
+  private browse(group:Category,role:Role,short=false){
     this.searching=false
     this.query.value=''
-    this.load(this.clips.find(c=>c.group===group&&(group==='specials'||group==='antics'||c.role===role))!)
+    this.load(this.clips.find(c=>c.group===group&&(group==='stories'?!!c.table===short:group==='specials'||group==='antics'||c.role===role))!)
   }
   private load(clip:Clip,turn?:Turn,seed=turn?.seed??makeSeed(),poster=false,line?:number,pausedAt?:number){
     this.pause()
@@ -269,14 +292,16 @@ export class Library {
     this.clip=clip
     this.seed=seed
     this.host.dataset.set=this.style
-    this.theatre.load(clip,this.style,seed,turn)
+    this.subtitles.close()
     this.setProgramme()
     this.lineIndex=line??this.matches.get(clip)??seed
-    this.cover(poster)
+    const sequence=sequenceFor(clip,this.game.options,this.lineIndex)
+    this.theatre.load(clip,this.style,seed,turn,sequence)
+    this.cover(poster||!!sequence&&this.game.options.speed==='reduced'&&!this.queue&&pausedAt===undefined)
     this.info()
     if(pausedAt!==undefined)this.seek(pausedAt)
     else if(poster||this.game.options.speed==='reduced'&&!this.queue) {
-      this.seek(posterPose(clip))
+      this.seek(sequence?storyPoster(sequence):posterPose(clip))
     }else{
       this.seek(0)
       this.start()
@@ -291,6 +316,8 @@ export class Library {
     selected('reel',group)
     selected('actor',role)
     $('#reel-cast').hidden=this.searching||!grouped
+    $('#collection').hidden=this.searching||group!=='stories'
+    selected('shelf',this.clip.table?'short':'long')
     $('[data-film="search"]').hidden=this.searching
     $('[data-film="search"]').setAttribute('aria-expanded',String(this.searching))
     $('.film-search').hidden=!this.searching
@@ -299,7 +326,8 @@ export class Library {
     const results=this.searching?findClips(this.clips,this.query.value,options):undefined
     this.matches.clear()
     for(const item of results??[])if(item.line!==undefined)this.matches.set(item.clip,item.line)
-    const entries=results?results.map(r=>r.clip):this.clips.filter(c=>c.group===group&&(!grouped||c.role===role))
+    const entries=results?results.map(r=>r.clip):this.clips.filter(c=>c.group===group&&
+      (group==='stories'?!!this.clip.table===!!c.table:!grouped||c.role===role))
     // A new set can change the lines that satisfied a search.
     if(this.queue&&(entries.length<2||!entries.includes(this.clip))) this.playMode()
     for(const key of ['prev','next','queue']) {
@@ -314,7 +342,7 @@ export class Library {
         const marker=clip.group==='moves'&&!this.searching?String(i+1).padStart(2,'0'):
           icon(clip.group==='captures'?clip.partner!:clip.role,19)
         const sub=this.searching?groups[clip.group]+' · '+billing(clip):
-          clip.group==='captures'||clip.duo?billing(clip):''
+          clip.group==='captures'||clip.duo||clip.group==='stories'?billing(clip):''
         return '<button data-clip="'+clip.id+'"><span>'+marker+'</span><span>'+escapeHTML(t(clip.name))+
           (sub?'<small>'+escapeHTML(translatedLabel(sub))+'</small>':'')+'</span></button>'
       }).join('')||'<p class="no-clips">'+t('No scenes found')+'</p>'
@@ -391,13 +419,16 @@ export class Library {
     const o={...game.options,style:this.style}
     const {lead,partner}=theatre.cast
     const director=o.style===game.options.style?game.director:new Director(game.match.initial,undefined,o.style)
+    const sequence=theatre.sequence
+    this.names=[director.actor(lead).name,partner?director.actor(partner).name:'']
+    this.subtitles.set(o.frequency!=='off'?sequence:undefined,this.names)
     // A replay shows only dialogue that was actually accepted in play.
     const lines=turn?audible(turn.remarks,o):o.frequency==='off'?[]:
       linesFor(clip,o,this.lineIndex).map(line=>({
         text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
       }))
     const patter=$('.patter')
-    patter.classList.toggle('duet',!!clip.duo)
+    patter.classList.toggle('duet',!!clip.duo||!!clip.interlude&&lines.length===2)
     patter.hidden=!lines.length
     const bio=clip.solo?'<p class="bio">'+escapeHTML(t(audition(clip.solo,o.style).bio))+'</p>':''
     const label=clip.solo?['Introduction','Moving','Capturing','Exit'][this.lineIndex%4]:undefined
@@ -406,12 +437,14 @@ export class Library {
     const button=$('[data-film="lines"]')
     const count=turn?0:scriptsFor(clip,o).length
     button.hidden=count<2
-    if(this.clip.duo)this.captions()
+    if(this.clip.duo||this.clip.interlude)this.captions()
+    this.subtitles.update(this.position,this.poster)
     if(count>1) button.title=t('Next exchange')+' · '+(this.lineIndex%count+1)+either(' of ',' из ')+count
   }
   private captions(){
     const patter=$('.patter')
-    const reveal=this.position>=.477||(!this.poster&&!this.playing&&this.game.options.speed==='reduced')
+    const reveal=(!this.clip.interlude||!this.poster)&&
+      (this.position>=.477||(!this.poster&&!this.playing&&this.game.options.speed==='reduced'))
     patter.classList.toggle('answer',reveal)
   }
   private playMode(mode?:'loop'|'queue'){
@@ -427,6 +460,14 @@ export class Library {
   }
   private command(command:string) {
     if(command==='enlarge')this.enlarge(!this.expanded)
+    if(command==='script'){
+      if(this.subtitles.close(true))return
+      this.pause()
+      this.playMode()
+      this.subtitles.show()
+      return
+    }
+    if(command==='dismiss')this.subtitles.close(true)
     if(command==='compare'){
       const next=this.nextRoutine()
       if(!next)return
@@ -458,6 +499,12 @@ export class Library {
     if(command==='link') void this.copyLink()
     if(command==='lines'){
       this.lineIndex=(this.lineIndex>>>0)%scriptsFor(this.clip,{...this.game.options,style:this.style}).length+1
+      if(this.clip.table){
+        const camera=this.theatre.framing
+        this.load(this.clip,undefined,this.seed,this.poster,this.lineIndex)
+        this.theatre.matchFraming(camera)
+        return
+      }
       this.linkButton()
       $('#film-link').hidden=true
       this.exchange()
@@ -474,7 +521,7 @@ export class Library {
       this.load(this.clip,undefined,seed)
     }
     if(command==='reset'){
-      this.theatre.load(this.clip,this.style,this.seed,this.turn)
+      this.theatre.load(this.clip,this.style,this.seed,this.turn,this.theatre.sequence)
       this.theatre.draw(this.position)
     }
     if(command==='loop'){
@@ -491,12 +538,17 @@ export class Library {
   }
   private audio() {
     const {theatre,clip}=this
-    this.game.sound.preview(theatre.sound,theatre.cast.lead.role,theatre.duration,this.seed,this.position,this.rate,
+    const sound=theatre.sequence?storySound(theatre.sequence,this.seed,[
+      {role:theatre.cast.lead.role,name:this.names[0]},
+      {role:theatre.cast.partner!.role,name:this.names[1]},
+    ],this.game.options.frequency!=='off'):theatre.sound
+    this.game.sound.preview(sound,theatre.cast.lead.role,theatre.duration,this.seed,this.position,this.rate,
       clip.duo?clip.partner:undefined,clip.duo??(clip.solo?[clip.solo]:undefined))
   }
   private seek(clock:number){
     this.position=clock
-    if(this.clip.duo)this.captions()
+    if(this.clip.duo||this.clip.interlude)this.captions()
+    this.subtitles.update(clock,this.poster)
     this.dial.value=String(Math.round(clock*1000))
     this.dial.setAttribute('aria-valuetext',Math.round(clock*100)+'%')
     this.theatre.draw(clock)
@@ -510,6 +562,7 @@ export class Library {
     b.innerHTML=icon(this.playing?'Pause':'Play',19)
   }
   private start(){
+    this.subtitles.close()
     if(this.poster||this.position>=1){
       this.cover(false)
       this.seek(0)

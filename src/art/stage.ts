@@ -250,7 +250,11 @@ export class Stage {
   }
 
   draw(seconds:number, frame?:FrameSource, business?:Business,tracking=false) {
-    this.paint.render(this.arrange(seconds,frame,business),tracking)
+    this.renderArranged(this.arrange(seconds,frame,business),tracking)
+  }
+
+  renderArranged(actors:Map<string,Frame>,tracking=false) {
+    this.paint.render(actors,tracking)
   }
 
   // With no time, pose the actors for measurement without advancing the frame.

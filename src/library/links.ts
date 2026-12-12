@@ -10,7 +10,7 @@ export interface Screening {
 
 const styleNames:Set<SetStyle>=new Set(['court','medieval','modern','festival'])
 export function shareable(clip:Clip) {
-  return !clip.flirt&&clip.react!=='rude'
+  return !clip.flirt&&clip.react!=='rude'&&clip.table!=='rude'
 }
 
 /** Build a clean, staged preview. Neither arbitrary query data nor any part

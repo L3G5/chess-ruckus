@@ -7,7 +7,7 @@ const engine=process.env.RUCKUS_BROWSER||'chromium'
 const base='/chess-ruckus/'
 const live=process.argv.includes('--pages')
 const srv=live?null:await preview({base,preview:{host:'127.0.0.1',port:5292},logLevel:'warn'})
-const b=await browser()
+const b=await browser(live?['--disable-http2','--disable-quic']:[])
 const root=live?'https://l3g5.github.io'+base:srv.resolvedUrls.local[0]
 const assets=readdirSync('public/art')
 mkdirSync('work/qa/screens',{recursive:true})
@@ -26,7 +26,7 @@ try{
  })
  page.on('pageerror',e=>issues.push(e.message.slice(0,140)))
  page.on('requestfailed',r=>issues.push([r.failure().errorText,r.url().slice(0,130)]))
- await page.goto(root+(live?'?lang=ru&v='+Date.now():'?v=assets'),{waitUntil:'networkidle',timeout:live?480000:90000})
+ await page.goto(root+(live?'?lang=ru&v='+Date.now():'?v=assets'),{waitUntil:live?'domcontentloaded':'networkidle',timeout:live?600000:90000})
  if(live)assert.equal(await page.locator('#turn').textContent(),'Ваш ход')
  await page.locator('[data-do=new]').first().click()
  await page.locator('.sets').waitFor()
