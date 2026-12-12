@@ -6,12 +6,14 @@ import { liveBits } from '../ru-live'
 import { pair } from './pairs'
 import { player } from '../ru-acting/cast'
 import { livePose } from './index'
+import {boardPose} from '../../src/game/exchange'
 
 // The medallion can be unpainted during a geometry-only rehearsal.
 const pen = { beginPath() {}, arc() {}, fill() {}, fillText() {}, fillRect() {} }
 Object.assign(globalThis, {document: {createElement: () => ({getContext: () => pen})}})
 const frames = Number(process.env.FRAMES ?? 25)
-const spacing = Number(process.env.SPACING ?? 1.14)
+const onBoard = !!process.env.ON_BOARD
+const spacing = Number(process.env.SPACING ?? (onBoard ? 1 : 1.14))
 const seeds = process.argv.slice(2).map(Number)
 if (!seeds.length) seeds.push(43)
 
@@ -76,8 +78,9 @@ for (const style of ['festival', 'court', 'medieval', 'modern'] as const) {
       mark = [key+"-"+exchange, line, t.toFixed(3), seed].join(' ')
       for (const [index, model] of [left, right].entries()) {
         const s = index ? -1 : 1
-        const pose = livePose(key, exchange, index ? 1 : 0, line, t, s, seed)
-        model.pose(pose, 0, .348 * .63 + .016, s * Math.PI / 2, 1)
+        const {pose,reveal}=onBoard?boardPose(key,exchange,index?1:0,line,t,s,seed):
+          {pose:livePose(key,exchange,index?1:0,line,t,s,seed),reveal:1}
+        model.pose(pose, 0, .348 * .63 + .016, s * Math.PI / 2, reveal)
         model.root.position.set(-spacing * s / 2, pose.lift, 0)
         model.root.updateMatrixWorld(true)
       }

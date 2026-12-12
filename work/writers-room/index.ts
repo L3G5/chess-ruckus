@@ -1,5 +1,6 @@
 import type { Piece, Position, Played, Square } from '../chess/index'
-import { attacks } from '../chess/legal'
+import { attacks, kingSquare } from '../chess/legal'
+import { shortScripts, type Situation } from '../russian-comedy/stories'
 import { companyFor, standIn, type Performer } from './cast'
 import { productionFor, type Era, type Production } from '../eras'
 import { captureDialogue } from '../russian-comedy/pairs'
@@ -8,13 +9,14 @@ import { gagLines } from '../gag-lines'
 import { other, say, type Script } from './scripts'
 import type { Actor, BanterSettings, Scene, Stunt } from './types'
 
-export type { Actor, BanterSettings, Line, Scene, Stunt } from './types'
+export type { Actor, BanterSettings, Line, Scene, Stunt, TableAct } from './types'
 
 type CastMember = { piece: Piece, square: Square }
 type Prompt = {
   actor: CastMember
   other?: CastMember
   scripts: Script[]
+  situation?: Situation
   /** Chance to speak at normal frequency if the cooldown has elapsed. */
   chance: number
   stunt?: Stunt
@@ -46,12 +48,17 @@ export class Director {
   private acted = -Infinity
   private heard = new Set<string>()
   private tags = new Map<string, { text: string, ply: number }>()
+  private homes = new Map<string, { square:Square, king:string }>()
   private lastFrom = new Map<string, Square>()
   private lastCapture?: string
   private missed?: { pair: string[], ply: number }
 
   constructor(initial: Position | Position[], random: () => number = Math.random, private era: Era = 'court') {
     this.cast = companyFor(initial)
+    for (const board of Array.isArray(initial) ? initial : [initial]) {
+      const king = board.board[kingSquare(board,'w')]!.id
+      for (const {piece, square} of ensemble(board)) this.homes.set(piece.id, { square, king })
+    }
     this.production = productionFor(era)
     this.random = random
   }
@@ -98,6 +105,8 @@ export class Director {
       const variant = draw?.(stunt.kind)
       if (variant) {
         stunt.variant = variant
+        // These tricks already have their own lines and a separate ending.
+        prompt.situation = undefined
         prompt.scripts = gagLines(stunt.kind, variant, this.era)
       }
     }
@@ -138,13 +147,21 @@ export class Director {
     if (!finale && (this.ply - this.spoke < spacing[frequency] ||
         this.random() >= chance * volume[frequency])) return silent
 
-    const allowed = scripts.filter(script =>
+    const exchange = prompt.situation && other ? shortScripts[prompt.situation] : undefined
+    // Keep the entrance and exit of every repertoire in place. The same
+    // draw and rating filters govern all the new material.
+    const pool = exchange ? [...scripts.slice(0,1), ...exchange, ...scripts.slice(1)] : scripts
+    const allowed = pool.filter(script =>
       (!script.language || language) &&
       (other || (script.lead === 'actor' && !script.reply)) &&
       !this.heard.has(script.line) && !(script.reply && this.heard.has(script.reply)))
     if (!allowed.length) return silent
 
     const script = this.pick(allowed)
+    const row = exchange?.indexOf(script) ?? -1
+    if (row >= 0 && prompt.situation && other) {
+      scene.exchange = { key: prompt.situation, row, cast: [actor.piece,other.piece] }
+    }
     if (script.language) scene.language = true
     const [first, second] = script.lead === 'actor' ? [actor, other] : [other!, actor]
     scene.lines.push({ speaker: first.piece, square: first.square, text: script.line })
@@ -167,15 +184,19 @@ export class Director {
     const piece = position.board[move.to]!
     const actor = { piece, square: move.to }
     const { role } = piece
+    const royal = (ours:boolean) => {
+      const square = kingSquare(position,ours ? piece.color : position.turn)
+      return {piece:position.board[square]!,square}
+    }
 
     if (status.over || status.check) {
-      const king = ensemble(position).find(({ piece }) =>
-        piece.color === position.turn && piece.role === 'k')!
+      const king = royal(false)
       if (status.reason === 'checkmate') {
         const scripts = [...book.mate, ...book.curtains[role], other(this.performer(king.piece).exits)]
-        return { actor, other: king, scripts, chance: 1 }
+        return { actor, other: king, scripts, chance: 1, situation: 'mate' }
       }
-      if (status.reason) return { actor: king, scripts: book.draw[status.reason], chance: 1 }
+      if (status.reason) return { actor: king, other: royal(true), scripts: book.draw[status.reason], chance: 1,
+        situation: status.reason === 'threefold' ? 'repetition' : 'draw' }
       if (!captured && !move.castle && !move.drop && !move.promotion) {
         const revealed = ensemble(position).find(p => p.piece.color === piece.color &&
           p.piece.id !== piece.id && attacks(position.board, p.square, p.piece.role, piece.color, king.square))
@@ -183,7 +204,10 @@ export class Director {
           const both = attacks(position.board, move.to, role, piece.color, king.square)
           return { actor: revealed, other: king, scripts: both ? book.doubleCheck : book.uncovered, chance: 0.9 }
         }
-        return { actor, other: king, scripts: [...book.alarm, ...book.threats[role]], chance: 0.6 }
+        const fork = role === 'n' && ensemble(position).some(p => p.piece.color !== piece.color &&
+          p.piece.role !== 'k' && attacks(position.board,move.to,role,piece.color,p.square))
+        return { actor, other: king, scripts: [...book.alarm, ...book.threats[role]], chance: 0.6,
+          situation: fork ? 'fork' : 'check' }
       }
     }
 
@@ -192,17 +216,18 @@ export class Director {
       const scripts = move.from === move.to ? book.standingKing
         : move.rookFrom === move.rookTo ? book.standingRook
         : position.variant === 'chess960' ? book.shuffledCastle : book.castle
-      return { actor, other: rook, scripts, chance: 0.9 }
+      return { actor, other: rook, scripts, chance: 0.9,
+        situation: position.variant === 'chess960' ? 'shuffle' : 'castle' }
     }
 
     if (move.promotion && role !== 'k' && role !== 'p') {
-      return { actor, scripts: book.promotion[role], chance: 1 }
+      return { actor, other: royal(true), scripts: book.promotion[role], chance: 1, situation: 'promotion' }
     }
 
     if (captured && captured.role !== 'k') {
       const target = { piece: captured, square: move.capture ?? move.to }
       if (move.capture !== move.to) {
-        return { actor, other: target, scripts: book.enPassant, chance: 1 }
+        return { actor, other: target, scripts: book.enPassant, chance: 1, situation: 'pass' }
       }
       if (interlude && !move.promotion) {
         return { actor, other: target, scripts: captureDialogue[role+captured.role], chance: 0.82 }
@@ -232,14 +257,14 @@ export class Director {
       return { actor, other: target, scripts, chance }
     }
 
-    if (move.drop) return { actor, scripts: book.drop[role], chance: 0.75 }
+    if (move.drop) return { actor, other: royal(true), scripts: book.drop[role], chance: 0.75, situation: 'deliver' }
 
     const business = this.sideBusiness(actor, position, settings)
     if (business) return business
 
     if (role === 'p' && move.from !== null) {
       if ((move.to >> 3) === (piece.color === 'w' ? 6 : 1)) {
-        return { actor, scripts: book.atTheGate, chance: 0.72 }
+        return { actor, other: royal(false), scripts: book.atTheGate, chance: 0.72, situation: 'race' }
       }
       if (Math.abs(move.from - move.to) === 16 && this.random() < 0.45) {
         return { actor, scripts: book.earlyStride, chance: 0.26 }
@@ -251,7 +276,20 @@ export class Director {
       return { actor, scripts: [say(tag.text)], chance: 0.95 }
     }
 
-    if (this.lastFrom.get(piece.id) === move.to && book.returns[role].length) {
+    const retracing = this.lastFrom.get(piece.id) === move.to
+    if (move.from !== null && role !== 'k' && role !== 'p') {
+      // A courier arriving on board B has no home square there. Home means
+      // this actor's own square on its own board, including shuffled starts.
+      const start = this.homes.get(piece.id)
+      const home = !piece.promoted && start?.square === move.to &&
+        (position.variant !== 'bughouse' || start.king === position.board[kingSquare(position,'w')]!.id)
+      const backing = ((move.to >> 3) - (move.from >> 3)) * (piece.color === 'w' ? 1 : -1) < 0
+      if (home || backing) return {
+        actor, other: royal(true), scripts: retracing ? book.returns[role] : book.moves[role],
+        chance: home || retracing ? 0.48 : 0.23, situation: home ? 'home' : 'reversal',
+      }
+    }
+    if (retracing && book.returns[role].length) {
       return { actor, scripts: book.returns[role], chance: 0.48 }
     }
     const scripts = [...book.moves[role]]
@@ -282,7 +320,7 @@ export class Director {
       if (rivalry) return { actor: mover, other: partner, scripts: [rivalry], chance: 0.65 }
       const blocked = partner.square - square === (piece.color === 'w' ? 8 : -8)
       const scripts = blocked ? [...book.blocked, ...book.standoff] : book.standoff
-      return { actor: mover, other: partner, scripts, chance: 0.46 }
+      return { actor: mover, other: partner, scripts, chance: 0.46, situation: 'near' }
     }
 
     if (piece.role === 'q' && canAct && this.random() < 0.48) {
@@ -297,7 +335,8 @@ export class Director {
       const actor = this.pick(visible)
       const rude = settings.cheeky && this.random() < 0.55
       const stunt: Stunt = { kind: rude ? 'rude' : 'mock', actor: actor.piece, target: piece }
-      return { actor, other: mover, scripts: rude ? book.rude : book.mock, chance: 0.88, stunt }
+      return { actor, other: mover, scripts: rude ? book.rude : book.mock, chance: 0.88, stunt,
+        situation: rude ? 'rude' : 'mock' }
     }
     return null
   }

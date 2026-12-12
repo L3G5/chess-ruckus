@@ -97,7 +97,7 @@ export const uiRu:Record<string,string>={
   'Preview piece set':'Набор для просмотра','Play list':'Все подряд','Another take':'Ещё дубль','Choose a piece':'Выберите фигуру',
   'Search library':'Поиск','Name, move or line':'Имя, ход или реплика','Close search':'Скрыть поиск','Choose an animation':'Выберите сцену',
   'No scenes found':'Ничего не нашлось','Copy link':'Копировать ссылку','Copied':'Скопировано','Link copied':'Ссылка скопирована',
-  'Private preview':'Личный просмотр','Game replay':'Повтор хода','Watch reaction':'Смотреть реакцию',
+  'Private preview':'Личный просмотр','Game replay':'Повтор хода','Watch reaction':'Смотреть реакцию','Watch exchange':'Смотреть диалог',
   'Introduction':'Знакомство','Moving':'Ход','Capturing':'Взятие','Exit':'Уход',
   'players':'Игроки','access':'Режим подключения','lineup':'Состав команд','variant':'Вариант шахмат','side':'Цвет',
   'color':'Цвет','level':'Сложность','frequency':'Частота реплик','speed':'Скорость','board':'Доска','style':'Набор фигур',

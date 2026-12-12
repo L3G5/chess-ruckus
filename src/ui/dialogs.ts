@@ -7,7 +7,8 @@ import type { Photos } from '../art/stage'
 import { $, button, escapeHTML, icon, type Icon } from './icons'
 import { castPanel, comedyPanel, matchPanel, settingsPanel, tips, wardrobes } from './panels'
 import { Crop, loadPhoto, recastPhotos, sample, thumb } from './portraits'
-import { Library, libraryMarkup } from '../library/library'
+import { Library, libraryMarkup, type ReplayPart } from '../library/library'
+import { recordedAct } from '../game/exchange'
 import type { Screening } from '../library/links'
 import type { Turn } from '../game/match'
 import {languages,localize,localeCode,localeTitle,otherLocale,pieceName,russian,t} from '../i18n'
@@ -91,7 +92,7 @@ export class Dialogs {
       if(!b||b.disabled) return
       const {tab,field,value,seat,do:action}=b.dataset
       if(b.dataset.replay!==undefined){
-        this.rehearse(this.game.match.turns[Number(b.dataset.replay)])
+        this.rehearse(this.game.match.turns[Number(b.dataset.replay)],undefined,b.dataset.part as ReplayPart|undefined)
         return
       }
       if(tab) {
@@ -247,10 +248,10 @@ export class Dialogs {
     this.render()
   }
 
-  rehearse(turn?:Turn,screening?:Screening) {
+  rehearse(turn?:Turn,screening?:Screening,part?:ReplayPart) {
     this.mode=this.active='library'
     this.frame('Move library',libraryMarkup(!!turn))
-    this.library=new Library(this.game,turn,screening)
+    this.library=new Library(this.game,turn,screening,part)
   }
 
   private recast(){
@@ -485,6 +486,9 @@ export class Dialogs {
   result(){
     const g=this.game,m=g.match,o=m.outcome
     if(!o) return
+    // In fast play the epilogue can open before the second line on the board.
+    // Keep the full text here and retire the delivery when leaving the game.
+    g.voice.hide()
     this.mode=this.active='result'
     const title=m.resultTitle()
     const reason=o.reason==='resign'&&(m.online||m.local)?(o.winner==='w'?'Black resigned':'White resigned'):reasons[o.reason]
@@ -520,9 +524,14 @@ export class Dialogs {
     let body=''
     if(this.active==='banter') {
       const remarks=voice.archive
-      body='<div class="remarks">'+(remarks.length?remarks.map(s=>
-        `<div>${thumb(s.piece,options.style,this.game.photos.get(s.piece.id))}<p><strong>${escapeHTML(t(s.name))} · ${pieceName(s.piece.color,s.piece.role)}</strong>${escapeHTML(s.text)}</p></div>`
-      ).join(''):message(options.frequency==='off'?'Piece chatter is off.':'No one’s said a word yet.'))+'</div>'
+      const stages=new Map(match.turns.flatMap((turn,index)=>
+        recordedAct(turn,options)?[[turn.remarks![0],index] as const]:[]))
+      body='<div class="remarks">'+(remarks.length?remarks.map(s=>{
+        const index=stages.get(s)
+        const replay=index===undefined?'':'<button class="aside-play" data-replay="'+index+
+          '" data-part="exchange" title="Watch exchange" aria-label="Watch exchange">'+icon('CirclePlay',21)+'</button>'
+        return `<div>${thumb(s.piece,options.style,this.game.photos.get(s.piece.id))}<p><strong>${escapeHTML(t(s.name))} · ${pieceName(s.piece.color,s.piece.role)}</strong>${escapeHTML(s.text)}</p>${replay}</div>`
+      }).join(''):message(options.frequency==='off'?'Piece chatter is off.':'No one’s said a word yet.'))+'</div>'
     } else {
       const board=this.active==='other'?1:0
       const list=match.moves(board)

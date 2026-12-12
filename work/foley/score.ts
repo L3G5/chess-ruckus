@@ -48,6 +48,16 @@ export class Score {
   }
 }
 
+/** One caption can be held back by a move close-up. Cut by the moment
+ * of emphasis, preserving the sound choices and pitch of the whole scene. */
+export function excerpt(score:Score,startMs:number,durationMs:number,spread=1){
+  const start=startMs/1000,end=(startMs+durationMs)/1000
+  const out=new Score(score.seed,durationMs/1000)
+  for(const hit of score.hits) if(hit.at>=start&&hit.at<end)
+    out.hits.push({...hit,at:hit.at-start,offset:hit.offset*spread})
+  return out
+}
+
 /** Small gestures specific to the named routines in choreography/routines.ts.
  * A quiet walk can get by with nothing but feet and a sleeve. */
 function walk(s: Score, spec: MoveSpec) {

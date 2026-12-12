@@ -137,6 +137,8 @@ export function alternatives(clip:Clip,clips:Clip[]):Clip[]{
 export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) {
   if(turn){
     const {move,piece,captured,position}=turn.result
+    const act=turn.scene?.exchange
+    if(act&&clip.table===act.key)return {lead:act.cast[0],partner:act.cast[1]}
     if(clip.react) {
       const stunt=turn.scene?.stunt
       if(stunt) return {lead:stunt.actor,partner:stunt.target}

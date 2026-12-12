@@ -165,10 +165,11 @@ export class Theatre {
     if(sequence){
       // The actors keep their marks for the whole conversation. Frame both of
       // them and leave room for the open window, wardrobe and kitchen clock.
-      this.pivot.y=.72
-      this.height=2.15
+      const pawns=!!sequence.table&&lead.role==='p'&&partner?.role==='p'
+      this.pivot.y=pawns?.50:.72
+      this.height=pawns?1.6:2.15
       this.span=1.14
-      this.padding=1.76
+      this.padding=pawns?1.55:1.76
     }
     this.draw(0)
   }

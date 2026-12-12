@@ -1,4 +1,5 @@
 import type { Piece } from '../chess/index'
+import type { Situation } from '../russian-comedy/stories'
 
 export interface BanterSettings {
   /** How often to show dialogue. Silent stage business has its own switch. */
@@ -31,7 +32,15 @@ export interface Stunt {
   target: Piece
 }
 
+/** A and B in script order. B can be the first voice in the scene. */
+export interface TableAct {
+  key: Situation
+  row: number
+  cast: readonly [Piece,Piece]
+}
+
 export interface Scene {
+  exchange?: TableAct
   /** Sequential. An empty array denotes a silent gag. */
   lines: Line[]
   /** Preserve the line's original rating for the game record and replay. */

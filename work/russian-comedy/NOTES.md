@@ -49,3 +49,19 @@ Alongside these are 135 exchanges from 16 different chess situations. Their acti
 ### 19:45 · Timing and controls
 
 Scrubbing to the fourth line of the bakery scene displayed the third by a tiny fraction of a millisecond. Corrected how we locate exact starts. The full clock test now covers every line of the 163 performances. We sampled all the new staging in four sets at two sizes on desktop and phone frustums. No geometry crossed the tolerance in those samples. A second reader found repeated Escape could close the dialog but leave the invisible cast running. The browser and the game now each handle one level of dismissal, with a cleanup if the browser closes it directly. Exact-title searches now beat partial titles. Retested the English and Russian programmes.
+
+### 20:07 · Is the joke true of this move?
+
+The check writer gets a real second target for a knight fork. The castling joke about two tottering steps goes only to a Classic or Bughouse king. The guest from another board keeps the right identity when dropped. The two kings can discuss returning three times only if the history actually contains the position three times. A knight's home includes the identity of its starting board. If a pawn leaves en passant, we hand its speech to a portrait offstage. A cooldown can still veto the conversation without spoiling its replay later.
+
+The board gives the same gestures less elbow room than the stage. The king and the former pawn touched fingers on the request for a souvenir. Shortening their reach and tucking the hands closer fixed this. We sampled 378,000 paired frames at one square of separation. The tightest horizontal gap between the players' hands was .0102 of a square. This is a frontal test. A crowded game viewed from an arbitrary angle can still hide an arm.
+
+The most useful technical improvement for timing was to split the score by the actual accent of the sound. The second line waits for a capture close-up to finish. Its notes stay with it. A game-ending two-line scene gets enough time to finish before the result in normal play. The game record gets both lines and a play button if the exchange made it to the stage. The first time through instant replay, a tester saw a punchline under a lone queen. We reserved it for the two-person scene.
+
+### 20:10 · Sharing the camera
+
+A second pass with two people at one board caught a conflict between automatically turning the board and close-ups. A requested close-up now finishes before the handoff. Manual input can still take the camera back. The characters also update which way they face as the board rotates. In fast play the epilogue can arrive before the actors finish. Dismissing it used to let them continue the already displayed joke. Now it ends the live delivery, with the complete text retained in the result and game record.
+
+### 20:14 · A face in the wood
+
+In the realistic ebony set, a change of camera elevation put the faces of the king and rook inside their collars. A reviewer measured it by sending a ray from the camera to each eye. I tried a shallow carved surface in the same material as the figure. It supports the eyes and mouth when seen from one side. A second set of rays found the relief visible in the test poses and a look at several rotations confirmed the mouth remained attached. The ordinary resting silhouettes remain unchanged.

@@ -6,8 +6,10 @@ import {
   actionTime, captureWeight, moveDuration, promotionAt, reactionDuration, restPose, sampleMove, samplePartner,
   sampleVictim, type MoveSpec, type Pose, type Reaction,
 } from '../../work/choreography/index'
-import type { Scene, Stunt } from '../../work/writers-room/index'
+import type { Scene, Stunt, TableAct } from '../../work/writers-room/index'
 import type { Turn } from '../game/match'
+import { boardPose, type Performance } from '../game/exchange'
+import { excerpt } from '../../work/foley/score'
 import { performance as perform, playedGag, type Variation } from '../game/reactions'
 import type { Options } from '../game/options'
 import type { Foley } from '../../work/foley/index'
@@ -17,7 +19,8 @@ import { Stage, center, shortest, type Frame, type Photos } from './stage'
 
 type Motion = { turn:Turn, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle }
 type Direction = { toward?:string, variant?:Variation, name?:string, stretch?:number }
-type Bit = Direction & { kind:Reaction, start:number, end:number }
+type LinePart = { act:TableAct, seed:number, part:0|1, line:0|1, side:1|-1 }
+type Bit = Direction & { kind:Reaction, start:number, end:number, exchange?:LinePart }
 type Cutaway = { angle:Angle, from:number, to:number, start:number, duration:number }
 
 function normal(t:number) {return Math.min(1,Math.max(0,t))}
@@ -137,6 +140,42 @@ export class Show {
     this.bits.set(piece.id,{kind,start:now,end,...action})
     if(!['talk','select','parcel'].includes(kind)) this.until=Math.max(this.until,end)
   }
+  /** Both players react on the same line. Never hold up a move to finish
+   * a conversation. Only an explicitly requested close-up waits for bots. */
+  speak(performance:Performance,line:0|1,now:number){
+    const {act,seed,beats,score,duration}=performance
+    const [a,b]=act.cast
+    const from=this.stage.actors.get(a.id)?.square,to=this.stage.actors.get(b.id)?.square
+    if(from===undefined&&to===undefined)return
+    const paired=from!==undefined&&to!==undefined
+    const beat=beats[line]
+    const {stage}=this
+    const first=paired?stage.where(from).x<=stage.where(to).x:true
+    const left=this.pan(from??to!),right=this.pan(to??from!)
+    const pan=(left+right)/2
+    this.sound.line(excerpt(score,beat.start,beat.duration,Math.max(-1,Math.min(1,(right-left)*.95))),pan)
+    if(stage.reduced)return
+    if(!line&&paired&&this.options.zoomAntics&&this.options.speed==='normal'&&
+        (act.key==='mock'||act.key==='rude'||act.key==='near'||act.key==='castle'||act.key==='shuffle')){
+      const start=center(from),end=center(to)
+      const angle=sightline(stage,[start,end],[from,to],sideView(stage,start,end,1.06))
+      this.cutaway={angle,from,to,start:now,duration}
+      this.until=Math.max(this.until,now+duration)
+    }
+    for(const part of [0,1] as const){
+      const id=act.cast[part].id
+      if(!stage.actors.has(id))continue
+      const previous=this.bits.get(id)?.exchange
+      const side=previous?.act===act?previous.side:first===(part===0)?1:-1
+      this.bits.set(id,{kind:'talk',toward:act.cast[part?0:1].id,start:now,end:now+beat.duration,
+        exchange:{act,seed,part,line,side}})
+    }
+    this.invalidate()
+  }
+  endSpeech(){
+    for(const [id,bit] of this.bits)if(bit.exchange)this.bits.delete(id)
+    this.invalidate()
+  }
   stunt(stunt:Stunt,now:number) {
     const {actor,target,kind,variant}=stunt
     if(!this.options.antics||this.stage.reduced||(kind==='rude'&&!this.options.cheeky)) return
@@ -174,8 +213,11 @@ export class Show {
       this.crowd(position,now,p=>status.over?
         p.color===position.turn?'mate':'cheer':
         p.color===position.turn?'alarm':'check')
-    } else if(scene?.stunt) this.stunt(scene.stunt,now)
+    } else if(scene?.stunt&&!scene.exchange) this.stunt(scene.stunt,now)
     this.onLand?.(turn,scene)
+    // If the general cooldown stopped the exchange, the pair can still do
+    // their wordless trick. Never put two different takes on top of each other.
+    if(scene?.stunt&&scene.exchange&&!turn.remarks?.length)this.stunt(scene.stunt,now)
     this.invalidate()
   }
   setDrag(id?:string,at?:Vector3|null){
@@ -189,10 +231,16 @@ export class Show {
       return {pose,at:this.drag.at}
     }
     const bit=this.bits.get(model.piece.id)
-    if(bit&&now>=bit.start&&now<bit.end) {
+    if(bit&&now>=bit.start&&(now<bit.end||bit.exchange?.line===0)) {
       const toward=bit.toward?this.stage.actors.get(bit.toward)?.square:undefined
       const side=toward===undefined||this.stage.where(toward).x>=this.stage.where(square).x?1:-1
-      const t=(now-bit.start)/(bit.end-bit.start)
+      const t=normal((now-bit.start)/(bit.end-bit.start))
+      if(bit.exchange){
+        const {act,part,line,seed}=bit.exchange
+        // Re-evaluate left and right when the board turns between players.
+        const facing=toward===undefined?bit.exchange.side:side
+        return {...boardPose(act.key,act.row,part,line,t,facing,seed),at:center(square),bearing:facing*Math.PI/2}
+      }
       const pose=perform(bit.kind,model.piece.role,model.seed,t,side,bit.variant,bit.name)
       return path(pose,square,square,this.stage.heading,entrance(t),toward)
     }
@@ -297,7 +345,7 @@ export class Show {
       }
     }
     if(this.cutaway)this.followReaction(this.cutaway,now)
-    for(const [id,bit] of this.bits) if(now>=bit.end) {
+    for(const [id,bit] of this.bits) if(now>=bit.end+(bit.exchange?.line===0?140:0)) {
       this.bits.delete(id)
       this.invalidate()
     }

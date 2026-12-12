@@ -50,6 +50,7 @@ export class Session {
   private disposed=false
   private jobs:[Search?,Search?]=[]
   private tween?:CameraTween
+  private handoff=false
   private observer:ResizeObserver
   private events=new AbortController()
   private lastHover?:string
@@ -67,6 +68,7 @@ export class Session {
       hover:(s,key)=>this.aim(s,!!key),
       drag:(s,x,y)=>this.hud.drag(this.match.home.board[s]??undefined,x,y),
       orient:(yaw,elevation,zoom)=>{
+        this.handoff=false
         this.tween=undefined
         this.main.manual()
         this.main.stage.orient(yaw,elevation,zoom)
@@ -108,6 +110,7 @@ export class Session {
     this.jobs=[]
     this.bots.forEach(b=>b.cancel())
     this.tween=undefined
+    this.handoff=false
     this.endingAt=0
     this.handledResult=false
     this.switching=false
@@ -236,7 +239,7 @@ export class Session {
   apply(options:Options,photos:Photos,orient=false) {
     // Settings may be applied in the middle of a move or camera turn.
     // Settle the handoff and keep any pending result or board switch.
-    const handoff=!orient&&this.match.bothSides&&(this.main.busy||!!this.tween)
+    const handoff=!orient&&this.match.bothSides&&(this.main.busy||!!this.tween||this.handoff)
     const pendingResult=!orient&&this.match.outcome&&!this.handledResult&&
       (this.endingAt||this.main.busy||this.partner?.busy)
     const switching=!orient&&this.switching
@@ -283,6 +286,7 @@ export class Session {
     if(!this.partner||!m.local)return
     this.switching=false
     if(!m.switchBoard())return
+    this.handoff=false
     this.tween=undefined
     this.openingAt=0
     this.input.reset()
@@ -371,6 +375,7 @@ export class Session {
     const m=this.match
     if(s&&(!m.playersTurn||this.main.busy)) return
     if(this.main.watchingAntics)this.main.manual()
+    if(s)this.handoff=false // no camera turn during a drag
     this.selection=s
     if(s) {
       this.voice.hide()
@@ -420,6 +425,7 @@ export class Session {
     let scene:Scene|null=null
     if(home) {
       this.hover=-1
+      this.handoff=false
       this.openingAt=0
       this.selection=null
       this.activeMoves.clear()
@@ -461,10 +467,13 @@ export class Session {
       this.sound.cue('parcel',captured.role,home?.62:-.45)
     }
     if(home) {
-      turn.remarks=this.voice.say(scene,this.time,this.match.local?this.match.turns.indexOf(turn)+1:this.match.moves(board).length,status.over,move)
+      turn.remarks=this.voice.say(scene,this.time,this.match.local?this.match.turns.indexOf(turn)+1:this.match.moves(board).length,status.over,move,turn.seed)
       if(this.match.bothSides&&!this.match.outcome){
         this.input.startAs(this.match.home.turn)
-        if(this.options.turnBoard)this.look(false)
+        if(this.options.turnBoard){
+          if(this.main.watchingAntics)this.handoff=true
+          else this.look(false)
+        }
       }
       this.input.refreshCursor()
       this.hud.announce(this.match)
@@ -479,6 +488,8 @@ export class Session {
       const won=status.winner===this.match.side(board)
       this.sound.cue(!status.winner?'draw':won?'win':'mate',piece.role)
       this.endingAt=this.time+(this.options.speed==='reduced'?640:this.options.speed==='fast'?1350:2250)
+      if(home&&scene?.exchange&&turn.remarks?.length&&this.options.speed==='normal')
+        this.endingAt=Math.max(this.endingAt,this.voice.speechEnd)
     }
     this.repaint()
   }
@@ -497,6 +508,7 @@ export class Session {
   }
 
   private look(flip:boolean) {
+    this.handoff=false
     this.main.manual()
     const stage=this.main.stage
     const {yaw,elevation,zoom}=stage.view
@@ -536,6 +548,7 @@ export class Session {
     this.main.tick(now)
     this.partner?.tick(now)
     this.voice.tick(now)
+    if(this.handoff&&!this.main.watchingAntics&&!this.main.busy)this.look(false)
     if(this.switching&&!this.main.busy&&!this.partner?.busy)this.switchBoard()
     if(this.openingAt&&now>=this.openingAt) {
       this.openingAt=0
@@ -598,6 +611,7 @@ export class Session {
       case 'redo': this.takeBack(true); break
       case 'flip': case 'reset': this.look(action==='flip');break
       case 'in': case 'out':
+        this.handoff=false
         this.main.manual()
         this.tween=undefined
         stage.orient(stage.yaw,stage.view.elevation,stage.view.zoom*(action==='in'?1.12:1/1.12))

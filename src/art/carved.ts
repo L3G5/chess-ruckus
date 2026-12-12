@@ -62,6 +62,10 @@ function etch(m:Clay,color:Color,mood:Face,blink:boolean) {
 }
 
 const depth:Record<Role,number>={p:.175,n:.19,b:.174,r:.232,q:.165,k:.19}
+// The broad collar sits forward of the neck. Its relief has to clear the
+// lip in head coordinates, even when the player looks steeply down on it.
+const relief:Record<Role,number>={p:0,n:0,b:.03,r:.08,q:.064,k:.078}
+const lip:Record<Role,number>={p:0,n:0,b:.169,r:.251,q:.214,k:.222}
 export class Carved implements Figure {
   readonly root=new Group()
   readonly head=new Group()
@@ -71,6 +75,7 @@ export class Carved implements Figure {
   private hands:Mesh[]
   private arms:Arm[]
   private expression:Mesh
+  private cheek?:Mesh
   private url?:string
   private photo?:Mesh<typeof disk,MeshBasicMaterial>
   private rim?:Mesh
@@ -91,6 +96,13 @@ export class Carved implements Figure {
     this.arms=([-1,1] as const).map(side=>new Arm(this.shell,color,role,side,true))
     this.expression=part(this.geo('neutral',false),details,false)
     this.head.add(this.mask)
+    if(relief[role]){
+      // A little piece of the same wood follows the inlay. This joins the
+      // mouth to the carved head between two projecting rings in profile.
+      this.cheek=part(cast('cheek'+color,m=>m.ball(ivory[color].body,
+        [0,-.018,-.078],[.158,.117,.078])),finish('wood'),false)
+      this.mask.add(this.cheek)
+    }
     this.mask.add(this.expression)
     this.shell.add(this.head,...this.hands)
     this.root.add(this.shell)
@@ -135,10 +147,13 @@ export class Carved implements Figure {
     this.mask.visible=!!this.photo||reveal>.02
     if(this.mask.visible) {
       this.expression.visible=!this.photo&&role!=='n'
+      if(this.cheek)this.cheek.visible=!this.photo
       if(this.expression.visible) this.expression.geometry=this.geo(p.face,p.blink>.49)
       const z=this.photo?(role==='n'?.323:.244):depth[role]
       this.mask.position.set(0,0,0)
       this.mask.translateZ(z)
+      const ahead=this.photo?0:relief[role]
+      this.mask.position.z=Math.max(lip[role],this.mask.position.z+ahead)
       if(role==='b'||role==='k'||role==='q') this.mask.position.y-=.138
       if(role==='r') this.mask.position.y-=.111
       this.mask.scale.setScalar(this.photo?1:reveal)

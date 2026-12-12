@@ -2,12 +2,13 @@ import './library.css'
 import './stories.css'
 import { Captions, captionsButton, scriptPanel } from './captions'
 import { sequenceFor, storyPoster, storySound } from './stories'
-import { atLine } from '../../work/russian-comedy/stories'
+import { atLine, shortScripts } from '../../work/russian-comedy/stories'
 import type { Role } from '../../work/chess'
 import { Director } from '../../work/writers-room'
 import { artRevision } from '../art/load'
 import { roleName, type SetStyle } from '../game/options'
 import { audible } from '../game/remarks'
+import { recordedAct } from '../game/exchange'
 import type { Session } from '../game/session'
 import type { Turn } from '../game/match'
 import { $, escapeHTML, icon, type Icon } from '../ui/icons'
@@ -89,6 +90,8 @@ export function libraryMarkup(fromHistory=false) {
     </div></div>`
 }
 
+export type ReplayPart='exchange'
+
 export class Library {
   private clips:Clip[]
   private list:Clip[]=[]
@@ -122,7 +125,7 @@ export class Library {
   private host=$('#cinema')
   private toolbar=bindText($('#modal'))
 
-  constructor(private game:Session,turn?:Turn,screening?:Screening) {
+  constructor(private game:Session,turn?:Turn,screening?:Screening,part?:ReplayPart) {
     const opts=game.options
     this.style=screening?.style??opts.style
     this.localizeControls()
@@ -131,6 +134,7 @@ export class Library {
       tab.hidden=!this.clips.some(clip=>clip.group===tab.dataset.reel)
     }
     this.clip=turn?clipFromTurn(turn,opts,this.clips):this.find(screening?.id??'')??this.find(opts.antics?'slap':'p0')
+    if(part==='exchange') this.clip=this.recordedExchange(turn)??this.clip
     this.theatre=new Theatre(this.canvas,this.style,game.match.initial,game.photos)
     this.observer=new ResizeObserver(()=>{
       this.theatre.resize()
@@ -144,7 +148,13 @@ export class Library {
       this.style=control.value as SetStyle
       const paused=!this.playing
       const at=this.position
-      this.load(this.clip,this.turn,this.seed,this.poster,(this.clip.table||this.clip.interlude||this.clip.encore)?this.lineIndex:undefined,paused?at:undefined)
+      const camera=this.theatre.framing
+      const continuing=!!this.theatre.sequence||this.clip.interlude||this.clip.encore
+      this.load(this.clip,this.turn,this.seed,this.poster,continuing?this.lineIndex:undefined,paused||continuing?at:undefined)
+      if(continuing){
+        this.theatre.matchFraming(camera)
+        if(!paused)this.start()
+      }
     }
     const speed=$<HTMLSelectElement>('#play-rate')
     speed.value='1'
@@ -269,6 +279,10 @@ export class Library {
     if(!enabled)this.revealSelection()
   }
 
+  private recordedExchange(turn?:Turn){
+    const act=recordedAct(turn,this.game.options)
+    return act?this.find('bit-'+act.key):undefined
+  }
   private find(id:string){return this.clips.find(c=>c.id===id)!}
   private search(enabled:boolean) {
     this.searching=enabled
@@ -292,9 +306,14 @@ export class Library {
     this.clip=clip
     this.seed=seed
     this.host.dataset.set=this.style
+    this.host.dataset.clipId=clip.id
     this.subtitles.close()
     this.setProgramme()
     this.lineIndex=line??this.matches.get(clip)??seed
+    const act=recordedAct(turn,this.game.options)
+    if(act&&clip.table===act.key){
+      this.lineIndex=scriptsFor(clip,this.game.options).indexOf(shortScripts[act.key][act.row])
+    }
     const sequence=sequenceFor(clip,this.game.options,this.lineIndex)
     this.theatre.load(clip,this.style,seed,turn,sequence)
     this.cover(poster||!!sequence&&this.game.options.speed==='reduced'&&!this.queue&&pausedAt===undefined)
@@ -378,10 +397,19 @@ export class Library {
       'На паузе перейти к тому же моменту в сцене «'+t(next.name)+'» (T)'):''
     $('#film-link').hidden=true
     const after=$('#after-move')
-    const response=turn?.reaction&&this.find(turn.reaction)
-    after.hidden=!response
-    after.innerHTML=response?'<button data-film="reaction">'+icon('CirclePlay',17)+
-      (clip.react?t('Replay')+' '+escapeHTML(turn!.result.san):t('Watch reaction')+' · '+escapeHTML(t(response.name)))+'</button>':''
+    const exchange=this.recordedExchange(turn)
+    // A performance of the queen and heckler is itself the reaction.
+    const response=turn?.reaction&&!(exchange&&turn.scene?.stunt)&&this.find(turn.reaction)
+    const steps:string[]=[]
+    const watch=(key:string,text:string)=>steps.push('<button data-film="'+key+'">'+
+      icon('CirclePlay',17)+escapeHTML(text)+'</button>')
+    if(turn){
+      if(clip.react||clip.table)watch(clip.react?'reaction':'original',t('Replay')+' '+turn.result.san)
+      if(response&&!clip.react) watch('reaction',t('Watch reaction')+(exchange?'':' · '+t(response.name)))
+      if(exchange&&!clip.table)watch('exchange',t('Watch exchange'))
+    }
+    after.hidden=!steps.length
+    after.innerHTML=steps.join('')
     this.exchange()
   }
   private linkButton(copied=false){
@@ -389,14 +417,15 @@ export class Library {
     const button=$<HTMLButtonElement>('#clip-id')
     const index=this.list.includes(this.clip)?
       String(this.list.indexOf(this.clip)+1).padStart(2,'0')+' / '+String(this.list.length).padStart(2,'0'):t('Copy link')
-    button.disabled=!shareable(this.clip)
+    button.disabled=!shareable(this.clip)||!!(this.clip.table&&this.turn?.scene?.language)
     button.innerHTML=copied?icon('Check',15)+t('Copied'):index+(button.disabled?'':icon('Copy',14))
     button.title=t(button.disabled?'Private preview':copied?'Link copied':'Copy link to this routine')
     button.setAttribute('aria-label',button.title)
     if(copied) this.linkTimer=window.setTimeout(()=>this.linkButton(),1750)
   }
   private link(){
-    const line=this.turn?undefined:cleanLine(this.clip,{...this.game.options,style:this.style},this.lineIndex,this.seed)
+    if(this.clip.table&&this.turn?.scene?.language)return
+    const line=this.turn&&!this.clip.table?undefined:cleanLine(this.clip,{...this.game.options,style:this.style},this.lineIndex,this.seed)
     const link=previewLink(location.href,this.clip,this.style,this.seed,line)
     return link&&russian()?link+'&lang=ru':link
   }
@@ -423,7 +452,9 @@ export class Library {
     this.names=[director.actor(lead).name,partner?director.actor(partner).name:'']
     this.subtitles.set(o.frequency!=='off'?sequence:undefined,this.names)
     // A replay shows only dialogue that was actually accepted in play.
-    const lines=turn?audible(turn.remarks,o):o.frequency==='off'?[]:
+    // Keep the punchline for the timed cutaway with both speakers present.
+    const separate=turn?.scene?.exchange&&!clip.table
+    const lines=separate?[]:turn?audible(turn.remarks,o):o.frequency==='off'?[]:
       linesFor(clip,o,this.lineIndex).map(line=>({
         text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
       }))
@@ -439,7 +470,11 @@ export class Library {
     button.hidden=count<2
     if(this.clip.duo||this.clip.interlude)this.captions()
     this.subtitles.update(this.position,this.poster)
-    if(count>1) button.title=t('Next exchange')+' · '+(this.lineIndex%count+1)+either(' of ',' из ')+count
+    if(count>1){
+      button.title=t('Next exchange')+' · '+(this.lineIndex%count+1)+either(' of ',' из ')+count
+      button.setAttribute('aria-description',button.title)
+      button.innerHTML=icon('Speech',17)+'<span>'+(this.lineIndex%count+1)+'/'+count+'</span>'
+    }
   }
   private captions(){
     const patter=$('.patter')
@@ -508,6 +543,11 @@ export class Library {
       this.linkButton()
       $('#film-link').hidden=true
       this.exchange()
+    }
+    if(command==='original'&&this.turn)this.load(clipFromTurn(this.turn,this.game.options,this.clips),this.turn)
+    if(command==='exchange'&&this.turn){
+      const clip=this.recordedExchange(this.turn)
+      if(clip)this.load(clip,this.turn)
     }
     if(command==='reaction'&&this.turn?.reaction){
       const clip=this.clip.react?clipFromTurn(this.turn,this.game.options,this.clips):this.find(this.turn.reaction)

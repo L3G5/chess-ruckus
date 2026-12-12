@@ -90,6 +90,11 @@ export class Foley {
     if (this.audible && this.context) this.play(scoreMove(spec, durationMs, this.antics), pan)
   }
 
+  /** A single line on the board can overlap the previous move or check. */
+  line(score:Score,pan:number) {
+    if(this.audible&&this.context&&this.antics&&score.hits.length)this.play(score,pan)
+  }
+
   /** Resume a library clip at an arbitrary playhead without lowering pitch. */
   preview(
     action: MoveSpec | Cue | Score, role: Role, durationMs: number, seed: number, from: number, rate: number,

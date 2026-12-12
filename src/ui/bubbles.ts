@@ -6,11 +6,12 @@ import {t,pieceName} from '../i18n'
 import { roleName, type Options } from '../game/options'
 import { audible, record, type Remark } from '../game/remarks'
 import type { Turn } from '../game/match'
+import { prepareExchange, type Performance } from '../game/exchange'
 import { placeSpeech } from './placement'
 import { thumb } from './portraits'
 import { $, icon } from './icons'
 
-type Delivery={line:Line,remaining:Line[],end:number,silent:boolean}
+type Delivery={line:Line,remaining:Line[],end:number,silent:boolean,performance?:Performance}
 
 export class Bubbles {
   readonly spoken:Remark[]=[]
@@ -27,6 +28,11 @@ export class Bubbles {
   private captionAt?:number
   constructor(private show:Show,private foley:Foley){}
 
+  get speechEnd(){
+    const current=this.current
+    if(!current)return 0
+    return current.end+(current.remaining.length&&current.performance?current.performance.beats[1].duration:0)
+  }
   get archive() {return audible(this.spoken,this.options)}
   restore(turns:Turn[]){
     const prologue=this.spoken.filter(line=>line.move===0)
@@ -42,7 +48,7 @@ export class Bubbles {
     this.cooldown=0
     this.hide()
   }
-  say(scene:Scene|null,now:number,move:number,important=false,last?:Move):Remark[] {
+  say(scene:Scene|null,now:number,move:number,important=false,last?:Move,seed=0):Remark[] {
     // A close-up can follow a computer move while its opening quip is still
     // visible. Only the performers in this shot should get the caption.
     if(this.show.watchingAntics) {
@@ -58,7 +64,8 @@ export class Bubbles {
     // Save the complete exchange even if a player moves before the retort.
     const remarks=record(scene,move,this.actors)
     this.spoken.push(...remarks)
-    this.next(scene.lines,now,!!scene.stunt)
+    const performance=scene.exchange?prepareExchange(scene.exchange,seed,this.actors):undefined
+    this.next(scene.lines,now,!!scene.stunt,performance)
     return remarks
   }
   /** Leave the quip up through the computer's reply. A capture gets the
@@ -72,15 +79,17 @@ export class Bubbles {
       this.el.hidden=true
     }
   }
-  private next([line,...lines]:Line[],now:number,silent=false) {
-    const duration=1420+Math.max(10,t(line.text).length)*40
-    this.current={line,remaining:lines,end:now+duration,silent}
+  private next([line,...lines]:Line[],now:number,silent=false,performance?:Performance) {
+    const index=lines.length?0:1
+    const duration=performance?.beats[index].duration??1420+Math.max(10,t(line.text).length)*40
+    this.current={line,remaining:lines,end:now+duration,silent,performance}
+    if(performance&&this.options.antics)this.show.speak(performance,index,now)
     this.placed=''
     this.captionAt=undefined
     this.el.hidden=false
     this.place()
     this.el.getAnimations().forEach(a=>{a.cancel();a.play()})
-    if(this.options.antics&&!silent) {
+    if(this.options.antics&&!silent&&!performance) {
       const show=this.show
       const name=this.actors(line.speaker).name
       const stretch=1.46
@@ -109,6 +118,7 @@ export class Bubbles {
   }
 
   hide(){
+    if(this.current?.performance)this.show.endSpeech()
     this.el.hidden=true
     this.el.replaceChildren()
     this.current=undefined
@@ -164,8 +174,8 @@ export class Bubbles {
       this.placed=''
     }
     if(now>=this.current.end) {
-      const {remaining,silent}=this.current
-      if(remaining.length) this.next(remaining,now,silent)
+      const {remaining,silent,performance}=this.current
+      if(remaining.length) this.next(remaining,now,silent,performance)
       else {
         this.cooldown=now+(this.options.frequency==='often'?350:1000)
         this.hide()
