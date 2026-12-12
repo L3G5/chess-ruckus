@@ -10,6 +10,7 @@ import { $, escapeHTML, icon, type Icon } from '../ui/icons'
 import { sets } from '../ui/panels'
 import { availableClips, clipFromTurn, groups, linesFor, scriptsFor, roles, type Category, type Clip } from './catalogue'
 import { Theatre } from './theatre'
+import { billing, cleanLine, findClips } from './find'
 import { previewLink, shareable, type Screening } from './links'
 
 const makeSeed=()=>Math.floor(Math.random()*0x7fffffff)
@@ -34,6 +35,7 @@ export function libraryMarkup(fromHistory=false) {
         <div class="viewfinder">
           <canvas id="preview" aria-label="3D performance. Drag to orbit. Scroll or pinch to zoom."></canvas>
           ${control('reset','Move3D','Reset preview camera')}
+          <button data-film="watch" id="watch" hidden>${icon('Play',16)}Play scene</button>
           <button id="clip-id" data-film="link" aria-label="Copy link to this routine" title="Copy link to this routine"></button>
         </div>
         <div class="transport">
@@ -52,12 +54,20 @@ export function libraryMarkup(fromHistory=false) {
         <div class="takes-bar">
           ${fromHistory?'<button class="simple" data-do="moves">'+icon('ArrowLeft',16)+'Moves</button>':''}
           ${select('try-style','Preview piece set',sets)}
+          ${control('queue','ListVideo','Play list',true,'aria-pressed="false"')}
           ${control('vary','Dices','Another take',true)}
         </div>
       </section>
       <aside class="programme">
+        <div class="film-tools">
         <div id="reel-cast" aria-label="Choose a piece">${roles.map(r=>
           '<button data-actor="'+r+'" title="'+roleName[r]+'" aria-label="'+roleName[r]+'">'+icon(r,21)+'</button>').join('')}</div>
+        ${control('search','Search','Search library',true,'aria-expanded="false"')}
+        <div class="film-search" hidden>
+          <input id="query" type="search" placeholder="Name, move or line" autocomplete="off" maxlength="80" aria-label="Search library">
+          ${control('clear','X','Close search')}
+        </div>
+        </div>
         <div id="reel-list" aria-label="Choose an animation"></div>
       </aside>
     </div></div>`
@@ -74,6 +84,11 @@ export class Library {
   private last=0
   private position=0
   private loop=false
+  private queue=false
+  private poster=false
+  private searching=false
+  private matches=new Map<Clip,number>()
+  private query=$<HTMLInputElement>('#query')
   private rate=1
   private clockId=0
   private again=0
@@ -91,15 +106,24 @@ export class Library {
     const opts=game.options
     this.style=screening?.style??opts.style
     this.clips=availableClips(opts)
+    for(const tab of this.host.querySelectorAll<HTMLElement>('[data-reel]')){
+      tab.hidden=!this.clips.some(clip=>clip.group===tab.dataset.reel)
+    }
     this.clip=turn?clipFromTurn(turn,opts,this.clips):this.find(screening?.id??(opts.antics?'slap':'p0'))
     this.theatre=new Theatre(this.canvas,this.style,game.match.initial,game.photos)
-    this.observer=new ResizeObserver(()=>this.theatre.resize())
+    this.observer=new ResizeObserver(()=>{
+      this.theatre.resize()
+      this.revealSelection()
+    })
     this.observer.observe(this.canvas)
+    this.observer.observe($('#reel-list'))
     const control=$<HTMLSelectElement>('#try-style')
     control.value=this.style
     control.onchange=()=>{
       this.style=control.value as SetStyle
-      this.load(this.clip,this.turn,this.seed)
+      const paused=!this.playing
+      const at=this.position
+      this.load(this.clip,this.turn,this.seed,this.poster,undefined,paused?at:undefined)
     }
     const speed=$<HTMLSelectElement>('#play-rate')
     speed.value='1'
@@ -117,7 +141,19 @@ export class Library {
       if(clip) this.load(this.find(clip))
       if(film) this.command(film)
     }
+    this.query.oninput=()=>{
+      this.playMode()
+      this.setProgramme()
+    }
+    this.query.onkeydown=e=>{
+      if(e.key==='Enter'&&this.list.length) {
+        e.preventDefault()
+        this.load(this.list[0])
+        $('[data-film="play"]').focus({preventScroll:true})
+      }
+    }
     this.dial.oninput=()=>{
+      this.cover(false)
       this.pause()
       this.seek(Number(this.dial.value)/1000)
     }
@@ -127,7 +163,13 @@ export class Library {
     document.addEventListener('keydown',e=>{
       const tag=(e.target as HTMLElement).tagName
       if(e.altKey||e.metaKey||e.ctrlKey||tag==='SELECT'||tag==='INPUT') return
-      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      if(e.key==='/'){
+        e.preventDefault()
+        if(this.searching){
+          this.query.focus()
+          this.query.select()
+        }else this.command('search')
+      } else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
         e.preventDefault()
         this.command(e.key==='ArrowRight'?'next':'prev')
       } else if(e.key===' '&&tag!=='BUTTON') {
@@ -135,61 +177,106 @@ export class Library {
         this.command('play')
       }
     },{signal})
-    this.load(this.clip,turn,screening?.seed)
+    this.load(this.clip,turn,screening?.seed,!!screening,screening?.line)
+    if(screening) $('#watch').focus({preventScroll:true})
     this.clockId=requestAnimationFrame(this.frame)
   }
 
   private find(id:string){return this.clips.find(c=>c.id===id)!}
+  private search(enabled:boolean) {
+    this.searching=enabled
+    this.query.value=''
+    this.setProgramme()
+    if(enabled)this.query.focus()
+    else $('[data-film="search"]').focus({preventScroll:true})
+  }
+  private cover(enabled:boolean){
+    this.poster=enabled
+    $('#watch').hidden=!enabled
+  }
   private browse(group:Category,role:Role){
+    this.searching=false
+    this.query.value=''
     this.load(this.clips.find(c=>c.group===group&&(group==='specials'||group==='antics'||c.role===role))!)
   }
-  private load(clip:Clip,turn?:Turn,seed=turn?.seed??makeSeed()){
+  private load(clip:Clip,turn?:Turn,seed=turn?.seed??makeSeed(),poster=false,line?:number,pausedAt?:number){
     this.pause()
     this.turn=turn
     this.clip=clip
     this.seed=seed
-    this.lineIndex=seed
     this.theatre.load(clip,this.style,seed,turn)
     this.setProgramme()
+    this.lineIndex=line??this.matches.get(clip)??seed
+    this.cover(poster)
     this.info()
-    this.seek(0)
-    if(this.game.options.speed!=='reduced') this.start()
-    else this.seek(clip.react==='slap'?.42:.48)
+    if(pausedAt!==undefined)this.seek(pausedAt)
+    else if(poster||this.game.options.speed==='reduced'&&!this.queue) {
+      this.seek(clip.duo ? .26 : clip.react==='slap' ? .42 : .48)
+    }else{
+      this.seek(0)
+      this.start()
+    }
   }
 
   private setProgramme(){
     const {group,role}=this.clip
-    const grouped=group==='captures'||group==='moves'
+    const grouped=group==='captures'||group==='moves'||group==='rivals'
     const selected=(key:string,val:string)=>this.host.querySelectorAll<HTMLElement>('[data-'+key+']').forEach(node=>
       node.setAttribute('aria-pressed',String(node.dataset[key]===val)))
     selected('reel',group)
     selected('actor',role)
-    $('#reel-cast').hidden=!grouped
-    const entries=this.clips.filter(c=>c.group===group&&(!grouped||c.role===role))
+    $('#reel-cast').hidden=this.searching||!grouped
+    $('[data-film="search"]').hidden=this.searching
+    $('[data-film="search"]').setAttribute('aria-expanded',String(this.searching))
+    $('.film-search').hidden=!this.searching
     const list=$('#reel-list')
-    if(entries[0]!==this.list[0]){
-      this.list=entries
-      list.innerHTML=entries.map((clip,i)=>{
-        const marker=group==='moves'?String(i+1).padStart(2,'0'):icon(group==='captures'?clip.partner!:clip.role,19)
-        return '<button data-clip="'+clip.id+'"><span>'+marker+'</span><span>'+escapeHTML(clip.name)+
-          (group==='captures'?'<small>'+roleName[clip.role]+' takes '+roleName[clip.partner!]+'</small>':'')+'</span></button>'
-      }).join('')
+    const options={...this.game.options,style:this.style}
+    const results=this.searching?findClips(this.clips,this.query.value,options):undefined
+    this.matches.clear()
+    for(const item of results??[])if(item.line!==undefined)this.matches.set(item.clip,item.line)
+    const entries=results?results.map(r=>r.clip):this.clips.filter(c=>c.group===group&&(!grouped||c.role===role))
+    // A new set can change the lines that satisfied a search.
+    if(this.queue&&(entries.length<2||!entries.includes(this.clip))) this.playMode()
+    for(const key of ['prev','next','queue']) {
+      const button=$<HTMLButtonElement>('[data-film="'+key+'"]')
+      button.disabled=key==='queue'?entries.length<2:!entries.length
     }
+    if(this.searching!==list.classList.contains('results')||entries.length!==this.list.length||
+        entries.some((entry,i)=>entry!==this.list[i])){
+      this.list=entries
+      list.classList.toggle('results',this.searching)
+      list.innerHTML=entries.map((clip,i)=>{
+        const marker=clip.group==='moves'&&!this.searching?String(i+1).padStart(2,'0'):
+          icon(clip.group==='captures'?clip.partner!:clip.role,19)
+        const sub=this.searching?groups[clip.group]+' · '+billing(clip):
+          clip.group==='captures'||clip.duo?billing(clip):''
+        return '<button data-clip="'+clip.id+'"><span>'+marker+'</span><span>'+escapeHTML(clip.name)+
+          (sub?'<small>'+escapeHTML(sub)+'</small>':'')+'</span></button>'
+      }).join('')||'<p class="no-clips">No scenes found</p>'
+      list.scrollTop=0
+    }
+    this.linkButton()
     selected('clip',this.clip.id)
-    const current=$<HTMLButtonElement>('[data-clip="'+this.clip.id+'"]')
-    const rect=current.getBoundingClientRect(),bounds=list.getBoundingClientRect()
-    if(rect.top<bounds.top) list.scrollTop-=bounds.top-rect.top
-    if(rect.bottom>bounds.bottom) list.scrollTop+=rect.bottom-bounds.bottom
+    this.revealSelection()
+  }
+  private revealSelection(){
+    const list=$('#reel-list')
+    const current=list.querySelector<HTMLButtonElement>('[data-clip="'+this.clip.id+'"]')
+    if(!current||document.activeElement===this.query)return
+    // The opening dialog is scaled for a moment. Work in layout pixels so
+    // the selected scene ends up fully in frame once that animation stops.
+    const top=current.offsetTop,bottom=top+current.offsetHeight
+    if(top<list.scrollTop+3)list.scrollTop=top-3
+    else if(bottom>list.scrollTop+list.clientHeight-3)list.scrollTop=bottom-list.clientHeight+3
   }
 
   private info() {
-    const {clip,turn,theatre,game}=this
+    const {clip,turn,theatre}=this
     const {lead,partner}=theatre.cast
     const action=theatre.spec.captured?' takes ':' & '
     const label=roleName[lead.role]+(partner?action+roleName[partner.role]:'')
     $('#clip-name').textContent=clip.name
     $('#billing').textContent=turn?'Game replay · '+turn.result.san+' · '+label:label
-    this.linkButton()
     $('#film-link').hidden=true
     const after=$('#after-move')
     const response=turn?.reaction&&this.find(turn.reaction)
@@ -201,21 +288,26 @@ export class Library {
   private linkButton(copied=false){
     clearTimeout(this.linkTimer)
     const button=$<HTMLButtonElement>('#clip-id')
-    const index=String(this.list.indexOf(this.clip)+1).padStart(2,'0')+' / '+String(this.list.length).padStart(2,'0')
+    const index=this.list.includes(this.clip)?
+      String(this.list.indexOf(this.clip)+1).padStart(2,'0')+' / '+String(this.list.length).padStart(2,'0'):'Copy link'
     button.disabled=!shareable(this.clip)
     button.innerHTML=copied?icon('Check',15)+'Copied':index+(button.disabled?'':icon('Copy',14))
     button.title=button.disabled?'Private preview':copied?'Link copied':'Copy link to this routine'
     button.setAttribute('aria-label',button.title)
     if(copied) this.linkTimer=window.setTimeout(()=>this.linkButton(),1750)
   }
+  private link(){
+    const line=this.turn?undefined:cleanLine(this.clip,{...this.game.options,style:this.style},this.lineIndex,this.seed)
+    return previewLink(location.href,this.clip,this.style,this.seed,line)
+  }
   private async copyLink(){
-    const link=previewLink(location.href,this.clip,this.style,this.seed)
+    const link=this.link()
     if(!link) return
     try {
       await navigator.clipboard.writeText(link)
-      if(this.host.isConnected&&link===previewLink(location.href,this.clip,this.style,this.seed)) this.linkButton(true)
+      if(this.host.isConnected&&link===this.link()) this.linkButton(true)
     } catch {
-      if(!this.host.isConnected||link!==previewLink(location.href,this.clip,this.style,this.seed)) return
+      if(!this.host.isConnected||link!==this.link()) return
       const field=$<HTMLInputElement>('#film-link')
       field.hidden=false
       field.value=link
@@ -230,26 +322,51 @@ export class Library {
     // A replay shows only dialogue that was actually accepted in play.
     const lines=turn?audible(turn.remarks,o):o.frequency==='off'?[]:
       linesFor(clip,o,this.lineIndex).map(line=>({
-        text:line.text,name:director.actor(line.partner&&partner?partner:lead).name,
+        text:line.text,name:clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
       }))
     const patter=$('.patter')
+    patter.classList.toggle('duet',!!clip.duo)
     patter.hidden=!lines.length
     $('#exchange').innerHTML=lines.map(line=>'<p><b>'+escapeHTML(line.name)+
       '</b> '+escapeHTML(line.text)+'</p>').join('')
     const button=$('[data-film="lines"]')
     const count=turn?0:scriptsFor(clip,o).length
     button.hidden=count<2
+    if(this.clip.duo)this.captions()
     if(count>1) button.title='Next exchange · '+(this.lineIndex%count+1)+' of '+count
   }
+  private captions(){
+    const patter=$('.patter')
+    const reveal=this.position>=.477||(!this.poster&&!this.playing&&this.game.options.speed==='reduced')
+    patter.classList.toggle('answer',reveal)
+  }
+  private playMode(mode?:'loop'|'queue'){
+    this.again=0
+    this.loop=mode==='loop'
+    this.queue=mode==='queue'
+    for(const key of ['loop','queue'])$('[data-film="'+key+'"]').setAttribute('aria-pressed',String(mode===key))
+  }
   private command(command:string) {
+    if(command==='search'||command==='clear'){
+      this.playMode()
+      this.search(command==='search')
+    }
     if(command==='prev'||command==='next') {
-      const idx=this.list.indexOf(this.clip)+(command==='prev'?-1:1)
+      if(!this.list.length)return
+      const current=this.list.indexOf(this.clip)
+      const idx=command==='prev'?Math.max(0,current)-1:current+1
       this.load(this.list[(idx+this.list.length)%this.list.length])
+    }
+    if(command==='watch'){
+      this.start()
+      $('[data-film="play"]').focus({preventScroll:true})
     }
     if(command==='play') this.playing?this.pause():this.start()
     if(command==='link') void this.copyLink()
     if(command==='lines'){
-      this.lineIndex++
+      this.lineIndex=(this.lineIndex>>>0)%scriptsFor(this.clip,{...this.game.options,style:this.style}).length+1
+      this.linkButton()
+      $('#film-link').hidden=true
       this.exchange()
     }
     if(command==='reaction'&&this.turn?.reaction){
@@ -268,17 +385,25 @@ export class Library {
       this.theatre.draw(this.position)
     }
     if(command==='loop'){
-      this.loop=!this.loop
-      $('[data-film="loop"]').setAttribute('aria-pressed',String(this.loop))
+      this.playMode(this.loop?undefined:'loop')
       if(this.loop&&!this.playing&&this.position>=1) this.start()
-      if(!this.loop) this.again=0
+    }
+    if(command==='queue'){
+      this.playMode(this.queue?undefined:'queue')
+      if(!this.queue||!this.list.length)return
+      const index=this.list.indexOf(this.clip)
+      if(index<0||index===this.list.length-1)this.load(this.list[0])
+      else if(!this.playing)this.start()
     }
   }
   private audio() {
-    this.game.sound.preview(this.theatre.sound,this.theatre.cast.lead.role,this.theatre.duration,this.seed,this.position,this.rate)
+    const {theatre,clip}=this
+    this.game.sound.preview(theatre.sound,theatre.cast.lead.role,theatre.duration,this.seed,this.position,this.rate,
+      clip.duo?clip.partner:undefined)
   }
   private seek(clock:number){
     this.position=clock
+    if(this.clip.duo)this.captions()
     this.dial.value=String(Math.round(clock*1000))
     this.dial.setAttribute('aria-valuetext',Math.round(clock*100)+'%')
     this.theatre.draw(clock)
@@ -292,7 +417,10 @@ export class Library {
     b.innerHTML=icon(this.playing?'Pause':'Play',19)
   }
   private start(){
-    if(this.position>=1)this.seek(0)
+    if(this.poster||this.position>=1){
+      this.cover(false)
+      this.seek(0)
+    }
     this.last=this.again=0
     this.playing=true
     this.playButton()
@@ -313,9 +441,14 @@ export class Library {
       if(at>=1) {
         this.playing=false
         this.playButton()
-        this.again=this.loop?now+820:0
+        if(this.queue&&this.list.at(-1)===this.clip)this.playMode()
+        this.again=this.queue?now+1240:this.loop?now+820:0
       }
-    } else if(this.again&&now>this.again)this.start()
+    } else if(this.again&&now>this.again) {
+      this.again=0
+      if(this.queue)this.command('next')
+      else this.start()
+    }
     else if(this.revision!==artRevision())this.seek(this.position)
     this.clockId=requestAnimationFrame(this.frame)
   }

@@ -43,8 +43,9 @@ try{
   await p.waitForSelector('#preview')
   await p.waitForLoadState('networkidle')
   await p.evaluate(()=>{
-    game.menu.library.pause()
-    game.menu.library.seek(.463)
+    const head=document.querySelector('#playhead')
+    head.value=463
+    head.dispatchEvent(new Event('input'))
     document.activeElement.blur()
   })
   await save('library')

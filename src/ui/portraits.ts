@@ -1,19 +1,21 @@
-import type { Piece, Role, Color } from '../../work/chess/index'
+import type { Piece, Role, Color, Position } from '../../work/chess/index'
+import type { Photos } from '../art/stage'
+import { appearanceKey, classicFile } from '../../work/writers-room/cast'
 import type { SetStyle } from '../game/options'
 import { escapeHTML } from './icons'
 
-const court='rnbqkbnr'
 export function portraitIndex(piece:Piece) {
-  const file=(piece.id.charCodeAt(piece.id.length-2)-97)&7
+  const id=appearanceKey(piece)
+  const file=(id.charCodeAt(id.length-2)-97)&7
   if(piece.role==='p') return file+(piece.color==='w'?8:16)
-  const at=file<4?court.indexOf(piece.role):court.lastIndexOf(piece.role)
-  return at+(piece.color==='w'?0:24)
+  return classicFile(piece.role,file>=4)+(piece.color==='w'?0:24)
 }
 
 export function imageOf(piece:Piece,style:SetStyle) {
   const n=portraitIndex(piece)
+  const partner=(style==='modern'||style==='medieval')&&piece.id.startsWith('B:')
   return '<i aria-hidden="true" class="figure" style="--set:url('+import.meta.env.BASE_URL+
-    'art/'+style+'.webp);--x:'+(n%8)*100/7+'%;--y:'+Math.floor(n/8)*100/3+'%"></i>'
+    'art/'+style+(partner?'-b':'')+'.webp);--x:'+(n%8)*100/7+'%;--y:'+Math.floor(n/8)*100/3+'%"></i>'
 }
 export function sample(role:Role,style:SetStyle,color:Color='w') {
   return imageOf({id:'A:e2',role,color},style)
@@ -21,6 +23,16 @@ export function sample(role:Role,style:SetStyle,color:Color='w') {
 export function thumb(piece:Piece,style:SetStyle,url?:string) {
   return '<span class="sample">'+imageOf(piece,style)+
     (url?'<img class="face-thumb" alt="" src="'+escapeHTML(url)+'">':'')+'</span>'
+}
+
+/** Only board A can shuffle. Keep any partner photos in the draft while
+ * switching out of Bughouse, and move all back-rank photos simultaneously. */
+export function recastPhotos(photos:Photos,from:Position,to:Position):Photos {
+  const seats=new Map<string,string>()
+  for(const p of to.board) if(p) seats.set(appearanceKey(p),p.id)
+  const moves=new Map<string,string>()
+  for(const p of from.board) if(p) moves.set(p.id,seats.get(appearanceKey(p))??p.id)
+  return new Map([...photos].map(([id,url])=>[moves.get(id)??id,url]))
 }
 
 /** Keep chosen photos in memory as small square JPEGs, independent of the

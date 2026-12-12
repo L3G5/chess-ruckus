@@ -57,6 +57,10 @@ export interface MoveSpec {
   distance: number
   captured?: Role
   special?: Special
+  /** Destination role chosen for a pawn promotion. */
+  promotion?: 'q' | 'n' | 'b' | 'r'
+  /** In Chess960 one actor can already be on the right file. */
+  stationary?: 'king' | 'rook'
   /** Override seeded choice of move variant (zero-based). */
   variant?: number
   /** Suppress stunts, bounce and spin, keep the path and a short scale-out. */

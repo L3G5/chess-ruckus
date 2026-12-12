@@ -6,7 +6,7 @@ import { Foley } from './index'
 import type { Cue } from './index'
 import { Hz, isVoice } from './instruments'
 import { render } from './render'
-import { scoreCue, scoreMove } from './score'
+import { scoreConversation, scoreCue, scoreMove } from './score'
 import type { Score } from './score'
 
 // Exercise the same stereo mixer in CI without requiring an audio device.
@@ -63,9 +63,15 @@ test('render every routine, capture, special and cue at full volume', t => {
     move({ role:'n', seed, distance:2, captured:'q', cheeky:true })
     move({ role:'q', seed, distance:4, captured:'n', cheeky:true })
     move({ role:'k', seed, distance:2, special:'castle' })
-    move({ role:'k', seed, distance:0, special:'castle960' })
-    move({ role:'p', seed, distance:1, special:'promotion' })
-    move({ role:'p', seed, distance:1.4, special:'promotion', captured:'r' })
+    move({ role:'k', seed, distance:1, special:'castle960' })
+    move({ role:'k', seed, distance:0, special:'castle960', stationary:'king' })
+    move({ role:'k', seed, distance:2, special:'castle960', stationary:'rook' })
+    for(const promotion of ['q','n','b','r'] as const) {
+      move({ role:'p', seed, distance:1, special:'promotion', promotion })
+      move({ role:'p', seed, distance:1.4, special:'promotion', promotion, captured:'r' })
+    }
+    if(!fast)for(const role of roles)for(const partner of roles)
+      play(scoreConversation(role,partner,seed,3750),pan)
     move({ role:'p', seed, distance:1.4, special:'enPassant', captured:'p' })
     for (const cue of cues) play(scoreCue(cue, 'p', seed, fast), pan)
   }

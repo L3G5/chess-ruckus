@@ -18,7 +18,7 @@ camera.position.set(0,3.85,8)
 camera.lookAt(0,.57,0)
 camera.updateMatrixWorld()
 const map=woodMap()
-async function makeAtlas(style:SetStyle){
+async function makeAtlas(style:SetStyle,boardId:'A'|'B'='A'){
   if(!map.image) await new Promise<void>((resolve,reject)=>{
     let n=0
     const timer=setInterval(()=>{
@@ -32,7 +32,7 @@ async function makeAtlas(style:SetStyle){
   document.body.replaceChildren(sheet)
   const ctx=sheet.getContext('2d')!
   ctx.imageSmoothingQuality='high'
-  const board=createPosition().board
+  const board=createPosition('bughouse',518,boardId).board
   for(let i=0;i<32;i++) {
     const piece=board[i<16?i:i+32]!
     const model=style==='festival'?new Puppet(piece):style==='court'?new Carved(piece):new Player(piece,style)

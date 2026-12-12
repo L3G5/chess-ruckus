@@ -4,6 +4,8 @@ import {
   actionTime, moveDuration, promotionAt, reactionDuration, sampleMove, samplePartner,
   sampleReaction, sampleVictim, type MoveSpec,
 } from '../../work/choreography'
+import { sampleConversation } from '../../work/double-acts'
+import { productionFor } from '../../work/eras'
 import type { Cue } from '../../work/foley'
 import { Stage, center, type Photos } from '../art/stage'
 import { entrance, path } from '../art/show'
@@ -24,6 +26,7 @@ export class Theatre {
   private scale=1
   private pivot=new Vector3()
   private lastClock=0
+  private runningTime=0
   private height=1
   private span=1
   private padding=1.45
@@ -37,6 +40,7 @@ export class Theatre {
   get cast(){return this.actors}
   get spec(){return this.places.spec}
   get duration(){
+    if(this.clip.duo) return this.runningTime
     if(this.clip.react) return reactionDuration(this.clip.react)
     return Math.round(moveDuration(this.spec)*(this.spec.captured?1:1.28))
   }
@@ -66,6 +70,13 @@ export class Theatre {
     const direction=(spec.distance?end:center(other)).clone().sub(start)
     this.angle=direction.lengthSq()>0?Math.atan2(direction.x,direction.z)-Math.PI/2:-.27
     this.tilt=.348
+    if(clip.castle)this.angle=lead.color==='w'?0:Math.PI
+    if(spec.special==='enPassant'){
+      // Both pawns overlap at contact from the usual side-on lens. Look
+      // over the empty file instead and leave the exit square in the shot.
+      this.angle=Math.atan2(-direction.x*.58,-direction.z)
+      this.tilt=.52
+    }
     this.facing=this.angle
     this.stage.poseView={yaw:this.facing,elevation:this.tilt}
     this.scale=1
@@ -96,6 +107,24 @@ export class Theatre {
       if(['bq','qq','qb'].includes(pair))this.padding=2.24
       if(pair==='rq')this.padding=2.58
     }
+    if(clip.castle){
+      this.height=3.82
+      this.padding=2.28
+      this.pivot.y=1.415
+    }
+    if(spec.special==='enPassant'){
+      this.pivot.y=.61
+      this.height=2.29
+    }
+    if(clip.duo){
+      const line=productionFor(style).conversation(...clip.duo)!
+      this.runningTime=3040+Math.max(line.line.length,line.reply?.length??0)*27
+      // A king can straighten up to his full height on the last beat.
+      const royal=[lead.role,partner?.role].some(role=>role==='q'||role==='k')
+      this.pivot.y=royal ? .72 : .615
+      this.height=royal ? 2.13 : 1.9
+      this.padding=1.75
+    }
     this.draw(0)
   }
   resize(){
@@ -115,8 +144,9 @@ export class Theatre {
     const {spec,from,to,other,otherTo}=this.places
     const t=actionTime(clock,spec.slow)
     const key=this.stage.actors.get(lead.id)?.model.seed??this.seed
-    const pose=clip.react?sampleReaction(clip.react,lead.role,key,t,1):sampleMove(spec,t)
-    const hero=path(pose,from,to,this.facing,entrance(t),clip.react?other:undefined)
+    const pose=clip.duo?sampleConversation(lead.role,partner!.role,this.seed,t,false,1,clip.duo[0])
+      :clip.react?sampleReaction(clip.react,lead.role,key,t,1):sampleMove(spec,t)
+    const hero=path(pose,from,to,this.facing,entrance(t),clip.react||spec.special==='enPassant'?other:undefined)
     const focus=this.pivot.clone()
     if(this.promoted) {
       const piece=t>=promotionAt?this.promoted:lead
@@ -145,7 +175,8 @@ export class Theatre {
     stage.draw(0,model=>{
       if(model.piece.id===lead.id) return hero
       if(!partner) return
-      const p=clip.answer?sampleReaction(clip.answer,partner.role,model.seed,t,-1):
+      const p=clip.duo?sampleConversation(partner.role,lead.role,this.seed,t,true,-1,clip.duo[1])
+        :clip.answer?sampleReaction(clip.answer,partner.role,model.seed,t,-1):
         spec.captured?sampleVictim(spec,t):samplePartner(spec,t)
       return path(p,other,otherTo,this.facing,entrance(t),spec.captured||clip.react?from:undefined)
     },clip.react?undefined:{spec,t,lead:lead.id,victim:partner?.id})

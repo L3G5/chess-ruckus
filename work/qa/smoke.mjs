@@ -57,7 +57,18 @@ try {
   await p.keyboard.press('Escape')
   await p.locator('#board').waitFor()
   assert.equal(await p.locator('#turn').innerText(),'Your move')
+  shared.search='?clip=rival-len-oswald&set=modern&take=32'
+  await p.goto(shared.href,{timeout:90000,waitUntil:'domcontentloaded'})
+  await p.getByRole('button',{name:'Play scene'}).click()
+  await p.locator('#exchange p+p').waitFor({state:'visible'})
+  assert.ok((await p.locator('#exchange').innerText()).includes('restarting it'))
+  await p.keyboard.press('/')
+  await p.getByRole('searchbox').fill('RxQ')
+  assert.equal(await p.locator('#reel-list button').count(),2)
+  await p.locator('[data-clip="rxq-encore"]').click()
+  assert.equal(await p.locator('#clip-name').innerText(),'Red carpet inspection')
+  await p.waitForLoadState('networkidle',{timeout:90000})
   assert.deepEqual(errors,[])
-  console.log('Four casts, three variants, opening play, library playback and a shared take verified.')
+  console.log('Four casts, three variants, opening play, library playback, Rivals, search and shared takes verified.')
 }finally{await b.close()}
 }

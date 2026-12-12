@@ -7,7 +7,7 @@ import { audible, record, type Remark } from '../game/remarks'
 import type { Turn } from '../game/match'
 import { placeSpeech } from './placement'
 import { thumb } from './portraits'
-import { $, escapeHTML, icon } from './icons'
+import { $, icon } from './icons'
 
 type Delivery={line:Line,remaining:Line[],end:number,silent:boolean}
 
@@ -85,10 +85,12 @@ export class Bubbles {
     const name=this.actors(piece).name
     const who=document.createElement('strong')
     const label=square<0?sideName[piece.color]+' '+roleName[piece.role]:roleName[piece.role]+' '+squareName(square)
-    who.textContent=name+' · '+label
+    const title=document.createElement('span')
+    title.textContent=label
+    who.append(name,' ',title)
     this.el.replaceChildren()
     if(square<0||this.photos.has(piece.id))this.el.innerHTML=thumb(piece,this.options.style,this.photos.get(piece.id))
-    this.el.append(who,text)
+    this.el.append(who,' ',text)
   }
 
   hide(){
@@ -96,6 +98,21 @@ export class Bubbles {
     this.el.replaceChildren()
     this.current=undefined
     this.suspended=undefined
+  }
+
+  private speechSpace(live:boolean){
+    // Bughouse already has a partner board and reserves above the canvas.
+    if(this.options.variant==='bughouse') return
+    if(matchMedia('(min-aspect-ratio:2/1)').matches) {
+      // The landscape side rails can extend over the edge of the canvas.
+      const board=this.show.canvas.getBoundingClientRect()
+      return {left:Math.max(0,$('#players').getBoundingClientRect().right-board.left),
+        right:Math.min(board.width,$('.actions').getBoundingClientRect().left-board.left)}
+    }
+    if(!matchMedia('(max-width:640px) and (orientation:portrait)').matches) return
+    const opponent=$('#opponent'),takes=$('.takes',opponent)
+    const edge=Math.max(opponent.getBoundingClientRect().bottom,takes.offsetWidth?takes.getBoundingClientRect().bottom:0)
+    return {caption:{top:edge+5-this.show.canvas.getBoundingClientRect().top,live}}
   }
 
   private place(){
@@ -108,10 +125,10 @@ export class Bubbles {
     const sq=actor?.square??line.square
     const w=this.el.offsetWidth,h=this.el.offsetHeight
     const view=stage.view
-    const key=[stage.width,stage.height,w,h,sq,!!actor,view.yaw,view.zoom,view.elevation].join('/')
+    const key=[stage.width,stage.height,innerHeight,w,h,sq,!!actor,this.show.busy,view.yaw,view.zoom,view.elevation].join('/')
     if(key===this.placed)return
     this.placed=key
-    const place=placeSpeech(stage,sq,w,h,this.stars,this.last)
+    const place=placeSpeech(stage,sq,w,h,this.stars,this.last,this.speechSpace(!!actor))
     this.el.classList.toggle('below',place.below)
     this.el.classList.toggle('detached',!actor||!place.attached)
     this.el.style.setProperty('--stem',place.stem+'px')

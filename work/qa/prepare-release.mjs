@@ -11,7 +11,7 @@ assert.equal(git('rev-parse','--show-toplevel'),target)
 assert.equal(git('branch','--show-current'),'gh-pages')
 assert.equal(git('status','--porcelain'),'')
 const content=readdirSync('dist',{recursive:true}).filter(f=>statSync(join('dist',f)).isFile()).sort()
-const known=/^(index\.html|THIRD_PARTY\.txt|\.nojekyll|art\/(crest\.svg|(court|festival|kingdom|medieval|modern|office|players|rivals|study|woods|wordmark)\.webp)|assets\/[A-Za-z0-9_-]+\.(woff2|js|css))$/
+const known=/^(index\.html|THIRD_PARTY\.txt|\.nojekyll|art\/(crest\.svg|(court|festival|kingdom|medieval|modern|medieval-b|modern-b|office|players|rivals|study|woods|wordmark)\.webp)|assets\/[A-Za-z0-9_-]+\.(woff2|js|css))$/
 assert.ok(content.includes('index.html')&&content.includes('.nojekyll')&&content.includes('THIRD_PARTY.txt'))
 assert.ok(content.some(f=>f.startsWith('assets/worker-')))
 for(const f of content){

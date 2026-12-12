@@ -1,6 +1,6 @@
 # Chess Ruckus
 
-[Play on GitHub Pages](https://l3g5.github.io/chess-ruckus/) · [Watch a double toast](https://l3g5.github.io/chess-ruckus/?clip=nxn&set=medieval&take=42) · [Meet the pawns](https://l3g5.github.io/chess-ruckus/?clip=slap&set=court&take=43)
+[Play on GitHub Pages](https://l3g5.github.io/chess-ruckus/) · [Watch a double toast](https://l3g5.github.io/chess-ruckus/?clip=nxn&set=medieval&take=42) · [Len asks the boss](https://l3g5.github.io/chess-ruckus/?clip=rival-len-oswald&set=modern&take=32) · [Meet the pawns](https://l3g5.github.io/chess-ruckus/?clip=slap&set=court&take=43)
 
 Play 3D chess against a computer and a cast of 32 opinionated pieces. A pawn negotiates his salary one square at a time. The knights have been at the drinks cabinet. The queen expects a standing ovation, even from the piece she just took.
 
@@ -22,18 +22,19 @@ Classic and Chess960 take threefold repetition and fifty-move draws automaticall
 
 ## See what happened
 
-Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. Pick one of the four categories and use the arrows to step through a list. There are twelve non-capturing moves for every role, two capture scenes for every legal pairing of roles, reactions and special moves. The game runs through all twelve quiet moves for a role before repeating one.
+Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 228 scenes with the default settings. Pick a tab and use the arrows to step through a list. **Moves** has twelve non-capturing moves for every role, **Captures** has two scenes per ordered pair of roles and **Rivals** stages 68 conversations between named characters. Look in **Antics** for the pawn’s missed slap and **Specials** for the Chess960 and Bughouse routines. The game runs through all twelve quiet moves for a role before repeating one.
 
 ![A close-up in the move library](docs/library.webp)
 
+- Use the magnifier or press **/** to search by name, action or dialogue. Try `Len`, `Red carpet` or `RxQ`. **Play list** runs a group or a set of search results in order.
 - Pause, scrub, loop or change playback speed. Drag to orbit. Use a wheel or pinch to zoom.
 - **Another take** varies the performance. The speech icon cycles the lines without changing the pose. Try a different set right in the viewer.
-- The copy icon shares a clean library preview. The link contains just a routine, a set and a random seed. Personal photos, match data and content preferences stay out of it.
+- The copy icon shares a clean library preview. The link opens on a still frame. Select **Play scene** to start from the beginning with sound. The link contains a routine, a set, a random seed and optionally an index for the chosen clean exchange. Personal photos, match data and content preferences stay out of it.
 - **Moves** or **H** opens the record. Select a move to replay the original action and any recorded reaction. **Banter** keeps the exchanges, including replies you missed. You can save the moves as PGN or a two-board BPGN record.
 
 ## Set the mood
 
-Choose from **Ebony**, **Medieval**, **21st century** and **Fantasy**. Open **Cast & photos** to read a piece’s bio or put a photo on its starting square. You can crop and zoom the photo. The piece keeps it through promotion, capture and transfer. Photos stay in this tab. Refreshing the page clears the match and photos.
+Choose from **Ebony**, **Medieval**, **21st century** and **Fantasy**. Open **Cast & photos** to read a piece’s bio or put a photo on its starting square. You can crop and zoom the photo. Photos follow each named character through Chess960 shuffles, promotion, capture and transfer. Photos stay in this tab. Refreshing the page clears the match and photos.
 
 **Settings → Game** has separate slow-motion and auto-zoom switches for full-motion captures. The view returns to your previous angle and zoom when the action finishes. Fast and Reduced skip the close-ups. A browser preference for reduced motion starts the game in Reduced.
 
@@ -79,7 +80,7 @@ The browser renders articulated 3D meshes with Three.js. A shared action clock d
 | --- | --- |
 | Match history, UI, camera, renderer and library | [src](src/) |
 | Legal moves, variants, CPU and reference tests | [work/chess](work/chess/) |
-| Motion, capture choreography and props | [Choreography](work/choreography/) · [Second takes](work/encore/) · [Props](work/props/) |
+| Motion, capture choreography and props | [Choreography](work/choreography/) · [Second takes](work/encore/) · [Rivals](work/double-acts/) · [Props](work/props/) |
 | Casting, dialogue and sound | [Writers’ room](work/writers-room/) · [Eras](work/eras/) · [Additional scenes](work/encore-writing/) · [Foley](work/foley/) |
 | Character construction | [Portraits](work/portraits/) · [Wardrobe](work/wardrobe/) |
 

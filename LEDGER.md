@@ -74,3 +74,19 @@ An independent [Firefox and Chrome playtest](work/critic-user/NOTES.md) found a 
 
 ### Public release
 The final adversarial pass completed 31 scenarios without a failure. GitHub Pages built `23e1e1f`. All 25 published files matched the local build byte for byte. The smoke test served that build at the project path, played the opening, opened the library and followed a link to [Red carpet inspection](https://l3g5.github.io/chess-ruckus/?clip=rxq-encore&set=medieval&take=42). We keep the source in a separate history from the static site and leave the reading material, private inputs and temporary test output out of both.
+
+### Watching a conversation
+The published source is on `main`. An isolated install of the first snapshot produced byte-identical files. We heard from playtesting that a viewer could miss a gag while a shared page opened. A link now waits at a representative pose and plays from the beginning on request, so the first gesture also unlocks browser audio. A chosen exchange travels only as an optional index into the clean edition.
+
+The book of named rivalries used to depend on two specific people meeting by chance. [Rivals](work/double-acts/NOTES.md) now stages all 68 as two-person scenes in the library. The second line waits until the retort. We mixed the two voices on opposite sides of the stereo image. The actors have 32 individual speaking gestures plus role-based listening, so different conversations can share physical beats. Search works across the current cast and permitted exchanges. Play list can run a search or group of clips in order.
+
+The [review](work/critic-rivals/NOTES.md) found that search could play an unrelated list after changing sets, illustrated the overlap in the en passant camera and uncovered rows too short for wrapped names. Changes covered those issues, castling notation and prioritizing character names. The six-seed lens test found four kings crossing the top of the frame in Rivals. Lifting the lens for royal pairs fixed those samples.
+
+### Seeing the right actor
+[Portrait tests](work/cast-identity/NOTES.md) reproduced 14 unique thumbnails for a team of 16 in Chess960 position 0. We now use each player's original cast identity to assign their sculpt, thumbnail and chosen photo through all 960 layouts. The partner board gets its own two human portrait sheets. The existing four main sheets stayed byte-identical. [Phone caption checks](work/phone-captions/NOTES.md) led to a short horizontal caption above crowded positions where the screen allows it. A tap on a piece still dismisses dialogue immediately.
+
+### Special moves
+The gallery originally put example promotions and castles near the middle for filming. The special examples now use legal ranks, and tests match all 16 playable special scenes to moves accepted by the engine. Two further clips show the Chess960 shuffle and Bughouse delivery. The library includes standard castling on each side, a direct swap, both stationary cases and a long Chess960 crossing. We separated the five reserve drops and four promotion finishes through movement and sound. The offline mixer checked 1,350 stereo samples including paired voices and underpromotions. The measured peak was −5.7 dBFS.
+
+### Rivals release
+GitHub Pages published `fb4d2d4`. All 27 files matched the verified build. The release has 228 scenes by default plus three opt-in scenes. The 104 unit tests and nine Playwright flows passed. The final camera pass sampled 343,728 views across 231 clips, four casts, two screen sizes, six seeds and 31 times. No geometry crossed the tolerance at the sampled default camera settings. The [ceremony notes](work/ceremonies/NOTES.md) describe the new gestures and how to compare the poses.

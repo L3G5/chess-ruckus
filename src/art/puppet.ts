@@ -2,6 +2,7 @@ import { changed } from './load'
 import { Arm } from './arms'
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader } from 'three'
 import type { Color, Piece, Role } from '../../work/chess/types'
+import { appearanceKey } from '../../work/writers-room/cast'
 import type { Face, Gesture, Glove, Pose } from '../../work/choreography/model'
 import { cast, type Clay, details, part } from './sculpt'
 import { colors, eyes as ink, gold, headY, headZ, sculptBody, sculptGlove, sculptHead } from './costumes'
@@ -94,13 +95,16 @@ export class Puppet {
   private url?: string
 
   constructor(piece: Piece) {
-    const {color, role, id} = piece
+    const {color, role} = piece
+    const id=appearanceKey(piece)
     this.piece=piece
     this.seed=hashId(id)
     const file = (id.charCodeAt(id.length-2)-97)&7
     const side = (file<4?1:-1)*(color==='w'?1:-1)
     this.turn = side*(role==='n'? .54 : role==='p'? .064: .11)
-    this.headAngle = ((this.seed*137%17)/17-.5)*.13
+    // Both Bughouse boards wear the same Fantasy costumes and share a sheet.
+    const angleSeed = id.startsWith('B:') ? hashId('A'+id.slice(1)) : this.seed
+    this.headAngle = ((angleSeed*137%17)/17-.5)*.13
     this.mood = role==='p' ? pawnFaces[(file+(color==='w'?0:3))%8]:resting[role]
     const key = role+color
     this.shell.add(part(cast('body'+key,m=>sculptBody(m,role,color))))

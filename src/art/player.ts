@@ -1,5 +1,6 @@
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader } from 'three'
 import { portrait } from '../../work/portraits/index'
+import { appearanceKey } from '../../work/writers-room/cast'
 import { wardrobe } from '../../work/wardrobe/index'
 import type { Color, Piece, Role } from '../../work/chess/types'
 import type { Pose } from '../../work/choreography/model'
@@ -43,7 +44,8 @@ function insignia(role:Role,color:Color) {
 }
 
 function appearance(piece:Piece,era:Era) {
-  const {id,role,color}=piece
+  const {role,color}=piece
+  const id=appearanceKey(piece)
   const file=id.charCodeAt(id.length-2)-97
   const feminine=role==='q'||(role!=='k'&&(
     role==='p'?(file%2===1)!==(color==='b'):

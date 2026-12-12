@@ -8,6 +8,7 @@ import {
   Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import type { Piece, Position } from '../../work/chess/types'
+import { appearanceKey } from '../../work/writers-room/cast'
 import { type Pose, type MoveSpec, restPose } from '../../work/choreography/model'
 import { StageProps } from '../../work/props'
 import { sampleIdle } from '../../work/choreography/reactions'
@@ -218,7 +219,7 @@ export class Stage {
   put(piece:Piece, square:number, photos:Photos) {
     this.paint.reset()
     let actor=this.actors.get(piece.id)
-    if(actor&&actor.model.piece.role!==piece.role) {
+    if(actor&&(actor.model.piece.role!==piece.role||appearanceKey(actor.model.piece)!==appearanceKey(piece))) {
       actor.model.dispose()
       actor.model=this.make(piece)
       this.scene.add(actor.model.root)

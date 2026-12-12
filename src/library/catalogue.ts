@@ -9,8 +9,9 @@ import type { Script } from '../../work/writers-room/scripts'
 import type { Options } from '../game/options'
 import type { Turn } from '../game/match'
 import { movement } from '../art/show'
+import { doubleActs, scenePartners } from './rivals'
 
-export const groups = {captures:'Captures', moves:'Moves', antics:'Antics', specials:'Specials'}
+export const groups = {captures:'Captures', moves:'Moves', antics:'Antics', rivals:'Rivals', specials:'Specials'}
 export type Category=keyof typeof groups
 export const roles:Role[]=['p','n','b','r','q','k']
 export type Clip={
@@ -21,7 +22,9 @@ export type Clip={
   partner?:Role
   variant?:number
   special?:Special
-  promotion?:Role
+  promotion?:MoveSpec['promotion']
+  castle?:[number,number,number,number]
+  duo?:[string,string]
   react?:Reaction
   answer?:Reaction
   flirt?:boolean
@@ -61,8 +64,13 @@ export function catalogue(cheeky=false):Clip[] {
     r:'Measure twice',q:'An audience',k:'The royal address',
   }
   for(const role of roles) show('antics','talk-'+role,turns[role],role,{react:'talk'})
-  show('specials','castle','Castling','k',{partner:'r',special:'castle'})
-  show('specials','castle960','Chess960 swap','k',{partner:'r',special:'castle960'})
+  out.push(...doubleActs())
+  show('specials','castle','Kingside castling','k',{partner:'r',special:'castle',castle:[4,6,7,5]})
+  show('specials','castle-queen','Queenside castling','k',{partner:'r',special:'castle',castle:[4,2,0,3]})
+  show('specials','castle960','Chess960 swap','k',{partner:'r',special:'castle960',castle:[5,6,6,5]})
+  show('specials','castle960-king','Chess960 · king stays','k',{partner:'r',special:'castle960',castle:[6,6,7,5]})
+  show('specials','castle960-rook','Chess960 · rook stays','k',{partner:'r',special:'castle960',castle:[4,6,5,5]})
+  show('specials','castle960-cross','Chess960 · crossing','k',{partner:'r',special:'castle960',castle:[1,6,7,5]})
   show('specials','shuffle','Chess960 shuffle','k',{partner:'b',react:'shuffle',answer:'shuffle'})
   show('specials','pass','En passant','p',{partner:'p',special:'enPassant'})
   for(const [promotion,name] of [['q','Queen'],['r','Rook'],['b','Bishop'],['n','Knight']] as const)
@@ -75,7 +83,11 @@ export function catalogue(cheeky=false):Clip[] {
 
 export function clipFromTurn(turn:Turn, options:Options, clips:Clip[]) {
   const spec=movement(turn,options,turn.scene??null)
-  const id=spec.special==='drop'?'drop-'+spec.role:
+  const {move}=turn.result
+  const id=spec.special==='castle'&&move.castle==='queen'?'castle-queen':
+    spec.stationary?'castle960-'+spec.stationary:
+    spec.special==='castle960'&&(move.from!==move.rookTo||move.to!==move.rookFrom)?'castle960-cross':
+    spec.special==='drop'?'drop-'+spec.role:
     spec.special==='promotion'?'promote-'+turn.result.move.promotion:
     spec.special==='enPassant'?'pass':spec.special??
     (spec.captured?spec.role+'x'+spec.captured+(spec.cheeky?'-flirt':spec.encore?'-encore':''):spec.role+moveVariant(spec))
@@ -83,8 +95,10 @@ export function clipFromTurn(turn:Turn, options:Options, clips:Clip[]) {
 }
 
 export function availableClips(options:Options) {
-  const clips=catalogue(options.cheeky&&options.antics)
-  return options.antics?clips:clips.filter(c=>c.group!=='antics'||c.react==='talk')
+  return catalogue(options.cheeky&&options.antics).filter(clip=>{
+    if(clip.react==='talk')return options.frequency!=='off'
+    return clip.group!=='antics'||options.antics
+  })
 }
 
 export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) {
@@ -100,24 +114,28 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn) 
     const partner=captured??(move.castle?turn.before.board[move.rookFrom!]!:undefined)
     return {lead:piece,partner}
   }
+  if(clip.duo) return scenePartners(clip.duo,initial)
   const board=initial[0].board
   function select(role:Role,color:Color,offset=0):Piece {
     const choices=board.filter((p):p is Piece=>!!p&&p.role===role&&p.color===color)
     return choices[((seed+offset)>>>0)%choices.length]??{role,color,id:color==='w'?'A:d2':'A:d7'}
   }
   const lead=select(clip.role,'w')
-  const same=clip.special==='castle'||clip.special==='castle960'||clip.react==='shuffle'
+  const same=!!clip.castle||clip.react==='shuffle'||clip.react==='mock'||clip.react==='rude'
   return {lead,partner:clip.partner?select(clip.partner,same?lead.color:opposite(lead.color),3):undefined}
 }
 
 export function scriptsFor(clip:Clip,options:Options) {
-  const {book,captures,flirt}=productionFor(options.style)
+  const {book,captures,flirt,conversation}=productionFor(options.style)
   let pool:Script[]=[]
-  if(clip.flirt&&options.cheeky) pool=flirt[clip.role as 'n'|'q']
+  if(clip.duo) pool=[conversation(...clip.duo)!]
+  else if(clip.flirt&&options.cheeky) pool=flirt[clip.role as 'n'|'q']
   else if(clip.encore) pool=encoreScripts[clip.role][clip.partner as Exclude<Role,'k'>]
   else if(clip.group==='captures') pool=captures[clip.role][clip.partner as Exclude<Role,'k'>]
   else if(clip.special==='promotion') pool=book.promotion[clip.promotion as 'q'|'n'|'b'|'r']
   else if(clip.special==='drop') pool=book.drop[clip.role]
+  else if(clip.id==='castle960-king') pool=book.standingKing
+  else if(clip.id==='castle960-rook') pool=book.standingRook
   else if(clip.special==='castle960') pool=book.shuffledCastle
   else if(clip.special==='castle') pool=book.castle
   else if(clip.special==='enPassant') pool=book.enPassant
@@ -142,22 +160,21 @@ export function linesFor(clip:Clip,options:Options,seed:number) {
   return lines
 }
 
-/** Place an example across the central files, preserving the chess geometry.
+/** Place examples on legal ranks, including the back rank for castling.
  * A replay keeps the actual squares, cast, variant, random seed and distance. */
 export function staging(clip:Clip,seed:number,turn?:Turn){
   const {role,partner,special,variant}=clip
   const actual=clip.react?undefined:turn?.result.move
   const pairs: Record<Role,[number,number]>={
-    p:[19,35],n:[26,36],b:[18,36],r:[26,29],q:[26,29],k:[27,28],
+    p:[11,27],n:[26,36],b:[18,36],r:[26,29],q:[26,29],k:[27,28],
   }
   let [from,to]=pairs[role]
   let other=to,otherTo=to
   if(clip.react){from=to=27;other=otherTo=28}
-  else if(special==='castle'){from=26;to=28;other=29;otherTo=27}
-  else if(special==='castle960'){from=27;to=28;other=28;otherTo=27}
-  else if(special==='drop'){from=to=27}
-  else if(special==='enPassant'){from=27;to=36;other=otherTo=28}
-  else if(special==='promotion'){from=27;to=35}
+  else if(clip.castle){[from,to,other,otherTo]=clip.castle}
+  else if(special==='drop'){from=to=other=otherTo=27}
+  else if(special==='enPassant'){from=35;to=44;other=otherTo=36}
+  else if(special==='promotion'){from=51;to=other=otherTo=59}
   else if(clip.group==='captures'&&role==='p'){from=27;to=36;other=otherTo=to}
   if(actual){
     from=actual.from??actual.to
@@ -167,6 +184,8 @@ export function staging(clip:Clip,seed:number,turn?:Turn){
   }
   const distance=Math.hypot((from&7)-(to&7),(from>>3)-(to>>3))
   const captured=clip.react?undefined:turn?.result.captured?.role??(clip.group==='captures'||special==='enPassant'?partner:undefined)
-  const spec:MoveSpec={role,variant,seed,special,distance,captured,slow:!!captured,cheeky:clip.flirt,encore:clip.encore}
+  const stationary=clip.castle?(from===to?'king':other===otherTo?'rook':undefined):undefined
+  const spec:MoveSpec={role,variant,seed,special,distance,captured,stationary,promotion:clip.promotion,
+    slow:!!captured,cheeky:clip.flirt,encore:clip.encore}
   return {spec,from,to,other,otherTo}
 }

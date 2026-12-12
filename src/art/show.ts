@@ -27,8 +27,11 @@ export function movement(turn:Turn,options:Options,scene:Scene|null):MoveSpec {
   const special=move.castle?(turn.before.variant==='chess960'?'castle960':'castle')
     :move.promotion?'promotion':move.drop?'drop'
     :move.capture!==undefined&&move.capture!==move.to?'enPassant':undefined
+  const choice=move.promotion
+  const stationary=move.castle?(move.from===move.to?'king':move.rookFrom===move.rookTo?'rook':undefined):undefined
   return {
     role:piece.role,seed:turn.seed,variant:turn.routine,distance,special,captured:captured?.role,
+    promotion:choice!=='k'&&choice!=='p'?choice:undefined,stationary,
     encore:!!turn.encore&&!scene?.flirt,
     slow:!!captured&&options.slowCaptures&&options.speed==='normal'&&turn.board===0,
     reduced:options.speed==='reduced',cheeky:!!scene?.flirt&&options.antics&&options.cheeky,
@@ -180,7 +183,7 @@ export class Show {
     const view=this.stage.heading,t=actionTime(normal((now-start)/duration),spec.slow)
     const show=spec.reduced||!this.options.antics?0:entrance(t)
     const id=model.piece.id
-    if(id===piece.id) return path(sampleMove(spec,t),from??to,to,view,show)
+    if(id===piece.id) return path(sampleMove(spec,t),from??to,to,view,show,spec.special==='enPassant'?move.capture:undefined)
     if(id===captured?.id) return path(sampleVictim(spec,t),move.capture!,move.capture!,view,show,from??to)
     if(move.castle&&turn.before.board[move.rookFrom!]!.id===id) {
       return path(samplePartner(spec,t),move.rookFrom!,move.rookTo!,view,show)
@@ -191,7 +194,8 @@ export class Show {
     const stage=this.stage
     const victim=center(move.capture!)
     const from=center(move.from!), to=center(move.to)
-    const direction=Math.atan2(to.x-from.x,to.z-from.z)
+    const dz=to.z-from.z
+    const direction=Math.atan2(to.x-from.x,spec.special==='enPassant'?-dz:dz)
     const side=shortest(direction-stage.yaw)
     // A file-aligned take needs a larger turn to separate both faces at contact.
     const yaw=stage.yaw+Math.max(-.96,Math.min(.96,side-Math.sign(side||1)*Math.PI*.5))

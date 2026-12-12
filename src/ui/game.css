@@ -145,6 +145,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #bubble .sample{float:left;width:2.75em;margin:0 .35em 0 -.34em}
 #bubble strong{overflow-wrap:anywhere}
 #bubble strong{display:block;color:#84452a;font:700 .69em var(--body);letter-spacing:.13em;text-transform:uppercase;margin-bottom:.16em}
+#bubble strong span::before{content:'· '}
 @keyframes arrive {from{opacity:.1;transform:translateY(4px) scale(.9)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 

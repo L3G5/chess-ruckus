@@ -257,6 +257,23 @@ function capture(s: Score, spec: MoveSpec, victim: Victim) {
   }
 }
 
+// Each reserve entry lands on the same beat, but the trip down is different.
+// A pawn beats the air with both hands. The rook arrives with a freight lift.
+const deliveries:Record<Victim,Phrase[]>={
+  p:[['glove',.102,.126,1.48],['glove',.294,.148,1.48],['spring',.624,.129,1.54],['yap',.782,.102,1.14]],
+  n:[['glass',.096,.103,1.02],['air',.17,.12,.81],['glass',.328,.112,1.19],['hic',.755,.17,.88]],
+  b:[['paper',.173,.116,.83],['whisper',.381,.148,1.11],['string',.769,.089,1.5]],
+  r:[['ratchet',.104,.105,1.11],['descend',.316,.113,1.67],['knock',.862,.113,.91],['knock',.886,.175,.81]],
+  q:[['string',.156,.08,1.25],['string',.303,.09,1.5],['string',.449,.089,1.875],['aria',.682,.124,1.22]],
+}
+
+const investitures:Record<NonNullable<MoveSpec['promotion']>,Phrase[]>={
+  q:[['string',promotionAt,.119,1.25],['string',.893,.094,1.875]],
+  n:[['cork',promotionAt,.115,.78],['glass',.893,.146,1.25],['hic',.975,.112,.9]],
+  b:[['whisper',promotionAt,.145,1.36],['string',.893,.115,.75]],
+  r:[['ratchet',promotionAt,.14,1.46],['stamp',.893,.135,1.04]],
+}
+
 export function scoreMove(spec: MoveSpec, durationMs: number, antics = true) {
   const seconds = Number.isFinite(durationMs) ? Math.min(4, Math.max(.08, durationMs / 1000)) : .16
   const s = new Score(spec.seed, seconds, antics, !!(spec.slow && spec.captured && !spec.reduced))
@@ -268,19 +285,27 @@ export function scoreMove(spec: MoveSpec, durationMs: number, antics = true) {
   }
   if (special === 'drop') {
     s.add('paper', .039, .138)
-    s.add('air', .206, .137, 1.16)
+    if(role!=='k') deliveries[role].forEach(([sound,beat,gain,rate],i)=>
+      s.add(sound,beat,gain,rate,i%2?.145:-.145))
     s.land(role, dropAt, 1.17)
     s.land(role, .886, role === 'r' ? .17 : .37)
-    if (role === 'n') s.add('glass', .627, .088)
   } else if (special === 'castle' || special === 'castle960') {
     s.add('felt', .11, .157, .82, .16)
     s.add('air', .255, .143, .84)
-    if (special === 'castle960') {
+    if(spec.stationary==='king'){
+      s.add('reel',.115,.124,1.28,.19)
+      s.add('glass',.306,.083,1.25,.19)
+      s.add('felt',.436,.145,.76,-.19)
+    }else if(spec.stationary==='rook'){
+      s.add('hinge',.163,.123,.97,-.19)
+      s.add('spring',.567,.118,1.37,-.19)
+    }else if (special === 'castle960') {
       s.add('knock', .282, .132, .83, .24)
       s.add('knock', .415, .132, 1.14, -.24)
     }
-    s.land('r', .691, .79, -.19)
-    s.land('k', .827, .94, .19)
+    if(spec.stationary==='rook')s.add('cork',.691,.129,1.14,-.19)
+    else s.land('r', .691, .79, -.19)
+    s.land('k', .827, spec.stationary==='king'?1.15:.94, .19)
     s.add('glass', .853, .067, .82)
   } else {
     if (captured && captured !== 'k') capture(s, spec, captured)
@@ -290,9 +315,9 @@ export function scoreMove(spec: MoveSpec, durationMs: number, antics = true) {
     } else walk(s, spec)
     if (special === 'promotion') {
       s.add('air', .608, .119, 1.19)
-      s.add('string', promotionAt, .119, 1.25)
-      s.add('string', .893, .089, 1.875)
-      s.land('q', .958, .84)
+      const promoted=spec.promotion??'q'
+      for(const [sound,beat,gain,rate] of investitures[promoted])s.add(sound,beat,gain,rate)
+      s.land(promoted, .958, .84)
     }
   }
   return s
@@ -328,6 +353,22 @@ function talk(s: Score, role: Role) {
       s.add('squeak', .508, .115, aside ? 1.071 : .928)
       break
   }
+}
+
+/** A question on the left, a measured silence, then the answer on the right.
+ * Voices start on the same beats as the actors. Their pitch stays natural
+ * even when the preview speed changes or a line takes longer to read. */
+export function scoreConversation(lead:Role,partner:Role,seed:number,durationMs:number){
+  const score=new Score(seed,durationMs/1000)
+  const voice=(role:Role,offset:number,t:number,salt:number)=>{
+    const part=scoreCue('talk',role,seed^salt)
+    for(const hit of part.hits)score.hits.push({
+      ...hit,offset:hit.offset+offset,at:score.seconds*t+hit.at,
+    })
+  }
+  voice(lead,-.36,.082,0)
+  voice(partner,.36,.503,0x79dd4)
+  return score
 }
 
 export function scoreCue(kind: Cue, role: Role, seed: number, fast = false, antics = true) {

@@ -3,15 +3,33 @@
 .library .contents{padding:0;min-height:0}
 #cinema{--shade:#120f0c96;--rule:1px solid #c49b6042}
 #cinema button:focus-visible{outline-offset:-3px}
-.reels{display:grid;grid-template-columns:repeat(4,1fr);background:var(--shade);border-block:var(--rule)}
+.reels{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--shade);border-block:var(--rule)}
 .reels button{padding:.9em 2px;font-weight:650;color:var(--faint)}
 .reels button[aria-pressed=true]{background:linear-gradient(0deg,#d2a04f26,transparent);color:var(--bright);box-shadow:inset 0 -2px #ebbd70}
 .screening{display:grid;grid-template-columns:minmax(210px,30%) 1fr;grid-template-areas:"list film"}
 .programme{grid-area:list;display:flex;flex-direction:column;background:#0f09051c;min-height:0;max-height:100%;border-right:var(--rule)}
-#reel-cast{display:grid;grid-template-columns:repeat(6,1fr);padding:10px 8px;border-bottom:var(--rule);gap:1px}
+.film-tools{display:flex;align-items:center;justify-content:center;padding:8px 7px;border-bottom:var(--rule);gap:3px}
+#reel-cast{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;flex:auto}
+#reel-cast:not([hidden])+[data-film=search] span{display:none}
+#cinema [data-film=search]{gap:8px;color:var(--gold);font-weight:600;font-size:.92em}
+#reel-cast:not([hidden])+[data-film=search]{border-left:var(--rule);border-radius:0}
+#cinema .film-search{width:100%;display:flex;align-items:center}
+#cinema #query{width:100%;min-width:0;padding:6px 10px;background:#1c16128c;color:var(--bright);border:var(--rule);border-radius:6px;font-size:16px}
+#cinema #query::placeholder{color:var(--faint)}
+.no-clips{text-align:center;color:var(--faint);padding:14px 4px;grid-column:1/-1}
+#cinema #watch{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:2;
+  padding:8px 15px;border-radius:30px;gap:7px;box-shadow:0 2px 8px #1406006b;background:var(--golden);font-weight:700;color:#271608}
+#cinema #watch:hover{filter:brightness(1.13)}
+#watch .icon{fill:currentColor}
+#cinema #watch:focus-visible{outline:2px solid var(--bright);outline-offset:3px}
+#cinema .control:disabled{opacity:.42;cursor:default}
+#cinema .patter.duet p{padding-left:10px;border-left:2px solid transparent}
+#cinema .duet:not(.answer) p:first-child,#cinema .duet.answer p+p{border-color:var(--gold)}
+#cinema .duet:not(.answer) p+p{visibility:hidden}
+#cinema .duet.answer p:first-child{color:var(--faint)}
 #reel-cast button,.control{border-radius:7px;min-height:36px;padding:5px 3px;color:var(--faint)}
 #reel-cast button[aria-pressed=true],#cinema .control[aria-pressed=true]{background:#f6cd7e23;color:var(--bright);box-shadow:inset 0 0 0 1px #c29c6188}
-#reel-list{overflow:auto;overscroll-behavior:contain;min-height:0;height:0;flex:auto;scrollbar-width:thin;padding:7px}
+#reel-list{position:relative;overflow:auto;overscroll-behavior:contain;min-height:0;height:0;flex:auto;scrollbar-width:thin;padding:7px}
 #reel-list button{width:100%;border-radius:7px;border:1px solid transparent;justify-content:flex-start;text-align:left;
   padding:.74em .6em;font-weight:600;font-size:.94em;min-height:39px;line-height:1.09;gap:.72em;color:#ecdcc5}
 #reel-list button[aria-pressed=true]{background:#5b412d94;border-color:#cf975da6;color:var(--bright)}
@@ -59,9 +77,11 @@
   .film-heading{padding:8px 0}
   .film-heading h3{font-size:21px}
   .programme{border-top:var(--rule);border-right:none}
-  #reel-list{display:grid;grid-template-columns:1fr 1fr;height:clamp(120px,21dvh,230px);gap:3px;align-content:start}
-  #reel-list button{padding:.7em .36em;gap:.36em}
-  #reel-cast{padding:5px 10px}
+  #reel-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;height:clamp(120px,21dvh,230px);gap:3px;align-content:start}
+  #reel-list button{padding:.7em .36em;gap:.36em;overflow-wrap:anywhere}
+  .film-tools{padding:4px 9px}
+  #cinema #watch{font-size:.9em;bottom:8px;padding:5px 11px}
+  #cinema .takes-bar [data-film=queue] span{display:none}
   #cinema .patter{min-height:0;padding:8px 10px;margin:5px 0}
   .viewfinder{height:clamp(166px,28dvh,52vw)}
   .transport,.takes-bar{gap:3px;margin-top:7px}
@@ -74,8 +94,9 @@
   #reel-list{display:block;height:0}
   #reel-cast button{padding:2px}
   #reel-cast button .icon{height:16px;width:16px}
-  #reel-cast{padding:3px}
-  .viewfinder{height:max(140px,46dvh)}
+  .film-tools{padding:2px}
+  .film-tools .control{min-width:27px;padding:4px}
+  #cinema #query{font-size:.86em;padding:6px 4px}
   .reels button{padding:.55em .1em}
   .projection{padding:0 10px 8px}
   .film-heading {padding:5px 0}
@@ -96,15 +117,38 @@
   #cinema .transport,#cinema .takes-bar{margin-top:4px}
 }
 @media(max-height:540px) and (min-aspect-ratio:6/5) {
-  .library .viewfinder{height:clamp(119px,42dvh,214px)}
+  .library .viewfinder{height:clamp(119px,39dvh,202px)}
   #cinema .programme{border-top:0;border-right:var(--rule)}
 }
 @media (max-height:720px) and (max-width:740px) and (max-aspect-ratio:6/5) {
   .library .viewfinder{height:clamp(142px,25dvh,184px)}
-  #reel-cast{padding-block:2px}
+  .film-tools{padding-block:2px}
   #reel-list{height:clamp(104px,calc(100dvh - 470px),158px);padding:3px 5px}
   #reel-list button{padding:.48em .24em}
 }
+@media(max-width:400px),(max-height:540px) {
+  .library .reels:not(:has([hidden])){grid-template-columns:1.18fr .98fr .98fr .9fr 1.18fr}
+  .library .reels button{font-size:clamp(11px,3.49vw,14px)}
+}
 @media(max-width:355px) {
-  #cinema .takes-bar:has(.simple) [data-film=vary] span{display:none}
+  .library .reels button{font-size:clamp(10px,3.36vw,12px)}
+  #cinema .takes-bar [data-film=vary] span{display:none}
+}
+@media(max-height:385px) and (min-aspect-ratio:6/5) {
+  .library .film-heading{padding:0}
+  .library .film-heading p{display:none}
+  .library .film-heading h3{font-size:17px}
+  .library .viewfinder{height:clamp(100px,34dvh,134px)}
+  .library .film-heading .control,.library .transport .control{min-height:30px;min-width:30px;padding:4px}
+  #cinema .patter{font-size:13px;padding:3px 7px}
+  #cinema .patter p+p{margin-top:2px}
+  #cinema .film-tools{padding:1px}
+  #cinema #reel-cast button{padding:1px}
+  .library .reels{min-height:32px}
+  .library #cinema .film-heading h3{line-height:1}
+  .library #cinema .takes-bar .control{min-height:26px}
+  #cinema .transport select,#cinema .takes-bar select{padding:3px 4px}
+  #cinema .patter .control{min-height:26px;padding:1px 3px}
+  .library .projection{padding-bottom:2px}
+  #cinema .viewfinder #watch{font-size:12px;left:auto;right:7px;bottom:5px;transform:none}
 }

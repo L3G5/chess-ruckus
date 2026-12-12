@@ -1,6 +1,6 @@
 import type { MoveSpec, Role } from '../choreography/index'
 import { render } from './render'
-import { scoreCue, scoreMove } from './score'
+import { scoreConversation, scoreCue, scoreMove } from './score'
 import type { Cue, Score } from './score'
 export type { Cue } from './score'
 
@@ -91,10 +91,11 @@ export class Foley {
   }
 
   /** Resume a library clip at an arbitrary playhead without lowering pitch. */
-  preview(action:MoveSpec|Cue,role:Role,durationMs:number,seed:number,from:number,rate:number) {
+  preview(action:MoveSpec|Cue,role:Role,durationMs:number,seed:number,from:number,rate:number,reply?:Role) {
     this.stop()
     if(!this.audible||!this.context) return
-    const score=typeof action==='string'?scoreCue(action,role,seed):scoreMove(action,durationMs)
+    const score=reply?scoreConversation(role,reply,seed,durationMs)
+      :typeof action==='string'?scoreCue(action,role,seed):scoreMove(action,durationMs)
     for(let i=score.hits.length-1;i>=0;i--){
       const beat=score.hits[i].at/score.seconds
       if(beat<from) score.hits.splice(i,1)

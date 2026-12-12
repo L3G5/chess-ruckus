@@ -1,0 +1,52 @@
+import {browser} from '../qa/browser.mjs'
+import {resolve} from 'node:path'
+process.env.TMPDIR=resolve('work/critic-rivals/screens')
+const b=await browser(['--disable-background-networking','--no-first-run'])
+const origin="http://127.0.0.1:53187"
+const page=await b.newPage({hasTouch:true,viewport:{width:1100,height:750}})
+page.on('pageerror',err=>console.log(err.message))
+page.on('console',m=>{if(m.type()==='error') console.log(m.text())})
+await page.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+page.setDefaultTimeout(10000)
+const loc=s=>page.locator(s), click=s=>loc(s).click(), press=k=>page.keyboard.press(k)
+const go=async q=>{await page.goto(origin+'/'+q);await loc('#watch').waitFor({state:'visible'});await page.waitForTimeout(500)}
+const snap=async tag=>{await page.screenshot({path:process.env.TMPDIR+'/'+tag+'.jpg',quality:86})}
+const info=async tag=>console.log(tag,await page.evaluate(()=>{const $=s=>document.querySelector(s);return [$('#clip-name')?.innerText,$('#playhead')?.value,$('#clip-id')?.innerText,$('[data-film=queue]')?.ariaPressed,$('#query')?.value,$('#reel-list')?.childElementCount,$('#exchange')?.textContent]}))
+try {
+ await go('?clip=rival-len-oswald&set=modern&take=9')
+ await snap('desktop')
+ await press('Enter')
+ await page.waitForTimeout(1600)
+ await snap('response')
+ await info('middle')
+ await press('/')
+ await loc('#query').fill('RxQ')
+ await click('[data-film=queue]')
+ await info('queue')
+ await loc('#playhead').press('End')
+ await page.waitForTimeout(1800)
+ await info('end')
+ await click('[data-film=play]')
+ await page.waitForTimeout(2100)
+ await info('resume')
+ await click('[data-film=clear]')
+ await loc('#playhead').press('Home')
+ await press('Tab')
+ await press('/')
+ await info('query')
+ await loc('#query').fill('The royal apology')
+ await info('private')
+ await loc('#query').fill('Dot Sopra')
+ await info('dot')
+ await press('Escape')
+ await info('esc')
+ await press('Escape')
+ await info('esc2')
+ await go('?clip=rxq-encore&set=medieval&take=42')
+ for(const [width,height] of [[390,844],[320,568],[568,320],[820,390],[746,550],[810,1024]]) {
+   await page.setViewportSize({width,height})
+   await page.waitForTimeout(180)
+   await snap('rxq'+width)
+   console.log(width,height,await page.evaluate(()=>Array.from(document.querySelectorAll('.contents,.screening,.programme,.takes-bar,.reels,.film-tools')).map(el=>[el.className,el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight,el.getBoundingClientRect().bottom])))
+ }
+}finally{await b.close()}

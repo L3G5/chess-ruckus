@@ -1,6 +1,7 @@
 import { changed } from './load'
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader } from 'three'
 import type { Color, Piece, Role } from '../../work/chess/types'
+import { appearanceKey } from '../../work/writers-room/cast'
 import type { Face, Gesture, Glove, Pose } from '../../work/choreography/model'
 import { hashId } from './puppet'
 import { cast, type Clay, details, part } from './sculpt'
@@ -76,7 +77,8 @@ export class Carved implements Figure {
   private readonly turn:number
 
   constructor(readonly piece:Piece) {
-    const {role,color,id}=piece,key=role+color
+    const {role,color}=piece,key=role+color
+    const id=appearanceKey(piece)
     const d=(id.charCodeAt(id.length-2)<101?1:-1)*(color==='w'?1:-1)
     this.turn=role==='n'?d*1.09:role==='b'?.07*d:0
     this.seed=hashId(id)

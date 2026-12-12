@@ -6,7 +6,7 @@ import { roleName, shuffledIndex, sideName, type Options } from '../game/options
 import type { Photos } from '../art/stage'
 import { $, button, escapeHTML, icon, type Icon } from './icons'
 import { castPanel, comedyPanel, matchPanel, settingsPanel, tips, wardrobes } from './panels'
-import { Crop, loadPhoto, sample, thumb } from './portraits'
+import { Crop, loadPhoto, recastPhotos, sample, thumb } from './portraits'
 import { Library, libraryMarkup } from '../library/library'
 import type { Screening } from '../library/links'
 import type { Turn } from '../game/match'
@@ -163,6 +163,7 @@ export class Dialogs {
     this.side=this.game.options.side
     this.draft={...this.game.options}
     this.photos=new Map(this.game.photos)
+    this.positions=this.game.match.initial
     this.randomSide=false
     this.seat=this.side==='w'?12:52
     this.recast()
@@ -176,8 +177,10 @@ export class Dialogs {
   }
 
   private recast(){
+    const previous=this.positions[0]
     this.positions=this.mode==='new'?startingBoards(this.draft):this.game.match.initial
     this.director=new Director(this.positions,undefined,this.draft.style)
+    if(this.mode==='new'&&this.photos.size) this.photos=recastPhotos(this.photos,previous,this.positions[0])
     if(!this.positions[this.board]) this.board=0
     const pos=this.positions[this.board]
     if(pos.board[this.seat]?.color!==this.side) this.seat=pos.board.findIndex(p=>p?.color===this.side)
@@ -241,10 +244,10 @@ export class Dialogs {
 
   private async upload(file:File) {
     const token=++this.io
-    const id=this.positions[this.board].board[this.seat]!.id
+    const selected=this.positions[this.board].board[this.seat]!
     try {
       const image=await loadPhoto(file)
-      if(token!==this.io||!this.open||this.active!=='cast'||id!==this.positions[this.board].board[this.seat]?.id) return
+      if(token!==this.io||!this.open||this.active!=='cast'||selected!==this.positions[this.board].board[this.seat]) return
       this.frame('Fit the photo',`
         <div class="crop"><canvas width="384" height="384" tabindex="0" aria-label="Drag the photo or use the arrow keys to center it."></canvas>
         <p>Drag to position the face.</p><label>Zoom <input type="range" name="zoom" min="1" max="4" value="1" step=".01"></label></div>`,

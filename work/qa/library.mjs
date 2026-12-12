@@ -42,7 +42,7 @@ await launch(async p=>{
   await button('Move library').click()
   const clips=await p.evaluate(()=>game.menu.library.clips)
   console.log('Controls, modal pause, game isolation and set switch passed. Clips',clips.length)
-  assert.equal(clips.length,159)
+  assert.equal(clips.length,231)
   if(sweep){
     const errors=await p.evaluate(()=>{
       const lib=game.menu.library

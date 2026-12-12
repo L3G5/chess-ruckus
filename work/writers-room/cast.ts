@@ -205,10 +205,24 @@ const touring: Company = {
   },
 }
 
+const rank = 'rnbqkbnr'
+export function classicFile(role: Exclude<Role, 'p'>, second: boolean): number {
+  return second ? rank.lastIndexOf(role) : rank.indexOf(role)
+}
+
+// Chess960 can put both knights, bishops or rooks on the same half of
+// the board. Remember their Classic seats when assigning the names.
+// Key by object so a new-game preview can coexist with the live match,
+// even when the same starting square has a different performer in each.
+const classicSeats = new WeakMap<Piece, string>()
+export function appearanceKey(piece: Piece): string {
+  return classicSeats.get(piece) ?? piece.id
+}
+
 export function companyFor(initial: Position | Position[]): Map<string, Performer> {
   const cast = new Map<string, Performer>()
   const boards = Array.isArray(initial) ? initial : [initial]
-  boards.forEach(({ board }, index) => {
+  boards.forEach(({ board, variant }, index) => {
     const company = index ? touring : house
     const counts = new Map<string, number>()
     for (const piece of board) {
@@ -218,6 +232,10 @@ export function companyFor(initial: Position | Position[]): Map<string, Performe
       const group = company[piece.color][role]
       const seat = counts.get(key) ?? 0
       cast.set(piece.id, group[seat % group.length]!)
+      if (variant === 'chess960' && role !== 'p') {
+        const file = classicFile(role, seat !== 0)
+        classicSeats.set(piece, piece.id.slice(0, -2) + 'abcdefgh'[file] + piece.id.slice(-1))
+      }
       counts.set(key, seat + 1)
     }
   })

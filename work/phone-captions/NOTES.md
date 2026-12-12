@@ -1,0 +1,9 @@
+# Phone speech
+
+A crowded bubble can now sit between the opponent row and the projected crowns in Classic and Chess960. The calculation includes the opponent's captured pieces. A nearby bubble keeps its pointer if the position is clear. Captured speakers retain a portrait and side label. Bughouse keeps the upper area for its partner board and reserve, and very wide landscape views use the inner edges of the player and action columns to keep text visible.
+
+Run `node work/phone-captions/probe.mjs` from the repository root. This starts a development server on 127.0.0.1 port 5344, opens headless Chromium with touch enabled, and writes its cache and screenshots under the ignored `screens/` directory. The script sets up legal moves on the development game, cancels pending bot choices and holds a fixed line for consistent screenshots. It uses a live animated capture to check suspension and resumption, and sends real taps for flipping, board selection and reserve selection.
+
+The run passed in Chromium 148 using software WebGL. TypeScript passed with `npm run typecheck`. The 390×844 Fantasy e4 example moved from a 76 px bubble over the pawns to a 50 px caption above them. The script checks captured speakers of both colors, Chess960 at 360×780, Bughouse at 390×844, 320×568 and 280×653 with a reserve, and attached speech at 375×667 and 1280×800. It also covers a fixed-width height change, rotation to 844×390 and back, pointer transparency, dialogue off and opening the move library.
+
+A compact or zoomed position may still leave no clear space. For instance, the 390×705 rotation test can place a line over the bases of the back rank. The normal weighted placement then favors the current speaker and last move. Selecting a piece dismisses the line. Physical devices and Safari were not tested.
