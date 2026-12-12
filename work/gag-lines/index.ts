@@ -1,3 +1,4 @@
+import {streetScene,streetScripts,type Variation} from '../russian-comedy/street'
 import type { Era } from '../eras'
 import { other, say, strong, type Script } from '../writers-room/scripts'
 
@@ -132,6 +133,7 @@ const bow: Routine = {
 
 const routines = { slap: { 1: mosquito, 2: rebound }, mock: { 1: crown, 2: bow } }
 
-export function gagLines(kind: 'slap' | 'mock', variant: 1 | 2, era: Era): Script[] {
-  return routines[kind][variant][era === 'festival' ? 'court' : era]
+export function gagLines(kind: 'slap' | 'mock', variant: Variation, era: Era): Script[] {
+  if(variant===1||variant===2)return routines[kind][variant][era === 'festival' ? 'court' : era]
+  return streetScripts.get(streetScene(kind,variant)!.id)!
 }

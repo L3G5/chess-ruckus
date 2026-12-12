@@ -1,0 +1,69 @@
+snowball|В снежки|Snowball Fight
+0|В снежки! Один на один!|Snowball fight! One on one!|А у меня и есть один.|I’ve only got one.
+1|И какой у тебя план?|So what’s your plan?|Дожить до апреля.|Make it to April.
+1|А у тебя в руке что?|What’s that in your hand?|Белый флаг. Скомкался.|A white flag. Bit crumpled.
+
+string|На резинке|Mittens on a String
+0|Я тебя одной левой!|I only need my left!|Правую мама не пустила?|Mom won’t let the right one out?
+1|Что, руки коротки?|Arms a little short?|Да руки-то как раз.|No, the arms fit fine.
+1|Уже сдаёшься?|Giving up already?|Нет. Беру себя в руки.|Just pulling myself together.
+
+keeper|В воротах|In Goal
+0|Ну, сейчас получишь!|Here it comes!|Пап, смотри! По воротам бьют!|Dad, look! A shot on goal!
+1|Ты куда целишься?|What are you aiming for?|Теперь? На скамейку запасных.|Now? A spot on the bench.
+0|Берегись!|Watch out!|Давай влево. Справа я умею.|Aim left. I can do right.
+
+rocker|Неваляшка|The Roly-Poly
+0|Ты вообще падаешь?|Do you ever go down?|Только в цене. Я без коробки.|Only in price. Lost my box.
+1|Ну что, ещё разок?|Want another go?|А где тут берег?|Which way’s dry land?
+0|Где у тебя кнопка «выкл»?|Where’s your off switch?|Папа тоже ищет.|Dad’s still looking too.
+
+pillow|Бой подушками|Pillow Fight
+1|У тебя там что, целый гусь?|Is there a whole goose in there?|Был. Вон на юг потянулся.|Was. It’s heading south.
+0|Дерёмся до первого пера!|First feather ends the fight!|Всё. Спокойной ночи.|That’s it. Good night.
+1|Бабушка тебя любит?|Does Grandma love you?|Пока не видит — да.|Till she sees this, yes.
+
+blink|В гляделки|Staring Contest
+0|Кто моргнёт, тот моет посуду!|First to blink does the dishes!|Чашка. Блюдце. Сковородка!|Cup. Saucer. Frying pan!
+0|Эй, дуть нечестно!|Hey, no blowing!|Это сквозняк. Закрой форточку.|It’s a draft. Close the window.
+1|Ну что, сдаёшься?|Ready to give up?|Глаза — да. Я — нет!|My eyes are. I’m not!
+
+ladushki|Ладушки|Pat-a-Cake
+1|Кто тебя драться учит?|Who’s your fight coach?|Лидия Петровна. До полдника.|Miss Lida. Right before snack.
+0|Я тут гроза двора!|I’m the terror of this block!|А я тебя ещё в яслях помню.|I remember you in diapers.
+0|Ой, а дальше что?|Uh, what’s next?|Тихий час, чемпион.|Nap time, champ.
+
+marks|Оценки на льду|Ice Judges
+0|За технику — два!|Two for skating!|А за технику безопасности?|How about skating on thin ice?
+1|Куда двойка делась?|Where did my two go?|Испугалась. Я тоже.|It got scared. Me too.
+1|А сколько за поворот?|How do you score my turn?|За этот сразу пять!|THAT one? A five!
+
+bublik|Монокль|The Monocle
+0|«Фи, простолюдины!»|“Ugh, commoners!”|Не хрусти моноклем.|Stop chewing your monocle.
+1|Новая оптика?|New eyewear?|В булочной и на два глаза есть.|The bakery does pairs too.
+1|Надолго хватает такой линзы?|How long does that lens last?|А чайник уже кипит?|Is the kettle boiling yet?
+
+frog|Царевна-лягушка|The Frog Princess
+1|Расколдовать тебя?|Shall I break the spell?|Ага, и опять в школу?!|And go back to school?!
+0|«Ква! Подать мне мух!»|“Ribbit! Bring me flies!”|С поцелуем или так?|Want a kiss with that?
+1|Не хочешь во дворец?|Don’t you want a palace?|Вы ж там сетки на окна поставили!|You put screens on the windows!
+
+drum|Барабанная дробь|Drumroll
+0|«Бум! Иду неслышно!»|“Boom! Light as a feather!”|А теперь на каблуках.|Now let me put my heels on.
+1|Где теперь играешь?|Where do you play now?|В ударных. Изнутри.|Inside the percussion section.
+1|Кто-то стучал?|Did someone knock?|Я! Выпустите!|Me! Let me out!
+
+puppet|Кукольный театр|Puppet Show
+1|Это кто такой смелый?|Who’s this brave little thing?|Носок. Второй стесняется.|My sock. The other one’s shy.
+0|«Молчать! Я говорю!»|“Silence! I’m speaking!”|Передай ей, что я здесь.|Do tell her I’m here.
+0|«Вон из моего дворца!»|“Out of my palace!”|Ты первая. Из рукава.|You first. Out of that sleeve.
+
+whirligig|Юла|Spinning Top
+1|В угол!|Go stand in the corner!|Я сейчас. Он мимо пролетел.|I will. It just went past.
+0|«Мир вертится вокруг меня!»|“The world revolves around me!”|Верни как было.|Put it back.
+1|Ты меня слышишь?|Can you hear me?|Да! Когда мимо пролетаю.|Yes! On every pass!
+
+yawn|Заразительно|Catching
+1|И кого ты изображаешь?|Who’s that meant to be?|Сейчас увидите… Вот!|Wait for it… There!
+0|«Всем встать! Я спать!»|“All rise! I’m going to bed!”|Подвинься.|Move over.
+1|Я давно на сцене?|How long have I been onstage?|Мне уже второй сон снится.|I’m on my second dream.

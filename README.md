@@ -12,6 +12,8 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 В **Библиотеке → Сценки → На троих** есть отдельные истории для шахмат Фишера и шведских шахмат. В **Библиотеке → Сценки → В три хода** у каждой истории три развязки. Выберите финал или нажмите **T**. Во время партии концовку определяет сама игра. В разделе **Ходы → Реплики** можно пересмотреть уже прозвучавшую часть истории.
 
+В **Библиотеке → Шалости** у пешек десять способов промахнуться и ещё десять способов попасться на глаза ферзю. Посмотрите [«Монокль»](https://l3g5.github.io/chess-ruckus/?clip=mock-bublik&set=medieval&take=42&line=1&lang=ru) или [«В снежки»](https://l3g5.github.io/chess-ruckus/?clip=slap-snowball&set=medieval&take=42&line=2&lang=ru). Нажмите **Сравнить**, чтобы посмотреть следующий номер с теми же актёрами. Кнопка с репликами меняет диалог.
+
 В разделе **Настройки → Юмор** можно отдельно разрешить **Крепкие выражения** и **Пикантные шутки и жесты**. По умолчанию оба переключателя выключены. Попробуйте [«Я за вами»](https://l3g5.github.io/chess-ruckus/?clip=pxp-story&lang=ru&set=medieval&take=42). В библиотеке кнопка **Другие реплики** меняет диалог. Для каждого из 30 сюжетных взятий есть три обычных диалога и ещё по одному на каждый переключатель.
 
 Use **RU** or **EN** on the board or in the library to change language without restarting. Both languages are searchable. The choice is saved locally. Copied Russian scene links open in Russian. The game record keeps standard chess notation.
@@ -38,7 +40,7 @@ Classic and Chess960 take threefold repetition and fifty-move draws automaticall
 
 ## See what happened
 
-Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 416 entries by default, with four additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
+Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 430 entries by default, with four additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
 
 | Section | What to try |
 | --- | --- |
@@ -48,7 +50,7 @@ Open **Move library** or press **L** to watch the cast perform in close-up witho
 | In three moves | Under **Sketches**, choose one of 18 stories and press **T** or pick an ending. The story follows its actor in real games. The last line depends on the moves. Try [the pawn’s packed lunch](https://l3g5.github.io/chess-ruckus/?clip=s-salt&set=medieval&take=42&line=2&lang=en) or [Кеша и король](https://l3g5.github.io/chess-ruckus/?clip=s-parrot&set=modern&take=42&line=2&lang=ru). |
 | Finales | **Watch finale** on the result screen gives the real players one of 17 endings. You can also find them under **Sketches**. Try [the checkmate on a tram](https://l3g5.github.io/chess-ruckus/?clip=f-smother&set=medieval&take=42&lang=en), [На прогулке](https://l3g5.github.io/chess-ruckus/?clip=f-repeat&set=modern&take=42&lang=ru) or [the kings' mysterious phone call](https://l3g5.github.io/chess-ruckus/?clip=f-resign&set=medieval&take=42&lang=en). |
 | Moves | Every role has twelve routines, dealt once each before a repeat. Try [Acting manager](https://l3g5.github.io/chess-ruckus/?clip=p3&set=court&take=42) and [Borrowed swagger](https://l3g5.github.io/chess-ruckus/?clip=p10&set=modern&take=42). |
-| Antics | See [The mosquito clap](https://l3g5.github.io/chess-ruckus/?clip=slap-clap&set=court&take=42), [a bad royal impression](https://l3g5.github.io/chess-ruckus/?clip=mock-crown&set=medieval&take=42) and the reactions to check and checkmate. |
+| Antics | Try ten ways to miss a slap and ten ways to get caught copying the queen. Start with [the goalkeeper](https://l3g5.github.io/chess-ruckus/?clip=slap-keeper&set=modern&take=42&line=2&lang=en) or [the skating judge](https://l3g5.github.io/chess-ruckus/?clip=mock-marks&set=medieval&take=42&lang=en). This tab also has the reactions to check and mate. |
 | Rivals | Watch 68 conversations with a setup, a timed reply and two voices. |
 | Solos | Meet all 64 characters from both boards. Each has a bio and lines for an introduction, moving, taking a piece and being taken. The performers share some gestures. |
 | Specials | Browse 18 scenes including en passant, four promotions, standard and Chess960 castling, the opening shuffle, reserve deliveries and drops. |

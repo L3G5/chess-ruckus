@@ -579,14 +579,15 @@ export class Dialogs {
       const remarks=voice.archive
       const stages=new Map(match.turns.flatMap((turn,index)=>{
         const story=recordedStory(turn,options)
-        const part=story?'serial':recordedAct(turn,options)?'exchange':undefined
+        const paired=options.antics&&turn.reaction&&turn.scene?.stunt&&turn.remarks?.length
+        const part=story?'serial':recordedAct(turn,options)?'exchange':paired?'reaction':undefined
         return part?[[turn.remarks![0],{index,part,story}] as const]:[]
       }))
       body='<div class="remarks">'+(remarks.length?remarks.map(s=>{
         const show=stages.get(s)
         const story=show?.story
         const title=story?'<small>'+escapeHTML(t(series.get(story.id)!.title[1]))+' · '+story.steps.length+'</small>':''
-        const label=show?.part==='serial'?'Watch story':'Watch exchange'
+        const label=show?.part==='serial'?'Watch story':show?.part==='reaction'?'Watch reaction':'Watch exchange'
         const replay=!show?'':'<button class="aside-play" data-replay="'+show.index+
           '" data-part="'+show.part+'" title="'+label+'" aria-label="'+label+'">'+icon('CirclePlay',21)+'</button>'
         return `<div>${thumb(s.piece,options.style,this.game.photos.get(s.piece.id))}<p><strong>${escapeHTML(t(s.name))} · ${pieceName(s.piece.color,s.piece.role)}</strong>${escapeHTML(s.text)}${title}</p>${replay}</div>`

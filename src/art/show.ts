@@ -1,3 +1,6 @@
+import { streetScene,streetDuration,streetQuiet,reading,type StreetScene } from '../../work/russian-comedy/street'
+import { scoreStreet } from '../../work/ru-street-foley'
+import { streetPose } from '../../work/ru-street-acting'
 import { SerialProps, serialPose } from '../../work/ru-serial-acting'
 import { scoreSerial } from '../../work/ru-serial-foley'
 import { latest, type Chapter } from '../../work/russian-comedy/serials'
@@ -16,12 +19,16 @@ import { boardPose, type Performance } from '../game/exchange'
 import { excerpt } from '../../work/foley/score'
 import { performance as perform, playedGag, type Variation } from '../game/reactions'
 import type { Options } from '../game/options'
-import type { Foley } from '../../work/foley/index'
+import type { Cue,Foley } from '../../work/foley/index'
 import type { Figure } from './carved'
 import { sideView, sightline, type Angle } from './framing'
 import { headY } from './costumes'
 import { Stage, center, shortest, type Frame, type Photos } from './stage'
 
+type Prank = {
+  story:StreetScene,stunt:Stunt,seed:number,start:number,duration:number,side:1|-1,
+  stop?:()=>void
+}
 type Solo = { chapter:Chapter,start:number,end:number }
 type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, dialogue:boolean }
 type Direction = { toward?:string, variant?:Variation, name?:string, stretch?:number }
@@ -70,6 +77,7 @@ export class Show {
   private bits=new Map<string,Bit>()
   private motion?:Motion
   private solo?:Solo
+  private prank?:Prank
   private props?:SerialProps
   private cutaway?:Cutaway
   private photos:Photos=new Map()
@@ -85,7 +93,23 @@ export class Show {
   constructor(readonly canvas:HTMLCanvasElement,private sound:Foley,readonly mini=false) {
     this.stage=new Stage(canvas,mini)
   }
-  dispose(){this.props?.dispose();this.stage.dispose()}
+  dispose(){this.stopPrank();this.props?.dispose();this.stage.dispose()}
+  get stuntTime(){return this.prank?.duration}
+  /** Leave reading time only for lines the board actually accepted. */
+  speakStunt(stunt:Stunt){
+    const pair=this.prank
+    if(!pair||pair.stunt!==stunt||this.options.speed!=='normal')return
+    pair.duration=streetDuration
+    this.until=Math.max(this.until,pair.start+pair.duration)
+    return pair.duration/2
+  }
+  private stopPrank(){
+    if(!this.prank)return
+    this.prank.stop?.()
+    this.prank=undefined
+    this.stage.street.clear()
+    this.invalidate()
+  }
   get busy(){return !!this.motion}
   get tracking(){return !!this.motion?.zoom&&!this.motion.waiting||!!this.cutaway}
   get watchingAntics(){return !!this.cutaway}
@@ -110,6 +134,7 @@ export class Show {
   }
   clear(pos:Position,options:Options,photos:Photos) {
     this.manual()
+    this.stopPrank()
     this.motion=undefined
     this.solo=undefined
     this.props?.clear()
@@ -126,6 +151,7 @@ export class Show {
   }
   move(turn:Turn,scene:Scene|null,now:number,intro=0,timing?:TakeTiming) {
     if(this.cutaway)this.manual()
+    this.stopPrank()
     const {result:{move,piece}}=turn
     this.drag=undefined
     this.bits.delete(piece.id)
@@ -212,21 +238,36 @@ export class Show {
     for(const [id,bit] of this.bits)if(bit.exchange)this.bits.delete(id)
     this.invalidate()
   }
-  stunt(stunt:Stunt,now:number) {
+  stunt(stunt:Stunt,now:number,seed=0) {
     const {actor,target,kind,variant}=stunt
     if(!this.options.antics||this.stage.reduced||(kind==='rude'&&!this.options.cheeky)) return
     const from=this.stage.actors.get(actor.id)?.square,to=this.stage.actors.get(target.id)?.square
     if(from===undefined||to===undefined)return
     const zoom=!this.mini&&this.options.zoomAntics&&this.options.speed==='normal'
     const stretch=zoom?1.38:1
+    const story=streetScene(kind,variant)
+    const duration=story?(this.options.speed==='fast'?1640:zoom?streetDuration:streetQuiet):
+      reactionDuration(kind)*stretch
     if(zoom){
       const a=center(from),b=center(to)
-      const angle=sightline(this.stage,[a,b],[from,to],sideView(this.stage,a,b,1.06))
-      this.cutaway={angle,from,to,start:now,duration:reactionDuration(kind)*stretch}
+      const angle=sightline(this.stage,[a,b],[from,to],sideView(this.stage,a,b,1.06),story?.45:.60)
+      this.cutaway={angle,from,to,start:now,duration}
+    }
+    if(story){
+      // Both performers commit to the same hand, even if the camera
+      // subsequently crosses their line or the player rotates the board.
+      const yaw=this.cutaway?.angle.yaw??this.stage.yaw
+      const delta=center(to).sub(center(from))
+      const side=delta.x*Math.cos(yaw)-delta.z*Math.sin(yaw)>=0?1:-1
+      this.bits.delete(actor.id)
+      this.bits.delete(target.id)
+      this.prank={story,seed,stunt,side,start:now,duration}
+      this.until=Math.max(this.until,now+duration)
+      return
     }
     this.gesture(actor,kind,now,{toward:target.id,stretch,variant})
     this.gesture(target,kind==='slap'?'dodge':'glare',now,{toward:actor.id,stretch,variant})
-    this.sound.cue(playedGag(stunt),actor.role,this.pan(from),stretch)
+    this.sound.cue(playedGag(stunt) as Cue,actor.role,this.pan(from),stretch)
   }
   crowd(pos:Position,now:number,kind:(p:Piece)=>Reaction|undefined) {
     if(!this.options.antics) return
@@ -249,8 +290,20 @@ export class Show {
       this.crowd(position,now,p=>status.over?
         p.color===position.turn?'mate':'cheer':
         p.color===position.turn?'alarm':'check')
-    } else if(scene?.stunt&&!scene.exchange) this.stunt(scene.stunt,now)
+    } else if(scene?.stunt&&!scene.exchange) this.stunt(scene.stunt,now,turn.seed)
     this.onLand?.(turn,scene)
+    // The board has decided whether to interrupt a line or play silently.
+    // Only the accepted dialogue supplies wordless character voices.
+    if(this.prank&&this.prank.stunt===scene?.stunt){
+      const {stunt,story,seed,duration,side}=this.prank
+      const {actor,target}=stunt
+      const cast=(p:Piece)=>({role:p.role,name:turn.remarks?.find(r=>r.piece.id===p.id)?.name??''})
+      const row=reading(story,turn.remarks?.[0]?.text)
+      const score=scoreStreet(story.id,seed,duration,[cast(actor),cast(target)],row!==undefined,row)
+      if(side<0)for(const hit of score.hits)hit.offset*=-1
+      const pan=(this.pan(this.stage.actors.get(actor.id)!.square)+this.pan(this.stage.actors.get(target.id)!.square))/2
+      this.prank.stop=this.sound.line(score,pan)
+    }
     // If the general cooldown stopped the exchange, the pair can still do
     // their wordless trick. Never put two different takes on top of each other.
     if(scene?.stunt&&scene.exchange&&!turn.remarks?.length)this.stunt(scene.stunt,now)
@@ -274,6 +327,16 @@ export class Show {
       const pose=restPose()
       pose.lift=.26
       return {pose,at:this.drag.at}
+    }
+    if(this.prank){
+      const {stunt:{actor,target},story,start,duration,seed,side}=this.prank
+      const first=model.piece.id===actor.id
+      if(first||model.piece.id===target.id){
+        const t=normal((now-start)/duration)
+        const toward=this.stage.actors.get(first?target.id:actor.id)?.square
+        const pose=streetPose(story.id,first?0:1,t,first?side:side===1?-1:1,seed)
+        return path(pose,square,square,this.stage.heading,entrance(t),toward)
+      }
     }
     const solo=this.solo
     if(solo&&solo.chapter.actor.id===model.piece.id){
@@ -391,11 +454,15 @@ export class Show {
     if(t>=1){this.manual();this.invalidate();return}
     const {stage}=this
     const a=center(shot.from),b=center(shot.to)
-    const height=Math.max(2.85,(a.distanceTo(b)+1.89)*stage.height/stage.width)
+    const space=this.prank?Math.abs(this.captionBand):0
+    const gap=a.distanceTo(b)
+    const high=this.prank?.story.id==='snowball'||this.prank?.stunt.kind==='mock'
+    const height=this.prank?Math.max(high?2.22:2.10,(gap+1.82)*(stage.height-space)/stage.width):
+      Math.max(2.85,(gap+1.89)*stage.height/stage.width)
     const focus=a.lerp(b,.5)
-    focus.y+=.86
+    focus.y+=this.prank?(high?.74:.67):.86
     const blend=normal(Math.min(t/.235,(1-t)/.20))
-    this.lens(focus,height,shot.angle,blend*blend*(3-2*blend))
+    this.lens(focus,height,shot.angle,blend*blend*(3-2*blend),this.prank?this.captionBand:0)
   }
   private lens(focus:Vector3,height:number,angle:Angle,weight:number,headroom=0){
     this.stage.closeup(focus,height,angle.elevation,angle.yaw,weight,headroom)
@@ -428,11 +495,12 @@ export class Show {
       }
     }
     if(this.cutaway)this.followReaction(this.cutaway,now)
+    if(this.prank&&now>=this.prank.start+this.prank.duration)this.stopPrank()
     for(const [id,bit] of this.bits) if(now>=bit.end+(bit.exchange?.line===0?140:0)) {
       this.bits.delete(id)
       this.invalidate()
     }
-    const animate=!!this.motion||!!this.solo||this.bits.size>0
+    const animate=!!this.motion||!!this.solo||!!this.prank||this.bits.size>0
     const idle=this.stage.reduced||this.mini||this.stage.style==='court'
     if(!animate&&!this.dirty&&this.revision===artRevision()&&(idle||now-this.lastFrame<1000/24)) return
     const business=clip&&this.motion&&this.options.antics&&!this.mini?{
@@ -454,6 +522,11 @@ export class Show {
       const pose=arranged.get(actor.id)?.pose
       if(model&&pose&&this.drag?.id!==actor.id)
         this.props.update(id,latest(chapter).moment,normal((now-start)/(end-start)),model,pose,this.stage.style)
+    }
+    if(this.prank){
+      const {story,stunt:{actor,target},start,duration,side}=this.prank
+      if(this.drag?.id!==actor.id&&this.drag?.id!==target.id)
+        this.stage.streetBusiness(story.id,normal((now-start)/duration),actor,target,arranged,side)
     }
     this.stage.renderArranged(arranged,this.tracking)
     this.dirty=false

@@ -92,7 +92,7 @@ export class Foley {
 
   /** A single line on the board can overlap the previous move or check. */
   line(score:Score,pan:number) {
-    if(this.audible&&this.context&&this.antics&&score.hits.length)this.play(score,pan)
+    if(this.audible&&this.context&&this.antics&&score.hits.length)return this.play(score,pan)
   }
 
   /** Resume a library clip at an arbitrary playhead without lowering pitch. */
@@ -125,7 +125,7 @@ export class Foley {
     this.play(score, pan)
   }
 
-  private play(score: Score, pan: number): void {
+  private play(score: Score, pan: number) {
     const ctx = this.context
     if (!ctx || !this.master || (ctx.state !== 'running' && performance.now() > this.graceUntil)) return
     try {
@@ -143,6 +143,7 @@ export class Foley {
       if (oldest && this.active.size >= 6) this.fade(oldest)
       source.start()
       this.active.add(playing)
+      return ()=>{if(this.active.has(playing))this.fade(playing)}
     } catch {
       // Losing an output device mid-match should never block a chess move.
     }

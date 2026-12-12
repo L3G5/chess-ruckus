@@ -2,6 +2,8 @@ import './library.css'
 import './stories.css'
 import { Captions, captionsButton, scriptPanel } from './captions'
 import { sequenceFor, storyPoster, storySound } from './stories'
+import { scoreStreet } from '../../work/ru-street-foley'
+import { reading,streetDuration,streetScene } from '../../work/russian-comedy/street'
 import { atLine, shortScripts } from '../../work/russian-comedy/stories'
 import type { Role } from '../../work/chess'
 import { Director } from '../../work/writers-room'
@@ -101,7 +103,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
     </div></div>`
 }
 
-export type ReplayPart='exchange'|'serial'|'finale'
+export type ReplayPart='exchange'|'serial'|'reaction'|'finale'
 
 export class Library {
   private clips:Clip[]
@@ -147,6 +149,7 @@ export class Library {
     }
     this.clip=turn?clipFromTurn(turn,opts,this.clips):this.find(screening?.id??'')??this.find(opts.antics?'slap':'p0')
     if(part==='exchange') this.clip=this.recordedExchange(turn)??this.clip
+    if(part==='reaction'&&turn?.reaction)this.clip=this.find(turn.reaction)??this.clip
     if(part==='serial')this.clip=this.serialClip(turn)??this.clip
     if(part==='finale'){
       this.curtain=curtainFor(game.match)
@@ -166,7 +169,7 @@ export class Library {
       const paused=!this.playing
       const at=this.position
       const camera=this.theatre.framing
-      const continuing=!!this.theatre.sequence||this.clip.interlude||this.clip.encore
+      const continuing=!!this.theatre.sequence||!!this.theatre.street||this.clip.interlude||this.clip.encore
       this.load(this.clip,this.turn,this.seed,this.poster,continuing?this.lineIndex:undefined,paused||continuing?at:undefined)
       if(continuing){
         this.theatre.matchFraming(camera)
@@ -338,6 +341,8 @@ export class Library {
     this.subtitles.close()
     this.setProgramme(false)
     this.lineIndex=line??this.matches.get(clip)??seed
+    const prank=streetScene(clip.react,clip.gag)
+    if(turn&&prank)this.lineIndex=reading(prank,turn.remarks?.[0]?.text)??seed
     const act=recordedAct(turn,this.game.options)
     if(act&&clip.table===act.key){
       this.lineIndex=scriptsFor(clip,this.game.options).indexOf(shortScripts[act.key][act.row])
@@ -512,7 +517,7 @@ export class Library {
   }
   private link(){
     if(!this.canShare())return
-    const line=this.turn&&!this.clip.table?undefined:cleanLine(this.clip,{...this.game.options,style:this.style},this.lineIndex,this.seed)
+    const line=this.turn&&!this.clip.table&&!this.theatre.street?undefined:cleanLine(this.clip,{...this.game.options,style:this.style},this.lineIndex,this.seed)
     const link=previewLink(location.href,this.clip,this.style,this.seed,line)
     return link&&russian()?link+'&lang=ru':link
   }
@@ -541,14 +546,17 @@ export class Library {
     this.subtitles.set(o.frequency!=='off'?sequence:undefined,this.names)
     // A replay shows only dialogue that was actually accepted in play.
     // Keep the punchline for the timed cutaway with both speakers present.
-    const separate=turn?.scene?.exchange&&!clip.table||turn?.scene?.serial&&!clip.serial
+    const stunt=turn?.scene?.stunt
+    const separate=turn?.scene?.exchange&&!clip.table||turn?.scene?.serial&&!clip.serial||
+      o.antics&&!!turn?.reaction&&!clip.react&&!!streetScene(stunt?.kind,stunt?.variant)
     const lines=sequence||separate?[]:turn?audible(turn.remarks,o):o.frequency==='off'?[]:
       linesFor(clip,o,this.lineIndex).map(line=>({
         text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
       }))
     const patter=$('.patter')
     theatre.delivery=turn&&(turn.result.status.check||turn.result.status.over)?
-      undefined:takeTiming(theatre.spec,lines)
+      undefined:theatre.street&&lines.length===2?
+        {duration:streetDuration,opening:streetDuration/2,reply:streetDuration/2}:takeTiming(theatre.spec,lines)
     patter.classList.toggle('duet',!!clip.duo||!!theatre.delivery)
     patter.hidden=sequence?o.frequency==='off':!lines.length
     const bio=clip.solo?'<p class="bio">'+escapeHTML(t(audition(clip.solo,o.style).bio))+'</p>':''
@@ -637,7 +645,7 @@ export class Library {
       $('#film-link').hidden=true
       const previous=this.theatre.duration
       this.exchange()
-      if(this.playing&&previous!==this.theatre.duration)this.audio()
+      if(this.playing&&(previous!==this.theatre.duration||this.theatre.street))this.audio()
     }
     if(command==='last-move'&&this.curtain){
       const result=this.game.match.outcome
@@ -689,9 +697,13 @@ export class Library {
   }
   private audio() {
     const {theatre,clip}=this
-    const sound=theatre.sequence?storySound(theatre.sequence,this.seed,[
+    const cast=[
       {role:theatre.cast.lead.role,name:this.names[0]},
       {role:theatre.cast.partner?.role??theatre.cast.lead.role,name:this.names[1]},
+    ] as const
+    const sound=theatre.street?scoreStreet(theatre.street.id,this.seed,theatre.duration,cast,
+      !!theatre.delivery,this.lineIndex):theatre.sequence?storySound(theatre.sequence,this.seed,[
+      ...cast,
       theatre.cast.third?{role:theatre.cast.third.role,name:this.names[2]}:undefined,
     ],this.game.options.frequency!=='off'):theatre.sound
     this.game.sound.preview(sound,theatre.cast.lead.role,theatre.duration,this.seed,this.position,this.rate,

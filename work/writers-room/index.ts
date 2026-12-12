@@ -90,7 +90,7 @@ export class Director {
   }
 
   afterMove(before: Position, result: Played, ply: number, settings: BanterSettings,
-            encore=false, draw?: (kind:'slap'|'mock')=>1|2|undefined, interlude=false, serial?:Chapter): Scene | null {
+            encore=false, draw?: (kind:'slap'|'mock')=>Stunt['variant'], interlude=false, serial?:Chapter): Scene | null {
     // On undo, forget cues and line history from the discarded future.
     if (ply <= this.ply) {
       this.spoke = this.acted = -Infinity

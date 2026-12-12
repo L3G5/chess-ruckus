@@ -43,7 +43,7 @@ test('each of the 64 solos uses the correct character, biography and four lines 
   assert.ok(motions.size>=32)
 })
 
-test('three gags per pair rotate in games and the selected script follows the performed variation',()=>{
+test('ten gags per pair rotate in games and the selected script follows the performed variation',()=>{
   const positions={
     slap: ['4k3/8/8/3p4/8/8/4P3/4K3 w - - 0 1',{from:12,to:28}],
     mock: ['4k3/8/8/8/8/8/4P3/3QK3 w - - 0 1',{from:3,to:11}],
@@ -53,7 +53,7 @@ test('three gags per pair rotate in games and the selected script follows the pe
     const before=fromFen(fen)
     const result=play(before,move)
     const log:Turn[]=[]
-    for(let i=0;i<9;i++) {
+    for(let i=0;i<30;i++) {
       const o={...options,style}
       const scene=new Director(before,()=>0,style).afterMove(before,result,1,o,false,k=>nextGag(log,k,43))!
       assert.equal(scene.stunt?.kind,kind)
@@ -64,7 +64,7 @@ test('three gags per pair rotate in games and the selected script follows the pe
       assert.deepEqual(scene.lines.map(l=>l.text),linesFor(clip,o,0).map(l=>l.text))
       assert.ok(scriptsFor(clip,o).every(s=>!s.language))
       log.push({board:0,seed:43,before,result,positions:[result.position],scene,reaction})
-      if((i+1)%3===0)assert.equal(new Set(log.slice(-3).map(t=>t.reaction)).size,3)
+      if((i+1)%10===0)assert.equal(new Set(log.slice(-10).map(t=>t.reaction)).size,10)
     }
     const last=log.pop()!
     assert.equal(nextGag(log,kind,43),last.scene!.stunt!.variant)
@@ -76,7 +76,7 @@ test('Compare preserves both cast members and keeps adult material behind its co
     const group=alternatives(clip,clips)
     if(!group.length)continue
     const expected=castFor(clip,initial,4379)
-    assert.equal(group.length,clip.group==='moves'?12:3)
+    assert.equal(group.length,clip.group==='moves'?12:clip.group==='antics'?10:3)
     for(const c of group){
       assert.deepEqual(castFor(c,initial,4379),expected)
       assert.equal(!!c.flirt,false)

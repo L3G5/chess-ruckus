@@ -38,6 +38,11 @@
   #cinema [data-film=script]{flex-direction:row;gap:5px}
   #collection button{font-size:.82em;min-height:28px}
 }
+/* Share the spare width after accounting for the words in each language. */
+@media(max-width:740px), (max-height:540px){
+  .library:not(.enlarged) .reels{display:flex}
+  .library .reels button{flex:1 0 auto}
+}
 @media(max-width:430px){
   .library .reels button{white-space:nowrap;font-size:clamp(10px,3.12vw,13px);padding-inline:0}
 }

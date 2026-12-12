@@ -26,6 +26,7 @@ function bounds(stage:Stage,view:Matrix4) {
   }
   for(const {model} of stage.actors.values())measure(model.root)
   measure(stage.props.root)
+  measure(stage.street.root)
   return box
 }
 

@@ -1,0 +1,134 @@
+// First speaker 0 is the prankster, 1 the other pawn or queen.
+// Each speaker has Russian then English. The action is shared by all three rows.
+export const street = {
+  slap: [
+    {
+      id: 'snowball',
+      title: ['В снежки', 'Snowball Fight'],
+      lines: [
+        [0, 'В снежки! Один на один!', 'Snowball fight! One on one!', 'А у меня и есть один!', 'I only brought one!'],
+        [1, 'И какой у тебя план?', 'So what’s your plan?', 'Дожить до апреля.', 'Make it to April.'],
+        [1, 'А у тебя в руке что?', 'What’s that in your hand?', 'Белый флаг. Скомкался.', 'A white flag. Bit crumpled.'],
+      ],
+    },
+    {
+      id: 'string',
+      title: ['На резинке', 'Mittens on a String'],
+      lines: [
+        [0, 'Я тебя одной левой!', 'I only need my left!', 'Правую мама не пустила?', 'Mom won’t let the right one out?'],
+        [1, 'Что, руки коротки?', 'Arms a little short?', 'Да резинка прошлогодняя!', 'It’s last year’s string!'],
+        [1, 'Уже сдаёшься?', 'Giving up already?', 'Нет. Беру себя в руки.', 'Just pulling myself together.'],
+      ],
+    },
+    {
+      id: 'keeper',
+      title: ['В воротах', 'In Goal'],
+      lines: [
+        [0, 'Ну, сейчас получишь!', 'Here it comes!', 'Пап, смотри! По воротам бьют!', 'Dad, look! A shot on goal!'],
+        [1, 'Ты куда целишься?', 'What are you aiming for?', 'Теперь? На скамейку запасных.', 'Now? A spot on the bench.'],
+        [0, 'Берегись!', 'Watch out!', 'Давай влево. Справа я умею.', 'Aim left. Right’s too easy.'],
+      ],
+    },
+    {
+      id: 'rocker',
+      title: ['Неваляшка', 'The Roly-Poly'],
+      lines: [
+        [0, 'Ты вообще падаешь?', 'Do you ever fall?', 'Только в цене. Я без коробки.', 'Only in price. No original box.'],
+        [1, 'Ну что, ещё разок?', 'Want another go?', 'А где тут берег?', 'Which way’s dry land?'],
+        [0, 'Где тебя выключить?', 'Where’s your off switch?', 'Папа тоже ищет.', 'Dad’s still looking for it.'],
+      ],
+    },
+    {
+      id: 'pillow',
+      title: ['Бой подушками', 'Pillow Fight'],
+      lines: [
+        [1, 'У тебя там что, целый гусь?', 'Is there a whole goose in there?', 'Был. Вон, на юг полетел.', 'There was. It’s flying south.'],
+        [0, 'Дерёмся до первого пера!', 'First feather ends the fight!', 'Всё. Спокойной ночи.', 'That’s it. Good night.'],
+        [1, 'Бабушка тебя любит?', 'Does Grandma love you?', 'Пока не видит — да.', 'Till she sees this, yes.'],
+      ],
+    },
+    {
+      id: 'blink',
+      title: ['В гляделки', 'Staring Contest'],
+      lines: [
+        [0, 'Кто моргнёт, тот моет посуду!', 'First to blink does the dishes!', 'Чашка. Блюдце. Сковородка!', 'Cup. Saucer. Frying pan!'],
+        [0, 'Только чур не дуть!', 'No blowing, okay?', 'Это сквозняк. Закрой форточку.', 'It’s a draft. Close the window.'],
+        [1, 'Ну что, сдаёшься?', 'Ready to give up?', 'Глаза — да. Я — нет!', 'My eyes are. I’m not!'],
+      ],
+    },
+    {
+      id: 'ladushki',
+      title: ['Ладушки', 'Pat-a-Cake'],
+      lines: [
+        [1, 'Кто тебя драться учит?', 'Who’s your fight coach?', 'Лидия Петровна. До полдника.', 'Miss Lida. Right before snack.'],
+        [0, 'Я тут гроза двора!', 'I’m the terror of this block!', 'Мы ж вместе в яслях ревели!', 'We cried in the same playpen!'],
+        [0, 'Ой, а дальше что?', 'Uh, what’s next?', 'Тихий час. Все по кроватям.', 'Nap time, champ.'],
+      ],
+    },
+  ],
+  mock: [
+    {
+      id: 'marks',
+      title: ['Оценки на льду', 'Skating Scores'],
+      lines: [
+        [0, 'За технику — два!', 'Two for skating!', 'А за технику безопасности?', 'How about skating on thin ice?'],
+        [1, 'Куда двойка делась?', 'Where did my two go?', 'Испугалась. Я тоже.', 'It got scared. Me too.'],
+        [1, 'А сколько за поворот?', 'How do you score my turn?', 'За этот сразу пять!', 'THAT one? A five!'],
+      ],
+    },
+    {
+      id: 'bublik',
+      title: ['Монокль', 'The Monocle'],
+      lines: [
+        [0, '«Фи, простолюдины!»', '“Ugh, commoners!”', 'Не хрусти моноклем.', 'Stop chewing your monocle.'],
+        [1, 'Новая оптика?', 'New eyewear?', 'В булочной и на два глаза есть.', 'The bakery does pairs too.'],
+        [1, 'Надолго хватает такой линзы?', 'How long does that lens last?', 'А чайник уже кипит?', 'Is the kettle boiling yet?'],
+      ],
+    },
+    {
+      id: 'frog',
+      title: ['Царевна-лягушка', 'The Frog Princess'],
+      lines: [
+        [1, 'Расколдовать тебя?', 'Shall I break the spell?', 'Ага, и опять в школу?!', 'And go back to school?!'],
+        [0, '«Ква! Подать мне мух!»', '“Ribbit! Bring me flies!”', 'С поцелуем или так?', 'Want a kiss with that?'],
+        [1, 'Не хочешь во дворец?', 'Don’t you want a palace?', 'Чем питаться? На окнах сетки!', 'And starve? You’ve got screens!'],
+      ],
+    },
+    {
+      id: 'drum',
+      title: ['Барабанная дробь', 'Drumroll'],
+      lines: [
+        [0, '«Бум! Иду неслышно!»', '“Boom! Light as a feather!”', 'А теперь в туфлях.', 'Now with my shoes on.'],
+        [1, 'Где теперь играешь?', 'Where do you play now?', 'В ударных. Изнутри.', 'In the drums. All the way in.'],
+        [1, 'Кто-то стучал?', 'Did someone knock?', 'Я! Выпустите!', 'Me! Let me out!'],
+      ],
+    },
+    {
+      id: 'puppet',
+      title: ['Кукольный театр', 'Puppet Show'],
+      lines: [
+        [1, 'Кто это мне дерзит?', 'Who’s that talking back?', 'Носок. Второй стесняется.', 'My sock. The other one’s shy.'],
+        [0, '«Молчать! Я говорю!»', '“Silence! I’m speaking!”', 'Передай ей, что я здесь.', 'Do tell her I’m here.'],
+        [0, '«Вон из моего дворца!»', '“Out of my palace!”', 'А ну марш в стирку!', 'Off to the laundry basket!'],
+      ],
+    },
+    {
+      id: 'whirligig',
+      title: ['Юла', 'Spinning Top'],
+      lines: [
+        [1, 'В угол!', 'Go stand in the corner!', 'Я сейчас. Он мимо пролетел.', 'I will. It just went past.'],
+        [0, '«Мир вертится вокруг меня!»', '“The world revolves around me!”', 'Верни как было.', 'Put it back.'],
+        [1, 'Смотри мне в глаза!', 'Look me in the eyes!', 'А в какие? У вас их шесть!', 'Which two of the six?'],
+      ],
+    },
+    {
+      id: 'yawn',
+      title: ['Заразительно', 'It’s Catching'],
+      lines: [
+        [1, 'И кого ты изображаешь?', 'Who’s that meant to be?', 'Сейчас увидите… Вот!', 'Wait for it… There!'],
+        [0, '«Всем встать! Я спать!»', '“All rise! I’m going to bed!”', 'Подвинься.', 'Move over.'],
+        [1, 'Я давно на сцене?', 'How long have I been onstage?', 'Мне уже второй сон снится.', 'I’m on my second dream.'],
+      ],
+    },
+  ],
+} as const

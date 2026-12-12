@@ -13,7 +13,7 @@ import { placeSpeech } from './placement'
 import { thumb } from './portraits'
 import { $, icon } from './icons'
 
-type Delivery={line:Line,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter,capture?:TakeTiming}
+type Delivery={line:Line,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter,capture?:TakeTiming,interval?:number}
 
 export class Bubbles {
   readonly spoken:Remark[]=[]
@@ -68,7 +68,8 @@ export class Bubbles {
     const remarks=record(scene,move,this.actors)
     this.spoken.push(...remarks)
     const performance=scene.exchange?prepareExchange(scene.exchange,seed,this.actors):undefined
-    this.next(scene.lines,now,!!scene.stunt||!!capture,performance,scene.serial,capture)
+    const interval=scene.stunt&&this.show.speakStunt(scene.stunt)
+    this.next(scene.lines,now,!!scene.stunt||!!capture,performance,scene.serial,capture,interval)
     return remarks
   }
   /** Leave the quip up through the computer's reply. A capture gets the
@@ -82,11 +83,11 @@ export class Bubbles {
       this.el.hidden=true
     }
   }
-  private next([line,...lines]:Line[],now:number,silent=false,performance?:Performance,chapter?:Chapter,capture?:TakeTiming) {
+  private next([line,...lines]:Line[],now:number,silent=false,performance?:Performance,chapter?:Chapter,capture?:TakeTiming,interval?:number) {
     const index=lines.length?0:1
-    const duration=capture?(index?capture.reply:capture.opening):chapter?beatFor(chapter.id,latest(chapter).moment).duration:
-      performance?.beats[index].duration??1420+Math.max(10,t(line.text).length)*40
-    this.current={line,remaining:lines,end:now+duration,silent,performance,chapter,capture}
+    const duration=interval??(capture?(index?capture.reply:capture.opening):chapter?beatFor(chapter.id,latest(chapter).moment).duration:
+      performance?.beats[index].duration??1420+Math.max(10,t(line.text).length)*40)
+    this.current={line,remaining:lines,end:now+duration,silent,performance,chapter,capture,interval}
     if(chapter&&this.options.antics)this.show.monologue(chapter,now,duration,this.actors(chapter.actor).name,line.square)
     if(performance&&this.options.antics)this.show.speak(performance,index,now)
     this.placed=''
@@ -182,7 +183,8 @@ export class Bubbles {
     const actor=stage.actors.get(line.speaker.id)
     // On approach the shot is still being planned. Once it ends, or if
     // the player takes over the camera, free the distant ranks immediately.
-    const take=!!this.current.capture&&this.options.autoZoom&&(approach||this.show.tracking)
+    const take=!!this.current.capture&&this.options.autoZoom&&(approach||this.show.tracking)||
+      !!this.current.interval&&this.show.watchingAntics
     if(take!==this.el.classList.contains('take')){
       this.el.classList.toggle('take',take)
       this.captionAt=undefined
@@ -227,8 +229,8 @@ export class Bubbles {
       this.placed=''
     }
     if(now>=this.current.end) {
-      const {remaining,silent,performance,capture,end}=this.current
-      if(remaining.length) this.next(remaining,capture?end:now,silent,performance,undefined,capture)
+      const {remaining,silent,performance,capture,interval,end}=this.current
+      if(remaining.length) this.next(remaining,capture||interval?end:now,silent,performance,undefined,capture,interval)
       else {
         this.cooldown=now+(this.options.frequency==='often'?350:1000)
         this.hide()

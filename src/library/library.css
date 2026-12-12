@@ -145,7 +145,6 @@
   #reel-list button{padding:.48em .24em}
 }
 @media(max-width:400px),(max-height:540px) {
-  .library .reels:not(:has([hidden])){grid-template-columns:1.22fr 1.21fr .9fr 1fr .89fr .8fr 1.16fr}
   .library .reels button{font-size:clamp(11px,3.26vw,14px)}
 }
 @media(max-width:355px) {

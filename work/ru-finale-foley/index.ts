@@ -18,7 +18,7 @@ const fallback: Record<Role,Sound> = {p:'yap',r:'grunt',n:'hic',b:'whisper',q:'a
 const lead: Partial<Record<Sound,number>> = {
   glove:.115, felt:.078, paper:.092, air:.134, hinge:.115, skid:.103, shutter:.012,
   whisper:.063, grunt:.084, chirp:.045, squeak:.074, hum:.1, gasp:.059,
-  aria:.192, yap:.054, ask:.067, mutter:.086, hic:.065,
+  ascend:.113, descend:.147, aria:.192, yap:.054, ask:.067, mutter:.086, hic:.065,
 }
 
 /** A mark of 3.25 is a quarter of the way through line 3 (zero based).
@@ -27,10 +27,17 @@ const lead: Partial<Record<Sound,number>> = {
 export function scoreFinale(
   id: string, seed: number, beats: readonly Beat[], cast: readonly [Actor,Actor], totalMs: number, voices = true,
 ): Score {
+  const cues = Object.hasOwn(parts,id) ? parts[id as keyof typeof parts] : undefined
+  return scoreDuet(cues,seed,beats,cast,totalMs,voices,(seat,i,t) => finaleOffset(id,seat,i,t,seed)[0])
+}
+
+export function scoreDuet(
+  cues: readonly Cue[] | undefined, seed: number, beats: readonly Beat[], cast: readonly [Actor,Actor],
+  totalMs: number, voices = true, offset?: (seat: 0|1, line: number, t: number) => number,
+): Score {
   const seconds = Number.isFinite(totalMs) ? Math.max(0,totalMs/1000) : 0
   const score = new Score(seed,seconds,voices)
-  if (!seconds || !Object.hasOwn(parts,id)) return score
-  const cues: readonly Cue[] = parts[id as keyof typeof parts]
+  if (!seconds || !cues) return score
   const lines = voices ? cast.map(({role,name}) => personalLine(role,name)?.filter(([s]) => isVoice(s))) : []
 
   // Prop takes must survive the voice switch unchanged. Score chooses a
@@ -46,7 +53,7 @@ export function scoreFinale(
       if (!(at >= 0 && at < totalMs)) continue
       const seat = source === 'A' ? 0 : source === 'B' ? 1 : beat.speaker
       const x = typeof source === 'number' ? source
-        : (seat ? .57 : -.57) + finaleOffset(id,seat,i,t,seed)[0]
+        : (seat ? .57 : -.57) + (offset?.(seat,i,t) ?? 0)
 
       const note = stress ? lines[seat]?.at(sound === 'opening' ? 0 : -1) : undefined
       const sample = stress ? note?.[0] ?? fallback[cast[seat].role] : sound

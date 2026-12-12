@@ -1,3 +1,5 @@
+import { StreetProps } from '../../work/ru-street-props'
+import type { StreetId } from '../../work/russian-comedy/street'
 import {Repaint} from './repaint'
 import {Player} from './player'
 import { Markers } from './markers'
@@ -53,6 +55,7 @@ export class Stage {
   readonly scene=new Scene()
   readonly markers=new Markers()
   readonly props=new StageProps()
+  readonly street=new StreetProps()
   readonly camera=new PerspectiveCamera(26,1,.1,70)
   readonly renderer:WebGLRenderer
   table:Table
@@ -82,7 +85,7 @@ export class Stage {
     this.renderer.shadowMap.enabled=!mini
     this.renderer.shadowMap.type=PCFShadowMap
     this.renderer.setClearColor(0,0)
-    this.scene.add(this.table.root,this.markers.mesh,this.props.root)
+    this.scene.add(this.table.root,this.markers.mesh,this.props.root,this.street.root)
     if(mini) this.table.labels.visible=false
     this.paint=new Repaint(this,lights(this.scene,!mini))
     this.resize()
@@ -276,6 +279,7 @@ export class Stage {
     }
     const idle=seconds===undefined?0:this.paint.time(seconds,acting)
     this.props.clear()
+    this.street.clear()
     for(const {model,square,shadow} of this.actors.values()) {
       const sample=acting.get(model.piece.id)
       const pose=sample?.pose??(this.reduced||this.mini?this.neutral:sampleIdle(model.piece.role,model.seed,idle))
@@ -294,12 +298,23 @@ export class Stage {
     return acting
   }
 
+  /** Pose both performers before fitting the prop to either hand. */
+  streetBusiness(id:StreetId,t:number,actor:Piece,other:Piece,frames:Map<string,Frame>,side:1|-1){
+    const a=this.actors.get(actor.id)?.model,b=this.actors.get(other.id)?.model
+    const first=frames.get(actor.id)?.pose,second=frames.get(other.id)?.pose
+    if(!a||!b||!first||!second)return
+    a.root.updateMatrixWorld(true)
+    b.root.updateMatrixWorld(true)
+    this.street.update(id,t,[a,b],[first,second],this.style,this.poseView?.yaw??this.heading,side)
+  }
+
   dispose() {
     for(const {model} of this.actors.values()) model.dispose()
     this.actors.clear()
     this.table.dispose()
     this.markers.dispose()
     this.props.dispose()
+    this.street.dispose()
     // A later Bughouse game can reuse this canvas and its pixel unpack flags.
     this.renderer.resetState()
     this.renderer.dispose()

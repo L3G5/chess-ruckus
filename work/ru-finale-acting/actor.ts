@@ -5,6 +5,10 @@ import type { finales } from '../ru-finales'
 
 export type Script = typeof finales[number]
 export type Seat = 0|1
+type Dialogue = {
+  readonly cast: readonly [Role,Role]
+  readonly lines: ReadonlyArray<readonly [Seat,...unknown[]]>
+}
 export type Play = (actor:Actor)=>void
 export type Book = Partial<Record<Script['id'],Play>>
 
@@ -16,7 +20,7 @@ export class Actor {
   readonly s:Side
   x=0
   z=0
-  constructor(readonly scene:Script,readonly i:Seat,readonly t:number,seed:number){
+  constructor(readonly scene:Dialogue,readonly i:Seat,readonly t:number,seed:number){
     const p=this.p
     this.s=i===0?1:-1
     this.role=scene.cast[i]

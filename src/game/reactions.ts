@@ -5,23 +5,28 @@ import { samplePratfall } from '../../work/pratfalls'
 import type { Stunt } from '../../work/writers-room'
 import type { Turn } from './match'
 
-export type Variation=1|2
+import { street } from '../../work/ru-street'
+import { streetPose } from '../../work/ru-street-acting'
+import { streetScene, type Variation } from '../../work/russian-comedy/street'
+export type { Variation }
 export const gags={
   slap:[
     {id:'slap',title:'A swing and a miss'},
     {id:'slap-clap',title:'The mosquito clap'},
     {id:'slap-return',title:'Return to sender'},
+    ...street.slap.map(s=>({id:('slap-'+s.id) as `slap-${typeof s.id}`,title:s.title[1]})),
   ],
   mock:[
     {id:'mock',title:'Behind her back'},
     {id:'mock-crown',title:'One size fits Her'},
     {id:'mock-bow',title:'A command performance'},
+    ...street.mock.map(s=>({id:('mock-'+s.id) as `mock-${typeof s.id}`,title:s.title[1]})),
   ],
 } as const
 
 export type PlayedReaction='rude'|'alarm'|'mate'|(typeof gags)[keyof typeof gags][number]['id']
 
-/** Deal each of the three paired routines once per cycle. The saved history
+/** Deal each of the ten paired routines once per cycle. The saved history
  * determines the remaining choices after an undo, redo or replacement move. */
 export function nextGag(turns:Turn[],kind:Stunt['kind'],seed:number):Variation|undefined {
   if(kind==='rude')return
@@ -30,7 +35,7 @@ export function nextGag(turns:Turn[],kind:Stunt['kind'],seed:number):Variation|u
   const skip=history.slice(-Math.max(1,history.length%pool.length))
   const choices=pool.map((_,i)=>i).filter(i=>!skip.some(t=>t.reaction===pool[i].id))
   const drawn=choices[(seed>>>0)%choices.length]
-  return drawn===1||drawn===2?drawn:undefined
+  return drawn?drawn as Variation:undefined
 }
 
 export function playedGag(stunt:Stunt) {
@@ -41,7 +46,8 @@ export function playedGag(stunt:Stunt) {
 export function performance(kind:Reaction,role:Role,seed:number,t:number,side:Side,variant?:Variation,name?:string){
   if(kind==='talk'&&name) return sampleAside(role,seed,t,name)
   if(variant&&(kind==='slap'||kind==='dodge'||kind==='mock'||kind==='glare')){
-    return samplePratfall(kind,variant,t,side)
+    if(variant===1||variant===2)return samplePratfall(kind,variant,t,side)
+    return streetPose(streetScene(kind,variant)!.id,kind==='dodge'||kind==='glare'?1:0,t,side,seed)
   }
   return sampleReaction(kind,role,seed,t,side)
 }

@@ -1,4 +1,5 @@
 import {atBeat,type Sequence} from '../../work/russian-comedy/stories'
+import { streetDuration, streetScene } from '../../work/russian-comedy/street'
 import { StoryStage } from './stories'
 import {storyBox} from '../../work/russian-comedy/frame'
 import { Vector3 } from 'three'
@@ -51,6 +52,7 @@ export class Theatre {
     this.stage.reduced=true
   }
   get cast(){return this.actors}
+  get street(){return streetScene(this.clip.react,this.clip.gag)}
   get spec(){return this.places.spec}
   get framing(){return {angle:this.angle,tilt:this.tilt,scale:this.scale}}
   matchFraming({angle,tilt,scale}:Theatre['framing']){
@@ -63,6 +65,7 @@ export class Theatre {
   get duration(){
     if(this.delivery)return this.delivery.duration
     if(this.sequence)return this.sequence.duration
+    if(this.street)return streetDuration
     if(this.clip.duo) return this.runningTime
     if(this.clip.solo) return 1840
     if(this.clip.react) return reactionDuration(this.clip.react)
@@ -129,6 +132,11 @@ export class Theatre {
     if(clip.special==='drop'||clip.id==='n10') this.pivot.y+=.15
     if(clip.id==='n10'||clip.id==='pass'||clip.id==='castle960'||clip.special==='drop') this.height+=.21
     this.padding=['p2','p3','p10','q2','bxn','b9','qxn-flirt','r1'].includes(clip.id)?1.98:1.45
+    if(this.street){
+      this.pivot.y=this.street.id==='snowball'?.75:.70
+      this.height=2.17
+      this.padding=1.91
+    }
     if(clip.interlude){
       const [y,height,padding]=storyBox[pair]
       this.pivot.y=y
@@ -244,7 +252,7 @@ export class Theatre {
     const t=actionTime(clock,spec.slow)
     const key=this.stage.actors.get(lead.id)?.model.seed??this.seed
     const pose=clip.duo?sampleConversation(lead.role,partner!.role,this.seed,t,false,1,clip.duo[0])
-      :clip.react?perform(clip.react,lead.role,clip.solo?this.seed:key,t,1,clip.gag,clip.solo):sampleMove(spec,t)
+      :clip.react?perform(clip.react,lead.role,clip.solo||this.street?this.seed:key,t,1,clip.gag,clip.solo):sampleMove(spec,t)
     const hero=path(pose,from,to,this.facing,entrance(t),(clip.react&&partner)||spec.special==='enPassant'?other:undefined)
     const focus=this.pivot.clone()
     if(this.promoted) {
@@ -278,13 +286,14 @@ export class Theatre {
       if(model.piece.id===lead.id) return hero
       if(!partner) return
       const p=clip.duo?sampleConversation(partner.role,lead.role,this.seed,t,true,-1,clip.duo[1])
-        :clip.answer?perform(clip.answer,partner.role,model.seed,t,-1,clip.gag):
+        :clip.answer?perform(clip.answer,partner.role,this.street?this.seed:model.seed,t,-1,clip.gag):
         spec.captured?sampleVictim(spec,t):samplePartner(spec,t)
       return path(p,other,otherTo,this.facing,entrance(t),spec.captured||clip.react?from:undefined)
     }
     const props=clip.react?undefined:{spec,t,lead:lead.id,victim:partner?.id}
-    if(measuring)stage.arrange(undefined,frame,props)
-    else stage.draw(0,frame,props)
+    const frames=stage.arrange(measuring?undefined:0,frame,props)
+    if(this.street&&partner)stage.streetBusiness(this.street.id,t,lead,partner,frames,1)
+    if(!measuring)stage.renderArranged(frames)
   }
   dispose(){
     this.stories.dispose()

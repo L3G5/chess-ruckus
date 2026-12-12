@@ -1,3 +1,4 @@
+import type { Variation } from '../russian-comedy/street'
 import type { Piece } from '../chess/index'
 import type { Chapter } from '../russian-comedy/serials'
 import type { Situation } from '../russian-comedy/stories'
@@ -28,7 +29,7 @@ export interface Line {
 export interface Stunt {
   /** Pair the actor's reaction with dodge (slap) or glare (mock, rude). */
   kind: 'slap' | 'mock' | 'rude'
-  variant?: 1 | 2
+  variant?: Variation
   actor: Piece
   target: Piece
 }

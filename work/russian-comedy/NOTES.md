@@ -133,3 +133,15 @@ The first pass at keeping the dialogue clear of the far edge chooses a caption m
 ### 21:46 · Coming and going
 
 An empty corner at contact is not enough. With the longest diagonals the two actors could start in opposite margins, especially in Bughouse. I gave the landing square four times the weight of the departure, booked the reading space earlier in the camera move and let the first line wait up to 9% for a clear view. The reply still lands at contact. The optional captions exposed one extreme wide-angle bishop move. A fast crossing now gets the same consideration as the repeated samples of a stationary actor. The corner study and the 21 browser plans checked 1,890 takes in each edition. All sampled actor centers clear, and every caption visible by 10%. These are point tests on emulated views. The second round of the three offline keyboard tests also passed, including a short landscape WebKit window.
+
+### 21:50 · The optional readings on Pages
+
+Published `4c3fe8a` on main and `bd352e4` on Pages. The public files matched the release copy. The clean links open the same pair on either side of the language switch.
+
+### 21:27–22:08 · When the queen turns round
+
+I commissioned a Russian playground scene for each of seven near misses and seven bad impressions. The [first pass](../ru-street/first.ru), [timing notes](../ru-street/BEATS.md) and [independent read](../critic-yard/REPORT.md) fed the final three readings of each. The gesture carries the setup and the other piece answers. A second viewing of the same snowball can put quite a different spin on it. I kept the goalkeeper’s original third response.
+
+Each family now travels through ten different physical actions before repeating. The chooser can still leave the board quiet. I gave the lines 3.6 seconds on the normal setting and let a silent action use 2.3 seconds. The instrument stems still play when voices are off. A new action interrupts both sound and motion together. Each side of a live reaction also survives the trip to the transcript and back.
+
+The [prop study](../ru-street-props/NOTES.md) sampled 15,728 close-up and 68,224 board frames. The [mix study](../ru-street-foley/NOTES.md) rendered 6,048 stereo takes. I tightened the library shot and resampled the whole Antics section with six seeds, four sets, both camera sizes and two screen shapes. No geometry crossed the frame. [Live games](yard-live.mjs) and [library playback](yard-browser.mjs) passed in the three browser engines. At 320 px the Russian labels for Antics and Duets almost touched. After assigning space according to the words, the smallest measured gap in [the 66 screen checks](tab-size.mjs) was over four pixels.

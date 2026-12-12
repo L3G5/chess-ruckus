@@ -31,7 +31,7 @@ await start(async p=>{
              s.width=test==='desktop'?(large?1366:633):(large?358:275)
              s.height=test==='desktop'?(large?606:310):(large?595:164)
              t.draw(tick)
-             const props=[s.props.root,t.stories.props.root,t.stories.solo.root,t.stories.trio.root,t.stories.finale.root]
+             const props=[s.props.root,s.street.root,t.stories.props.root,t.stories.solo.root,t.stories.trio.root,t.stories.finale.root]
              for(const root of [...Array.from(s.actors.values(),a=>a.model.root),...props]){
               const prop=props.includes(root)
               if(prop)root.updateMatrixWorld(true)

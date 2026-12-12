@@ -1,0 +1,14 @@
+--- a/work/ru-street-acting/royals.ts
++++ b/work/ru-street-acting/royals.ts
+@@ -87,9 +87,9 @@
+   p.headYaw -= s * (.235 * mimic + .349 * eat - .22 * empty)
+   p.headRoll += s * (.192 * mimic - .165 * crunch - .209 * empty)
+   a.hand(s, live, .34, .295, .158, -.342, 'fist')
+-  a.hand(s, mimic, .148, .596, .322, .543, 'fist')
++  a.hand(s, mimic, .184, .558, .322, .543, 'fist')
+   a.hand(n, mimic, .279, .363, .206, 1.024, 'fist')
+-  a.hand(s, eat, .1, .457, .3, .217, 'fist')
++  a.hand(s, eat, .1, .4, .3, .217, 'fist')
+   a.hand(n, eat, .146, .422 - .036 * crunch, .277, 1.276, 'fist')
+   a.both(empty, .425, .533 + .039 * gulp, .252, -.625)
+   a.shut(crunch)

@@ -1,3 +1,4 @@
+import {streetPoster,streetScene} from '../../work/russian-comedy/street'
 import type { Role } from '../../work/chess'
 import type { Clip } from './catalogue'
 
@@ -28,6 +29,8 @@ export function posterPose(clip:Clip) {
   if(clip.group==='moves')return poses[clip.role][clip.variant!]
   if(clip.duo)return .26
   if(clip.solo)return .32
+  const story=streetScene(clip.react,clip.gag)
+  if(story)return streetPoster[story.id]
   if(clip.react==='slap')return .42
   if(clip.react==='mock'||clip.react==='rude')return .34
   if(clip.special==='promotion')return .755

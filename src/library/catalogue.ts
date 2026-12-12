@@ -82,7 +82,7 @@ export function catalogue(cheeky=false):Clip[] {
   for(const react of ['slap','mock'] as const){
     for(const [i,{id,title}] of gags[react].entries()){
       show('antics',id,title,'p',{partner:react==='slap'?'p':'q',react,answer:react==='slap'?'dodge':'glare',
-        gag:i===1||i===2?i:undefined})
+        gag:i?i as Variation:undefined})
     }
   }
   if(cheeky) show('antics','rude','The royal apology','p',{partner:'q',react:'rude',answer:'glare'})
