@@ -208,3 +208,9 @@ The two [silent captures](work/ru-pantomime/NOTES.md) now have their own physica
 Added [14 paired routines](work/ru-street/BEATS.md) to live play and the library, giving each kind of prank ten physical variations. A snowball can become a crumpled flag of surrender. A pawn tries to pass off a bread ring as a monocle. [The second reading](work/critic-yard/REPORT.md) helped trim the three Russian and English exchanges for each action. [Hands](work/ru-street-acting/NOTES.md), [props](work/ru-street-props/NOTES.md) and [sound](work/ru-street-foley/NOTES.md) follow the same cues in both languages.
 
 A [browser run](work/russian-comedy/yard-live.mjs) took every new act from board to game record to replay. I fixed a crowded pair of Russian library tabs at 320 px, kept the props audible during silent takes and ran the [42 readings](work/russian-comedy/yard-browser.mjs) in Chromium, Firefox and WebKit.
+
+### Keep the board playable on a slow connection
+
+The live rehearsal of the snowball scene led to a second image issue. The high-resolution wood arrived 82 seconds into the Chromium run and 98 seconds into the WebKit run on the test connection. Under [a deliberately stalled download](work/qa/timber.mjs), the opening board showed two identical mean luminance values of 49. Both halves of the wood map were being sampled before their pixels existed.
+
+I added a small [procedural grain](src/art/finish.ts) in the same arrangement of maple and walnut. It is available on the first frame and remains usable if the transfer fails. The full texture can replace it while a second renderer is open. With the request paused, all three engines now measure 82 for the dark squares and 204 for the light squares. With the photo in place the values are 81–82 and 205–206. There is no extra download.

@@ -1,14 +1,50 @@
 import { changed } from './load'
 import {
-  MeshPhongMaterial, SRGBColorSpace, TextureLoader, type Texture,
+  ImageLoader, MeshPhongMaterial, SRGBColorSpace, Texture,
 } from 'three'
+
+// A cold cache must still show all 64 squares. The board, frame and men
+// share one atlas, with pale maple above the darker wood in canvas space.
+function firstGrain(){
+  const sheet=document.createElement('canvas')
+  sheet.width=sheet.height=256
+  const ctx=sheet.getContext('2d')!
+  const pixels=ctx.createImageData(256,256)
+  let seed=6661
+  const noise=()=>((seed=Math.imul(1664525,seed)+1013904223)>>>0)/4294967296-.5
+  const {sin,cos}=Math
+  for(let y=0;y<256;y++){
+    const dark=y>=128, band=noise()
+    for(let x=0;x<256;x++){
+      const i=4*(256*y+x)
+      const r=y+1.7*sin(.031*x+.047*y)+.36*cos(.083*x+.11*y)
+      const grain=.46*sin(1.71*r)+.55*cos(.348*r)+.62*band+noise()*.54
+      pixels.data[i]=(dark?102:239)+(dark?14:7)*grain
+      pixels.data[i+1]=(dark?53:187)+(dark?11:9)*grain
+      pixels.data[i+2]=(dark?27:112)+(dark?9:12)*grain
+      pixels.data[i+3]=255
+    }
+  }
+  ctx.putImageData(pixels,0,0)
+  return sheet
+}
 
 let timber:Texture | undefined
 export function woodMap() {
   if(!timber) {
-    timber=new TextureLoader().load(import.meta.env.BASE_URL+'art/woods.webp',changed)
-    timber.colorSpace=SRGBColorSpace
-    timber.anisotropy=8
+    const atlas:Texture=new Texture(firstGrain())
+    timber=atlas
+    atlas.colorSpace=SRGBColorSpace
+    atlas.anisotropy=8
+    atlas.needsUpdate=true
+    new ImageLoader().load(import.meta.env.BASE_URL+'art/woods.webp',image=>{
+      // A texture cannot change dimensions in place. Retire each renderer’s
+      // old allocation while keeping the shared material reference stable.
+      atlas.dispose()
+      atlas.image=image
+      atlas.needsUpdate=true
+      changed()
+    })
   }
   return timber
 }

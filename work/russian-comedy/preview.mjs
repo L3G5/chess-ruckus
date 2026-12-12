@@ -17,13 +17,20 @@ export async function withReel(folder,run){
   if(!mode)await server.listen()
   const url=mode==='pages'?'https://l3g5.github.io/chess-ruckus/':
     mode==='file'?'file://'+resolve('offline/Chess-Ruckus.html'):server.resolvedUrls.local[0]
-  const b=await browser()
+  const b=await browser(mode==='pages'?['--disable-http2','--disable-quic']:[])
   try{
     const p=await b.newPage({viewport:{width:1216,height:798}})
     p.setDefaultTimeout(21000)
+    if(mode==='pages')p.setDefaultNavigationTimeout(300000)
     const faults=[]
     p.on('pageerror',e=>faults.push(e.message))
     p.on('console',m=>{if(m.type()==='error'||/INVALID_OPERATION|INVALID_VALUE|OUT_OF_MEMORY|context lost/i.test(m.text()))faults.push(m.text().slice(0,145))})
+    if(process.env.TRACE_REQUESTS){
+      const start=Date.now()
+      p.on('requestfinished',r=>console.log('received',Date.now()-start,r.url().split('/').at(-1)))
+      p.on('requestfailed',r=>console.log('request failed',r.failure()?.errorText,r.url().slice(0,110)))
+      p.on('response',r=>console.log('HTTP',r.status(),r.url().split('/').at(-1)))
+    }
     p.on('request',r=>{
       if(!/^https?:/.test(r.url()))return
       if(mode==='file'||mode==='pages'&&!r.url().startsWith(url))faults.push(r.url().slice(0,100))
