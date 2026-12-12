@@ -54,7 +54,7 @@
 .number-row{display:flex;align-items:center;gap:1em;color:var(--faint);margin-top:.7em}
 .number-row input{width:4.5em;border:1px solid var(--line);padding:6px 9px;border-radius:6px;background:#1d1511;color:var(--text);margin-left:.4em}
 .number-row .simple{color:var(--gold)}
-.figure{display:block;flex:none;aspect-ratio:1;width:100%;pointer-events:none;background-image:var(--set);background-position:var(--x) var(--y);background-size:800% 400%;background-repeat:no-repeat;
+.figure{display:block;flex:none;aspect-ratio:1;width:100%;pointer-events:none;background-position:var(--x) var(--y);background-size:800% 400%;background-repeat:no-repeat;
   filter:drop-shadow(0 3px 2px #0905037a)}
 .sets,.promotions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .set,.promotions button,.seat{

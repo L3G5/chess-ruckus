@@ -14,7 +14,9 @@ export function portraitIndex(piece:Piece) {
 export function imageOf(piece:Piece,style:SetStyle) {
   const n=portraitIndex(piece)
   const partner=(style==='modern'||style==='medieval')&&piece.id.startsWith('B:')
-  return '<i aria-hidden="true" class="figure" style="--set:url('+import.meta.env.BASE_URL+
+  // Resolve the sheet at the document URL. A relative URL in a CSS variable
+  // was resolved by the consuming stylesheet under assets/ in the Pages build.
+  return '<i aria-hidden="true" class="figure" style="background-image:url('+import.meta.env.BASE_URL+
     'art/'+style+(partner?'-b':'')+'.webp);--x:'+(n%8)*100/7+'%;--y:'+Math.floor(n/8)*100/3+'%"></i>'
 }
 export function sample(role:Role,style:SetStyle,color:Color='w') {
