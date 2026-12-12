@@ -51,6 +51,18 @@ export function situation(key:Situation){
     case 'race':set('7k/8/P7/8/8/8/8/7K w - - 0 1',step('a6','a7'));break
     case 'reversal':set('7k/7p/8/2N5/8/8/8/K7 w - - 0 1',step('c5','d3'));break
     case 'home':standard(['g1f3','e7e5','f3g1']);break
+    case 'twins':set('7k/8/8/3P4/8/8/3P4/7K w - - 0 1',step('d2','d3'));break
+    case 'chain':standard(['c2c3','a7a6','d2d4']);break
+    case 'mirror':standard(['d2d3','d7d6']);break
+    case 'rim':standard(['b1a3']);break
+    case 'stable':standard(['g1f3','e7e6','d2d3','g7g6','b1d2']);break
+    case 'fianchetto':standard(['g2g3','a7a5','f1g2']);break
+    case 'pin':standard(['e2e4','d7d6','f1c4','b8c6','c4b5']);break
+    case 'battery':set('7k/8/8/8/8/8/4Q3/1B5K w - - 0 1',step('e2','e4'));break
+    case 'connected':set('7k/7p/8/8/8/5KR1/8/R7 w - - 0 1',step('g3','g1'));break
+    case 'openFile':set('7k/7p/8/8/8/8/8/R5K1 w - - 0 1',step('a1','d1'));break
+    case 'opposition':set('8/7p/8/3k4/8/8/3K4/8 w - - 0 1',step('d2','d3'));break
+    case 'early':set('6k1/p7/8/8/8/8/8/1N1Q3K w - - 0 1',step('d1','a4'));break
   }
   match??=new Match(o,initial)
   const before=match.home
@@ -71,7 +83,7 @@ export function choices(key:Situation,o:Options=currentOptions(key)){
       draws.push(roll)
       return roll
     },o.style)
-    const scene=director.afterMove(before,result,match.turns.length+1,o)
+    const scene=director.afterMove(before,result,match.turns.length+1,o,false,undefined,false,undefined,match.last(0)?.result.move)
     size=draws.length
     if(scene?.exchange?.key===key)cases.set(scene.exchange.row,{scene,draws})
   }

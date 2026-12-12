@@ -1,5 +1,7 @@
 import {bestMove} from '../chess/search'
 import type {Move} from '../chess'
+import { clubPair } from '../writers-room/club'
+import { clubTitles } from '../ru-club/titles'
 import { Director } from '../writers-room'
 import { Match } from '../../src/game/match'
 import { defaults } from '../../src/game/options'
@@ -17,6 +19,7 @@ const endings:Record<string,number>={}
 const leads:Record<string,number>={}
 const appearances:Record<string,number>={}
 const recordLog:Record<string,string>={}
+const club=new Map(Object.keys(clubTitles).map(id=>[id,{seen:0,off:0,rare:0,normal:0,often:0}]))
 for(let game=1;game<=games;game++){
   const rng=makeSeed(3383+35*game)
   const o={...defaults(),variant:game%3===1?'chess960' as const:'standard' as const,index:Math.floor(rng()*960)}
@@ -37,9 +40,14 @@ for(let game=1;game<=games;game++){
     let last=-100
     for(const [i,x] of moves.entries()){
       const turn=match.push(0,x.move,x.seed)
+      const previous=match.turns.at(-2)?.result.move
+      if(index===0){
+        const possibility=clubPair(turn.before,turn.result,previous,sq=>match.initial[0].board[sq]?.id===turn.before.board[sq]?.id)
+        if(possibility)club.get(possibility.situation)!.seen++
+      }
       const proposal=proposeChapter(match.turns,turn,opts)
       const scene=director.afterMove(turn.before,turn.result,i+1,opts,!!turn.encore,
-        k=>nextGag(match.turns,k,turn.seed),turn.interlude,proposal)
+        k=>nextGag(match.turns,k,turn.seed),turn.interlude,proposal,previous)
       data.turns++
       if(!scene)continue
       turn.scene=scene
@@ -50,7 +58,11 @@ for(let game=1;game<=games;game++){
       last=i
       data.scenes++
       data.lines+=scene.lines.length
-      if(scene.exchange)data.exchanges++
+      if(scene.exchange){
+        data.exchanges++
+        const tally=club.get(scene.exchange.key)
+        if(tally)tally[frequency]++
+      }
       if(!scene.serial)continue
       const {id,actor,steps}=scene.serial
       const cue=latest(scene.serial)
@@ -72,5 +84,6 @@ for(let game=1;game<=games;game++){
   if(game%20===0)console.log(game,'games')
 }
 console.table(Object.fromEntries(freq.map((f,i)=>[f,{...totals[i],speech:(100*totals[i].scenes/totals[i].turns).toFixed(1)+'%'}])))
+console.table(Object.fromEntries(club))
 console.log('Closers in normal play',endings,leads,'\nSpoken beats',appearances)
 for(const [id,log] of Object.entries(recordLog))console.log(id,log)

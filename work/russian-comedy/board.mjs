@@ -50,7 +50,9 @@ try {
       game.apply(settings,new Map(),true)
       game.director.random=()=>draws.shift()??0
       window.scoreEvents.length=0
-      game.perform(0,move,42)
+      // Stunt zero plays the original live exchange. The other nine
+      // impersonations carry their own scripts, checked in yard-live.
+      game.perform(0,move,key==='mock'?0:42)
       window.advance(game.main.finalTime-game.time+.1)
       const turn=game.match.turns.at(-1)
       const act=turn.scene?.exchange
@@ -74,11 +76,12 @@ try {
     await p.waitForTimeout(120)
     await p.screenshot({path:folder+label+'.png'})
   }
-  const stages=['castle','shuffle','pass','near','mock','rude','deliver','check','mate','repetition','draw','promotion','fork','race','reversal','home']
+  const club=await p.evaluate(async()=>Object.keys((await import('/work/ru-club/index.ts')).clubBits))
+  const stages=['castle','shuffle','pass','near','mock','rude','deliver','check','mate','repetition','draw','promotion','fork','race','reversal',...club,'home']
   for(const [i,key] of stages.entries()){
     const phone=i%3===0
     await p.setViewportSize(phone?{width:390,height:844}:{width:1040,height:736})
-    const result=await p.evaluate(([key,index])=>window.rehearse(key,index),[key,(3*i+2)%8])
+    const result=await p.evaluate(([key,index])=>window.rehearse(key,index),[key,club.includes(key)?i%6:(3*i+2)%8])
     assert.equal(result.key,key)
     assert.equal(result.archive,2)
     for(const second of [false,true]){
@@ -91,7 +94,7 @@ try {
       if(engine==='chromium')await snap(key+(second?'-answer':'-line'))
     }
   }
-  console.log('16 situations accepted, captioned, scored and acted in play.')
+  console.log('28 situations accepted, captioned, scored and acted in play.')
   await p.setViewportSize({width:390,height:844})
   const act=await p.evaluate(()=>window.rehearse('home',4))
   await p.evaluate(()=>{game.menu.show('moves')})
@@ -121,7 +124,8 @@ try {
   await p.selectOption('#try-style','modern')
   assert.equal(await p.evaluate(()=>game.menu.library.theatre.sequence.row),4)
   await p.keyboard.press('Escape')
-  assert.equal(await p.locator('#cinema').count(),0)
+  // The browser dispatches the native dialog cancel event asynchronously.
+  await p.locator('#cinema').waitFor({state:'detached',timeout:3500})
   console.log('Archive opens the live actors. Replay toggles correctly, including on a phone after changing languages and styles.')
   for(const custom of [{speed:'reduced'},{antics:false},{frequency:'off'},{sound:false}]){
     const check=await p.evaluate(custom=>{
@@ -148,6 +152,7 @@ try {
     await p.locator('.epilogue').waitFor()
     assert.equal(await p.locator('.epilogue>div').count(),2)
     await p.keyboard.press('Escape')
+    await p.locator('dialog[open]').waitFor({state:'detached',timeout:3500})
     assert.ok(await p.evaluate(()=>!game.voice.current&&document.querySelector('#bubble').hidden))
   }
   const start=await p.evaluate(()=>{

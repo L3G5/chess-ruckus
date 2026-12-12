@@ -1,8 +1,7 @@
 import type { liveBits } from '../ru-live'
-import type { Mark } from './marks'
+import type { Duet } from './duet'
 
 export type Context = keyof typeof liveBits
-type Duet = readonly [opening: Mark, listening: Mark, answer: Mark, reaction: Mark]
 type SceneBook = { [K in Context]: readonly Duet[] & { length: typeof liveBits[K]['length'] } }
 
 // Each line of blocking follows the same row in liveBits. The left and right

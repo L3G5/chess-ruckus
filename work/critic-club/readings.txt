@@ -1,0 +1,72 @@
+twins[0]   A       — Нас опять за одну приняли! — Тсс! Билет-то один!   — They only counted one of us! — Shh! We’ve only got one ticket!
+twins[1]   B       — Я с чёлкой, чтоб нас не путали. — Ой! И я!   — Got bangs so we look different. — Oh! Me too!
+twins[2]   A       — Ты чего так пыхтишь? — А кто у нас ещё паровоз?!   — Why all the huffing and puffing? — Who else is gonna be the engine?
+twins[3]   B       — Я за тебя стишок рассказала! — А я за тебя конфету съела.   — I recited your poem for you! — And I ate your candy for you.
+twins[4]   A       — Мы под одну шапку влезем? — Влезем. Уши внутрь!   — Can we fit under one hat? — Sure. Fold your ears in!
+twins[5]   B       — Тебя тоже в угол поставили? — Иди сюда! Отсюда мультик видно!   — You got sent to the corner too? — Come here! You can see the TV!
+chain[0]   A       — Прикроешь, если мама спросит? — Ты у меня. Дроби. Номер пять.   — Cover for me if Mom asks? — My place. Fractions. Page five.
+chain[1]   B       — Не бойся! Я за тебя горой! — А чего гора трясётся?   — I’ve got you. Solid as a rock! — Why’s the rock shaking?
+chain[2]   A       — Лови! Я падаю назад! — Наискосок падай!   — Catch me! I’m falling backwards! — Fall diagonally!
+chain[3]   B       — У тебя тут ниточка торчит. — Не тяни! Это весь свитер!   — You’ve got a loose thread. — Stop! That’s the whole sweater!
+chain[4]   A       — Ты мне спину прикроешь? — Ага. Крем где?   — Can you cover my back? — Sure. Got any sunscreen?
+chain[5]   B       — Я тебя ни за что не отдам! — А сколько дают?   — I’d never sell you out! — How much are they offering?
+mirror[0]   B       — Сядь, как я, на шпагат! — А ты встань. Я засеку.   — Try doing the splits like me! — Now get back up. I’ll time you.
+mirror[1]   A   *   — Эй! Отражения не хохочут! — Ты б себя отсюда видела!   — Hey! Reflections don’t giggle! — You should see your face!
+mirror[2]   B       — Вместе налево! Раз… — Стой! Налево — это чьё налево?   — Together now! Left! One… — Wait! Whose left are we using?
+mirror[3]   A   *   — Вместе в лужу прыгнем? — Я прыгну, а ты скажешь «плюх»?   — Jump in the puddle together? — You’ll just say “Splash!” again!
+mirror[4]   B       — Хватит за мной повторять! — Хватит за мной… Ой.   — Stop copying me! — Stop copying… Oops.
+mirror[5]   A       — Чур я сегодня отражение! — Тогда протри с той стороны.   — I get to be the reflection! — Good. Wipe your side, will you?
+rim[0]   B       — Ну как там? Высоко? — Подкова ещё летит.   — Long way down? — My horseshoe’s still falling.
+rim[1]   A   *   — Можно за край одним глазком? — Кис-кис… Нет, кот ещё там.   — Can I peek over the edge? — Here, kitty… Nope. Still there.
+rim[2]   B       — Край! Ещё бы шаг, и всё! — А кто кричал «Дальше, дальше»?!   — The edge! One more step and… — Who kept yelling “Keep going”?!
+rim[3]   A   *   — Как грива развевается, а? — Всё, я выдохся. Теперь сам дуй.   — Look at my mane in the breeze! — I’m done. Blow your own breeze!
+rim[4]   B       — Что там на сахар ловится? — Пока только я клюнул.   — Any bites on that sugar cube? — I’m the only one who bit.
+rim[5]   A       — Государь! Я нашёл край света! — А тапок мой там не видать?   — Sire! The end of the world! — Can you see my slipper there?
+stable[0]   A       — Спи спокойно. Я тебя охраняю. — Так я ж тебя… Хр-р-р…   — Sleep tight. I’m on guard. — But I’m guarding you… Zzz…
+stable[1]   B       — Никого ко мне не подпускай! — Я только яблоко пропущу.   — Don’t let anyone near me! — I’ll just let the apple through.
+stable[2]   A       — Если страшно, стукни копытом. — Я уже ямку выкопал.   — Tap a hoof if you’re scared. — I’ve dug a hole already.
+stable[3]   B   *   — Зачем ты мне хвост плетёшь? — Мой меня на круг обогнал!   — Why are you braiding my tail? — Mine’s a lap ahead of me!
+stable[4]   A       — Вдвоём мы любой воз вытянем! — Тсс! Вон мужик с телегой!   — We could pull any cart together! — Shh! Here comes a guy with one!
+stable[5]   B       — Я за тебя в огонь и в воду! — Давай в воду. И с мылом.   — I’d swim an ocean for you! — Please do. Take some soap.
+fianchetto[0]   B   *   — Я вам вид не загораживаю? — Только прямо. А я туда ни ногой!   — Am I blocking your view? — Straight ahead? I’d get lost!
+fianchetto[1]   A   *   — Отсюда весь ваш двор видно! — Мам, у нас что, няня — слон?!   — I can see your whole yard! — Mom! A bishop for a babysitter?!
+fianchetto[2]   B       — Вы мне весь затылок нагрели! — Повернись. Щёчки погреем.   — My neck’s hot from your breath! — Turn around. Cheeks next.
+fianchetto[3]   A       — Пешка, я у тебя за спиной. — Почешите. Повыше… Левее…   — Pawn, I’m right behind you. — Scratch there. Higher… Left…
+fianchetto[4]   B       — Кто там сопит у меня за спиной? — Тсс! Я в засаде. Апчхи!   — Who’s snuffling behind me? — Shh! I’m in hiding. Achoo!
+fianchetto[5]   A       — Мимо меня мышь не проскочит! — А если проскочит, не визжите.   — Not even a mouse gets past me! — If one does, try not to scream.
+pin[0]   B       — А хвостом махнуть можно? — Можно. Королю как раз жарко.   — Can I swish my tail? — Do. Your king could use a fan.
+pin[1]   A       — А что ж вы даже не дрожите? — За меня вон король дрожит.   — How come you never tremble? — My king does it for me.
+pin[2]   B   *   — А если я всё-таки прыгну? — А король? С его-то коленями?   — What if I jump anyway? — And your king? With those knees?
+pin[3]   A   *   — Что это вы на месте скачете? — Шагомер уже пять вёрст насчитал!   — Why are you jogging in place? — My watch says five miles!
+pin[4]   B       — За мной король. Не смешите! — А он вам заячьи уши делает!   — My king’s watching. Be serious! — He’s giving you bunny ears!
+pin[5]   A       — Замрите! С вас лепить буду. — А можно сразу из шоколада?   — Freeze! I’ll sculpt you. — Can you do me in chocolate?
+battery[0]   B   *   — Теперь гляди в оба! — По одному, Ваше Величество?   — Keep both eyes open! — One each, Your Majesty?
+battery[1]   A   *   — Мы с вами на одной линии! — Давно. Хватит в трубку дышать.   — We’re on the same line! — Quit breathing into the phone.
+battery[2]   B       — Слон! Опять едем наискосок! — А вы руль-то отпустите!   — Bishop! We’re veering off again! — Then let go of the wheel!
+battery[3]   A   *   — На счёт «три». Раз… Два… — Раз! Королева всегда первая!   — On three. One… Two… — One! Queens always come first!
+battery[4]   B   *   — Слон, что вы так пыхтите? — У вас на шлейфе дети едут!   — Bishop, why are you panting? — Your train’s got passengers!
+battery[5]   A       — А если нас обоих заметят? — Кланяйся! Вдруг захлопают.   — What if they spot us both? — Take a bow! They might clap.
+connected[0]   A       — Ой, я тебя теперь вижу! — Погоди! Я шторы задёрну.   — Oh, I can see you now! — Quick! Let me draw the curtains.
+connected[1]   B       — Соседка! Мне бы щепотку соли! — Лови! Ой, я с солонкой!   — Can I borrow a pinch of salt? — Catch! Oops, shaker and all!
+connected[2]   A       — Я тебе машу, машу… — А я думала, ковёр колотишь.   — I’ve been waving for ages… — Thought you were beating a rug.
+connected[3]   B       — Ау-у! У меня тут эхо! — Сама ты эхо!   — Hellooo! I’ve got an echo! — Who are you calling an echo?!
+connected[4]   A       — Ну как я издалека? — Красавица! Ближе не надо.   — How do I look from a distance? — Gorgeous! Don’t come any closer.
+connected[5]   B   *   — Бежим друг другу навстречу! — А тормозить-то мы умеем?   — Let’s do a running hug! — Which of us has brakes?
+openFile[0]   B       — Куда все пешки подевались?! — Я гудок починила.   — Where did all the pawns go?! — I fixed my horn.
+openFile[1]   A       — Свободно! Я с ветерком! — Корону! За короной давай!   — All clear! Feel that breeze! — My crown! Go after my crown!
+openFile[2]   B       — Как ты всех пешек выманила? — «Кому добавки — вон туда!»   — How’d you lure the pawns away? — “Seconds, anyone? That way!”
+openFile[3]   A       — Сейчас как разгонюсь! — Стой! Я «СТОП» не дописал!   — Open road! I’m flooring it! — Wait! I’m still writing STOP!
+openFile[4]   B       — Ты чего стоишь? Путь свободен! — Я без пешек парковаться боюсь.   — Why stop? The road’s clear! — I need pawns to park between.
+openFile[5]   A       — Ваша дорожка, государь! — Нумеруй. Я в классики!   — All clear for you, Sire! — Number the squares. Hopscotch!
+opposition[0]   A       — Между нами пустая клетка. — Осторожно! У меня там картошка!   — One empty square between us. — Careful! My potatoes are there!
+opposition[1]   B       — Давайте встретимся посередине! — А давайте вы первый.   — Let’s meet halfway! — By all means. You first.
+opposition[2]   A       — Вы на мою половину зашли! — Это тень! Сейчас подберу.   — You’re on my side! — It’s my shadow! I’ll tuck it in.
+opposition[3]   B   *   — Руку мне пожать хотите? — Да я до перца тянусь!   — Want to shake my hand? — Just the pepper, thanks.
+opposition[4]   A       — Поставим между нами фонтан? — Давайте. А плеваться кто будет?   — How about a fountain in between? — Sure. Which of us gets to spit?
+opposition[5]   B   *   — Объявим клетку нейтральной. — Поздно. Ваш кот уже лёг.   — Let’s declare it neutral ground. — Too late. Your cat’s settled in.
+early[0]   B       — Ваше Величество! Вы уже встали? — Я во сне хожу. Я далеко?   — Your Majesty! You’re up already? — I sleepwalk. How far did I get?
+early[1]   A       — Я уже тут! А ты где застрял? — Четвёртый сапог натягиваю!   — I’m here! What’s keeping you? — Pulling on boot number four!
+early[2]   B       — Вы куда без свиты?! — Я от свиты.   — Where’s your entourage?! — That’s who I’m running from.
+early[3]   A       — Выход королевы! Где оркестр? — Пока храпят. Но в ноту!   — I’m on! Where’s the band? — Still snoring. In tune, though!
+early[4]   B       — Вы ж велели до утра не будить! — А кто всю ночь во сне скакал?!   — You said to let you sleep in! — Who galloped in his sleep?!
+early[5]   A       — Чего ты ждёшь? Я ж вышла! — Вашего «Ой, ключи!»   — I’m out! What’s the holdup? — Your usual “Oops! My keys!”

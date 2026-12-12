@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createPosition } from '../chess'
 import { plays, trioSequence } from './trios'
-import { liveBits } from '../ru-live'
-import { atBeat, atLine, liveSequence, situations, sketches, sketchSequence, type Sequence } from './stories'
+import { specialPlays, variantSequence } from './variants'
+import { liveBits, atBeat, atLine, liveSequence, situations, sketches, sketchSequence, type Sequence } from './stories'
 import { catalogue, castFor, availableClips, linesFor, scriptsFor, staging } from '../../src/library/catalogue'
 import { previewLink, readScreening, shareable } from '../../src/library/links'
 import { cleanLine, findClips } from '../../src/library/find'
@@ -16,6 +16,7 @@ const o=defaults()
 const full={...o,language:true,cheeky:true}
 const clips=catalogue(true).filter(c=>c.group==='stories')
 const forAll:Sequence[]=[
+  ...Array.from(specialPlays.keys(),variantSequence),
   ...Array.from(plays.keys(),trioSequence),
   ...Array.from(curtains.keys(),finaleSequence),
   ...sketches.map(s=>sketchSequence(s.id)),
@@ -23,7 +24,7 @@ const forAll:Sequence[]=[
 ]
 
 test('every line can be read, sought and performed through a single bilingual clock',()=>{
-  assert.equal(forAll.length,192)
+  assert.equal(forAll.length,276)
   for(const seq of forAll){
     const poster=storyPoster(seq)
     assert.ok(poster>0&&poster<1)
@@ -36,25 +37,26 @@ test('every line can be read, sought and performed through a single bilingual cl
       assert.ok(beat.duration>=1250&&beat.duration<4000)
       for(const t of [0,.01,.5,.84,.9999]){
         const cue=atBeat(seq,atLine(seq,i+t))
-        assert.equal(cue.beat,beat,(seq.finale||seq.trio||seq.sketch||seq.table)+' beat '+i+' at '+t)
+        assert.equal(cue.beat,beat,(seq.specialPlay||seq.finale||seq.trio||seq.sketch||seq.table)+' beat '+i+' at '+t)
         assert.ok(Math.abs(cue.t-t)<.00001)
       }
     }
   }
 })
 
-test('28 anecdotes, 12 trios, 17 finales and all eligible exchanges are discoverable by name and dialogue in either language',()=>{
+test('28 anecdotes, 12 trios, 17 finales, 12 variant stories and all eligible exchanges are discoverable by name and dialogue in either language',()=>{
   assert.equal(clips.filter(c=>c.sketch).length,28)
   assert.equal(clips.filter(c=>c.trio).length,12)
   assert.equal(clips.filter(c=>c.finale).length,17)
-  assert.equal(clips.filter(c=>c.table).length,16)
+  assert.equal(clips.filter(c=>c.specialPlay).length,12)
+  assert.equal(clips.filter(c=>c.table).length,28)
   for(const c of clips){
     for(const name of [c.name,ru(c.name)]){
       assert.ok(name)
       assert.ok(findClips(clips,name,full).some(r=>r.clip===c),name)
       assert.equal(findClips(catalogue(true),name,full)[0].clip.id,c.id,name)
     }
-    const count=c.sketch||c.trio||c.finale?1:c.serial?3:scriptsFor(c,full).length
+    const count=c.sketch||c.trio||c.finale||c.specialPlay?1:c.serial?3:scriptsFor(c,full).length
     for(let i=0;i<count;i++){
       const seq=sequenceFor(c,full,i)!
       assert.ok(seq,c.id)
@@ -70,11 +72,11 @@ test('28 anecdotes, 12 trios, 17 finales and all eligible exchanges are discover
 
 test('short scenes keep gestures separate from strong language, even following a shared link',()=>{
   const count=(opts:typeof o)=>availableClips(opts).filter(c=>c.table).reduce((n,c)=>n+scriptsFor(c,opts).length,0)
-  assert.equal(count(o),120)
-  assert.equal(count({...o,language:true}),126)
-  assert.equal(count({...o,cheeky:true}),128)
-  assert.equal(count(full),135)
-  assert.equal(count({...full,antics:false}),126)
+  assert.equal(count(o),192)
+  assert.equal(count({...o,language:true}),198)
+  assert.equal(count({...o,cheeky:true}),200)
+  assert.equal(count(full),207)
+  assert.equal(count({...full,antics:false}),198)
   for(const clip of clips.filter(c=>c.table)){
     const rows=scriptsFor(clip,full)
     for(const [i,speech] of rows.entries()){

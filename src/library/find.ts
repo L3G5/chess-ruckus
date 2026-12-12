@@ -53,6 +53,12 @@ function tags(clip:Clip) {
     check:'check шах',mate:'checkmate мат',repetition:'threefold repetition повторение',
     draw:'draw ничья',promotion:'promotion превращение',fork:'fork вилка',race:'last rank проходная',
     near:'pawns соседи пешки',reversal:'retreat назад',home:'return домой',
+    twins:'doubled pawns file сдвоенные пешки вертикаль',chain:'pawn chain пешечная цепь',
+    mirror:'mirror copy symmetry повтор зеркально симметрия',rim:'rim knight край конь на краю',
+    stable:'mutual knights защита кони пара коней',fianchetto:'fianchetto фианкетто фианкеттирование слон',
+    pin:'pin pinned knight связка связанный конь',battery:'battery diagonal батарея диагональ',
+    connected:'connected rooks связь сдвоенные ладьи',openFile:'open file открытая линия вертикаль',
+    opposition:'opposition kings оппозиция королей',early:'early queen development ранний выход ферзя',
   })[clip.table]
   if(clip.interlude)return 'stories Russian skits anecdote байки анекдоты русские сценки'
   if(clip.castle)return 'castle castling рокировка'
@@ -86,17 +92,23 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   const pair=/^([a-zа-я]+?) *(?:x|х|takes|берет|бьет) *([a-zа-я]+)$/.exec(normalized)
   const a=pair&&(pieceKey[pair[1]]??pair[1]),b=pair&&(pieceKey[pair[2]]??pair[2])
   const known=(s:string|null)=>s&&/^(?:[pnbrqk]|pawn|knight|bishop|rook|queen|king)$/.test(s)
-  const exact:Result[]=[],names:Result[]=[],headings:Result[]=[],results:Result[]=[]
+  const exact:Result[]=[],quotes:Result[]=[],names:Result[]=[],headings:Result[]=[],results:Result[]=[]
   for(const clip of clips){
     if(a&&b&&known(a)&&known(b)){
       if(clip.group==='captures'&&[clip.role,roleName[clip.role].toLowerCase()].includes(a)&&
           [clip.partner,roleName[clip.partner!].toLowerCase()].includes(b))results.push({clip})
       continue
     }
+    // A quoted reply wins over separate word matches elsewhere in the same
+    // routine. This matters for short replies such as “Ой! И я!”.
+    const line=normalized&&clip.table&&options.frequency!=='off'?scriptsFor(clip,options).findIndex(s=>
+      [s.line,s.reply].some(text=>text&&[text,ru(text)].some(value=>fold(value)===normalized))):-1
     if(normalized&&!clip.solo&&[clip.name,ru(clip.name)].some(title=>fold(title)===normalized)){
-      const line=clip.table&&options.frequency!=='off'?scriptsFor(clip,options).findIndex(s=>
-        [s.line,s.reply].some(text=>text&&[text,ru(text)].some(s=>fold(s)===normalized))):-1
       exact.push(line===-1?{clip}:{clip,line})
+      continue
+    }
+    if(line!==-1){
+      quotes.push({clip,line})
       continue
     }
     const title=fold(both(clip.name)+' '+both(groups[clip.group])+' '+both(billing(clip))+' '+tags(clip))
@@ -135,7 +147,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   // reader has typed or pasted the precise title from the programme.
   const spelled=(c:Clip)=>Number([c.name,ru(c.name)].includes(query.trim()))
   exact.sort((a,b)=>spelled(b.clip)-spelled(a.clip)||Number(!!b.clip.sketch)-Number(!!a.clip.sketch))
-  return [...exact,...names,...headings,...results]
+  return [...exact,...names,...quotes,...headings,...results]
 }
 
 /** A shared URL may select a clean line even though another cast has a

@@ -3,14 +3,15 @@ import { random } from '../choreography/motion'
 import { isVoice, type Sound } from '../foley/instruments'
 import { Score } from '../foley/score'
 import { personalLine } from '../foley/speech'
-import type { liveBits } from '../ru-live'
+import { clubSheets } from '../ru-club-foley'
 import { sketches } from './sketches'
 import { exchanges } from './exchanges'
 
 type Beats = readonly { start: number, duration: number, speaker: 0 | 1 }[]
 type Actor = { role: Role, name: string }
 type Cast = readonly [Actor, Actor]
-type Situation = keyof typeof liveBits
+const acts = { ...exchanges, ...clubSheets }
+type Situation = keyof typeof acts
 
 // One unit is one line in the acting score. Position is relative to the stage
 // center, so the same scene can play at the center or on either game board.
@@ -106,6 +107,6 @@ export function scoreSketch(
 export function scoreLive(
   key: Situation, row: number, seed: number, beats: Beats, cast: Cast, totalMs: number, voices = true,
 ): Score {
-  const sheet = Object.hasOwn(exchanges, key) && Number.isInteger(row) ? exchanges[key][row] : undefined
+  const sheet = Object.hasOwn(acts, key) && Number.isInteger(row) ? acts[key][row] : undefined
   return perform(sheet, true, row, seed, beats, cast, totalMs, voices)
 }

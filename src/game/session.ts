@@ -426,6 +426,7 @@ export class Session {
     const home=board===this.match.view
     const show=home?this.main:this.partner
     if(!show||show.busy||this.match.outcome||this.disposed) return
+    const previous=this.match.last(board)?.result.move
     const turn=this.match.push(board,move,seed)
     this.jobs[board]=undefined
     if(move.drop){
@@ -446,7 +447,7 @@ export class Session {
       const acted=this.options.speed!=='reduced'&&this.options.antics
       scene=this.director.afterMove(turn.before,turn.result,this.match.local?this.match.turns.length:this.match.moves(board).length,this.options,
         acted&&turn.encore,kind=>nextGag(this.match.turns,kind,turn.seed),turn.interlude,
-        proposeChapter(this.match.turns,turn,this.options))
+        proposeChapter(this.match.turns,turn,this.options),previous)
       turn.scene=scene
       const at=this.match.local?this.match.turns.length:this.match.moves(board).length
       const offer=turn.result.captured&&liveTake(turn,movement(turn,this.options,scene,true),scene,this.options)

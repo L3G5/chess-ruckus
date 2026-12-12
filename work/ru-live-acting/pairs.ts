@@ -1,5 +1,10 @@
 import type { Role } from '../choreography/model'
 import type { Context } from './scenes'
+import { clubTitles } from '../ru-club/titles'
+
+type Club=keyof typeof clubTitles
+type Situation=Context|Club
+const inClub=(key:Situation):key is Club=>Object.hasOwn(clubTitles,key)
 
 /** Choose test casts for geometric and photographic rehearsals. */
 const pairs: Record<Context,readonly [Role | '*', Role]> = {
@@ -9,7 +14,11 @@ const pairs: Record<Context,readonly [Role | '*', Role]> = {
   fork:['n','k'],race:['p','k'],reversal:['*','k'],home:['*','k'],
 }
 
-export function pair(key: Context, row: number, seed: number): [Role,Role] {
+export function pair(key: Situation, row: number, seed: number): [Role,Role] {
+  if(inClub(key)){
+    const [,,a,b]=clubTitles[key]
+    return [a,b]
+  }
   const [a,b] = pairs[key]
   const roles:Role[] = key==='promotion'||key==='home'||key==='reversal' ? ['n','q','r','b'] : ['p','q','r','b','n']
   return [a==='*' ? roles[(seed+row)%roles.length] : a,b]

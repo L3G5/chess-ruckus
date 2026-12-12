@@ -38,7 +38,7 @@ test('every turn keeps its speaker, every routine has an individual prop score',
         && Math.sign(h.offset) === (speaker ? 1 : -1) && notes.some(([s]) => s === h.sound)),id+' '+name)
     }
   }
-  assert.equal(shows.length,28 + 135)
+  assert.equal(shows.length,28 + 135 + 72)
   assert.equal(rhythms.size,shows.length)
   assert.ok(textures.size >= 120)
 })

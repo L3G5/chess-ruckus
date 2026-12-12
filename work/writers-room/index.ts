@@ -1,4 +1,5 @@
-import type { Piece, Position, Played, Square } from '../chess/index'
+import type { Move, Piece, Position, Played, Square } from '../chess/index'
+import { clubPair } from './club'
 import { attacks, kingSquare } from '../chess/legal'
 import { latest, dialogue, type Chapter } from '../russian-comedy/serials'
 import { shortScripts, type Situation } from '../russian-comedy/stories'
@@ -90,7 +91,7 @@ export class Director {
   }
 
   afterMove(before: Position, result: Played, ply: number, settings: BanterSettings,
-            encore=false, draw?: (kind:'slap'|'mock')=>Stunt['variant'], interlude=false, serial?:Chapter): Scene | null {
+            encore=false, draw?: (kind:'slap'|'mock')=>Stunt['variant'], interlude=false, serial?:Chapter, previous?:Move): Scene | null {
     // On undo, forget cues and line history from the discarded future.
     if (ply <= this.ply) {
       this.spoke = this.acted = -Infinity
@@ -101,7 +102,7 @@ export class Director {
       this.missed = undefined
     }
     this.ply = ply
-    let prompt = this.choosePrompt(before, result, settings, encore, interlude)
+    let prompt = this.choosePrompt(before, result, settings, encore, interlude, previous)
     if (serial && !prompt.stunt && !prompt.flirt && !result.status.over) {
       const { moment } = latest(serial)
       const line = dialogue(serial.id,moment)
@@ -200,7 +201,7 @@ export class Director {
     return scene
   }
 
-  private choosePrompt(before: Position, result: Played, settings: BanterSettings, encore:boolean, interlude:boolean): Prompt {
+  private choosePrompt(before: Position, result: Played, settings: BanterSettings, encore:boolean, interlude:boolean, previous?:Move): Prompt {
     const { book, captures, flirt } = this.production
     const { position, move, status, captured } = result
     const piece = position.board[move.to]!
@@ -282,6 +283,23 @@ export class Director {
     if (move.drop) return { actor, other: royal(true), scripts: book.drop[role], chance: 0.75, situation: 'deliver' }
 
     const business = this.sideBusiness(actor, position, settings)
+    // Slaps, impressions and personal rivalries have first refusal. A pair
+    // of blocked pawns can also notice that they just made mirror moves.
+    if (business && business.situation !== 'near') return business
+    const tag = this.tags.get(piece.id)
+    const callback = tag && this.ply - tag.ply <= 16 && !business ? tag.text : undefined
+    if(!callback&&settings.frequency!=='off'){
+      const pair=clubPair(before,result,previous,square=>{
+        const who=position.board[square]!
+        const home=this.homes.get(who.id)
+        return home?.square===square&&!this.lastFrom.has(who.id)
+          &&home.king===position.board[kingSquare(position,'w')]!.id
+      })
+      if(pair&&(!business||pair.situation==='mirror')&&this.random()<.79){
+        const member=(square:Square)=>({square,piece:position.board[square]!})
+        return {actor:member(pair.actor),other:member(pair.other),scripts:[],chance:.43,situation:pair.situation}
+      }
+    }
     if (business) return business
 
     if (role === 'p' && move.from !== null) {
@@ -293,10 +311,7 @@ export class Director {
       }
     }
 
-    const tag = this.tags.get(piece.id)
-    if (tag && this.ply - tag.ply <= 16) {
-      return { actor, scripts: [say(tag.text)], chance: 0.95 }
-    }
+    if (callback) return { actor, scripts: [say(callback)], chance: 0.95 }
 
     const retracing = this.lastFrom.get(piece.id) === move.to
     if (move.from !== null && role !== 'k' && role !== 'p') {
