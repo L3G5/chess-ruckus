@@ -198,3 +198,11 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 }
 
 #rematch-status{color:var(--gold);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.history-list .double-bill{display:grid;gap:1px;min-width:0}
+.history-list .double-bill button[data-part=variant]{color:var(--gold);font-size:.86em;text-align:left;
+  line-height:1.18;min-height:32px;padding:5px 4px;gap:.4em;overflow-wrap:anywhere}
+.history-list .double-bill .icon{flex:none}
+@media(max-width:440px){
+  .history-list .double-bill button[data-part=variant]{min-height:38px}
+}

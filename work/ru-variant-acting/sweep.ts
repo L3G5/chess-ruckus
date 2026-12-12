@@ -1,0 +1,94 @@
+import { Mesh } from 'three'
+import { Carved,type Figure } from '../../src/art/carved'
+import { Puppet } from '../../src/art/puppet'
+import { Player } from '../../src/art/player'
+import { duo } from './cast'
+import { specials } from '../ru-variants'
+import { variantPose } from './index'
+
+const fake={beginPath(){},arc(){},fill(){},fillText(){},fillRect(){}}
+Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>fake})}})
+const styles=['festival','court','medieval','modern'] as const
+const samples=Number(process.env.STEPS||16)
+const reverse=Boolean(process.env.REVERSE)
+const picks=process.argv.slice(2)
+const height=Number(process.env.PIVOT||.72)
+const seeds=(process.env.SEEDS||'43,146').split(',').map(Number)
+const pitch=.348,d=7.8,cos=Math.cos(pitch),sin=Math.sin(pitch)
+const seats=[0,1] as const
+const cell=.078
+const at=(x:number,y:number,z:number)=>131072*Math.round(y/cell)+256*Math.round(z/cell)+Math.round(x/cell)
+const figures=new Map<string,Figure>()
+class Peak {
+  value=-Infinity
+  at=''
+  try(value:number,site:string){
+    if(value>this.value){this.value=value;this.at=site}
+  }
+  str(){return this.value.toFixed(4).padStart(7)}
+}
+let frames=0
+console.log('id                     x   y-up  y-down   floor overlap')
+for(const script of specials){
+  const {id,cast,lines}=script
+  if(picks.length&&!picks.includes(id))continue
+  const x=new Peak(),top=new Peak(),bottom=new Peak(),low=new Peak(),overlap=new Peak()
+  const cells=seats.map(()=>new Set<number>())
+  for(const style of styles){
+    const actors=duo(id,cast,reverse).map(piece=>{
+      const key=[style,piece.id,piece.color,piece.role].join('-')
+      if(!figures.has(key))figures.set(key,style==='court'?new Carved(piece):style==='festival'?new Puppet(piece):new Player(piece,style))
+      return figures.get(key)!
+    })
+    for(const seed of seeds)for(let j=0;j<=samples*lines.length;j++){
+      const time=j/samples,line=Math.min(lines.length-1,Math.floor(time)),u=time-line
+      const where=[style,seed,time.toFixed(4)].join(' ')
+      frames++
+      for(const i of seats){
+        const actor=actors[i]
+        const p=variantPose(id,i,line,u,seed)
+        actor.root.position.set((i-.5)*1.14,p.lift,0)
+        actor.pose(p,0,.348*.63,0,1)
+        actor.root.updateMatrixWorld(true)
+      }
+      for(const i of seats){
+        const c=cells[i]
+        c.clear()
+        const actor=actors[i]
+        actor.root.traverseVisible(m=>{
+          if(!(m instanceof Mesh))return
+          const mat=m.matrixWorld.elements,points=m.geometry.attributes.position.array
+          let sx=0,sy=0,by=0,minY=Infinity
+          for(let k=0;k<points.length;k+=3){
+            const a=points[k],b=points[k+1],c0=points[k+2]
+            const xx=mat[0]*a+mat[4]*b+mat[8]*c0+mat[12]
+            const y=mat[1]*a+mat[5]*b+mat[9]*c0+mat[13]
+            const z=mat[2]*a+mat[6]*b+mat[10]*c0+mat[14]
+            const ratio=d/(d-(y-height)*sin-z*cos)
+            const py=((y-height)*cos-z*sin)*ratio
+            sx=Math.max(sx,Math.abs(xx)*ratio)
+            sy=Math.max(sy,py);by=Math.max(by,-py)
+            minY=Math.min(minY,y)
+            if(k%9===0)c.add(at(xx,y,z))
+          }
+          if(!Number.isFinite(sx+sy+by+minY))throw Error(id+' '+where)
+          x.try(sx,where)
+          top.try(sy,where)
+          bottom.try(by,where)
+          low.try(-minY,where)
+        })
+      }
+      let hits=0
+      for(const k of cells[0])if(cells[1].has(k))hits++
+      overlap.try(hits,where)
+    }
+  }
+  console.log(id.padEnd(18),...[x,top,bottom,low,overlap].map(peak=>peak.str()))
+  if(top.value>1||bottom.value>.99)console.log('   top',top.at,'bottom',bottom.at)
+  if(x.value>1.39)console.log('   side',x.at)
+  if(overlap.value>0)console.log('   pixels',overlap.at)
+  if(low.value>.002)console.log('   low',low.at)
+  if(x.value>1.55||top.value>1.125||bottom.value>1.125||low.value>.002)process.exitCode=1
+}
+console.log(frames,'frames')
+for(const a of figures.values())a.dispose()

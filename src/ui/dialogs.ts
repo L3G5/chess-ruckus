@@ -3,12 +3,14 @@ import { Director } from '../../work/writers-room/index'
 import type { Session } from '../game/session'
 import { promotions, startingBoards, type BoardId } from '../game/match'
 import { roleName, shuffledIndex, sideName, type Options } from '../game/options'
-import type { Photos } from '../art/stage'
+import { Stage, type Photos } from '../art/stage'
 import { $, button, escapeHTML, icon, type Icon } from './icons'
 import { castPanel, comedyPanel, matchPanel, settingsPanel, tips, wardrobes } from './panels'
 import { Crop, loadPhoto, recastPhotos, sample, thumb } from './portraits'
 import { Library, libraryMarkup, type ReplayPart } from '../library/library'
 import { curtainFor } from '../game/finale'
+import { variantStory } from '../library/variants'
+import { specialPlays } from '../../work/russian-comedy/variants'
 import { curtains } from '../../work/russian-comedy/finales'
 import { recordedStory } from '../game/serial'
 import { series } from '../../work/russian-comedy/serials'
@@ -58,7 +60,8 @@ export class Dialogs {
   private randomSide=false
   private crop?:Crop
   private library?:Library
-  private bookmark?:{tab:string,scroll:number,turn:number}
+  private preview?:Stage
+  private bookmark?:{tab:string,scroll:number,turn:number,part?:ReplayPart}
   private io=0
   private joining=false
   private invite=''
@@ -174,9 +177,21 @@ export class Dialogs {
     this.close()
   }
 
-  private close(){
+  dispose(){
+    this.close()
+    if(this.preview){
+      this.preview.dispose()
+      if(!this.preview.renderer.getContext().isContextLost())this.preview.renderer.forceContextLoss()
+      this.preview=undefined
+    }
+  }
+
+  private releasePreview(){
     this.library?.dispose()
     this.library=undefined
+  }
+  private close(){
+    this.releasePreview()
     this.bookmark=undefined
     this.io++
     this.crop=undefined
@@ -187,6 +202,7 @@ export class Dialogs {
   }
 
   private frame(title:string,body:string,actions='',tabs:Tab[]=[]){
+    this.releasePreview()
     const last=this.dialog.querySelector('.contents')?.scrollTop??0
     const old=this.dialog.dataset.tab
     this.dialog.dataset.tab=this.active
@@ -276,11 +292,20 @@ export class Dialogs {
 
   rehearse(turn?:Turn,screening?:Screening,part?:ReplayPart) {
     if(turn&&this.open&&this.mode==='moves'){
-      this.bookmark={tab:this.active,scroll:$('.contents',this.dialog).scrollTop,turn:this.game.match.turns.indexOf(turn)}
+      this.bookmark={tab:this.active,scroll:$('.contents',this.dialog).scrollTop,turn:this.game.match.turns.indexOf(turn),part}
     }
     this.mode=this.active='library'
     this.frame('Move library',libraryMarkup(!!turn,this.bookmark?.tab==='banter',part==='finale'))
-    this.library=new Library(this.game,turn,screening,part)
+    // WebKit can count discarded canvases towards its WebGL limit long
+    // after forceContextLoss. Reattach one stage for the whole session.
+    const slot=$<HTMLCanvasElement>('#preview')
+    if(this.preview){
+      const canvas=this.preview.renderer.domElement
+      canvas.setAttribute('aria-label',slot.getAttribute('aria-label')!)
+      slot.replaceWith(canvas)
+      this.preview.resize()
+    }else this.preview=new Stage(slot,false,screening?.style??this.game.options.style)
+    this.library=new Library(this.game,this.preview,turn,screening,part)
   }
 
   private recast(){
@@ -500,7 +525,10 @@ export class Dialogs {
         this.active=bookmark.tab
         this.history()
         $('.contents',this.dialog).scrollTop=bookmark.scroll
-        this.dialog.querySelector<HTMLButtonElement>('[data-replay="'+bookmark.turn+'"]')?.focus({preventScroll:true})
+        const selector='[data-replay="'+bookmark.turn+'"]'
+        const original=bookmark.part?selector+'[data-part="'+bookmark.part+'"]':selector
+        const button=this.dialog.querySelector<HTMLButtonElement>(original)??this.dialog.querySelector<HTMLButtonElement>(selector)
+        button?.focus({preventScroll:true})
         return
       }
       if(r&&action!=='moves')this.showRoom()
@@ -600,7 +628,14 @@ export class Dialogs {
         const slot=before.fullmove-1
         if(!rows[slot]) rows[slot]='<small>'+before.fullmove+'.</small>'
         const at=match.turns.indexOf(list[i])
-        rows[slot]+=`<button data-replay="${at}" aria-label="Replay ${escapeHTML(result.san)}" title="Replay ${roleName[result.piece.role]} to ${squareName(result.move.to)}">${icon(result.piece.role,17)}${escapeHTML(result.san)}${icon('CirclePlay',15)}</button>`
+        const replay=`<button data-replay="${at}" aria-label="Replay ${escapeHTML(result.san)}" title="Replay ${roleName[result.piece.role]} to ${squareName(result.move.to)}">${icon(result.piece.role,17)}${escapeHTML(result.san)}${icon('CirclePlay',15)}</button>`
+        const act=variantStory(match.turns,list[i],options)
+        if(act){
+          const title=escapeHTML(t(specialPlays.get(act)!.title[1]))
+          const label=(russian()?'Сценка':'Sketch')+' · '+title
+          rows[slot]+='<div class="double-bill">'+replay+'<button data-replay="'+at+'" data-part="variant" title="'+
+            label+'" aria-label="'+label+'">'+icon('Drama',16)+title+'</button></div>'
+        }else rows[slot]+=replay
       })
       body=rows.length?'<div class="history-heading"><span>White</span><span>Black</span></div><div class="history-list">'+rows.map(row=>'<div>'+row+'</div>').join('')+'</div>':
         message('The first move is still up for grabs.')

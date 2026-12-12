@@ -55,13 +55,14 @@ test('search covers routines, pairs, exchange text and names from the currently 
   assert.deepEqual(matching('R x Q').map(r=>r.clip.id),['rxq','rxq-encore','rxq-story'])
   assert.equal(matching('castle').filter(r=>r.clip.castle).length,6)
   assert.deepEqual(matching('castle').filter(r=>r.clip.group==='stories').map(r=>r.clip.id),
-    ['a-office-hours','a-short-or-long','bit-castle','bit-shuffle','t-snooze'])
+    ['a-office-hours','a-short-or-long','bit-castle','bit-shuffle','t-snooze',
+      'v-house-king','v-house-rook','v-house-swap','v-house-across','v-house-long','v-house-standard'])
   assert.deepEqual(matching('slap').slice(0,3).map(m=>m.clip.id),['slap','slap-clap','slap-return'])
   assert.deepEqual(matching('mock queen').slice(0,3).map(m=>m.clip.id),['mock','mock-crown','mock-bow'])
   assert.equal(matching('checkmate')[0].clip.id,'mate')
   assert.equal(matching('Len voice')[0].clip.id,'solo-len')
   assert.deepEqual(matching('castling'),matching('castle'))
-  assert.equal(matching('Chess960 castle').length,5)
+  assert.equal(matching('Chess960 castle').length,11)
   assert.equal(matching('O-O').length,5)
   assert.equal(matching('0-0-0').at(0)?.clip.id,'castle-queen')
   assert.equal(matching('O-O-O').length,1)

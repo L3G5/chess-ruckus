@@ -24,6 +24,7 @@ import { type Clip, staging, castFor } from './catalogue'
 export class Theatre {
   readonly stage:Stage
   private stories:StoryStage
+  private shared:boolean
   sequence?:Sequence
   private actors!:ReturnType<typeof castFor>
   private places!:ReturnType<typeof staging>
@@ -44,8 +45,9 @@ export class Theatre {
   private lens:ReturnType<typeof rehearse>
   private large=false
 
-  constructor(canvas:HTMLCanvasElement,style:SetStyle,private initial:Position[],private photos:Photos,private curtain?:Curtain) {
-    this.stage=new Stage(canvas,false,style)
+  constructor(target:HTMLCanvasElement|Stage,style:SetStyle,private initial:Position[],private photos:Photos,private curtain?:Curtain) {
+    this.shared=target instanceof Stage
+    this.stage=target instanceof Stage?target:new Stage(target,false,style)
     this.stories=new StoryStage(this.stage)
     this.stage.table.labels.visible=false
     this.stage.markers.mesh.visible=false
@@ -191,7 +193,7 @@ export class Theatre {
         this.span=0
         this.padding=1.68
       }
-      if(sequence.trio||sequence.finale){
+      if(sequence.trio||sequence.finale||sequence.specialPlay){
         this.pivot.copy(center(27))
         this.pivot.y+=sequence.trio?.68:.72
         this.angle=this.facing=0
@@ -199,6 +201,13 @@ export class Theatre {
         this.height=sequence.trio?2.22:2.25
         this.span=sequence.trio?2.28:1.14
         this.padding=sequence.trio?2.18:1.96
+        if(sequence.specialPlay==='postcard-knight'){
+          // The parcel enters from offstage. Leave headroom for the arc
+          // over the crown, especially on the tall festival king.
+          const lift=style==='festival'?.16:style==='court'?.088:.135
+          this.pivot.y+=lift
+          this.height+=2*lift
+        }
       }
     }
     this.draw(0)
@@ -297,9 +306,18 @@ export class Theatre {
   }
   dispose(){
     this.stories.dispose()
-    this.stage.dispose()
-    // This preview canvas is discarded. Release its context now so reopening
-    // the library never evicts the main board or the Bughouse partner board.
-    this.stage.renderer.forceContextLoss()
+    if(this.shared){
+      // Leave the surface ready for another show, with no people, uploaded
+      // faces, references from the last draw or full-size color buffer.
+      this.stage.sync({board:[]},new Map())
+      this.stage.props.clear()
+      this.stage.street.clear()
+      const output=this.stage.renderer
+      output.renderLists.dispose()
+      output.setSize(1,1,false)
+    }else{
+      this.stage.dispose()
+      this.stage.renderer.forceContextLoss()
+    }
   }
 }

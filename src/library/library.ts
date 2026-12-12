@@ -21,11 +21,13 @@ import type { Turn } from '../game/match'
 import { $, escapeHTML, icon, type Icon } from '../ui/icons'
 import { sets } from '../ui/panels'
 import { alternatives, availableClips, clipFromTurn, groups, linesFor, scriptsFor, shelfOf, roles, type Shelf, type Category, type Clip } from './catalogue'
+import type { Stage } from '../art/stage'
 import { Theatre } from './theatre'
 import {bindText,either,label as translatedLabel,localeCode,localeTitle,russian,shortcutKey,t} from '../i18n'
 import { interval, posterPose } from './pace'
 import { audition } from './rivals'
 import { billing, cleanLine, findClips } from './find'
+import { variantStory } from './variants'
 import { inspired } from './inspired'
 import { previewLink, shareable, type Screening } from './links'
 
@@ -90,6 +92,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
           <button data-shelf="short">On the board</button>
           <button data-shelf="serial">In three moves</button>
           <button data-shelf="trio">Trios</button>
+          <button data-shelf="variant">Variants</button>
           <button data-shelf="finale">Finales</button>
         </div>
         ${control('search','Search','Search library',true,'aria-expanded="false"')}
@@ -103,7 +106,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
     </div></div>`
 }
 
-export type ReplayPart='exchange'|'serial'|'reaction'|'finale'
+export type ReplayPart='variant'|'exchange'|'serial'|'reaction'|'finale'
 
 export class Library {
   private clips:Clip[]
@@ -139,7 +142,7 @@ export class Library {
   private host=$('#cinema')
   private toolbar=bindText($('#modal'))
 
-  constructor(private game:Session,turn?:Turn,screening?:Screening,part?:ReplayPart) {
+  constructor(private game:Session,surface:Stage,turn?:Turn,screening?:Screening,part?:ReplayPart) {
     const opts=game.options
     this.style=screening?.style??opts.style
     this.localizeControls()
@@ -150,12 +153,13 @@ export class Library {
     this.clip=turn?clipFromTurn(turn,opts,this.clips):this.find(screening?.id??'')??this.find(opts.antics?'slap':'p0')
     if(part==='exchange') this.clip=this.recordedExchange(turn)??this.clip
     if(part==='reaction'&&turn?.reaction)this.clip=this.find(turn.reaction)??this.clip
+    if(part==='variant'&&turn)this.clip=this.variantClip(turn)??this.clip
     if(part==='serial')this.clip=this.serialClip(turn)??this.clip
     if(part==='finale'){
       this.curtain=curtainFor(game.match)
       if(this.curtain)this.clip=this.find('f-'+this.curtain.id)
     }
-    this.theatre=new Theatre(this.canvas,this.style,game.match.initial,game.photos,this.curtain)
+    this.theatre=new Theatre(surface,this.style,game.match.initial,game.photos,this.curtain)
     this.observer=new ResizeObserver(()=>{
       this.theatre.resize()
       this.revealSelection()
@@ -199,7 +203,12 @@ export class Library {
       }
       if(reel) this.browse(reel as Category,this.clip.role)
       if(actor) this.browse(this.clip.group,actor as Role)
-      if(clip) this.load(this.find(clip))
+      if(clip){
+        this.load(this.find(clip))
+        // A tap on a title at the bottom of a short screen can leave the
+        // top row of controls scrolled behind the close button.
+        if(!this.searching)this.host.parentElement!.scrollTop=0
+      }
       if(film==='locale'){
         this.game.language()
         this.localizeControls()
@@ -308,6 +317,10 @@ export class Library {
     const act=recordedAct(turn,this.game.options)
     return act?this.find('bit-'+act.key):undefined
   }
+  private variantClip(turn:Turn){
+    const id=variantStory(this.game.match.turns,turn,this.game.options)
+    return id?this.find('v-'+id):undefined
+  }
   private related(turn:Turn){
     const {options,match}=this.game
     if(!options.antics||options.frequency==='off')return
@@ -396,7 +409,7 @@ export class Library {
       list.innerHTML=entries.map((clip,i)=>{
         const marker=clip.group==='moves'&&!this.searching?String(i+1).padStart(2,'0'):
           icon(clip.group==='captures'?clip.partner!:clip.role,19)
-        const sub=clip.finale?finaleReasons[clip.finale][1]:this.searching?groups[clip.group]+' · '+billing(clip):
+        const sub=clip.specialPlay?(clip.specialPlay.startsWith('house-')?'Chess960':'Bughouse'):clip.finale?finaleReasons[clip.finale][1]:this.searching?groups[clip.group]+' · '+billing(clip):
           clip.group==='captures'||clip.duo||clip.group==='stories'?billing(clip):''
         return '<button data-clip="'+clip.id+'"><span>'+marker+'</span><span>'+escapeHTML(t(clip.name))+
           (sub?'<small>'+escapeHTML(translatedLabel(sub))+'</small>':'')+'</span></button>'
@@ -424,8 +437,9 @@ export class Library {
     const action=theatre.spec.captured?' takes ':' & '
     const label=clip.trio?billing(clip):roleName[lead.role]+(partner?action+roleName[partner.role]:'')
     $('#clip-name').textContent=t(clip.name)
-    const sketch=!!(clip.trio||clip.sketch)
+    const sketch=!!(clip.trio||clip.sketch||clip.specialPlay)
     $('#billing').textContent=clip.finale?t(finaleReasons[clip.finale][1])+' · '+t(label):turn?(sketch?either('Inspired by','По мотивам хода')+' ':t('Game replay')+' · ')+turn.result.san+' · '+t(label):
+      clip.specialPlay?t(clip.specialPlay.startsWith('house-')?'Chess960':'Bughouse')+' · '+t(label):
       t(clip.solo?(lead.color==='w'?'White ':'Black ')+label.toLowerCase()+' · Board '+lead.id[0]:label)
     const compare=$<HTMLButtonElement>('[data-film="compare"]')
     const next=this.nextRoutine()
@@ -445,10 +459,13 @@ export class Library {
     if(turn){
       if(clip.react||clip.table||clip.serial||sketch)watch(clip.react?'reaction':'original',t('Replay')+' '+turn.result.san)
       if(!sketch){
-        const play=!clip.react&&!clip.table&&!clip.serial?this.related(turn):undefined
-        if(response&&!clip.react)watch('reaction',t('Watch reaction')+(exchange||serial||play?'':' · '+t(response.name)))
+        const move=!clip.react&&!clip.table&&!clip.serial
+        const play=move?this.related(turn):undefined
+        const variant=move?this.variantClip(turn):undefined
+        if(response&&!clip.react)watch('reaction',t('Watch reaction')+(exchange||serial||play||variant?'':' · '+t(response.name)))
         if(exchange&&!clip.table)watch('exchange',t('Watch exchange'))
         if(serial&&!clip.serial)watch('serial',t('Watch story'))
+        if(variant)watch('variant',either('Sketch','Сценка')+' · '+t(variant.name))
         if(play)watch('sketch',either('Sketch','Сценка')+' · '+t(play.name))
       }
     }
@@ -654,6 +671,10 @@ export class Library {
     }
     if(command==='curtain'&&this.curtain)this.load(this.find('f-'+this.curtain.id),undefined,this.curtain.seed)
     if(command==='original'&&this.turn)this.load(clipFromTurn(this.turn,this.game.options,this.clips),this.turn)
+    if(command==='variant'&&this.turn){
+      const clip=this.variantClip(this.turn)
+      if(clip)this.load(clip,this.turn)
+    }
     if(command==='sketch'&&this.turn){
       const clip=this.related(this.turn)
       if(clip)this.load(clip,this.turn)
@@ -670,7 +691,7 @@ export class Library {
       const clip=this.clip.react?clipFromTurn(this.turn,this.game.options,this.clips):this.find(this.turn.reaction)
       if(clip) this.load(clip,this.turn)
     }
-    if(['last-move','curtain','original','sketch','serial','exchange','reaction'].includes(command))this.focusPlayback()
+    if(['last-move','curtain','original','sketch','variant','serial','exchange','reaction'].includes(command))this.focusPlayback()
     if(command==='restart') {this.pause();this.seek(0);this.start()}
     if(command==='vary'){
       const count=this.clip.serial?3:scriptsFor(this.clip,{...this.game.options,style:this.style}).length
@@ -804,6 +825,8 @@ export class Library {
     cancelAnimationFrame(this.clockId)
     this.observer.disconnect()
     this.listeners.abort()
+    const c=this.canvas
+    c.onpointerdown=c.onpointermove=c.onlostpointercapture=c.onwheel=null
     this.theatre.dispose()
   }
 }

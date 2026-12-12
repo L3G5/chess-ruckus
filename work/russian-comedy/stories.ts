@@ -1,4 +1,5 @@
 import type { Run } from './serials'
+import type { VariantId } from './variants'
 import type { FinaleId } from './finales'
 import type { TrioId } from './trios'
 import { anecdotes } from '../anekdot'
@@ -17,6 +18,7 @@ type Timing={
   table?:Situation
   serial?:Run
   finale?:FinaleId
+  specialPlay?:VariantId
   row:number
   duration:number
 }

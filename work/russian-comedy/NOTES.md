@@ -151,3 +151,21 @@ The [prop study](../ru-street-props/NOTES.md) sampled 15,728 close-up and 68,224
 Published `be38b4a` on main and `94ded66` on Pages. All 33 public files matched. The 315 tests, 15 browser scenarios, standalone file and the Firefox offline showing of the 42 new readings passed. Two short public browser tests timed out while waiting on the last images. Longer network traces confirmed playback of all 14 and all 42 lines of dialogue in both Chromium and WebKit. The slowest resource turned out to be `woods.webp`. This is a result on the test connection, not a Pages performance benchmark.
 
 I wrote [a controlled stall](../qa/timber.mjs) and found that the squares lost all contrast. A small procedural grain now supplies the board, frame and carved set until the better map arrives. The difference in brightness before and after is within two values out of 255 on the measured means in three engines.
+
+### 22:25 · The first board on Pages
+
+Deployed `1f0fd2e` to main and `747ddf4` to Pages. The isolated source tree passed all 315 tests and all 15 browser scenarios, including the portable build. The public 33-file tree matched and the smoke game passed.
+
+### 22:07–22:28 · What arrived from the other board
+
+The [scripts](../ru-variants/index.ts) and [acting](../ru-variant-acting/BEATS.md) for six castle sketches and six Bughouse letters took shape in parallel with the street rehearsals. I extracted shared movement and audio timing for the two-person stage and added the [Variants programme](variants.ts). A [second reader](../critic-variants/REPORT.md) caught four places where the physical joke provided a better punchline. Inseparable now ends with the two characters parting at the seam. English gives the sneeze its own punchline about going back to square one.
+
+The [match tests](variants.test.ts) covered 3,840 legal castles on cleared ranks, every transferred role, all four ways of promoting and both receiving boards. The king and rook come out of the actual move, even with a stationary piece. The Bughouse fitting follows the specific pawn's last trip. I also checked a pawn making two trips, one as a former queen and the next as itself, then undid and replayed the move. The test originally had two human seats. It correctly undid a human move and both following bot moves. Switching the fixture to four people isolated the final undo.
+
+I gave the hat room at the top of the frame during the knight's final line. With six seeds and all four sets sampled at two screen shapes and sizes the only object crossing a frame edge was the incoming pail on an enlarged phone, as it flies in from the other board. The full arc now fits above the king's head. A phone rehearsal found the filter strip pushing the whole performance to the left. It now lays out two rows of three buttons on a narrow portrait screen. The [public interface checks](variants-browser.mjs) and [cast and record tests](variant-live.mjs) also cover navigation between a sketch, a real move and the exact button the audience started from.
+
+### 22:32 · Keeping the audience's place
+
+The first trip through every invitation on WebKit showed the right 12 casts and 67 lines but cost the first board its graphics context. Each visit created a new canvas. Explicit disposal still left WebKit counting old contexts. I made the dialog retain a single renderer for the player and return it to the smallest size on close. Each show still releases cast, face maps, gesture listeners, render lists and story props. I reran the failed visit sequence. This time it finished without a lost context.
+
+A [separate test](surface.mjs) opens and closes the library 36 times with both Bughouse boards active, switches between four sets, and removes test photos after the first dozen. Exactly three WebGL contexts per browser, no loss and no face retained after the cast left the screen. These are the desktop versions of Chromium, Firefox and WebKit.

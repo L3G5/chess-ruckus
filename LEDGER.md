@@ -214,3 +214,11 @@ A [browser run](work/russian-comedy/yard-live.mjs) took every new act from board
 The live rehearsal of the snowball scene led to a second image issue. The high-resolution wood arrived 82 seconds into the Chromium run and 98 seconds into the WebKit run on the test connection. Under [a deliberately stalled download](work/qa/timber.mjs), the opening board showed two identical mean luminance values of 49. Both halves of the wood map were being sampled before their pixels existed.
 
 I added a small [procedural grain](src/art/finish.ts) in the same arrangement of maple and walnut. It is available on the first frame and remains usable if the transfer fails. The full texture can replace it while a second renderer is open. With the request paused, all three engines now measure 82 for the dark squares and 204 for the light squares. With the photo in place the values are 81–82 and 205–206. There is no extra download.
+
+### Send postcards from the other board
+
+Staged [twelve Russian and English sketches](work/ru-variants/BEATS.md) with [ten moving props](work/ru-variant-props/NOTES.md), two mimes and [a shared stereo score](work/ru-variant-foley/NOTES.md). The knight’s delivery comes with a pail of oats. A king's three bows convince a sunflower that three days have passed. The [dialogue review](work/critic-variants/REPORT.md) helped the captions match the reveals.
+
+[Castling and drop invitations](src/library/variants.ts) are optional in the move record. The performance remembers the actual actors on either board. I checked [both colors in every Chess960 layout](work/russian-comedy/variants.test.ts), the latest trip of a pawn returning from promotion and the [return path to the correct board](work/russian-comedy/variant-live.mjs). A separate library shelf makes all twelve stories available without arranging a game.
+
+Repeated visits exposed an old WebKit limit. The browser counted discarded preview canvases and eventually disconnected the oldest board. The library now reuses one renderer while releasing the cast, photos, controls and scene on close. The [36-visit test](work/russian-comedy/surface.mjs) left the two Bughouse boards and one preview connected in all three browsers.

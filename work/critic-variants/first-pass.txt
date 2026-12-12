@@ -1,0 +1,79 @@
+postcard-pawn
+1 28 35 Мам! Я тут, на другой доске! Mom! Over here! On the other board!
+2 37 39 Не волнуйтесь! Я за пешкой присмотрю! Don’t worry! I’ll look after your pawn!
+3 36 32 Ой. Теперь и вам велит шапку надеть. Oh. She says you need a hat too.
+4 23 34 А корона у меня на что? What do you call this crown, then?
+5 31 39 А уши у вас, говорит, казённые? She says, “Good. Now one for each ear.”
+postcard-knight
+1 22 19 Государь, голову вниз! Duck, Your Majesty!
+2 33 33 Кого там ещё с той доски бросили? Who else did they toss over here?
+3 23 29 Да это мне овса кинули! They’re sending over my oats!
+4 20 27 Ха! Я овса не боюсь! Ha! I’m not afraid of oats!
+5 8 18 А вёдер? How about buckets?
+postcard-bishop
+1 38 38 Слон, что там пишут на соседней доске? Any news from the other board, Bishop?
+2 25 33 О! Тут про вас, государь! Oh! You’ve made the papers, Sire!
+3 30 31 Читай вслух! Пусть все слышат! Read it out! Let everyone hear!
+4 28 28 «Король… снёс… первое яйцо». “King… lays… his first egg.”
+5 36 35 Дай сюда! Тут же три разных столбца! Give me that! That’s three columns!
+6 29 32 Я ж слон. Читаю по диагонали. I’m a bishop. I read diagonally.
+postcard-rook
+1 41 34 Ах, ладья! Позвольте с вами рокироваться! Dear Rook, may I have this castle?
+2 29 35 Нам нельзя. Я с другой доски. We can’t. I’m from the other board.
+3 22 33 А я уже оркестр нанял! But I’ve hired a whole orchestra!
+4 27 34 Тогда вальс! Раз, два, три… Then let’s waltz! One, two, three…
+5 24 31 Поверните! Там же стена! Turn! We’re heading for a wall!
+6 8 19 Несущая? Is it load-bearing?
+postcard-queen
+1 34 39 Как это на той доске вас-то взяли? How did they ever catch you over there?
+2 31 31 Только между нами. Наклонитесь… Can you keep a secret? Lean in…
+3 16 13 Я весь внимание. I’m all ears.
+4 21 29 Поближе. Ещё чуточку… Closer. Just a little closer…
+5 14 11 Ну так как же? Go on. How?
+6 26 26 Цап! Я тоже люблю сплетни. Gotcha! I love gossip too.
+postcard-again
+1 34 30 А меня ведь только вчера повысили! I only got promoted yesterday!
+2 26 33 А тут опять пешка. Обидно? Back to being a pawn. Tough, huh?
+3 32 33 Форму жалко. На заказ ведь шили! I just got this uniform tailored!
+4 34 25 Ну, воротничок-то вам в самый раз! At least the collar fits!
+5 10 20 Это брюки. These are the pants.
+house-king
+1 26 22 Видали, как я рокировался? Did you see me castle?
+2 27 24 Вы ж с места не сдвинулись! You didn’t move an inch!
+3 27 29 Зато со стаканом на голове! With a full glass on my head!
+4 35 37 Вам хлопают! Поклонитесь, государь! They’re applauding! Take a bow, Sire!
+5 24 35 Благода… Буль-буль-буль! Thank you, thank… Glug, glug, glug!
+house-rook
+1 32 29 Вы же ему всё солнце загородили! You’re blocking his sunlight!
+2 25 25 А вы бы цветок подвинули. Why not move your flower?
+3 38 41 Я его тут с весны каждый день поливаю! I water him here every day. Since spring!
+4 35 35 А если я вот так? А так? А вот так? What if I duck? Like so? Like this?
+5 21 28 Три заката за минуту! Three sunsets in one minute!
+6 29 38 Поливайте! Он три дня не пил! Water him! Three days without a drink!
+house-swap
+1 32 34 А у вас тут под подушкой зайчик! There’s a bunny under your pillow!
+2 32 33 Кто-то из пешек забыл, наверное. One of the pawns must’ve left it.
+3 29 25 Эй! А мою подушку не трогать! Hey! Hands off my pillow!
+4 32 34 И этого мишку тоже пешки забыли? Think they’ll miss this teddy too?
+5 30 41 Отдайте! Я ж без него не усну! Give him back! I can’t sleep without him!
+6 22 41 Тсс… А он без вас уже. Shh… He nodded off just fine without you.
+house-across
+1 28 19 Государь, отпустите же меня! Sire, let go of me!
+2 33 29 Да я и сам к вам как привязанный! But I can’t tear myself away!
+3 25 21 И меня к вам так и тянет! I’m drawn to you too!
+4 19 17 Неужели это любовь? Could it be love?
+5 28 29 А вы зачем ножницы достали?! What are those scissors for?!
+6 30 30 Да вам шлейф дверью прищемило. Your cape’s caught in my door.
+house-long
+1 36 38 Ну и рокировка! Думал, не доберёмся! I thought that castle would never end!
+2 35 36 Вы весь в дорожной пыли! Давайте я… You’re covered in dust. Let me just…
+3 10 14 А-а-апчхи! Ah… ah… ACHOO!
+4 27 29 Ну, теперь я в пыли. А-а-а… Now it’s all over me. Ah… ah…
+5 37 40 Не сдуйте! Мне ж обратно по клеточке! Don’t! I’d walk back a square at a time!
+house-standard
+1 29 34 Кто у нас первый в дом вошёл? Who went into the new house first?
+2 14 17 Я, разумеется! I did, of course!
+3 33 35 А на счастье первым кота пускают. The cat goes first. It’s good luck.
+4 32 33 Тогда давайте заново рокируемся! Then let’s castle all over again!
+5 29 36 Дважды нельзя. Так что вы уж… We can’t castle twice. So, if you’d…
+6 4 5 Мяу. Meow.

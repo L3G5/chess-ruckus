@@ -3,6 +3,7 @@ import { ru } from '../i18n'
 import { dialogue, endings } from '../../work/russian-comedy/serials'
 import { stories } from '../../work/russian-comedy/stories'
 import { curtains, finaleReasons } from '../../work/russian-comedy/finales'
+import { specialPlays } from '../../work/russian-comedy/variants'
 import { plays } from '../../work/russian-comedy/trios'
 import { groups, scriptsFor, type Clip } from './catalogue'
 
@@ -23,6 +24,12 @@ const pieceKey:Record<string,string>={
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
 function tags(clip:Clip) {
+  if(clip.specialPlay){
+    const extra=specialPlays.get(clip.specialPlay)!.kind==='bughouse'?
+      'bughouse drop reserve шведки шведские шахматы сброс выброс высадка резерв':
+      'Chess960 Fischer Random castle castling шахматы Фишера рокировка'
+    return 'variants варианты '+extra+(clip.specialPlay==='postcard-again'?' promotion превращение':'')
+  }
   if(clip.finale){
     const id=clip.finale
     const extra=id==='rush'?'bughouse drops reserve шведские шахматы сброс выброс высадка':
@@ -72,7 +79,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   }
   if(['castle','castling','рокировка'].includes(normalized))
     return clips.filter(c=>c.castle||c.table==='castle'||c.table==='shuffle'||c.sketch==='short-or-long'||
-      c.sketch==='office-hours'||c.trio==='snooze').map(clip=>({clip}))
+      c.sketch==='office-hours'||c.trio==='snooze'||c.specialPlay?.startsWith('house-')).map(clip=>({clip}))
   if(['en passant','ep','e p','взятие на проходе','на проходе'].includes(normalized))
     return clips.filter(c=>c.special==='enPassant'||c.table==='pass').map(clip=>({clip}))
   const words=terms(query)
@@ -110,8 +117,9 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
         if(line!==-1)results.push({clip,line})
         continue
       }
-      if(clip.sketch||clip.trio||clip.finale){
-        const story=clip.finale?curtains.get(clip.finale)!:clip.trio?plays.get(clip.trio)!:stories.get(clip.sketch!)!
+      if(clip.sketch||clip.trio||clip.finale||clip.specialPlay){
+        const story=clip.specialPlay?specialPlays.get(clip.specialPlay)!:
+          clip.finale?curtains.get(clip.finale)!:clip.trio?plays.get(clip.trio)!:stories.get(clip.sketch!)!
         const text=fold(story.lines.map(([,,ru,en])=>ru+' '+en).join(' '))
         if(remaining.every(word=>text.includes(word)))results.push({clip})
         continue

@@ -291,7 +291,7 @@ body[data-style=festival] .hint{color:#fff3cc}
 @media(max-width:359px) {
   :root{--control:30px}
   .modal{font-size:14px}
-  .modal:not(.library) .icon:not(.close .icon):not(.set .icon){display:none}
+  .modal:not(.library) .icon:not(.close .icon):not(.set .icon):not([data-part=variant] .icon){display:none}
   #game .hint{display:none}
   #game .view-tools{right:var(--pad)}
   .modal .contents{padding:12px 9px}

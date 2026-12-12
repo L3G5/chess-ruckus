@@ -7,6 +7,7 @@ import { productionFor } from '../../work/eras'
 import { friends, sketches, shortScripts, situations, stories, titles, type Situation, type StoryId } from '../../work/russian-comedy/stories'
 import { excerptFor, serialSequence, series, type SerialId } from '../../work/russian-comedy/serials'
 import { curtains, type FinaleId } from '../../work/russian-comedy/finales'
+import { specialPlays, type VariantId } from '../../work/russian-comedy/variants'
 import type { Curtain } from '../game/finale'
 import { plays, trioCast, type TrioId } from '../../work/russian-comedy/trios'
 import { captureDialogue } from '../../work/russian-comedy/pairs'
@@ -45,11 +46,12 @@ export type Clip={
   table?:Situation
   serial?:SerialId
   trio?:TrioId
+  specialPlay?:VariantId
   finale?:FinaleId
 }
-export type Shelf='long'|'short'|'serial'|'trio'|'finale'
+export type Shelf='long'|'short'|'serial'|'trio'|'variant'|'finale'
 export function shelfOf(clip:Clip):Shelf{
-  return clip.finale?'finale':clip.trio?'trio':clip.serial?'serial':clip.table?'short':'long'
+  return clip.specialPlay?'variant':clip.finale?'finale':clip.trio?'trio':clip.serial?'serial':clip.table?'short':'long'
 }
 type Extras=Partial<Omit<Clip,'id'|'name'|'group'|'role'>>
 
@@ -119,6 +121,9 @@ export function catalogue(cheeky=false):Clip[] {
   for(const {id,title,cast} of plays.values()){
     show('stories','t-'+id,title[1],cast[0],{trio:id,partner:cast[1],third:cast[2]})
   }
+  for(const {id,title,cast} of specialPlays.values()){
+    show('stories','v-'+id,title[1],cast[0],{partner:cast[1],specialPlay:id})
+  }
   for(const {id,title,cast} of curtains.values()){
     show('stories','f-'+id,title[1],cast[0],{partner:cast[1],finale:id})
   }
@@ -158,6 +163,10 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn, 
   if(clip.trio)return trioCast(clip.trio,initial,seed)
   if(turn&&!clip.sketch&&!clip.finale){
     const {move,piece,captured,position}=turn.result
+    if(clip.specialPlay){
+      const square=move.castle?move.rookFrom!:kingSquare(position,piece.color)
+      return {lead:piece,partner:(move.castle?turn.before:position).board[square]!}
+    }
     if(clip.serial&&turn.scene?.serial?.id===clip.serial)return {lead:turn.scene.serial.actor,partner:undefined}
     const act=turn.scene?.exchange
     if(act&&clip.table===act.key)return {lead:act.cast[0],partner:act.cast[1]}
@@ -178,7 +187,7 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn, 
     const choices=board.filter((p):p is Piece=>!!p&&p.role===role&&p.color===color)
     return choices[((seed+offset)>>>0)%choices.length]??{role,color,id:color==='w'?'A:d2':'A:d7'}
   }
-  const same=!!clip.castle||clip.react==='shuffle'||clip.react==='mock'||clip.react==='rude'||friends(clip.sketch,clip.table)
+  const same=!!clip.specialPlay||!!clip.castle||clip.react==='shuffle'||clip.react==='mock'||clip.react==='rude'||friends(clip.sketch,clip.table)
   // The pawn with the lower bunk is travelling towards rank eight. The two
   // bishops who talk about their square color need the dark-squared actor,
   // including in a Chess960 seating plan.
@@ -193,7 +202,7 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn, 
 export function scriptsFor(clip:Clip,options:Options) {
   const {book,captures,flirt,conversation}=productionFor(options.style)
   let pool:Script[]=[]
-  if(clip.sketch||clip.serial||clip.trio||clip.finale)return []
+  if(clip.sketch||clip.serial||clip.trio||clip.finale||clip.specialPlay)return []
   if(clip.table)pool=clip.table==='rude'&&(!options.antics||!options.cheeky)?[]:shortScripts[clip.table]
   else if(clip.duo) pool=[conversation(...clip.duo)!]
   else if(clip.solo) pool=audition(clip.solo,options.style).lines
@@ -221,6 +230,7 @@ export function scriptsFor(clip:Clip,options:Options) {
 }
 
 export function linesFor(clip:Clip,options:Options,seed:number) {
+  if(clip.specialPlay)return specialPlays.get(clip.specialPlay)!.lines.map(([part,,,text])=>({partner:!!part,text}))
   if(clip.finale)return curtains.get(clip.finale)!.lines.map(([part,,,text])=>({partner:!!part,text}))
   if(clip.trio)return plays.get(clip.trio)!.lines.map(([part,,,text])=>({partner:!!part,text}))
   if(clip.serial)return serialSequence(excerptFor(clip.serial,0,seed)).beats.map(b=>({partner:false,text:b.en}))

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "postcard-queen",
+    "line": 6,
+    "ru": "Цап! Я тоже люблю сплетни.",
+    "en": "Gotcha! I love gossip too."
+  },
+  {
+    "id": "house-swap",
+    "line": 4,
+    "ru": "И этого мишку тоже пешки забыли?",
+    "en": "Think they’ll miss this teddy too?"
+  },
+  {
+    "id": "house-across",
+    "line": 6,
+    "ru": "Да вам шлейф дверью прищемило.",
+    "en": "Your cape’s caught in my door."
+  },
+  {
+    "id": "house-long",
+    "line": 5,
+    "ru": "Не сдуйте! Мне ж обратно по клеточке!",
+    "en": "Don’t! I’d walk back a square at a time!"
+  }
+]

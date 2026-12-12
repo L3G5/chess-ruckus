@@ -694,6 +694,7 @@ export class Session {
     this.room?.close(false)
     this.events.abort()
     this.observer.disconnect()
+    this.menu.dispose()
     this.sound.dispose()
     this.bots.forEach(b=>b.dispose())
     this.main.dispose()

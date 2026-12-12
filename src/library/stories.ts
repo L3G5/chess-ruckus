@@ -5,6 +5,10 @@ import { excerptFor, posters, serialSequence, type Run } from '../../work/russia
 import { sketchPose } from '../../work/ru-acting'
 import { livePose } from '../../work/ru-live-acting'
 import { SketchProps } from '../../work/ru-sketch-props'
+import { variantPose } from '../../work/ru-variant-acting'
+import { VariantProps } from '../../work/ru-variant-props'
+import { scoreVariant } from '../../work/ru-variant-foley'
+import { variantSequence, variantStills } from '../../work/russian-comedy/variants'
 import { finalePose, finaleOffset } from '../../work/ru-finale-acting'
 import { FinaleProps } from '../../work/ru-finale-props'
 import { scoreFinale } from '../../work/ru-finale-foley'
@@ -36,6 +40,7 @@ const stills:Record<StoryId,number>={
 }
 
 export function storyPoster(sequence:Sequence){
+  if(sequence.specialPlay)return atLine(sequence,variantStills[sequence.specialPlay])
   if(sequence.finale)return atLine(sequence,finaleStills[sequence.finale])
   if(sequence.trio)return atLine(sequence,trioStills[sequence.trio])
   if(sequence.serial){
@@ -48,6 +53,7 @@ export function storyPoster(sequence:Sequence){
 }
 
 export function sequenceFor(clip:Clip,options:Options,index:number,recorded?:Run,seed=index):Sequence|undefined{
+  if(clip.specialPlay)return variantSequence(clip.specialPlay)
   if(clip.finale)return finaleSequence(clip.finale)
   if(clip.trio)return trioSequence(clip.trio)
   if(clip.serial)return serialSequence(recorded?.id===clip.serial?recorded:excerptFor(clip.serial,seed,index))
@@ -79,6 +85,7 @@ export function storySound(s:Sequence,seed:number,cast:Cast,voices:boolean){
     return score
   }
   const pair=[cast[0],cast[1]] as const
+  if(s.specialPlay)return scoreVariant(s.specialPlay,seed,s.beats,pair,s.duration,voices)
   if(s.finale)return scoreFinale(s.finale,seed,s.beats,pair,s.duration,voices)
   return s.sketch?scoreSketch(s.sketch,seed,s.beats,pair,s.duration,voices):
     scoreLive(s.table!,s.row,seed,s.beats,pair,s.duration,voices)
@@ -91,12 +98,14 @@ export class StoryStage {
   private solo=new SerialProps()
   private trio=new TrioProps()
   private finale=new FinaleProps()
+  private special=new VariantProps()
   constructor(private stage:Stage){
     this.trio.root.position.copy(center(27))
     this.finale.root.position.copy(center(27))
-    stage.scene.add(this.props.root,this.solo.root,this.trio.root,this.finale.root)
+    this.special.root.position.copy(center(27))
+    stage.scene.add(this.props.root,this.solo.root,this.trio.root,this.finale.root,this.special.root)
   }
-  clear(){this.props.clear();this.solo.clear();this.trio.clear();this.finale.clear()}
+  clear(){this.props.clear();this.solo.clear();this.trio.clear();this.finale.clear();this.special.clear()}
   draw(s:Sequence,seed:number,clock:number){
     const {stage}=this
     const {line,t}=atBeat(s,clock)
@@ -118,20 +127,22 @@ export class StoryStage {
       stage.renderArranged(actors,true)
       return
     }
-    if(s.finale){
-      const id=s.finale
+    const id=s.specialPlay??s.finale
+    if(id){
+      const pose=s.specialPlay?variantPose:finalePose
+      const props=s.specialPlay?this.special:this.finale
       const cast:Figure[]=[]
-      const poses=[finalePose(id,0,line,t,seed),finalePose(id,1,line,t,seed)] as const
+      const poses=[pose(id,0,line,t,seed),pose(id,1,line,t,seed)] as const
       const actors=stage.arrange(0,(model,square)=>{
         const seat=square===27?0:1
-        const [x,z]=finaleOffset(id,seat,line,t,seed)
+        const [x,z]=s.finale?finaleOffset(s.finale,seat,line,t,seed):[0,0]
         const at=center(27)
         at.x+=(seat?.57:-.57)+x
         at.z+=z
         cast[seat]=model
         return {pose:poses[seat],at,bearing:0,reveal:1}
       })
-      if(cast[0]&&cast[1])this.finale.update(id,line,t,[cast[0],cast[1]],poses,stage.style)
+      if(cast[0]&&cast[1])props.update(id,line,t,[cast[0],cast[1]],poses,stage.style)
       stage.renderArranged(actors,true)
       return
     }
@@ -163,6 +174,8 @@ export class StoryStage {
   dispose(){
     this.finale.root.removeFromParent()
     this.finale.dispose()
+    this.special.root.removeFromParent()
+    this.special.dispose()
     this.trio.root.removeFromParent()
     this.trio.dispose()
     this.solo.root.removeFromParent()
