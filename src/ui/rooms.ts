@@ -1,0 +1,102 @@
+import {button,escapeHTML,icon} from './icons'
+import {levelName,sideName,variantName} from '../game/options'
+import {invitation,pretty,readCode,roomMemory} from '../online/invite'
+import {color,humans,partner,seats,type Seat} from '../online/table'
+import type {Room,Problem} from '../online/room'
+
+export function inviteLink(code:string){
+  const base=location.protocol==='file:'?'https://l3g5.github.io/chess-ruckus/':location.href
+  return invitation(base,code,document.documentElement.lang)
+}
+
+export function joinPanel(value:string){
+  const code=readCode(value)
+  const restore=code&&roomMemory(code,'host')
+  return `<div class="join-box">
+    <label for="join-code">Room code or invitation link</label>
+    <input id="join-code" value="${escapeHTML(value)}" placeholder="XXXXX-XXXXX-XXXXX" type="text" maxlength="1024" autocapitalize="characters" spellcheck="false" autocomplete="off">
+    <small id="join-error" role="status"></small>
+    <p class="tip">The host chooses the game and the teams. You can pick an open seat in the room.</p>
+    ${restore?button('Resume as host','RotateCcw','resume','action',true):''}
+    </div>`
+}
+
+export const roomNote='<p class="network-note">'+icon('Users',17)+
+  '<span>Invite people you trust. Online play uses PeerJS to connect browsers. Keep this tab open. Photos and comedy preferences stay on your device.</span></p>'
+
+export const issues:Record<Problem,string>={
+  closed:'The host ended the room.',
+  full:'All seats are taken. Ask the host to open a seat.',
+  duplicate:'This seat is already open in another tab.',
+  invalid:'The game records disagree. Reconnect to get the full record.',
+  lost:'The connection dropped. The room will keep your seat.',
+  illegal:'That move is no longer legal. Please try again.',
+  stale:'The position changed. Select a move again.',
+  unavailable:'That seat or action is no longer available.',
+}
+export function roomMessage(r:Room){
+  if(r.problem)return issues[r.problem]
+  if(!r.connected||r.host&&!r.complete){
+    if(r.signal==='webRTC')return 'Online play needs a browser with WebRTC. Tabs on this device can still connect.'
+    if(r.signal==='missing')return 'Room not found. Check the code and make sure the host is online.'
+    if(r.signal==='inuse')return 'Another tab is hosting this room. Close it before resuming.'
+    if(r.signal==='unreachable')return 'The connection service is unavailable. You can still use another tab in this browser.'
+    if(r.signal==='connecting')return r.host?'Opening the room…':'Connecting to the host…'
+  }
+  if(!r.frame)return 'Connecting to the host…'
+  if(r.record?.outcome)return 'Game over. A rematch starts when everybody agrees.'
+  if(r.complete)return r.playing?'All players connected.':r.host?'All seats filled. Ready to start.':'All seats filled. Waiting for the host.'
+  if(r.playing)return 'Game paused until all players return.'
+  return 'Waiting for players…'
+}
+const action=(label:string,verb:string,off=false)=>'<button type="button" class="action gold" data-do="'+verb+'" '+(off?'disabled':'')+'>'+label+'</button>'
+function seatName(s:Seat,two:boolean){
+  return (two?'Board '+s[0]+' · ':'')+sideName[color(s)]
+}
+export function roomPanel(r:Room){
+  const f=r.frame
+  const copy=button('Copy invite','Copy','invite','action',true)
+  const body:string[]=[]
+  body.push('<div class="invite"><div><small>Room code</small><strong>'+pretty(r.code)+'</strong></div>'+copy+'</div>')
+  body.push('<p class="room-status" role="status">'+roomMessage(r)+'</p>')
+  if(!r.complete&&(r.problemLost||['unreachable','missing','webRTC','inuse'].includes(r.signal))&&r.problem!=='closed'){
+    body.push('<div class="repair">'+button('Reconnect','RefreshCw','retry','action',true)+
+      (r.problem==='duplicate'?button('Join another seat','Users','fresh','simple',true):'')+'</div>')
+  }
+  if(f){
+    const rules=f.rules
+    const two=rules.variant==='bughouse'
+    const occupants=humans(rules)
+    const bots=two&&rules.lineup==='team'
+    const group=two?seats:seats.slice(0,2)
+    body.push('<div class="room-title"><h3>'+variantName[rules.variant]+
+      (rules.variant==='chess960'?' #'+rules.index:bots?' · 2 vs bots · '+levelName[rules.level]:two?' · 4 players':'')+
+      '</h3><span>'+f.online.length+' / '+occupants.length+'</span></div>')
+    body.push('<div class="seating">'+group.map(s=>{
+      const mine=s===f.you,host=s===rules.host,ally=two&&partner(f.you)===s
+      const bot=!occupants.includes(s),occupied=f.online.includes(s),held=f.held.includes(s)
+      const status=bot?'Computer':mine?'You':held?'Disconnected':host?'Host':occupied?'Connected':'Open'
+      const choice=!r.playing&&!mine&&!r.host&&!occupied&&!held&&!bot
+      const release=held&&r.host
+      const label=mine&&host?'You · Host':status
+      const tag=two&&!mine&&ally?' · Teammate':''
+      const control=choice?'seat-'+s:release?'release-'+s:''
+      const step=choice?'Sit here':release?'Open seat':f.votes.includes(s)?'Ready':''
+      return `<div class="room-seat ${mine?'self':''}" data-chair="${s}" data-team="${s==='Aw'||s==='Bb'?1:2}">
+        ${icon('k',24)}
+        <div><strong>${seatName(s,two)}</strong><small>${label}${tag}</small></div>
+        ${control?'<button data-do="'+control+'" class="simple" '+(r.pending?'disabled':'')+'>'+step+'</button>':
+          step?'<b>'+step+'</b>':occupied?icon('Check',18):''}
+      </div>`
+    }).join('')+'</div>')
+    if(two)body.push('<p class="tip">White on A teams up with Black on B. The other two players form the second team.</p>')
+  }
+  body.push('<input id="manual-link" type="text" readonly aria-label="Invitation link" hidden value="'+escapeHTML(inviteLink(r.code))+'">')
+  body.push('<p class="tip">Keep this tab open during play. Reload here to recover a disconnected match.</p>')
+  let actions=button(r.host?'End room':'Leave room','X','leave','simple',true)
+  if(r.playing){
+    actions+=r.record?.outcome&&!f?.votes.includes(f.you)?action('Rematch','rematch',r.blocked):''
+    actions+=action('Back to game','cancel')
+  }else if(r.host)actions+=action('Start game','launch',!r.complete)
+  return {body:body.join(''),actions}
+}

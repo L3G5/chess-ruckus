@@ -94,6 +94,7 @@ export class Match {
   view:BoardId
   /** While an online move awaits host confirmation no second move can start. */
   waiting=false
+  disconnected=false
   constructor(options:GameOptions, initial=startingBoards(options)) {
     this.options={...options}
     this.initial=initial
@@ -113,7 +114,7 @@ export class Match {
   get online(){return this.options.players==='online'}
   get bothSides(){return this.local&&(!this.bughouse||this.options.lineup==='four')}
   get movable(){return this.bothSides?this.home.turn:this.side(this.view)}
-  get playersTurn(){return !this.waiting&&!this.outcome&&this.home.turn===this.movable}
+  get playersTurn(){return !this.waiting&&!this.disconnected&&!this.outcome&&this.home.turn===this.movable}
   get canUndo(){return !this.online&&this.turns.some(t=>this.human(t.board,t.before.turn))}
   get canRedo(){return !this.online&&this.future.length>0}
   get bughouse(){return this.initial.length===2}

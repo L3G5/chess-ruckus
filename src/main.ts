@@ -5,6 +5,7 @@ import { Session } from './game/session'
 import { defaults } from './game/options'
 import { $ } from './ui/icons'
 import { readScreening } from './library/links'
+import { readCode } from './online/invite'
 
 async function start() {
   await Promise.all([document.fonts.load('700 17px Source'),document.fonts.load('800 24px "Nunito Variable"')])
@@ -15,7 +16,9 @@ async function start() {
   }
   const game=new Session(options)
   const screening=readScreening(location.href)
-  if(screening){
+  const code=readCode(location.hash)
+  if(code)game.menu.invitation(code)
+  else if(screening){
     // A viewer pauses the match. Draw the opening position behind it first.
     game.main.tick(game.time)
     game.menu.rehearse(undefined,screening)

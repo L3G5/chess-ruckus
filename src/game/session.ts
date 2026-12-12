@@ -9,7 +9,12 @@ import { Hud } from '../ui/hud'
 import { $ } from '../ui/icons'
 import { Bubbles, parcel } from '../ui/bubbles'
 import { Dialogs } from '../ui/dialogs'
-import { Match, fromSelection, targets, type Selection, otherBoard, type BoardId, type Turn } from './match'
+import { Room } from '../online/room'
+import { optionsFor } from '../online/table'
+import { invitation } from '../online/invite'
+import { recastPhotos } from '../ui/portraits'
+import { issues } from '../ui/rooms'
+import { Match, fromSelection, targets, startingBoards, type Selection, otherBoard, type BoardId, type Turn } from './match'
 import { defaults, roleName, type Options } from './options'
 
 type CameraTween={begin:number,from:number,to:number,angle:number,zoom:number}
@@ -32,6 +37,8 @@ export class Session {
   photos:Photos=new Map()
   selection:Selection|null=null
   time=0
+  room?:Room
+  private round=0
   private activeMoves=new Map<number,Move[]>()
   private hover=-1
   private focus=-1
@@ -89,6 +96,7 @@ export class Session {
         }
       }
     },{signal})
+    window.addEventListener('pagehide',e=>{if(!e.persisted)this.room?.close(false)},{signal})
     this.begin(options,new Map(),initial)
     requestAnimationFrame(this.loop)
   }
@@ -110,6 +118,99 @@ export class Session {
     document.querySelectorAll('.parcel').forEach(n=>n.remove())
     this.input.reset()
     this.hover=this.focus=-1
+  }
+
+  /** The live record can run while this tab is in a dialog or replay.
+   * Keep an independent match for animation and catch up in official order. */
+  join(room:Room,preferences:Options,photos:Photos){
+    this.room=room
+    this.round=0
+    const fresh=startingBoards(preferences)[0]
+    let connected=false
+    let lastProblem=''
+    room.changed=()=>{
+      if(this.room!==room)return
+      const f=room.frame
+      if(room.playing&&f&&room.record){
+        if(!this.round||this.round!==f.round){
+          const previous=this.round?this.options:preferences
+          const settings={...previous,...optionsFor(f.rules,f.you)}
+          const initial=startingBoards(settings)
+          const pictures=this.round?this.photos:recastPhotos(photos,fresh,initial[0])
+          this.round=f.round
+          this.menu.returnToGame()
+          this.begin(settings,pictures,initial)
+          if(room.record.turns.length||room.record.outcome){
+            for(const {board,result,seed} of room.record.turns)this.match.push(board,result.move,seed)
+            this.match.outcome=room.record.outcome
+            this.apply(settings,pictures,true)
+            if(this.match.outcome)this.endingAt=this.time+400
+          }
+          this.sound.unlock()
+          this.sound.cue('place')
+          this.hud.notice('Game started')
+        }
+        this.lockstep()
+        this.repaint()
+        if(connected!==room.complete){
+          if(!room.complete)this.hud.notice('Game paused. Open Room to reconnect.',4800)
+          else if(this.match.disconnected||this.match.turns.length)this.hud.notice('All players connected.')
+          connected=room.complete
+        }
+        if(room.problem&&lastProblem!==room.problem)this.hud.notice(issues[room.problem],4400)
+        lastProblem=room.problem??''
+      }
+      this.menu.refreshRoom()
+    }
+    this.menu.showRoom()
+    this.roomAddress(room.code)
+    room.start()
+  }
+
+  private roomAddress(code?:string){
+    try{
+      const address=new URL(invitation(location.href,code??'',document.documentElement.lang))
+      if(!code)address.hash=''
+      history.replaceState(null,'',address.href)
+    }catch{ /* The standalone game can still use the typed room code. */ }
+  }
+
+  leaveRoom(){
+    const gameWasOnline=this.match.online
+    this.room?.close()
+    this.room=undefined
+    this.round=0
+    this.roomAddress()
+    if(gameWasOnline){
+      const next:Options={...this.options,players:'cpu',side:'w',seatBoard:0}
+      this.begin(next,this.photos)
+    }
+  }
+
+  private lockstep(){
+    const r=this.room,m=this.match
+    if(!r||!m.online)return
+    m.disconnected=!r.complete
+    m.waiting=!!r.pending||!!r.record&&(r.record.turns.length>m.turns.length||!!r.record.outcome&&!m.outcome)
+  }
+
+  private onlineStep(){
+    const record=this.room?.record,m=this.match
+    if(!record||m.outcome||!m.online)return
+    const next=record.turns[m.turns.length]
+    if(next){
+      const theater=next.board===m.view?this.main:this.partner
+      if(!theater||theater.busy)return
+      this.perform(next.board,next.result.move,next.seed)
+    }else if(record.outcome?.reason==='resign'){
+      m.outcome=record.outcome
+      this.selection=null
+      this.activeMoves.clear()
+      this.endingAt=this.time+240
+      this.sound.cue('mate')
+    }else return
+    this.lockstep()
+    this.repaint()
   }
 
   begin(options:Options,photos:Photos=new Map(),initial?:Position[]) {
@@ -283,10 +384,20 @@ export class Session {
   }
 
   play(board:BoardId,move:Move) {
+    if(this.match.online){
+      const m=this.match,r=this.room
+      if(!r?.complete||!m.playersTurn||board!==m.view||this.main.busy||this.disposed)return
+      r.act({type:'play',round:this.round,ply:m.moves(board).length,move})
+      return
+    }
+    this.perform(board,move)
+  }
+
+  private perform(board:BoardId,move:Move,seed?:number) {
     const home=board===this.match.view
     const show=home?this.main:this.partner
     if(!show||show.busy||this.match.outcome||this.disposed) return
-    const turn=this.match.push(board,move)
+    const turn=this.match.push(board,move,seed)
     this.jobs[board]=undefined
     let scene:Scene|null=null
     if(home) {
@@ -419,6 +530,7 @@ export class Session {
       return
     }
     if(this.match.outcome) return
+    if(this.match.online){this.onlineStep();return}
     for(const board of [0,1] as const) {
       const job=this.jobs[board]
       if(job?.move&&job.readyAt<=now) this.play(board,job.move)
@@ -431,6 +543,7 @@ export class Session {
       this.endingAt=0
     }
     const stage=this.main.stage
+    if((action==='new'||action==='room')&&this.room){this.menu.showRoom();return}
     switch(action) {
       case 'sound':
         this.options.sound=!this.options.sound
@@ -502,6 +615,7 @@ export class Session {
 
   dispose(){
     this.disposed=true
+    this.room?.close(false)
     this.events.abort()
     this.observer.disconnect()
     this.sound.dispose()

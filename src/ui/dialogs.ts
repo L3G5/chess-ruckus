@@ -10,6 +10,10 @@ import { Crop, loadPhoto, recastPhotos, sample, thumb } from './portraits'
 import { Library, libraryMarkup } from '../library/library'
 import type { Screening } from '../library/links'
 import type { Turn } from '../game/match'
+import { Room } from '../online/room'
+import { readCode,pretty } from '../online/invite'
+import { type Seat,seats } from '../online/table'
+import { roomPanel, inviteLink } from './rooms'
 
 type Tab = [string,string,Icon]
 const castTab:Tab=['cast','Cast & photos','Drama']
@@ -48,9 +52,17 @@ export class Dialogs {
   private crop?:Crop
   private library?:Library
   private io=0
+  private joining=false
+  private invite=''
 
   constructor(private game:Session) {
     const d=this.dialog
+    d.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&(e.target as HTMLElement).id==='join-code'){
+        e.preventDefault()
+        this.click('apply')
+      }
+    })
     d.addEventListener('cancel',e=>{
       e.preventDefault()
       if(!this.library?.restoreList())this.cancel()
@@ -99,6 +111,7 @@ export class Dialogs {
     })
     d.addEventListener('input',e=>{
       const input=e.target as HTMLInputElement
+      if(input.id==='join-code'){this.invite=input.value;input.setCustomValidity('');$('#join-error').textContent=''}
       if(input.id==='scharnagl'&&input.checkValidity()&&input.value!=='') {
         this.draft.index=input.valueAsNumber
         this.recast()
@@ -129,6 +142,12 @@ export class Dialogs {
   }
 
   private cancel() {
+    if(this.mode==='leaving'){this.showRoom();return}
+    if(this.mode==='room'&&this.game.room){
+      if(this.game.room.playing)this.returnToGame()
+      else this.click('leave')
+      return
+    }
     if(this.crop) {this.crop=undefined;this.render();return}
     const o=this.game.options
     this.game.sound.configure(o.sound,o.volume,o)
@@ -163,10 +182,41 @@ export class Dialogs {
     if(old===this.active) $('.contents',this.dialog).scrollTop=last
   }
 
+  showRoom(){
+    if(!this.game.room)return
+    this.mode=this.active='room'
+    this.refreshRoom()
+  }
+
+  refreshRoom(){
+    const r=this.game.room
+    if(!r||this.mode!=='room')return
+    const focus=this.dialog.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.do:undefined
+    const {body,actions}=roomPanel(r)
+    this.frame(r.host?'Your room':'Online room',body,actions)
+    if(focus)this.dialog.querySelector<HTMLButtonElement>('[data-do="'+focus+'"]')?.focus({preventScroll:true})
+  }
+
+  returnToGame(){
+    this.mode=this.active=''
+    this.close()
+  }
+
+  invitation(code:string){
+    this.show('new')
+    this.draft.players='online'
+    this.joining=true
+    this.invite=pretty(code)
+    this.render()
+    this.dialog.querySelector<HTMLButtonElement>('[data-do="resume"],[data-do="apply"]')?.focus({preventScroll:true})
+  }
+
   show(mode:string) {
     if(mode==='library'){this.rehearse();return}
     if(mode==='resign'&&this.game.match.outcome) {this.result();return}
     this.mode=mode
+    this.joining=false
+    this.invite=''
     this.active=mode==='new'?'match':mode==='moves'&&this.game.match.view===1?'other':mode
     this.board=mode==='new'?0:this.game.match.view
     this.side=this.game.options.side
@@ -201,12 +251,14 @@ export class Dialogs {
       const isNew=this.mode==='new',isSettings=this.mode==='settings'
       const title=isNew?'New game':isSettings?'Settings':'Meet the cast'
       const tabs:Tab[]=isNew?newTabs:isSettings?settingsTabs:[castTab,['sets','Pieces','n'],comedyTab]
-      const body=this.active==='match'?matchPanel(this.draft,this.randomSide):
+      const body=this.active==='match'?matchPanel(this.draft,this.randomSide,this.joining,this.invite):
         this.active==='sets'?wardrobes(this.draft):
         this.active==='settings'?settingsPanel(this.draft):
         this.active==='comedy'?comedyPanel(this.draft):this.castBody()
       const info=isNew&&this.game.match.turns.length>0&&!this.game.match.outcome?'<span class="caution">Starting replaces this game.</span>':''
-      this.frame(title,body,info+cancel+mainButton(isNew?'Start game':'Apply','apply',isNew?'Play':'Check'),tabs)
+      const online=isNew&&this.draft.players==='online'
+      const label=online?(this.joining?'Join room':'Create room'):isNew?'Start game':'Apply'
+      this.frame(title,body,info+cancel+mainButton(label,'apply',online?'Users':isNew?'Play':'Check'),tabs)
       return
     }
     if(this.mode==='moves') {this.history();return}
@@ -240,7 +292,8 @@ export class Dialogs {
       this.refreshCast()
       return
     }
-    if(field==='side') {
+    if(field==='access')this.joining=value==='join'
+    else if(field==='side') {
       this.randomSide=value==='random'
       if(!this.randomSide) {
         this.side=value as Color
@@ -270,13 +323,75 @@ export class Dialogs {
     }
   }
 
+  private async copyInvite(b:HTMLElement,code:string){
+    const link=inviteLink(code)
+    try {
+      await navigator.clipboard.writeText(link)
+      if(!b.isConnected)return
+      const label=$('span',b)
+      const previous=label.textContent
+      label.textContent='Copied'
+      setTimeout(()=>{label.textContent=previous},2200)
+    } catch {
+      const input=this.dialog.querySelector<HTMLInputElement>('#manual-link')
+      if(!input)return
+      input.hidden=false
+      input.select()
+    }
+  }
+
   private click(action:string){
     const g=this.game
-    if(action==='cancel') this.cancel()
-    if(action==='apply') {
+    if(action==='cancel'){this.cancel();return}
+    const r=g.room
+    if(r&&this.mode==='leaving'&&action==='exit'){
+      this.returnToGame()
+      g.leaveRoom()
+      this.show('new')
+      return
+    }
+    if(r&&this.mode==='room'){
+      if(action==='invite')void this.copyInvite($('[data-do=invite]',this.dialog),r.code)
+      if(action==='retry'||action==='fresh')r.reconnect(action==='fresh')
+      if(action==='launch')r.act({type:'start'})
+      if(action==='rematch'&&r.frame)r.act({type:'again',round:r.frame.round})
+      if(action.startsWith('seat-')||action.startsWith('release-')){
+        const seat=action.split('-')[1] as Seat
+        if(seats.includes(seat))r.act({type:action.startsWith('seat-')?'seat':'release',seat})
+      }
+      if(action==='leave'){
+        if(!r.playing&&(!r.host||!r.frame||r.frame.online.length<2)){
+          this.returnToGame()
+          g.leaveRoom()
+          this.show('new')
+        }else{
+          this.mode=this.active='leaving'
+          const what=r.host?'This ends the game for everyone.':'Your seat will open for another player.'
+          this.frame(r.host?'End this room?':'Leave this room?',message(what),cancel+mainButton(r.host?'End room':'Leave room','exit','X',danger))
+        }
+      }
+      return
+    }
+    if(action==='apply'||action==='resume') {
       if(!this.valid()) return
       if(this.randomSide) this.draft.side=Math.random()<.5?'w':'b'
       const draft=this.draft,photos=new Map(this.photos)
+      if(this.mode==='new'&&draft.players==='online'){
+        const code=this.joining?readCode(this.invite):undefined
+        let room:Room|undefined
+        if(!this.joining)room=Room.host(draft)
+        else if(code)room=action==='resume'?Room.restore(code):Room.join(code)
+        if(!room){
+          this.active='match'
+          this.render()
+          $('#join-error').textContent='Enter a valid room code or invitation link.'
+          $('#join-code').focus()
+          return
+        }
+        this.close()
+        g.join(room,draft,photos)
+        return
+      }
       this.close()
       if(this.mode==='new') g.begin(draft,photos)
       else g.apply(draft,photos)
@@ -302,6 +417,7 @@ export class Dialogs {
     }
     if(action==='giveup'){
       this.close()
+      if(r?.frame){r.act({type:'resign',round:r.frame.round});return}
       g.match.resign()
       g.hud.update(g.match)
       g.sound.cue('mate')
@@ -311,14 +427,18 @@ export class Dialogs {
       this.close()
       g.takeBack(action==='redo')
     }
-    if(action==='new'||action==='moves') {
+    if(action==='new'||action==='moves'||action==='room') {
       this.close()
-      this.show(action)
+      if(r&&action!=='moves')this.showRoom()
+      else this.show(action)
     }
     if(action==='again') {
       const o={...g.options}
       this.close()
-      g.begin(o,g.photos)
+      if(r?.frame){
+        this.showRoom()
+        r.act({type:'again',round:r.frame.round})
+      }else g.begin(o,g.photos)
     }
     if(action==='download') this.download()
     if(action.startsWith('promote-')) {
@@ -342,7 +462,8 @@ export class Dialogs {
     if(!o) return
     this.mode=this.active='result'
     const title=m.resultTitle()
-    const result=reasons[o.reason]+(m.bughouse?(m.local||m.online?' on board '+(o.board?'B':'A'):o.board===1?' on the partner board':' on your board'):'')
+    const reason=o.reason==='resign'&&(m.online||m.local)?(o.winner==='w'?'Black resigned':'White resigned'):reasons[o.reason]
+    const result=reason+(m.bughouse?(m.local||m.online?' on board '+(o.board?'B':'A'):o.board===1?' on the partner board':' on your board'):'')
     const explanation=o.winner&&m.bughouse&&m.bothSides?
       (o.winner===(o.board?'b':'w')?'White on A and Black on B win.':'Black on A and White on B win.'):
       o.winner&&o.reason==='checkmate'?sideName[o.winner]+' delivered mate.':''
@@ -353,7 +474,7 @@ export class Dialogs {
       `<div>${thumb(s.piece,g.options.style,g.photos.get(s.piece.id))}<p><strong>${escapeHTML(s.name)}</strong>${escapeHTML(s.text)}</p></div>`
     ).join('')+'</div>':''
     this.frame(title,`<div class="ending">${sample('k',g.options.style,o.winner)}<h3>${result}</h3><p>${explanation}</p></div>${encore}`,
-      button('New game','Plus','new','simple',true)+button('Moves','ScrollText','moves','simple',true)+mainButton('Rematch','again','RotateCcw'))
+      (m.online?button('Room','Users','room','simple',true):button('New game','Plus','new','simple',true))+button('Moves','ScrollText','moves','simple',true)+mainButton('Rematch','again','RotateCcw'))
   }
 
   private download() {

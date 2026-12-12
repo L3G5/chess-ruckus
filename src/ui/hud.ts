@@ -41,6 +41,7 @@ export const room = `
     ${button('New game','Plus','new','action gold',true)}
     <div class="minor-actions">
       ${button('Undo','Undo2','undo','action',true)}
+      ${button('Room','Users','room','action',true).replace('<button','<button hidden')}
       ${button('Flip board','RefreshCw','flip','action',true)}
       ${button('Moves','ScrollText','moves','action',true)}
       ${button('Cast & photos','Drama','cast','action',true)}
@@ -88,6 +89,8 @@ export class Hud {
     const bug=options.variant==='bughouse'
     this.root.classList.toggle('tandem',bug)
     this.root.classList.toggle('local',options.players==='local')
+    $('[data-do="room"]').hidden=options.players!=='online'
+    $('[data-do="undo"]').hidden=options.players==='online'
     $('#switch-board').hidden=options.players!=='local'
     $('#partner b').hidden=options.players==='local'
     this.expand(false,false)
@@ -158,7 +161,7 @@ export class Hud {
         '<span class="reserve-label"> · reserve</span>')
     }
     const toMove=(side:Color)=>sideName[side]+' to move'
-    const action=match.waiting?'Sending…':match.bothSides||match.local?toMove(match.home.turn):
+    const action=match.disconnected?'Paused':match.waiting?'Sending…':match.bothSides||match.local?toMove(match.home.turn):
       match.playersTurn?'Your move':match.online?'Their move':'Thinking…'
     const caption=outcome?(match.local||match.online?match.resultTitle():outcome.winner?outcome.winner===match.side(outcome.board)?'You win':'You lose':'Draw')
       :playing?'Moving…':(status.check?'Check!  ':'')+action
@@ -172,6 +175,7 @@ export class Hud {
       control.setAttribute('aria-label',control.title='Replay '+text+' in close-up (V)')
     }
     $<HTMLButtonElement>('[data-do="undo"]').disabled=!match.canUndo
+    $('[data-do="room"]').classList.toggle('rejoin',match.disconnected)
     const resign=$<HTMLButtonElement>('[data-do="resign"]')
     if(resign.dataset.ended!==String(!!outcome)) {
       resign.dataset.ended=String(!!outcome)

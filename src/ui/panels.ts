@@ -4,6 +4,7 @@ import { type Options, type SetStyle, levelName, roleName, sideName, variantName
 import type { Photos } from '../art/stage'
 import { button, escapeHTML, icon, type Icon } from './icons'
 import { sample, thumb } from './portraits'
+import { joinPanel, roomNote } from './rooms'
 
 export const sets: Record<SetStyle,string> = {court:'Ebony',medieval:'Medieval',modern:'21st century',festival:'Fantasy'}
 const variants:Record<Variant,Icon>={standard:'k',chess960:'Shuffle',bughouse:'Boxes'}
@@ -34,7 +35,7 @@ export function wardrobes(o:Options) {
   ).join('')+'</div>')
 }
 
-export function matchPanel(o:Options,randomSide:boolean) {
+export function matchPanel(o:Options,randomSide:boolean,join=false,code='') {
   const friends=o.players==='local'||o.players==='online'
   const same=o.players==='local'
   const twoBoards=o.variant==='bughouse'
@@ -44,7 +45,10 @@ export function matchPanel(o:Options,randomSide:boolean) {
     (bots?'Play as teammates on opposite colors against two bots.':'White on A teams up with Black on B. The other two players form the second team.')+
     (same?' Tap the smaller board or press B to switch.':''):
     (same?'Take turns on this board.':'Invite someone to play against you.')
-  return field('Players',segmented('players',{cpu:'Computer',local:'Same device'},o.players??'cpu'))+
+  const choose=field('Players',segmented('players',{cpu:'Computer',local:'Same device',online:'Online'},o.players??'cpu'))+
+    (o.players==='online'?'<div class="link-mode">'+segmented('access',{host:'Host a game',join:'Join a room'},join?'join':'host')+'</div>':'')
+  if(o.players==='online'&&join)return choose+joinPanel(code)+roomNote+wardrobes(o)
+  return choose+
     (friends&&twoBoards?field('Bughouse seats',segmented('lineup',{team:'2 vs bots',four:'4 players'},o.lineup??'team')):'')+
     field('Game type',segmented('variant',variantName,o.variant,variants)+
       '<p class="tip">'+hint+'</p>'+
@@ -52,7 +56,8 @@ export function matchPanel(o:Options,randomSide:boolean) {
        ${button('Shuffle','Shuffle','shuffle','simple',true)}<small>0 – 959</small></div>`:''))+
     (shared?'<div class="switches">'+toggle('turnBoard',!!o.turnBoard,'Turn board after moves','Face the player whose turn it is.')+'</div>':
     '<div class="'+(bots?'choice-pair':'')+'">'+field(friends&&twoBoards?'Board A color':'Play as',segmented('side',{w:'White',b:'Black',random:'Random'},randomSide?'random':o.side))+
-    (bots?field('Difficulty',segmented('level',levelName,o.level)):'')+'</div>')+wardrobes(o)
+    (bots?field('Difficulty',segmented('level',levelName,o.level)):'')+'</div>')+
+    (o.players==='online'?roomNote:'')+wardrobes(o)
 }
 
 function cameraSettings(o:Options) {
@@ -115,6 +120,7 @@ export const tips=`
     <section><h3>Meet the cast</h3><p>Open Cast &amp; photos to meet every piece, add a face or change the set. Settings lets you change the banter, sound and animation speed.</p></section>
     <section><h3>Move library</h3><p>Open Rivals to watch the characters trade lines or Solos for individual auditions. Use the magnifier or press <b>/</b> to search for a name, phrase or capture like RxQ. Play list runs the results in order.</p><p>Press <b>F</b> or use the expand button for a larger preview. Esc brings the list back. Scrub, orbit or zoom to see a gesture. Use <b>,</b> and <b>.</b> to step through the action. Pause and select Compare or press <b>T</b> to switch routines at the same point. Another take varies a performance. The speech icon cycles lines. Copy a clean preview without sharing your game or photos. Tap the latest move beside the play icon or press <b>V</b> for an instant replay. Choose any earlier move in the game record to replay it and its reaction in close-up.</p></section>
     <section><h3>Chess960</h3><p>Both armies share a shuffled back rank. Select the king, then its rook, to castle. The king finishes on c or g even if it started there.</p></section>
+    <section><h3>Online</h3><p>Choose Online in New game, host a room and copy the invite. Friends can open it or enter the code. In Bughouse each player controls one color on one board. Start when every seat is filled. Tap Room to see the players or to leave. All players must agree to a rematch. Only the host can reopen a disconnected seat.</p></section>
     <section><h3>Same device</h3><p>In New game select Same device to play both colors. Choose whether to turn the board automatically. In Bughouse play on two boards with a teammate against two bots, or fill all four seats. Tap the mini board or press B to switch. White on A and Black on B are teammates.</p></section>
     <section><h3>Bughouse</h3><p>Teammates play opposite colors on two boards. A captured piece joins your partner’s reserve, keeping its color. Select your reserve piece and an empty square to drop it as your move. Pawns can’t drop on the first or last rank. Captured promotions return as pawns. First checkmate wins the match. Stalemate draws it.</p></section>
     <section><h3>Draws &amp; takebacks</h3><p>Classic and Chess960 accept repetition and fifty-move draws automatically. Undo returns to just before your last move, rewinding both boards in bughouse. Find Redo in Moves.</p></section>

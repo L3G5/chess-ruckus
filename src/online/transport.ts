@@ -1,0 +1,185 @@
+import type {DataConnection,Peer} from 'peerjs'
+import {token} from './invite'
+
+export interface Link {
+  send(data:unknown):void
+  close():void
+  receive:(data:unknown)=>void
+  ended:()=>void
+}
+export type Signal='connecting'|'cloud'|'tab'|'unreachable'|'missing'|'inuse'|'webRTC'
+type Hooks={linked:(link:Link)=>void,status:(s:Signal)=>void}
+type ChannelPacket={from:string,to?:string,type:'ping'|'available'|'hello'|'send'|'bye',data?:unknown}
+const noop=()=>{}
+
+/** A second tab can stay wholly local. Remote guests each open one data
+ * channel to the host. Neither channel carries media tracks or chat. */
+export class Transport {
+  private id=token()
+  private bus?:BroadcastChannel
+  private local=new Map<string,Link>()
+  private remote=new Set<Link>()
+  private peer?:Peer
+  private timer=0
+  private retry=0
+  private probe=0
+  private seen=false
+  private closed=false
+  private epoch=0
+  constructor(private code:string,private host:boolean,private hooks:Hooks){}
+
+  start(){
+    try{
+      this.bus=new BroadcastChannel('chess-ruckus-2-'+this.code)
+      this.bus.onmessage=event=>this.handle(event.data)
+    }catch{this.bus=undefined}
+    this.hooks.status('connecting')
+    if(this.host&&this.bus)this.send('available')
+    if(this.host||!this.bus)void this.connect()
+    else{
+      // A reloading host might not be listening when the first probe went out.
+      this.probe=window.setInterval(()=>{if(!this.seen)this.send('ping')},2300)
+      this.send('ping')
+      this.timer=window.setTimeout(()=>{if(!this.seen)void this.connect()},270)
+    }
+  }
+  private send(type:ChannelPacket['type'],to?:string,data?:unknown){
+    this.bus?.postMessage({type,from:this.id,to,data})
+  }
+  private handle(packet:ChannelPacket){
+    if(!packet||this.closed||(packet.to&&packet.to!==this.id))return
+    const {from,type}=packet
+    if(this.host&&type==='ping'){this.send('available',from);return}
+    if(type==='send'){this.local.get(from)?.receive(packet.data);return}
+    if(type==='bye'){this.local.get(from)?.close();return}
+    if(this.host?type!=='hello':type!=='available'||this.seen)return
+    if(this.local.has(from))return
+    if(!this.host){
+      this.seen=true
+      this.stopCloud()
+      this.send('hello',from)
+      this.hooks.status('tab')
+    }
+    const link:Link={
+      receive:noop,ended:noop,
+      send:data=>this.send('send',from,data),
+      close:()=>{
+        if(!this.local.delete(from))return
+        this.send('bye',from)
+        link.ended()
+      },
+    }
+    this.local.set(from,link)
+    this.hooks.linked(link)
+  }
+
+  private attach(c:DataConnection,peer:Peer){
+    let live=false
+    const link:Link={
+      receive:noop,ended:noop,
+      send:data=>{
+        if(!live||!c.open){link.close();return}
+        try{void Promise.resolve(c.send(data)).catch(()=>link.close())}catch{link.close()}
+      },
+      close:()=>{
+        const opened=this.remote.delete(link)
+        const wasLive=live
+        live=false
+        if(wasLive||c.open)c.close()
+        if(opened)link.ended()
+      },
+    }
+    c.on('error',()=>link.close())
+    c.on('close',()=>link.close())
+    c.on('data',d=>{if(live)link.receive(d)})
+    c.on('open',()=>{
+      if(this.closed||this.peer!==peer||(!this.host&&this.seen)){c.close();return}
+      this.seen=true
+      live=true
+      this.remote.add(link)
+      if(!this.host){
+        window.clearTimeout(this.timer)
+        this.hooks.status('cloud')
+      }
+      this.hooks.linked(link)
+    })
+  }
+
+  private stopCloud(){
+    window.clearTimeout(this.timer)
+    window.clearTimeout(this.retry)
+    this.epoch++
+    const peer=this.peer
+    this.peer=undefined
+    peer?.destroy()
+  }
+  private async connect(){
+    const current=++this.epoch
+    if(typeof RTCPeerConnection==='undefined'){this.hooks.status('webRTC');return}
+    const fail=(issue:Signal)=>{
+      if(this.closed||this.epoch!==current)return
+      if(!this.host&&this.seen)return
+      window.clearTimeout(this.timer)
+      if(this.host&&issue!=='inuse'&&issue!=='webRTC'){
+        window.clearTimeout(this.retry)
+        this.retry=window.setTimeout(()=>this.reconnect(),6500)
+      }
+      this.hooks.status(issue)
+    }
+    this.timer=window.setTimeout(()=>fail('unreachable'),20000)
+    try{
+      const {Peer}=await import('peerjs')
+      if(this.closed||this.epoch!==current)return
+      const destination='chess-ruckus-v2-'+this.code.toLowerCase()
+      const peer=this.peer=new Peer(this.host?destination:'cr-guest-'+this.id,{secure:true,debug:0})
+      peer.on('open',()=>{
+        if(peer!==this.peer)return
+        window.clearTimeout(this.retry)
+        if(this.host){
+          window.clearTimeout(this.timer)
+          this.hooks.status('cloud')
+        }else if(!this.seen){
+          this.attach(peer.connect(destination,{serialization:'binary',reliable:true}),peer)
+        }
+      })
+      peer.on('connection',c=>{
+        if(this.host&&peer===this.peer)this.attach(c,peer)
+        else c.close()
+      })
+      peer.on('call',c=>c.close())
+      peer.on('disconnected',()=>fail('unreachable'))
+      peer.on('error',e=>{
+        if(e.type==='peer-unavailable')fail('missing')
+        else if(e.type==='unavailable-id')fail('inuse')
+        else if(e.type==='browser-incompatible')fail('webRTC')
+        else if(!this.host||peer.disconnected||peer.destroyed)fail('unreachable')
+      })
+    }catch{fail('unreachable')}
+  }
+  reconnect(){
+    if(this.closed)return
+    if(this.host&&this.peer&&!this.peer.destroyed){
+      // Existing data channels can survive a signaling outage.
+      if(this.peer.disconnected){
+        try{this.peer.reconnect();return}catch{ /* replace a failed peer */ }
+      }else if(this.peer.open){this.hooks.status('cloud');return}
+    }
+    this.stopCloud()
+    this.seen=false
+    this.hooks.status('connecting')
+    if(this.host||!this.bus)void this.connect()
+    else{
+      this.send('ping')
+      this.timer=window.setTimeout(()=>{if(!this.seen)void this.connect()},270)
+    }
+  }
+  close(){
+    if(this.closed)return
+    this.closed=true
+    window.clearInterval(this.probe)
+    for(const link of [...this.local.values(),...this.remote])link.close()
+    this.stopCloud()
+    this.bus?.close()
+    this.bus=undefined
+  }
+}

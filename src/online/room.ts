@@ -1,0 +1,302 @@
+import {createBot,legalMoves,type Bot,type Position} from '../../work/chess'
+import {Match,otherBoard,type BoardId} from '../game/match'
+import type {GameOptions} from '../game/options'
+import {newCode,roomMemory,token} from './invite'
+import {Table,optionsFor,rulesFor,validRules,humans,where,color,validEntry,type Frame,
+  type Seat,type Decision,type Action,type Save} from './table'
+import {Transport,type Signal,type Link} from './transport'
+
+type Participant={link:Link,key:string,round:number,sent:number,last:number}
+type Packet=
+  |{kind:'join',code:string,key:string}
+  |{kind:'do',serial:number,action:Action}
+  |{kind:'frame',frame:Frame,serial?:number,decision?:Decision}
+  |{kind:'denied',reason:'full'|'duplicate'|'closed'}
+  |{kind:'ping'|'pong'|'leave'}
+export type Problem=Exclude<Decision,'ok'>|'closed'|'full'|'duplicate'|'invalid'|'lost'
+type Task={at:Position,bot:Bot,timer:number}
+type Hook=()=>void
+
+/** A room never has a reference to Session, a painted board or local files.
+ * The host keeps the official match. Guests check the ordered deltas against
+ * their own rules engine before notifying the UI. */
+export class Room {
+  private table?:Table
+  private guests=new Map<Link,Participant>()
+  private uplink?:Link
+  private key=''
+  private pipe:Transport
+  private closed=false
+  private timer=0
+  private reconnectAt=0
+  private serial=0
+  private jobs:[Task?,Task?]=[]
+  private last=0
+  private sentAt=0
+  private retry=0
+  pending=0
+  signal:Signal='connecting'
+  problem?:Problem
+  frame?:Frame
+  record?:Match
+  changed:Hook=()=>{}
+
+  private constructor(readonly code:string,table?:Table){
+    this.table=table
+    if(!table){
+      this.key=roomMemory(code,'guest')||token()
+      roomMemory(code,'guest',this.key)
+    }
+    this.pipe=new Transport(code,!!table,{
+      linked:link=>table?this.accept(link):this.identify(link),
+      status:s=>{
+        if(this.closed)return
+        this.signal=s
+        if(!table&&this.playing&&!this.uplink&&!this.problemLost&&
+          (s==='unreachable'||s==='missing'||s==='inuse'))this.autoRetry()
+        if(table&&s==='cloud'&&this.problem==='lost')this.problem=undefined
+        this.changed()
+      },
+    })
+  }
+  static host(options:GameOptions){return new Room(newCode(),new Table(rulesFor(options)))}
+  static join(code:string){return new Room(code)}
+  static restore(code:string){
+    const data=roomMemory(code,'host')
+    if(data)try{return new Room(code,Table.restore(JSON.parse(data) as Save))}catch{roomMemory(code,'host',null)}
+  }
+  start(){
+    if(this.table)this.broadcast()
+    this.timer=window.setInterval(()=>this.pulse(),6500)
+    this.pipe.start()
+  }
+  get host(){return !!this.table}
+  get connected(){return this.host||!!this.uplink&&!this.problemLost}
+  get problemLost(){return this.problem==='closed'||this.problem==='lost'||this.problem==='invalid'||
+    this.problem==='full'||this.problem==='duplicate'}
+  get complete(){
+    const f=this.frame
+    return !!f&&this.connected&&humans(f.rules).every(w=>f.online.includes(w))
+  }
+  get playing(){return !!this.frame?.round}
+  get blocked(){return !this.complete||!!this.pending}
+  get mayRestore(){return !!roomMemory(this.code,'host')}
+
+  private accept(link:Link){
+    const t=this.table!
+    const timeout=window.setTimeout(()=>{if(!this.guests.has(link))link.close()},12000)
+    link.ended=()=>{
+      window.clearTimeout(timeout)
+      const p=this.guests.get(link)
+      if(!p||this.closed)return
+      this.guests.delete(link)
+      const s=t.find(p.key)
+      if(s)t.depart(s)
+      this.broadcast()
+    }
+    link.receive=(value)=>{
+      const message=value as Packet
+      if(!message||this.closed)return
+      const p=this.guests.get(link)
+      if(!p){
+        if(message.kind!=='join'||message.code!==this.code||typeof message.key!=='string'){link.close();return}
+        const old=t.find(message.key)
+        const duplicate=old&&t.online.has(old)
+        const seat=!duplicate&&t.arrive(message.key)
+        if(!seat){
+          link.send({kind:'denied',reason:duplicate?'duplicate':'full'})
+          window.setTimeout(()=>link.close(),450)
+          return
+        }
+        window.clearTimeout(timeout)
+        this.guests.set(link,{link,key:message.key,sent:0,round:0,last:Date.now()})
+        this.broadcast()
+        return
+      }
+      p.last=Date.now()
+      const who=t.find(p.key)
+      if(!who)return
+      if(message.kind==='leave'){
+        this.guests.delete(link)
+        t.depart(who,true)
+        link.close()
+        this.broadcast()
+      }else if(message.kind==='do'){
+        const decision=t.act(who,message.action)
+        this.broadcast(p,message.serial,decision)
+      }
+    }
+  }
+
+  private identify(link:Link){
+    if(this.closed||this.uplink){link.close();return}
+    this.uplink=link
+    window.clearTimeout(this.reconnectAt)
+    this.last=Date.now()
+    link.ended=()=>{
+      if(this.closed||link!==this.uplink)return
+      this.uplink=undefined
+      this.pending=0
+      if(this.problemLost)return
+      this.problem='lost'
+      this.changed()
+      this.autoRetry()
+    }
+    link.receive=(value)=>{
+      if(this.closed||link!==this.uplink)return
+      const msg=value as Packet
+      if(!msg)return
+      this.last=Date.now()
+      if(msg.kind==='ping'){link.send({kind:'pong'});return}
+      if(msg.kind==='denied'){
+        this.problem=msg.reason==='duplicate'?'duplicate':msg.reason==='full'?'full':'closed'
+        this.pending=0
+        this.changed()
+        link.close()
+        return
+      }
+      if(msg.kind!=='frame')return
+      try{this.update(msg.frame)}catch{
+        this.problem='invalid'
+        this.pending=0
+        link.close()
+        this.changed()
+        return
+      }
+      this.retry=0
+      this.problem=undefined
+      if(msg.serial===this.pending){
+        if(msg.decision&&msg.decision!=='ok')this.problem=msg.decision
+        this.pending=0
+      }
+      this.changed()
+    }
+    link.send({kind:'join',key:this.key,code:this.code})
+  }
+
+  private update(f:Frame){
+    if(!validRules(f.rules)||!Number.isSafeInteger(f.round)||f.round<0||
+      !Array.isArray(f.events)||!Array.isArray(f.held)||!Array.isArray(f.online)||!Array.isArray(f.votes))
+      throw new Error('Invalid state')
+    const people=humans(f.rules)
+    if(!people.includes(f.you)||!f.online.includes(f.you)||f.you===f.rules.host||
+      ![...f.online,...f.held,...f.votes].every(who=>people.includes(who)))throw new Error('Invalid seat')
+    let match=this.record
+    if(f.offset===0){
+      match=new Match(optionsFor(f.rules,f.you))
+    }else if(!match||f.offset!==match.turns.length||f.round!==this.frame?.round||f.you!==this.frame?.you){
+      throw new Error('Missing moves')
+    }
+    for(const e of f.events){
+      if(!validEntry(e))throw new Error('Invalid ply')
+      match.push(e.board,e.move,e.seed)
+    }
+    if(f.resigned){
+      if(!people.includes(f.resigned))throw new Error('Invalid result')
+      match.resign(where(f.resigned),color(f.resigned))
+    }
+    this.record=match
+    this.frame=f
+  }
+
+  private broadcast(reply?:Participant,serial?:number,decision?:Decision){
+    const t=this.table!
+    if(this.closed)return
+    this.record=t.match
+    this.frame=t.snapshot(t.rules.host,t.match.turns.length)
+    for(const p of this.guests.values()){
+      const who=t.find(p.key)
+      if(!who)continue
+      const frame=t.snapshot(who,t.round===p.round?p.sent:0)
+      p.round=t.round
+      p.sent=t.match.turns.length
+      p.link.send(p===reply?{kind:'frame',frame,serial,decision}:{kind:'frame',frame})
+    }
+    roomMemory(this.code,'host',JSON.stringify(t.save()))
+    this.bots()
+    this.changed()
+  }
+
+  private bots(){
+    const t=this.table!
+    for(const board of [0,1] as const){
+      const position=t.match.positions[board],job=this.jobs[board]
+      if(t.live&&position&&!t.match.human(board,position.turn)){
+        if(job?.at===position)continue
+        this.cancelBot(board)
+        const bot=createBot(),began=Date.now()
+        const next=this.jobs[board]={at:position,bot,timer:0}
+        void bot.choose(position,t.rules.level,{partner:t.match.positions[otherBoard(board)]})
+          .catch(()=>legalMoves(position)[0]).then(move=>{
+            if(!move||this.closed||this.jobs[board]!==next)return
+            next.timer=window.setTimeout(()=>{
+              if(this.closed||this.jobs[board]!==next||!t.live)return
+              this.cancelBot(board)
+              if(t.bot(board,move))this.broadcast()
+              else this.bots()
+            },Math.max(0,1150-(Date.now()-began)))
+          })
+      }else this.cancelBot(board)
+    }
+  }
+
+  private cancelBot(board:BoardId){
+    const job=this.jobs[board]
+    if(job){this.jobs[board]=undefined;window.clearTimeout(job.timer);job.bot.dispose()}
+  }
+  act(action:Action){
+    if(this.closed||this.pending)return
+    this.problem=undefined
+    if(this.table){
+      const outcome=this.table.act(this.table.rules.host,action)
+      if(outcome!=='ok')this.problem=outcome
+      this.broadcast()
+    }else if(this.uplink){
+      this.sentAt=Date.now()
+      this.pending=++this.serial
+      this.uplink.send({kind:'do',action,serial:this.pending})
+      this.changed()
+    }
+  }
+  private pulse(){
+    if(this.closed)return
+    const now=Date.now()
+    for(const p of this.guests.values()){
+      if(now-p.last>95000)p.link.close()
+      else p.link.send({kind:'ping'})
+    }
+    if(this.uplink&&(now-this.last>95000||this.pending&&now-this.sentAt>18000))this.uplink.close()
+  }
+  private autoRetry(){
+    window.clearTimeout(this.reconnectAt)
+    if(!this.host&&this.retry++<3)this.reconnectAt=window.setTimeout(()=>this.reconnect(),1500*this.retry)
+  }
+  reconnect(fresh=false){
+    if(this.closed)return
+    window.clearTimeout(this.reconnectAt)
+    if(!this.host&&fresh){
+      this.key=token()
+      roomMemory(this.code,'guest',this.key)
+    }
+    const link=this.uplink
+    this.uplink=undefined
+    link?.close()
+    this.pending=0
+    this.problem=undefined
+    this.pipe.reconnect()
+  }
+  close(forget=true){
+    if(this.closed)return
+    this.closed=true
+    window.clearInterval(this.timer)
+    window.clearTimeout(this.reconnectAt)
+    this.cancelBot(0)
+    this.cancelBot(1)
+    if(forget){
+      for(const p of this.guests.values())p.link.send({kind:'denied',reason:'closed'})
+      this.uplink?.send({kind:'leave'})
+      roomMemory(this.code,this.host?'host':'guest',null)
+      window.setTimeout(()=>this.pipe.close(),180)
+    }else this.pipe.close()
+  }
+}
