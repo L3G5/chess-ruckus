@@ -4,6 +4,7 @@ tasks
 __pycache__/
 node_modules/
 dist/
+offline/
 playwright-report/
 test-results/
 .DS_Store

@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
+    "offline": "npm run typecheck && node work/qa/offline.mjs",
     "test": "node --import tsx --test --experimental-test-isolation=none tests/*.test.ts work/*/*.test.ts",
     "test:browser": "playwright test"
   },

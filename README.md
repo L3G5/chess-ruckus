@@ -82,6 +82,8 @@ npm run build
 npm run preview
 ```
 
+For a single file you can keep on a laptop, run `npm run offline` after `npm ci`. Open `offline/Chess-Ruckus.html` in a WebGL 2 browser. It includes the artwork, chess engines and move library. You can play without a server or network. Copying a scene link uses the public GitHub Pages address and leaves your local folder out of it. Run `node work/qa/portable.mjs` to check the standalone build after installing a Playwright browser.
+
 The browser suite starts its own loopback server. Set `CHROME_PATH` to use a compatible installed Chromium executable. After a build, `node work/qa/local.mjs` tests the compiled game under its project path. Set `RUCKUS_BROWSER` to `firefox` or `webkit` to use that Playwright browser. The optional `RUCKUS_EXECUTABLE` and `RUCKUS_DRIVER` variables select a local executable and a compatible Playwright module.
 
 The production build in `dist/` uses relative URLs so it can live under a GitHub Pages project path. The published site uses the root of the `gh-pages` branch. [Release verification](work/qa/release.mjs) compares the local files with the commit GitHub actually built and checks that build in a browser.
