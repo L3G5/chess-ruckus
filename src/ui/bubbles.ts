@@ -2,7 +2,8 @@ import { squareName, type Piece, type Move } from '../../work/chess'
 import type { Actor, Line, Scene } from '../../work/writers-room/index'
 import type { Foley } from '../../work/foley/index'
 import type { Show } from '../art/show'
-import { roleName, sideName, type Options } from '../game/options'
+import {t,pieceName} from '../i18n'
+import { roleName, type Options } from '../game/options'
 import { audible, record, type Remark } from '../game/remarks'
 import type { Turn } from '../game/match'
 import { placeSpeech } from './placement'
@@ -72,7 +73,7 @@ export class Bubbles {
     }
   }
   private next([line,...lines]:Line[],now:number,silent=false) {
-    const duration=1420+Math.max(10,line.text.length)*40
+    const duration=1420+Math.max(10,t(line.text).length)*40
     this.current={line,remaining:lines,end:now+duration,silent}
     this.placed=''
     this.captionAt=undefined
@@ -88,17 +89,23 @@ export class Bubbles {
     }
   }
 
+  language(){
+    this.captionAt=undefined
+    this.placed=''
+    if(this.current)this.place()
+  }
+
   private caption({speaker:piece,text}:Line,square:number){
     this.captionAt=square
     const name=this.actors(piece).name
     const who=document.createElement('strong')
-    const label=square<0?sideName[piece.color]+' '+roleName[piece.role]:roleName[piece.role]+' '+squareName(square)
+    const label=square<0?pieceName(piece.color,piece.role):t(roleName[piece.role])+' '+squareName(square)
     const title=document.createElement('span')
     title.textContent=label
-    who.append(name,' ',title)
+    who.append(t(name),' ',title)
     this.el.replaceChildren()
     if(square<0||this.photos.has(piece.id))this.el.innerHTML=thumb(piece,this.options.style,this.photos.get(piece.id))
-    this.el.append(who,' ',text)
+    this.el.append(who,' ',t(text))
   }
 
   hide(){

@@ -1,4 +1,5 @@
 import { roleName, type Options } from '../game/options'
+import { ru } from '../i18n'
 import { groups, scriptsFor, type Clip } from './catalogue'
 
 export function billing(clip:Clip){
@@ -7,20 +8,26 @@ export function billing(clip:Clip){
   return roleName[clip.role]+link+roleName[clip.partner]
 }
 
-const fold=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+const fold=(s:string)=>s.toLowerCase().normalize('NFC').replace(/ё/g,'е').replace(/[’']/g,'')
+  .replace(/×/g,'x').replace(/[^a-zа-я0-9]+/g,' ').trim()
+const both=(s:string)=>s+' '+ru(s)
+const pieceKey:Record<string,string>={
+  п:'p',пешка:'p',пешку:'p',к:'n',конь:'n',коня:'n',с:'b',слон:'b',слона:'b',
+  л:'r',ладья:'r',ладью:'r',ф:'q',ферзь:'q',ферзя:'q',королева:'q',королеву:'q',кр:'k',король:'k',
+}
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
 function tags(clip:Clip) {
-  if(clip.castle)return 'castle castling'
-  if(clip.react==='slap')return 'slap slapstick dodge miss'
-  if(clip.react==='mock')return 'mock mimic queen caught'
-  if(clip.react==='rude')return 'rude gesture caught'
-  if(clip.id==='alarm')return 'check'
-  if(clip.id==='mate')return 'checkmate'
-  if(clip.id==='parcel')return 'transfer reserve'
-  if(clip.special==='drop')return 'reserve'
-  if(clip.solo)return 'bio audition voice character'
-  if(clip.duo)return 'conversation dialogue'
+  if(clip.castle)return 'castle castling рокировка'
+  if(clip.react==='slap')return 'slap slapstick dodge miss пощечина оплеуха промах'
+  if(clip.react==='mock')return 'mock mimic queen caught передразнить ферзь королева'
+  if(clip.react==='rude')return 'rude gesture caught неприличный жест'
+  if(clip.id==='alarm')return 'check шах'
+  if(clip.id==='mate')return 'checkmate мат'
+  if(clip.id==='parcel')return 'transfer reserve передача резерв'
+  if(clip.special==='drop')return 'reserve высадка резерв'
+  if(clip.solo)return 'bio audition voice character биография голос персонаж'
+  if(clip.duo)return 'conversation dialogue разговор диалог'
   return ''
 }
 
@@ -33,19 +40,21 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     const file=normalized.length===3?6:2
     return clips.filter(c=>c.castle?.[1]===file).map(clip=>({clip}))
   }
-  if(normalized==='castle'||normalized==='castling')return clips.filter(c=>c.castle).map(clip=>({clip}))
-  if(['en passant','ep','e p'].includes(normalized))return clips.filter(c=>c.special==='enPassant').map(clip=>({clip}))
+  if(['castle','castling','рокировка'].includes(normalized))return clips.filter(c=>c.castle).map(clip=>({clip}))
+  if(['en passant','ep','e p','взятие на проходе','на проходе'].includes(normalized))return clips.filter(c=>c.special==='enPassant').map(clip=>({clip}))
   const words=terms(query)
-  const pair=/^([pnbrqk]|pawn|knight|bishop|rook|queen|king) *(?:x|takes) *([pnbrqk]|pawn|knight|bishop|rook|queen|king)$/.exec(normalized)
+  const pair=/^([a-zа-я]+?) *(?:x|х|takes|берет|бьет) *([a-zа-я]+)$/.exec(normalized)
+  const a=pair&&(pieceKey[pair[1]]??pair[1]),b=pair&&(pieceKey[pair[2]]??pair[2])
+  const known=(s:string|null)=>s&&/^(?:[pnbrqk]|pawn|knight|bishop|rook|queen|king)$/.test(s)
   const names:Result[]=[],headings:Result[]=[],results:Result[]=[]
   for(const clip of clips){
-    if(pair){
-      if(clip.group==='captures'&&[clip.role,roleName[clip.role].toLowerCase()].includes(pair[1])&&
-          [clip.partner,roleName[clip.partner!].toLowerCase()].includes(pair[2]))results.push({clip})
+    if(a&&b&&known(a)&&known(b)){
+      if(clip.group==='captures'&&[clip.role,roleName[clip.role].toLowerCase()].includes(a)&&
+          [clip.partner,roleName[clip.partner!].toLowerCase()].includes(b))results.push({clip})
       continue
     }
-    const title=fold(clip.name+' '+groups[clip.group]+' '+billing(clip)+' '+tags(clip))
-    if(words.length&&words.every(w=>fold(clip.name).split(' ').includes(w))){
+    const title=fold(both(clip.name)+' '+both(groups[clip.group])+' '+both(billing(clip))+' '+tags(clip))
+    if(words.length&&words.every(w=>fold(both(clip.name)).split(' ').includes(w))){
       names.push({clip})
       continue
     }
@@ -53,7 +62,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     if(!remaining.length) headings.push({clip})
     else if(options.frequency!=='off') {
       const line=scriptsFor(clip,options).findIndex(s=>{
-        const exchange=fold(s.line+' '+(s.reply??''))
+        const exchange=fold(both(s.line)+' '+both(s.reply??''))
         return remaining.every(word=>exchange.includes(word))
       })
       if(line!==-1)results.push({clip,line})

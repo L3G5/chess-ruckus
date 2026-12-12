@@ -17,7 +17,7 @@ export function joinPanel(value:string){
     <input id="join-code" value="${escapeHTML(value)}" placeholder="XXXXX-XXXXX-XXXXX" type="text" maxlength="1024" autocapitalize="characters" spellcheck="false" autocomplete="off">
     <small id="join-error" role="status"></small>
     <p class="tip">The host chooses the game and the teams. You can pick an open seat in the room.</p>
-    ${restore?button('Resume as host','RotateCcw','resume','action',true):''}
+    ${restore?button('Resume as host','RotateCcw','resume','action gold',true):''}
     </div>`
 }
 

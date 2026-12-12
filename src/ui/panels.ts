@@ -5,6 +5,7 @@ import type { Photos } from '../art/stage'
 import { button, escapeHTML, icon, type Icon } from './icons'
 import { sample, thumb } from './portraits'
 import { joinPanel, roomNote } from './rooms'
+import {pieceName} from '../i18n'
 
 export const sets: Record<SetStyle,string> = {court:'Ebony',medieval:'Medieval',modern:'21st century',festival:'Fantasy'}
 const variants:Record<Variant,Icon>={standard:'k',chess960:'Shuffle',bughouse:'Boxes'}
@@ -100,7 +101,7 @@ export function castPanel(o:Options,photos:Photos,positions:Position[],director:
     <section class="seat-grid">${troupe}</section>
     <section class="performer">
       ${thumb(piece,o.style,photos.get(piece.id))}
-      <div><small>${sideName[piece.color]} ${roleName[piece.role]} · ${squareName(sq)}</small>
+      <div><small>${pieceName(piece.color,piece.role)} · ${squareName(sq)}</small>
         <h3>${escapeHTML(actor.name)}</h3><p>${escapeHTML(actor.bio)}</p>
         <q>${escapeHTML(actor.sample)}</q></div>
     </section>

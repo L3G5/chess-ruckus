@@ -2,6 +2,7 @@ import { squareName, type Color } from '../../work/chess/index'
 import type { Stage } from '../art/stage'
 import type { Match, Selection } from '../game/match'
 import { roleName, sideName } from '../game/options'
+import {pieceName,russian,t} from '../i18n'
 
 type Pointer = {
   startX:number, startY:number, square:number, drag:'none'|'orbit'|'piece', prev:boolean,
@@ -68,7 +69,10 @@ export class BoardInput {
   startAs(side:Color){
     this.focused=side==='w'?12:52
     this.keyboard=false
-    this.canvas.setAttribute('aria-label','Chess board. Use the arrow keys to move and Enter to choose.')
+    this.language()
+  }
+  language(){
+    this.canvas.setAttribute('aria-label',t('Chess board. Use the arrow keys to move and Enter to choose.'))
     if(document.activeElement===this.canvas) this.focus()
   }
 
@@ -188,6 +192,13 @@ export class BoardInput {
   private focus(){
     this.keyboard=true
     const match=this.action.match(),square=this.focused,p=match.home.board[square]
+    if(russian()){
+      const piece=p?pieceName(p.color,p.role):'пустое поле'
+      const message=squareName(square)+', '+piece+(this.action.destination(square)?', можно ходить':'')
+      this.canvas.setAttribute('aria-label','Шахматная доска. '+message+'. Перемещайтесь стрелками, выбирайте клавишей Enter.')
+      this.action.hover(square,true)
+      return
+    }
     const piece=p?sideName[p.color]+' '+roleName[p.role]:'empty square'
     const message=squareName(square)+', '+piece+(this.action.destination(square)?', legal destination':'')
     this.canvas.setAttribute('aria-label','Chess board. '+message+'. Arrow keys to move, Enter to choose.')

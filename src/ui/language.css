@@ -1,0 +1,40 @@
+#locale{font:700 clamp(12px,1.85dvh,17px)/1 var(--body);letter-spacing:.015em}
+.modal-head .locale-choice{position:absolute;left:1.1em;top:50%;transform:translateY(-50%);gap:4px;
+  font:650 .92em/1.25 var(--body);color:var(--gold);padding:.38em .63em;border:1px solid #d6b07260;border-radius:7px}
+.modal-head .locale-choice:hover{background:#e6c68b21}
+.modal-head .short-lang{display:none}
+:lang(ru) .modal:not(.library) h2{letter-spacing:.02em}
+html:lang(ru){--title:Alegreya, Georgia, serif}
+html:lang(ru) body[data-style=festival]{--title:'Nunito Variable',sans-serif;--display:'Nunito Variable',sans-serif}
+html:lang(ru) body:not([data-style=modern]) #lettering h1{font-family:Cinzel,Georgia,serif}
+html:lang(ru) .set b{font-size:.9em;letter-spacing:-.012em}
+html:lang(ru) .choice-pair .segmented button{padding-inline:1px;min-width:0}
+html:lang(ru) .setting .segmented button{white-space:normal;line-height:1.1}
+html:lang(ru) #game .person h2{overflow-wrap:anywhere}
+html:lang(ru) #game .person h2:lang(ru){font-weight:700}
+@media(max-width:580px){
+  .modal-head .short-lang{display:inline}
+  .modal-head .long-lang{display:none}
+  .modal-head .locale-choice{left:.95em;padding:.34em .45em}
+  html:lang(ru) .set b{font-size:clamp(8px,2.72vw,14px)}
+  html:lang(ru) .set{padding-inline:1px}
+  html:lang(ru) .setting .segmented button{font-size:clamp(12px,3.6vw,16px)}
+}
+@media(max-aspect-ratio:6/5){
+  #game .utility{gap:clamp(3px,1vw,6px)}
+  #game #lettering h1{font-size:clamp(14px,min(5vw,3.75dvh),41px)}
+  html:lang(ru) #game .minor-actions [data-do="cast"]::after{content:"Герои"}
+  html:lang(ru) #game .minor-actions [data-do="library"]::after{content:"Сцены"}
+  html:lang(ru) #game .minor-actions .action{font-size:clamp(9px,min(2.9vw,1.65dvh),16px)}
+  html:lang(ru) #game .actions>.action{white-space:nowrap}
+}
+@media(max-width:370px){
+  .utility .icon-btn{width:30px;height:30px}
+  html:lang(ru) .new .setting .segmented button svg{display:none}
+}
+@media(aspect-ratio > 6/5) and (max-width:1100px){
+  html:lang(ru) #game:not(.tandem) .minor-actions .action{font-size:clamp(12px,1.5vw,16px)}
+}
+@media (aspect-ratio > 6/5) and (min-height:571px) and (max-height:720px){
+  html:lang(ru) #game.tandem .minor-actions [data-do=library]::after{content:"Сцены"}
+}

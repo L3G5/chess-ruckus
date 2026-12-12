@@ -1,6 +1,8 @@
 import './ui/game.css'
 import './ui/dialogs.css'
 import './ui/responsive.css'
+import './ui/language.css'
+import {initLocale,russian,localize} from './i18n'
 import { Session } from './game/session'
 import { defaults } from './game/options'
 import { $ } from './ui/icons'
@@ -8,7 +10,9 @@ import { readScreening } from './library/links'
 import { readCode } from './online/invite'
 
 async function start() {
-  await Promise.all([document.fonts.load('700 17px Source'),document.fonts.load('800 24px "Nunito Variable"')])
+  initLocale()
+  const sample=russian()?'Ход белых':'Your move'
+  await Promise.all([document.fonts.load('700 17px Source',sample),document.fonts.load('800 24px "Nunito Variable"',sample)])
   const options=defaults()
   if(import.meta.env.DEV) {
     const view=new URLSearchParams(location.search).get('view')
@@ -31,5 +35,6 @@ async function start() {
 start().catch(err=>{
   console.error(err)
   $('#game').innerHTML='<div class="fatal"><h1>Chess Ruckus</h1><p>The 3D board couldn’t load. Try reloading with WebGL enabled.</p><button type="button" class="action gold">Reload</button></div>'
+  localize($('#game'))
   $('.fatal button').onclick=()=>location.reload()
 })

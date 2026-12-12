@@ -10,6 +10,8 @@ import { Crop, loadPhoto, recastPhotos, sample, thumb } from './portraits'
 import { Library, libraryMarkup } from '../library/library'
 import type { Screening } from '../library/links'
 import type { Turn } from '../game/match'
+import {languages,localize,localeCode,localeTitle,otherLocale,pieceName,russian,t} from '../i18n'
+import {guideRu} from '../i18n/guide'
 import { Room } from '../online/room'
 import { readCode,pretty } from '../online/invite'
 import { type Seat,seats } from '../online/table'
@@ -172,12 +174,16 @@ export class Dialogs {
     const strip=tabs.length?'<div class="tabs">'+tabs.map(([key,label,stamp])=>
       `<button type="button" data-tab="${key}" aria-pressed="${key===this.active}">${icon(stamp,19)}<span>${label}</span></button>`
     ).join('')+'</div>':''
+    const localeControl=['new','settings','cast','room','help'].includes(this.mode)?
+      '<button data-do="locale" title="'+localeTitle()+'" aria-label="'+localeTitle()+'" class="locale-choice">'+
+        '<span class="short-lang">'+localeCode()+'</span><span class="long-lang">'+languages[otherLocale()]+'</span></button>':''
     this.dialog.className='modal '+this.mode
     this.dialog.setAttribute('aria-labelledby','modal-title')
     this.dialog.innerHTML=`<div class="shell">
-      <header class="modal-head"><h2 id="modal-title">${title}</h2>${button('Close','X','cancel','close')}</header>
+      <header class="modal-head">${localeControl}<h2 id="modal-title">${title}</h2>${button('Close','X','cancel','close')}</header>
       ${strip}<div class="contents">${body}</div>
       ${actions?'<footer>'+actions+'</footer>':''}</div>`
+    if(this.mode!=='library')localize(this.dialog)
     if(!this.open) this.dialog.showModal()
     if(old===this.active) $('.contents',this.dialog).scrollTop=last
   }
@@ -266,7 +272,7 @@ export class Dialogs {
       this.frame(giveUpTitle(this.game),message('This gives the win to your opponent.'),cancel+mainButton('Resign','giveup','Flag',danger))
       return
     }
-    if(this.mode==='help') this.frame('How to play',tips,mainButton('Back to game','cancel','ArrowLeft'))
+    if(this.mode==='help') this.frame('How to play',russian()?guideRu:tips,mainButton('Back to game','cancel','ArrowLeft'))
   }
 
   private castBody() {
@@ -277,6 +283,7 @@ export class Dialogs {
     const box=$('.contents',this.dialog)
     const scroll=box.scrollTop
     box.innerHTML=this.castBody()
+    localize(box)
     box.scrollTop=scroll
     this.dialog.querySelector<HTMLButtonElement>('[data-seat="'+this.seat+'"]')?.focus({preventScroll:true})
   }
@@ -318,7 +325,7 @@ export class Dialogs {
       this.crop=new Crop(image,$('.crop canvas'))
     } catch(err) {
       if(this.open&&this.active==='cast'&&this.io===token&&this.dialog.querySelector('#photo-note')) {
-        $('#photo-note').textContent=err instanceof Error?err.message:'The photo could not be loaded.'
+        $('#photo-note').textContent=t(err instanceof Error?err.message:'The photo could not be loaded.')
       }
     }
   }
@@ -330,7 +337,7 @@ export class Dialogs {
       if(!b.isConnected)return
       const label=$('span',b)
       const previous=label.textContent
-      label.textContent='Copied'
+      label.textContent=t('Copied')
       setTimeout(()=>{label.textContent=previous},2200)
     } catch {
       const input=this.dialog.querySelector<HTMLInputElement>('#manual-link')
@@ -342,6 +349,13 @@ export class Dialogs {
 
   private click(action:string){
     const g=this.game
+    if(action==='locale'){
+      this.game.language()
+      if(this.mode==='room')this.refreshRoom()
+      else this.render()
+      this.dialog.querySelector<HTMLButtonElement>('[data-do=locale]')?.focus({preventScroll:true})
+      return
+    }
     if(action==='cancel'){this.cancel();return}
     const r=g.room
     if(r&&this.mode==='leaving'&&action==='exit'){
@@ -384,7 +398,7 @@ export class Dialogs {
         if(!room){
           this.active='match'
           this.render()
-          $('#join-error').textContent='Enter a valid room code or invitation link.'
+          $('#join-error').textContent=t('Enter a valid room code or invitation link.')
           $('#join-code').focus()
           return
         }
@@ -496,7 +510,7 @@ export class Dialogs {
     if(this.active==='banter') {
       const remarks=voice.archive
       body='<div class="remarks">'+(remarks.length?remarks.map(s=>
-        `<div>${thumb(s.piece,options.style,this.game.photos.get(s.piece.id))}<p><strong>${escapeHTML(s.name)} · ${sideName[s.piece.color]} ${roleName[s.piece.role]}</strong>${escapeHTML(s.text)}</p></div>`
+        `<div>${thumb(s.piece,options.style,this.game.photos.get(s.piece.id))}<p><strong>${escapeHTML(t(s.name))} · ${pieceName(s.piece.color,s.piece.role)}</strong>${escapeHTML(s.text)}</p></div>`
       ).join(''):message(options.frequency==='off'?'Piece chatter is off.':'No one’s said a word yet.'))+'</div>'
     } else {
       const board=this.active==='other'?1:0

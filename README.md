@@ -1,10 +1,16 @@
 # Chess Ruckus
 
-[Play on GitHub Pages](https://l3g5.github.io/chess-ruckus/) · [Watch a double toast](https://l3g5.github.io/chess-ruckus/?clip=nxn&set=medieval&take=42) · [Len asks the boss](https://l3g5.github.io/chess-ruckus/?clip=rival-len-oswald&set=modern&take=32) · [Meet the pawns](https://l3g5.github.io/chess-ruckus/?clip=slap&set=court&take=43)
+[Play on GitHub Pages](https://l3g5.github.io/chess-ruckus/) · [Играть по-русски](https://l3g5.github.io/chess-ruckus/?lang=ru) · [Watch a double toast](https://l3g5.github.io/chess-ruckus/?clip=nxn&set=medieval&take=42) · [Len asks the boss](https://l3g5.github.io/chess-ruckus/?clip=rival-len-oswald&set=modern&take=32) · [Meet the pawns](https://l3g5.github.io/chess-ruckus/?clip=slap&set=court&take=43)
 
 Play 3D chess with friends or against the computer. Every board has a cast of 32 opinionated pieces. A pawn negotiates his salary one square at a time. The knights have been at the drinks cabinet. The queen expects a standing ovation, even from the piece she just took.
 
 ![The carved Ebony set at the start of a game](docs/board.webp)
+
+## Выбрать язык / Language
+
+Нажмите **RU** на доске или в библиотеке. Можно сменить язык во время игры, сохранив партию и текущий момент сцены. Переведены меню, справка, имена и реплики всех героев. В поиске работают оба языка. Попробуйте «Двойной тост», «ладья берёт ферзя» или RxQ. Настройки крепких выражений и пикантных шуток включаются отдельно.
+
+Use **RU** or **EN** on the board or in the library to change language without restarting. Both languages are searchable. The choice is saved locally. Copied Russian scene links open in Russian. The game record keeps standard chess notation.
 
 ## Sit down and play
 
@@ -103,6 +109,8 @@ The browser renders articulated 3D meshes with Three.js. A shared action clock d
 | Area | Source |
 | --- | --- |
 | Match history, UI, camera, renderer and library | [src](src/) |
+| Rooms and multiplayer checks | [src/online](src/online/) · [work/multiplayer](work/multiplayer/) |
+| Languages and search | [src/i18n](src/i18n/) · [localization checks](work/localization/) |
 | Legal moves, variants, CPU and reference tests | [work/chess](work/chess/) |
 | Motion, capture choreography and props | [Choreography](work/choreography/) · [Second takes](work/encore/) · [Rivals](work/double-acts/) · [Physical comedy](work/pratfalls/) · [Props](work/props/) |
 | Casting, dialogue and sound | [Writers’ room](work/writers-room/) · [Eras](work/eras/) · [Additional scenes](work/encore-writing/) · [Foley](work/foley/) |

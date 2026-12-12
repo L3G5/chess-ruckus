@@ -1,0 +1,357 @@
+# titles 168
+p0 | First day
+p1 | Filing a grievance
+p2 | Lunch break
+p3 | Acting manager
+p4 | Union rep
+p5 | Dress rehearsal
+p6 | Double time
+p7 | Whatever that was
+p8 | Heavyweight tryouts
+p9 | Punching out
+p10 | Borrowed swagger
+p11 | Hold the elevator
+pxp | The secret handshake
+pxn | Designated driver
+pxb | Gag order
+pxr | Is anybody in?
+pxq | The understudy
+pxp-encore | Rock, paper, payroll
+pxn-encore | One sugar lump
+pxb-encore | Wind-up sermon
+pxr-encore | You must be this tall
+pxq-encore | Staff photo
+n0 | To your health
+n1 | Wrong lead
+n2 | Reverse saddle
+n3 | L is for loop
+n4 | Last waltz
+n5 | No reins
+n6 | Polite hiccup
+n7 | Lost a stirrup
+n8 | Parade salute
+n9 | Counting the corners
+n10 | Chasing the cork
+n11 | Bottle service
+nxp | All aboard
+nxn | Double toast
+nxb | Bless the round
+nxr | Last orders
+nxq | Royal carriage
+nxq-flirt | Tip jar
+nxp-encore | Ground crew
+nxn-encore | Flying lesson
+nxb-encore | Splash zone
+nxr-encore | Drawbridge limbo
+nxq-encore | Who’s the pony?
+b0 | Strictly between us
+b1 | Sealed lips
+b2 | First to know
+b3 | Polish the halo
+b4 | Procession
+b5 | Bend the truth
+b6 | Collection plate
+b7 | Holy roller
+b8 | Hear no evil
+b9 | Breaking news
+b10 | It was them
+b11 | False modesty
+bxp | Anonymous source
+bxn | Loose lips
+bxb | Two solemn vows
+bxr | The walls have ears
+bxq | An exclusive
+bxp-encore | Fishing for compliments
+bxn-encore | Count backwards
+bxb-encore | After you
+bxr-encore | Launch window
+bxq-encore | Allergic to royalty
+r0 | Freight lift
+r1 | Stop right there
+r2 | Brick by brick
+r3 | Site survey
+r4 | Doors closing
+r5 | Foundation issues
+r6 | Road roller
+r7 | Priority delivery
+r8 | Approved
+r9 | Turnstile
+r10 | Level check
+r11 | Back it up
+rxp | Timecard stamped
+rxn | Walk a straight line
+rxb | Noise complaint
+rxr | Boundary dispute
+rxq | Maximum occupancy
+rxp-encore | Drill practice
+rxn-encore | Parallel parking
+rxb-encore | Empty your pockets
+rxr-encore | Flat-pack fortress
+rxq-encore | Red carpet inspection
+q0 | Opening night
+q1 | From the balcony
+q2 | Curtain call
+q3 | One more encore
+q4 | Full house
+q5 | Dress circle
+q6 | Behind the fan
+q7 | The press line
+q8 | Sforzando
+q9 | Hands off the hair
+q10 | Exit upstage
+q11 | Arpeggio
+qxp | Bouquet for one
+qxn | Royal escort
+qxn-flirt | Court manners
+qxb | Hold my note
+qxr | Bring the house down
+qxq | Duelling divas
+qxp-encore | An audience of one
+qxn-encore | Eau de stable
+qxb-encore | Cut!
+qxr-encore | Heavy lifting
+qxq-encore | Mirror rehearsal
+k0 | After you
+k1 | Exit strategy
+k2 | Royal salute
+k3 | Clear a path
+k4 | Travelling incognito
+k5 | Test the floor
+k6 | Mind the crown
+k7 | As planned
+k8 | No sudden moves
+k9 | By royal decree
+k10 | Personal shield
+k11 | Strategic retreat
+kxp | The royal shield
+kxn | A lift, please
+kxb | Classified
+kxr | Panic room
+kxq | An autograph, please
+kxp-encore | I dub thee
+kxn-encore | Royal dentist
+kxb-encore | Hide and seek
+kxr-encore | Wrong way round
+kxq-encore | The royal budget
+slap | A swing and a miss
+slap-clap | The mosquito clap
+slap-return | Return to sender
+mock | Behind her back
+mock-crown | One size fits Her
+mock-bow | A command performance
+rude | The royal apology
+alarm | Sound the alarm
+mate | Last rank standing
+talk-p | The union meeting
+talk-n | One for the road
+talk-b | In confidence
+talk-r | Measure twice
+talk-q | An audience
+talk-k | The royal address
+castle | Kingside castling
+castle-queen | Queenside castling
+castle960 | Chess960 swap
+castle960-king | Chess960 · king stays
+castle960-rook | Chess960 · rook stays
+castle960-cross | Chess960 · crossing
+shuffle | Chess960 shuffle
+pass | En passant
+promote-q | Promotion · Queen
+promote-r | Promotion · Rook
+promote-b | Promotion · Bishop
+promote-n | Promotion · Knight
+parcel | Bughouse delivery
+drop-p | Bughouse drop · Pawn
+drop-n | Bughouse drop · Knight
+drop-b | Bughouse drop · Bishop
+drop-r | Bughouse drop · Rook
+drop-q | Bughouse drop · Queen
+pass-motion | The back-door exchange
+# encore 102
+pp1 | How’d you know I’d pick rock? | That fist’s been shut since payday.
+pp2 | Winner gets both shifts. | Hang on. I meant scissors.
+pp3 | So I won? | You’re still at work.
+pp4! | We said no fucking paper. | Should’ve got it in writing.
+pn1 | How was the sugar? | Bit of thumb. Lovely, though.
+pn2 | A whole lump? For one jump? | You’re on twice what I make.
+pn3 | Do all knights beg like that? | No, I’ve had lessons.
+pb1 | Which way makes you stop talking? | You just gave me another hour.
+pb2 | Am I going too fast? | No, I can still make out words.
+pb3 | Why wind me so tight? | You kept saying “in conclusion.”
+pr1 | When did you get so tall? | While I was waiting to get in.
+pr2 | I think I just grew a foot! | No, my knees went.
+pr3 | See? I’m tall enough! | You have to stay that tall.
+pq1 | Who’s the picture for, darling? | The guy who said “start small.”
+pq2 | I blinked! Take another. | Where do I find another queen?
+pq3 | Did you get my good side? | It’s the one on the floor.
+pq4! | You cut off my damn crown! | Had to get both of us in.
+np1 | Didn’t you see me waving? | I waved back! Did you see?
+np2 | How much for a soft landing? | I charge by the rib.
+np3 | I said aim for the empty square! | I did. Then you ran out to help.
+np4! | You hit the damn ground crew! | All of them?
+nn1 | Where did I go wrong? | You’ll want to leave the ground.
+nn2 | Tuck your chin in. | The one I’m standing on?
+nn3 | You forgot the second half. | I’ll do it tomorrow.
+nb1 | Is that cider? | Can you tell what year?
+nb2 | My hat’s full! | Still room for ice.
+nb3 | You saw me shake my head! | I thought that meant no refills.
+nr1 | How low can you go? | I just found the cellar.
+nr2 | I said mind your head. | I did. How’s yours?
+nr3 | Shall we try it to music? | That creak was in B flat.
+nq1 | You said I’d be carried! | By the music, my dear.
+nq2 | You wanted the lead. | It’s the clopping I object to.
+nq3 | You expect me to trot? | Canter, if you’re late.
+nq4! | Where’s my damn ride? | Oh, I thought you were mine.
+bp1 | I’m all of three inches. | Not by the time I get home.
+bp2 | What made you bite? | It said “permanent position.”
+bp3 | You promised me a raise! | A good six feet. Ask anyone.
+bp4! | Do I look like a damn fish? | You will by the time I tell it.
+bn1 | Did I talk in my sleep? | I got three names and an address.
+bn2 | Did you just hypnotize me? | I was giving you the time.
+bn3 | I was counting backwards. | You got as far as “ten.”
+bb1 | I can stoop lower than you. | Oh, that’s well known.
+bb2 | Such humility! | Did everybody see?
+bb3 | Your secret’s safe with me. | You just told the floor.
+br1 | How’s that loose tile? | It’s keeping up.
+br2 | Why am I up here? | I needed a source higher up.
+br3 | Mind the ceiling! | Why? Is there another one?
+bq1 | Bless you, darling! | I usually get to say that.
+bq2 | It’s my new scent. Whisper. | It just broke three windows.
+bq3 | Was it the roses? | What on earth do you feed them?
+bq4! | I’m allergic to something. | You’re allergic to fucking talent.
+rp1 | Permission to land? | Denied. Floor’s wet.
+rp2 | At ease. | I’ll try on the next bounce.
+rp3 | Do I salute on the way down? | Every time you pass.
+rn1 | How much to park here? | We charge by the lap.
+rn2 | Your other left. | I’ve used both.
+rn3 | How close am I to the wall? | Which time round?
+rn4! | How’d you pass the damn test? | Oh, I jumped that bit.
+rb1 | You take money to keep quiet? | I’ve refunded every penny.
+rb2 | That’s a lot of loose change. | It’s a very guilty town.
+rb3 | You charge by the secret? | By the listener.
+rr1 | What’s this bit for? | That’s my spine.
+rr2 | I didn’t know you folded. | I don’t.
+rr3 | Two people can do this in an hour. | Where are they?
+rq1 | That was my entrance! | We use it for exits too.
+rq2 | I only took one step! | Carpet’s rented by the foot.
+rq3 | Was that enough red carpet? | I’d like to try it standing up.
+rq4! | I said roll it out! | And I said wipe your damn feet.
+qp1 | I can barely hear you! | I can barely see you!
+qp2 | They pay me by the clap. | Darling, you can buy the place.
+qp3 | Are they clapping up there too? | Those are geese.
+qn1 | Just a hint of orange blossom. | You drowned the orchard.
+qn2 | It’s meant to linger. | One of us should.
+qn3 | What’s that called? | Last Dance. Did the band get out?
+qn4! | That’s half the damn bottle! | Come back for the other half!
+qb1 | Again, dear. With feeling. | I’m running out of last words.
+qb2 | What’s my motivation? | I know who wrote that review.
+qb3 | Should I die more slowly? | The audience beat you to it.
+qr1 | How did you lift me? | I carry the whole show, darling.
+qr2 | Bend your knees when lifting! | Mine or yours?
+qr3 | Five points? You feel lighter. | I took my keys out.
+qq1 | I liked my old reflection. | She gave notice.
+qq2 | Seven years of bad luck! | Let’s call it a tour.
+qq3 | You missed the wink. | I never close my good eye.
+qq4! | You broke a bloody mirror! | It was doing a terrible me.
+kp1 | I was somebody for a second. | Any longer, we’d have to pay you.
+kp2 | What’s my new title? | Sir Stop That Noise.
+kp3 | We meant to let you down gently. | Then plug the hole!
+kn1 | Are we done? | One more. We need cufflinks.
+kn2 | Why that tooth? | It had a crown.
+kn3 | Was that the loose one? | No, that one’s in my drink.
+kn4! | That was solid fucking gold! | We know. This is a tax.
+kb1 | What gave me away? | You kept whispering “he’s counting.”
+kb2 | I saw you peeking. | But who will they believe?
+kb3 | Did you even get to ten? | We have people for that.
+kr1 | We’ve castled! | We play for different sides.
+kr2 | Where did you want me? | Between us and absolutely everyone.
+kr3 | You said to turn around! | Just the once.
+kq1 | How much for just one note? | You can afford a rest.
+kq2 | That’s your final offer? | Actually, we need that back.
+kq3 | We pay in exposure. | Let’s start with your accounts.
+kq4! | That’s a damn button! | Solid brass.
+# gags 84
+slap1.court.1 | You’re trapped! | Then who’s clapping?
+slap1.court.2 | Nobody’s faster. | You tied with your other hand.
+slap1.court.3 | I work for tips. | Here’s one. Aim higher.
+slap1.court.4 | Guess which hand. | Can I guess neither?
+slap1.court.5 | Hear that crowd? | That’s you. Stop it.
+slap1.court.6 | Do you do parties? | I’m trying to scare you.
+slap1.court.7! | Got the little shit! | That’s your thumb.
+slap1.medieval.1 | I’ve caught a spy! | Ask him where I went.
+slap1.medieval.2 | Quick as a falcon! | A roast one.
+slap1.medieval.3 | Pay the toll! | Two claps. Keep the change.
+slap1.medieval.4 | I hunt for my supper. | Here. Have half of mine.
+slap1.medieval.5 | The king needs a fool. | Can he pay in advance?
+slap1.medieval.6 | A trick for the fair? | I charge a hen per miss.
+slap1.medieval.7! | Got the damn flea! | That one owed me rent.
+slap1.modern.1 | Got my bonus! | Go on. Show us.
+slap1.modern.2 | Who got a raise? | I did. Very briefly.
+slap1.modern.3 | This is for my reel. | I’ll do the crowd noise.
+slap1.modern.4 | Team building! | I work better remotely.
+slap1.modern.5 | Need an audience? | Can you sound like a stadium?
+slap1.modern.6 | How was my jump? | You’re supposed to be a fly.
+slap1.modern.7! | Cut the damn music! | It’s live. I take requests.
+slap2.court.1 | Special delivery! | You signed for it.
+slap2.court.2 | This’ll hurt me more— | You can stop there.
+slap2.court.3 | Nobody hits me! | First time, then?
+slap2.court.4 | One per customer. | Enjoy yours.
+slap2.court.5 | Know that hand? | I thought I did.
+slap2.court.6 | Do I get a turn? | You just had it. I helped.
+slap2.court.7! | I’ll slap you silly! | Right idea. Wrong bastard.
+slap2.medieval.1 | A gift from my lord! | It knows the way home.
+slap2.medieval.2 | For the crown! | Whose side is your hand on?
+slap2.medieval.3 | I grant no mercy! | Should’ve asked for some.
+slap2.medieval.4 | Face me, coward! | You two need a moment?
+slap2.medieval.5 | Who won the duel? | I came first and last.
+slap2.medieval.6 | Shall I fetch a bard? | One who wasn’t here.
+slap2.medieval.7! | By my own damn hand! | As the prophecy foretold.
+slap2.modern.1 | Express shipping! | Your face was on file.
+slap2.modern.2 | My first solo gig! | And you played both parts.
+slap2.modern.3 | Time for feedback. | How’s the new self-review?
+slap2.modern.4 | This one’s going live! | Well, there goes your sponsor.
+slap2.modern.5 | Need a witness? | I need that deleted.
+slap2.modern.6 | Count my fingers. | Hold all three of you still.
+slap2.modern.7! | I’m my own damn boss. | I’d go straight to HR.
+mock1.court.1 | Fits like a glove. | It IS a glove.
+mock1.court.2 | Look! Solid gold. | Wiggle the cheap bit again.
+mock1.court.3 | “We are not amused.” | One of us isn’t.
+mock1.court.4 | I crown myself— | Your hands just resigned.
+mock1.court.5 | Who wants my job? | I was stretching, ma’am.
+mock1.court.6 | Any volunteers? | My hand acts alone.
+mock1.court.7! | Who’s my understudy? | Shit. Down, hand.
+mock1.medieval.1 | “Count my jewels!” | Five on each side.
+mock1.medieval.2 | “Bring me rubies!” | You’ve got jam on that one.
+mock1.medieval.3 | A crown for a penny! | I can see where you saved.
+mock1.medieval.4 | “Behold my heir!” | We shall call him Thumb.
+mock1.medieval.5 | Who claims my throne? | Just the use of the chair.
+mock1.medieval.6 | Name your accomplice. | He’s giving himself up.
+mock1.medieval.7! | Is that treason? | Aye. Just the one damn hand.
+mock1.modern.1 | “I made it myself.” | I can see the unpaid labor.
+mock1.modern.2 | My new profile pic! | Crop it at the wrists.
+mock1.modern.3 | Look, no filter! | I’d put one on your mouth.
+mock1.modern.4 | “I wear many hats.” | You’re down to one. Get coffee.
+mock1.modern.5 | A show of hands? | Can I change my vote?
+mock1.modern.6 | Who’s free Sunday? | I had a question!
+mock1.modern.7! | Who leaked the photos? | Oh, shit. I’m still live.
+mock2.court.1 | “Lower, peasants!” | You heard yourself.
+mock2.court.2 | “No more bows!” | Two more. Both yours.
+mock2.court.3 | Do I get flowers? | Closer. You’ll smell the roots.
+mock2.court.4 | “I command the room!” | Say hello to the floor.
+mock2.court.5 | Read the little label. | Do not bend.
+mock2.court.6 | One bow will do. | Two felt safer.
+mock2.court.7! | “Kiss the damn ground!” | You missed a spot.
+mock2.medieval.1 | “Bring me a throne!” | I’ll start with a footstool.
+mock2.medieval.2 | “Rise, Sir Pawn!” | I’ll tell you when.
+mock2.medieval.3 | “Scatter rose petals!” | And pick them up again.
+mock2.medieval.4 | “I bless this land.” | Get acquainted with it.
+mock2.medieval.5 | Found my lost pearl? | No, but I’ve found my wages.
+mock2.medieval.6 | What say my subjects? | The ants are loyal, ma’am.
+mock2.medieval.7! | “Ring the bloody bell!” | You’ll do for the clapper.
+mock2.modern.1 | “I run this company.” | Meet the ground floor.
+mock2.modern.2 | “I need a close-up.” | Camera two. On the carpet.
+mock2.modern.3 | “And the award goes to…” | Whoever finds my earring.
+mock2.modern.4 | “Let’s cut overhead.” | Another six inches, please.
+mock2.modern.5 | How’s the reception? | Full bars down here.
+mock2.modern.6 | Can you stay late? | That wasn’t a nod!
+mock2.modern.7! | “Cue the damn dancers!” | You’re both of them.

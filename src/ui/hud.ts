@@ -1,4 +1,5 @@
 import { opposite, squareName, type Color, type Piece, type Role } from '../../work/chess/index'
+import {bindText,either,t,label,localeCode,localeTitle,pieceName,russian} from '../i18n'
 import { type Match, type Selection } from '../game/match'
 import { levelName, roleName, sideName, variantName, type Options } from '../game/options'
 import { $, button, escapeHTML, glyphs, icon } from './icons'
@@ -20,6 +21,7 @@ export const room = `
     <img id="wordmark" src="./art/wordmark.webp" alt="Chess Ruckus" draggable="false">
   </header>
   <nav class="utility" aria-label="Game settings">
+    <button class="icon-btn" id="locale" type="button" data-do="locale"></button>
     ${button('Mute sound','Volume2','sound')}
     ${button('Settings','Settings','settings')}
     ${button('Full screen','Maximize','fullscreen')}
@@ -74,14 +76,27 @@ export function pocketTokens(list:Piece[],small=false) {
   const counts=new Map<Role,number>()
   list.forEach(p=>counts.set(p.role,(counts.get(p.role)??0)+1))
   return [...counts].map(([role,n])=>
-    `<span class="take-token" title="${n} × ${roleName[role]}">${icon(role,small?14:18,2)}${n>1?'<small>'+n+'</small>':''}</span>`).join('')
+    `<span class="take-token" title="${n} × ${t(roleName[role])}">${icon(role,small?14:18,2)}${n>1?'<small>'+n+'</small>':''}</span>`).join('')
 }
 
 export class Hud {
   private noticeTimer=0
   private identify:(piece:Piece)=>string=piece=>roleName[piece.role]
   private photos:Photos=new Map()
-  constructor(private root:HTMLElement) { root.innerHTML=room }
+  private chrome:()=>void
+  constructor(private root:HTMLElement) {
+    root.innerHTML=room
+    this.chrome=bindText(root)
+    this.language()
+  }
+  language(){
+    this.chrome()
+    const button=$('#locale')
+    button.textContent=localeCode()
+    button.setAttribute('aria-label',button.title=localeTitle())
+    delete $('[data-do="resign"]').dataset.ended
+    $('#notice').hidden=true
+  }
   init(options:Options,identify:(piece:Piece)=>string,photos:Photos) {
     this.identify=identify
     this.photos=photos
@@ -96,8 +111,9 @@ export class Hud {
     this.expand(false,false)
     $('#partner').hidden=$('#pockets').hidden=!bug
     $('#partner').dataset.ally=opposite(options.side)
-    $('#partner b').title='Your ally plays '+sideName[opposite(options.side)]
-    $('#format').innerHTML=variantName[options.variant]+(options.variant==='chess960'?' #'+options.index:'')+icon('ChevronDown',15)
+    $('#partner b').title=either('Your ally plays '+sideName[opposite(options.side)],
+      'Напарник играет '+(options.side==='w'?'чёрными':'белыми'))
+    $('#format').innerHTML=t(variantName[options.variant])+(options.variant==='chess960'?' #'+options.index:'')+icon('ChevronDown',15)
     this.sound(options.sound)
   }
 
@@ -111,20 +127,20 @@ export class Hud {
     const control=$('#partner-expand')
     control.innerHTML=icon(on?'Minimize':'ZoomIn',18)
     control.setAttribute('aria-expanded',String(on))
-    control.setAttribute('aria-label',on?'Shrink partner board':'Enlarge partner board')
+    control.setAttribute('aria-label',t(on?'Shrink partner board':'Enlarge partner board'))
     for(const el of this.root.querySelectorAll<HTMLElement>(':scope > :not(#partner, #backdrop, dialog)')) el.inert=on
     if(focus) control.focus({preventScroll:true})
   }
 
   sound(on:boolean) {
     const control=$('[data-do="sound"]')
-    control.setAttribute('aria-label',control.title=on?'Mute sound':'Enable sound')
+    control.setAttribute('aria-label',control.title=t(on?'Mute sound':'Enable sound'))
     control.innerHTML=icon(on?'Volume2':'VolumeX')
   }
 
   fullScreen(on:boolean) {
     const control=$('[data-do="fullscreen"]')
-    control.setAttribute('aria-label',control.title=on?'Exit full screen':'Full screen')
+    control.setAttribute('aria-label',control.title=t(on?'Exit full screen':'Full screen'))
     control.innerHTML=icon(on?'Minimize':'Maximize')
   }
 
@@ -138,11 +154,11 @@ export class Hud {
     box.classList.toggle('active',match.home.turn===side&&!match.outcome)
     const name=shared?sideName[side]:isPlayer?(match.local&&match.view===1?'Teammate':'You'):
       human?'Opponent':side==='b'?'Oswald':'Edwin'
-    $('h2',box).textContent=name
-    $('p',box).textContent=shared?(match.bughouse?boardName:side==='w'?'Player 1':'Player 2'):
-      human?sideName[side]:('CPU · '+levelName[match.options.level])
+    $('h2',box).textContent=t(name)
+    $('p',box).textContent=label(shared?(match.bughouse?boardName:side==='w'?'Player 1':'Player 2'):
+      human?sideName[side]:('CPU · '+levelName[match.options.level]))
     $('.takes',box).innerHTML=match.bughouse?'':pocketTokens(match.capturedBy(side,match.view))
-    box.setAttribute('aria-label',name+', '+(shared&&match.bughouse?boardName:sideName[side]))
+    box.setAttribute('aria-label',t(name)+', '+t(shared&&match.bughouse?boardName:sideName[side]))
   }
 
   update(match:Match,selection:Selection|null=null,playing=false) {
@@ -156,23 +172,25 @@ export class Hud {
     const picked=selection&&('square' in selection?match.home.board[selection.square]:selection.reserve)
     if(picked&&selection){
       const box=$(picked.color===match.side(match.view)?'#player':'#opponent')
-      $('h2',box).textContent=this.identify(picked)
-      $('p',box).innerHTML=roleName[picked.role]+('square' in selection?' · '+squareName(selection.square):
-        '<span class="reserve-label"> · reserve</span>')
+      $('h2',box).textContent=t(this.identify(picked))
+      $('p',box).innerHTML=t(roleName[picked.role])+('square' in selection?' · '+squareName(selection.square):
+        '<span class="reserve-label"> · '+t('reserve')+'</span>')
     }
     const toMove=(side:Color)=>sideName[side]+' to move'
     const action=match.disconnected?'Paused':match.waiting?'Sending…':match.bothSides||match.local?toMove(match.home.turn):
       match.playersTurn?'Your move':match.online?'Their move':'Thinking…'
     const caption=outcome?(match.local||match.online?match.resultTitle():outcome.winner?outcome.winner===match.side(outcome.board)?'You win':'You lose':'Draw')
-      :playing?'Moving…':(status.check?'Check!  ':'')+action
-    turn.textContent=match.bughouse&&match.bothSides&&outcome?.winner?caption+' on '+(outcome.board?'B':'A'):(match.bughouse&&(match.local||match.online)&&!outcome?(match.view?'B · ':'A · '):'')+caption
+      :playing?'Moving…':action
+    const prefix=match.bughouse&&(match.local||match.online)&&!outcome?(match.view?'B · ':'A · '):''
+    const check=status.check&&!outcome&&!playing?t('Check!')+' ':''
+    turn.textContent=match.bughouse&&match.bothSides&&outcome?.winner?t(caption+' on '+(outcome.board?'B':'A')):prefix+check+t(caption)
     turn.classList.toggle('warning',status.check&&!outcome)
     $('#last').hidden=!last
     if(last) {
       const text=last.before.fullmove+(last.before.turn==='w'?'. ':'… ')+last.result.san
       $('#last span').textContent=text
       const control=$('#last')
-      control.setAttribute('aria-label',control.title='Replay '+text+' in close-up (V)')
+      control.setAttribute('aria-label',control.title=either('Replay '+text+' in close-up (V)','Повторить ход '+text+' крупным планом (V)'))
     }
     $<HTMLButtonElement>('[data-do="undo"]').disabled=!match.canUndo
     $('[data-do="room"]').classList.toggle('rejoin',match.disconnected)
@@ -180,7 +198,7 @@ export class Hud {
     resign.disabled=match.online&&!outcome&&(match.disconnected||match.waiting)
     if(resign.dataset.ended!==String(!!outcome)) {
       resign.dataset.ended=String(!!outcome)
-      const label=outcome?'Result':'Resign'
+      const label=t(outcome?'Result':'Resign')
       resign.setAttribute('aria-label',resign.title=label)
       resign.innerHTML=icon(outcome?'Crown':'Flag')+'<span>'+label+'</span>'
     }
@@ -192,24 +210,24 @@ export class Hud {
     if(match.local){
       const board=match.away?'B':'A'
       const control=$('#switch-board')
-      control.innerHTML='Board '+board+icon('ArrowLeftRight',16)
+      control.innerHTML=t('Board '+board)+icon('ArrowLeftRight',16)
       control.dataset.turn=partner.turn
-      control.setAttribute('aria-label',control.title='Play on board '+board+' · '+toMove(partner.turn)+' (B)')
+      control.setAttribute('aria-label',control.title=either('Play on board ','Играть на доске ')+board+' · '+t(toMove(partner.turn))+' (B)')
     }
-    $('#b-turn').textContent=outcome?'Finished':match.local?toMove(partner.turn):partner.turn===ally?'Ally to move':'Rival to move'
+    $('#b-turn').textContent=t(outcome?'Finished':match.local?toMove(partner.turn):partner.turn===ally?'Ally to move':'Rival to move')
     $('#b-reserve').innerHTML=['w','b'].map(c=>{
       const color=c as Color
-      return `<span>${match.bothSides?sideName[color]:color===ally?'Ally':'Rival'} ${pocketTokens(partner.pockets[color],true)||'—'}</span>`
+      return `<span>${t(match.bothSides?sideName[color]:color===ally?'Ally':'Rival')} ${pocketTokens(partner.pockets[color],true)||'—'}</span>`
     }).join('')
-    $('#them-pocket').innerHTML='<span>'+(match.bothSides?sideName[opposite(side)]+' reserve':'Their reserve')+'</span>'+(pocketTokens(reserves[opposite(side)])||'<span>—</span>')
+    $('#them-pocket').innerHTML='<span>'+t(match.bothSides?sideName[opposite(side)]+' reserve':'Their reserve')+'</span>'+(pocketTokens(reserves[opposite(side)])||'<span>—</span>')
     const mine=reserves[side]
     const pocket=$('#my-pocket')
-    const html='<span>'+(match.bothSides?sideName[side]+' reserve':'Your reserve')+'</span>'+(mine.length?mine.map((p,i)=>{
-      const name=escapeHTML(this.identify(p)),photo=this.photos.get(p.id)
+    const html='<span>'+t(match.bothSides?sideName[side]+' reserve':'Your reserve')+'</span>'+(mine.length?mine.map((p,i)=>{
+      const name=escapeHTML(t(this.identify(p))),photo=this.photos.get(p.id)
       const token=(photo?'<img alt="" src="'+escapeHTML(photo)+'">':'')+icon(p.role,22)
       const active=!!(selection&&'reserve' in selection&&p.id===selection.reserve.id)
-      return `<button class="pocket-token" data-drop="${i}" title="Drop ${roleName[p.role]} · ${name}" aria-label="Drop ${roleName[p.role]} ${i+1}, ${name}" aria-pressed="${active}" ${!match.playersTurn||playing?'disabled':''}>${token}</button>`
-    }).join(''):'<small>Waiting for a capture</small>')
+      return `<button class="pocket-token" data-drop="${i}" title="${either('Drop ','Из резерва — ')}${t(roleName[p.role])} · ${name}" aria-label="${either('Drop ','Из резерва — ')}${t(roleName[p.role])} ${i+1}, ${name}" aria-pressed="${active}" ${!match.playersTurn||playing?'disabled':''}>${token}</button>`
+    }).join(''):'<small>'+t('Waiting for a capture')+'</small>')
     if(html!==this.pocketHTML){
       const prev=(document.activeElement as HTMLElement|null)?.dataset.drop
       pocket.innerHTML=this.pocketHTML=html
@@ -221,7 +239,7 @@ export class Hud {
   notice(message:string,ms=2400) {
     const output=$('#notice')
     clearTimeout(this.noticeTimer)
-    output.textContent=message
+    output.textContent=t(message)
     output.hidden=false
     this.noticeTimer=window.setTimeout(()=>{output.hidden=true},ms)
   }
@@ -239,6 +257,11 @@ export class Hud {
     const last=match.last(match.view)
     if(!last) return
     const {piece,move,status}=last.result
+    if(russian()){
+      $('#live').textContent=pieceName(piece.color,piece.role)+(move.capture===undefined?' на ':' берёт на ')+
+        squareName(move.to)+(status.check?(status.over?'. Мат.':'. Шах.'):'')+(match.playersTurn?' Ваш ход.':'')
+      return
+    }
     const prep=move.capture===undefined?' to ':' captures on '
     $('#live').textContent=sideName[piece.color]+' '+roleName[piece.role]+prep+squareName(move.to)+
       (status.check?(status.over?'. Checkmate.':'. Check.'):'')+(match.playersTurn?' Your move.':'')

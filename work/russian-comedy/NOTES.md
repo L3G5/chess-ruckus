@@ -17,3 +17,15 @@ The [capture pitches](../ru-captures/BEATS.md) are ready for blocking. Give each
 ### 18:35 · From the reading to the floor
 
 There are 28 complete two-handers spanning all 21 pairings, plus three different exchanges for each of 30 legal capture pairs. The dancing queen and the knight who veers off on three need different footwork from the two kings operating a chess clock. We are giving the silent partner an actual listening part. The acting and prop cues can use shared marks for the approach and contact so the joke remains legible at different speeds.
+
+### 18:52 · Props and voices
+
+All thirty capture pairs have two-sided motion and a small sound score. The test renders are comfortably below clipping level. Each exchange uses the correct speaker order in both languages. The timing sheet keeps the sounds with the relevant hand instead of the bell at the end of the move.
+
+### 19:05 · Reading the performances
+
+The first 28 anecdotes have individual listening and speaking gestures. The prop table covers 28 of 30 captures. The two remaining pairs use bare hands. The physical range is larger than in the earlier takes. In particular the knight and bishop steam bath needs space near the top of the frame. A new table read is checking the jokes against the objects and situations, including whether the bishop's square is the color he says it is.
+
+### 19:12 · Two lines on the board
+
+We drafted 263 ideas in Russian for short exchanges tied to actual moves. The selection is eight per situation, with seven gated additions, across sixteen events. Examples include castling, entering from the partner's reserve and the last rank before promotion. The act should take one glance to explain. Each short scene is getting different cues for the person speaking and the person who realizes they have a problem.

@@ -10,10 +10,11 @@ import { $ } from '../ui/icons'
 import { Bubbles, parcel } from '../ui/bubbles'
 import { Dialogs } from '../ui/dialogs'
 import { Room } from '../online/room'
-import { optionsFor } from '../online/table'
+import { color,optionsFor,where } from '../online/table'
 import { invitation } from '../online/invite'
 import { recastPhotos } from '../ui/portraits'
 import { issues } from '../ui/rooms'
+import {changeLocale,otherLocale,shortcutKey,t} from '../i18n'
 import { Match, fromSelection, targets, startingBoards, type Selection, otherBoard, type BoardId, type Turn } from './match'
 import { defaults, roleName, type Options } from './options'
 
@@ -132,7 +133,8 @@ export class Session {
       if(this.room!==room)return
       const f=room.frame
       if(room.playing&&f&&room.record){
-        if(!this.round||this.round!==f.round){
+        const reassigned=this.round>0&&(this.match.view!==where(f.you)||this.match.options.side!==color(f.you))
+        if(!this.round||this.round!==f.round||reassigned){
           const previous=this.round?this.options:preferences
           const settings={...previous,...optionsFor(f.rules,f.you),round:f.round}
           const initial=startingBoards(settings)
@@ -148,13 +150,13 @@ export class Session {
           }
           this.sound.unlock()
           this.sound.cue('place')
-          this.hud.notice('Game started')
+          this.hud.notice(reassigned?'Seat changed. Check your new board and color.':'Game started',reassigned?5200:2400)
         }
         this.lockstep()
         this.repaint()
         if(connected!==room.complete){
           if(!room.complete)this.hud.notice('Game paused. Open Room to reconnect.',4800)
-          else if(this.match.disconnected||this.match.turns.length)this.hud.notice('All players connected.')
+          else if(!reassigned&&this.match.turns.length)this.hud.notice('All players connected.')
           connected=room.complete
         }
         if(room.problem&&lastProblem!==room.problem)this.hud.notice(issues[room.problem],4400)
@@ -357,7 +359,7 @@ export class Session {
     const piece=this.match.home.board[square]
     const can=!!piece&&piece.color===this.match.movable
     this.main.canvas.classList.toggle('selectable',!this.main.busy&&this.match.playersTurn&&(can||this.activeMoves.has(square)))
-    const title=piece?this.director.actor(piece).name+' · '+roleName[piece.role]+' '+squareName(square):''
+    const title=piece?t(this.director.actor(piece).name)+' · '+t(roleName[piece.role])+' '+squareName(square):''
     if(this.lastHover!==title) {
       this.main.canvas.title=title
       this.lastHover=title
@@ -553,6 +555,19 @@ export class Session {
     }
   }
 
+  language(){
+    changeLocale(otherLocale())
+    this.hud.language()
+    this.hud.init(this.options,p=>this.director.actor(p).name,this.photos)
+    this.hud.fullScreen(!!document.fullscreenElement)
+    this.lastHover=undefined
+    this.main.canvas.title=''
+    this.input.language()
+    this.voice.language()
+    this.repaint()
+    this.resize()
+  }
+
   command(action:string) {
     if(action==='resign'&&this.match.online&&!this.match.outcome&&(!this.room?.complete||this.match.waiting))return
     if(action==='resign'&&this.match.outcome) {
@@ -562,6 +577,7 @@ export class Session {
     const stage=this.main.stage
     if((action==='new'||action==='room')&&this.room){this.menu.showRoom();return}
     switch(action) {
+      case 'locale':this.language();break
       case 'sound':
         this.options.sound=!this.options.sound
         if(this.options.sound&&!this.options.volume) this.options.volume=.64
@@ -616,7 +632,7 @@ export class Session {
 
   private shortcut(e:KeyboardEvent) {
     if(this.paused||e.altKey||e.metaKey||e.ctrlKey||e.repeat) return
-    const key=e.key.toLowerCase()
+    const key=shortcutKey(e)
     if(this.hud.expanded){
       if(key==='escape'||key==='tab'){
         e.preventDefault()
