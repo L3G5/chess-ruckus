@@ -261,7 +261,7 @@ export class Library {
       }
     },{signal})
     this.load(this.clip,turn,screening?.seed??this.curtain?.seed,!!screening,screening?.line)
-    if(screening) $('#watch').focus({preventScroll:true})
+    if(screening||part||turn)this.focusPlayback()
     this.clockId=requestAnimationFrame(this.frame)
   }
 
@@ -336,7 +336,7 @@ export class Library {
     this.host.dataset.set=this.style
     this.host.dataset.clipId=clip.id
     this.subtitles.close()
-    this.setProgramme()
+    this.setProgramme(false)
     this.lineIndex=line??this.matches.get(clip)??seed
     const act=recordedAct(turn,this.game.options)
     if(act&&clip.table===act.key){
@@ -345,6 +345,7 @@ export class Library {
     const saved=clip.serial?recordedStory(turn,this.game.options):undefined
     const sequence=sequenceFor(clip,this.game.options,this.lineIndex,saved,seed)
     if(saved&&sequence)this.lineIndex=sequence.row
+    this.linkButton()
     this.theatre.load(clip,this.style,seed,turn,sequence)
     this.cover(poster||!!sequence&&this.game.options.speed==='reduced'&&!this.queue&&pausedAt===undefined)
     this.info()
@@ -357,7 +358,7 @@ export class Library {
     }
   }
 
-  private setProgramme(){
+  private setProgramme(refreshLink=true){
     const {group,role}=this.clip
     const grouped=group==='captures'||group==='moves'||group==='rivals'||group==='solos'
     const selected=(key:string,val:string)=>this.host.querySelectorAll<HTMLElement>('[data-'+key+']').forEach(node=>
@@ -397,7 +398,7 @@ export class Library {
       }).join('')||'<p class="no-clips">'+t('No scenes found')+'</p>'
       list.scrollTop=0
     }
-    this.linkButton()
+    if(refreshLink)this.linkButton()
     selected('clip',this.clip.id)
     this.revealSelection()
   }
@@ -486,19 +487,31 @@ export class Library {
     this.start()
     $('button[data-ending="'+index+'"]').focus({preventScroll:true})
   }
+  private focusPlayback(){
+    const play=$('#watch').hidden?$('[data-film="play"]'):$('#watch')
+    play.focus({preventScroll:true})
+  }
+  /** Only clean exchanges have stable numbers on a fresh device. */
+  private canShare(){
+    if(!shareable(this.clip))return false
+    if(this.turn)return !this.clip.serial&&!this.turn.scene?.language&&!this.turn.scene?.cheeky
+    const scripts=scriptsFor(this.clip,{...this.game.options,style:this.style})
+    const chosen=scripts[(this.lineIndex>>>0)%scripts.length]
+    return !chosen?.language&&!chosen?.cheeky
+  }
   private linkButton(copied=false){
     clearTimeout(this.linkTimer)
     const button=$<HTMLButtonElement>('#clip-id')
     const index=this.list.includes(this.clip)?
       String(this.list.indexOf(this.clip)+1).padStart(2,'0')+' / '+String(this.list.length).padStart(2,'0'):t('Copy link')
-    button.disabled=!shareable(this.clip)||!!(this.clip.table&&this.turn?.scene?.language)||!!(this.turn&&this.clip.serial)
+    button.disabled=!this.canShare()
     button.innerHTML=copied?icon('Check',15)+t('Copied'):index+(button.disabled?'':icon('Copy',14))
     button.title=t(button.disabled?'Private preview':copied?'Link copied':'Copy link to this routine')
     button.setAttribute('aria-label',button.title)
     if(copied) this.linkTimer=window.setTimeout(()=>this.linkButton(),1750)
   }
   private link(){
-    if(this.turn&&(this.clip.serial||this.clip.table&&this.turn.scene?.language))return
+    if(!this.canShare())return
     const line=this.turn&&!this.clip.table?undefined:cleanLine(this.clip,{...this.game.options,style:this.style},this.lineIndex,this.seed)
     const link=previewLink(location.href,this.clip,this.style,this.seed,line)
     return link&&russian()?link+'&lang=ru':link
@@ -649,6 +662,7 @@ export class Library {
       const clip=this.clip.react?clipFromTurn(this.turn,this.game.options,this.clips):this.find(this.turn.reaction)
       if(clip) this.load(clip,this.turn)
     }
+    if(['last-move','curtain','original','sketch','serial','exchange','reaction'].includes(command))this.focusPlayback()
     if(command==='restart') {this.pause();this.seek(0);this.start()}
     if(command==='vary'){
       const count=this.clip.serial?3:scriptsFor(this.clip,{...this.game.options,style:this.style}).length

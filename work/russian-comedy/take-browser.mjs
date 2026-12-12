@@ -21,6 +21,7 @@ try{
   const ids=await p.evaluate(async()=>{
     const {exercise}=await import('/work/russian-comedy/capture-positions.ts')
     const {interludes}=await import('/work/ru-captures/index.ts')
+    const {afterDark}=await import('/work/ru-after-dark/index.ts')
     const {defaults}=await import('/src/game/options.ts')
     const {ru,russian,t}=await import('/src/i18n/index.ts')
     const game=window.game
@@ -32,7 +33,9 @@ try{
       const {turn,match}=exercise(...id)
       game.begin({...defaults(),players:'local',style:'medieval',speed:'normal',sound:false,...settings},new Map(),match.initial)
       game.openingAt=0
-      const draws=[0,(index+.4)/3]
+      const rows=[...interludes[id].lines,...(settings.language?[afterDark[id].language]:[]),
+        ...(settings.cheeky?[afterDark[id].cheeky]:[])]
+      const draws=[0,(index+.4)/rows.length]
       game.director.random=()=>draws.shift()??0
       if(block)voice.cooldown=game.time+300
       game.perform(0,turn.result.move,turn.seed)
@@ -40,7 +43,7 @@ try{
       window.startTake=start
       window.movementDuration=duration
       window.castIds=[turn.result.piece.id,turn.result.captured.id]
-      const row=interludes[id].lines[index]
+      const row=rows[index]
       window.spokenLines=[row[2],row[4]]
       return {spoken:voice.archive.length,duration,timed:!!voice.current?.capture,zoom:main.tracking,
         first:voice.current?.capture?.opening,title:ru(interludes[id].title[1]),russian:russian()}
@@ -52,7 +55,7 @@ try{
       voice.tick(game.time)
       const displayed=bubble.innerText
       const {left,right,top,bottom}=bubble.getBoundingClientRect()
-      return {visible:!bubble.hidden,inside:left>=-1&&right<=innerWidth+1&&top>=-1&&bottom<=innerHeight+1,
+      return {visible:!bubble.hidden&&getComputedStyle(bubble).visibility==='visible',inside:left>=-1&&right<=innerWidth+1&&top>=-1&&bottom<=innerHeight+1,
         band:main.captionBand,photo:!!bubble.querySelector('.sample'),heard:window.spokenLines.map(s=>displayed.includes(t(s))),
         present:window.castIds.map(id=>main.stage.actors.has(id)),remaining:voice.speechEnd-game.time,
         playing:main.busy,spoken:voice.archive.length,take:bubble.classList.contains('take'),tracking:main.tracking,
@@ -69,11 +72,12 @@ try{
         return Array.from(document.querySelectorAll('#exchange p')).map(el=>el.offsetWidth&&getComputedStyle(el).visibility==='visible'?el.textContent:null)
       })
       const scheduled=l.theatre.delivery?.duration
+      const privateTake=document.querySelector('#clip-id').disabled&&!l.link()
       const text=window.spokenLines.map(s=>t(s))
       const answer=stages[1][1]?.includes(text[1])
       const first=stages[0][0]?.includes(text[0])&&!stages[0][1]
       game.menu.close()
-      return {title,scheduled,first,answer,stages}
+      return {title,scheduled,first,answer,stages,privateTake}
     }
     return Object.keys(interludes)
   })
@@ -92,9 +96,9 @@ try{
     for(const after of [false,true]){
       const frame=await inspect(after?first+135:first-300)
       assert.deepEqual(frame.heard,[!after,after],id+' '+JSON.stringify(frame))
-      assert.ok(frame.visible&&frame.inside&&frame.take&&frame.photo&&frame.band>0,id+' '+JSON.stringify(frame))
+      assert.ok(frame.visible&&frame.inside&&frame.take&&frame.photo&&Math.abs(frame.band)>0,id+' '+JSON.stringify(frame))
       assert.deepEqual(frame.present,[true,true])
-      if(['pq','nq','qq','kq'].includes(id))await snap(id+'-'+(after?'reply':'setup'))
+      if(['pq','nq','qq','kq','pp','kb'].includes(id))await snap(id+'-'+(after?'reply':'setup'))
     }
     const landed=await inspect(duration+.1)
     assert.ok(!landed.playing&&!landed.take&&!landed.tracking&&landed.band===0&&landed.remaining>=634,id)
@@ -110,6 +114,26 @@ try{
     const end=await inspect(duration+landed.remaining+1)
     assert.ok(!end.visible&&end.spoken===2)
     if(idx%4===3)await p.evaluate(()=>game.language())
+  }
+  for(const [id,gate,both] of [['pp','language',false],['qp','cheeky',false],['nq','language',true],['kb','cheeky',true]]){
+    const index=gate==='cheeky'&&both?4:3
+    const {first,duration,timed}=await setup(id,index,{language:both,cheeky:both,[gate]:true})
+    assert.ok(timed)
+    assert.deepEqual((await inspect(first-124)).heard,[true,false])
+    assert.deepEqual((await inspect(first+220)).heard,[false,true])
+    assert.equal((await inspect(duration+1)).spoken,2)
+    const replay=await p.evaluate(()=>window.screenTake())
+    assert.ok(replay.privateTake&&replay.answer&&replay.first,JSON.stringify(replay))
+    const muted=await p.evaluate(gate=>{
+      game.options[gate]=false
+      const archive=game.voice.archive.length
+      game.menu.rehearse(game.match.turns.at(-1))
+      const lines=document.querySelectorAll('#exchange p').length
+      game.menu.close()
+      game.language()
+      return {archive,lines}
+    },gate)
+    assert.deepEqual(muted,{archive:0,lines:0})
   }
   for(const settings of [{speed:'reduced'},{frequency:'off'},{speed:'fast'},{slowCaptures:false},{antics:false}]){
     const {timed,spoken,duration}=await setup('pq',0,settings)
@@ -127,5 +151,5 @@ try{
     assert.deepEqual((await inspect(first+78)).heard,[false,true])
   }
   assert.deepEqual(errors,[])
-  console.log(engine,'30 live captures, 4 recorded takes, both languages and all 4 styles, speed, silence, cooldown and camera handoff passed')
+  console.log(engine,'34 live captures, 4 private and 4 regular replays, both languages and all 4 styles, speed, silence, cooldown and camera handoff passed')
 }finally{await b.close();await web.close()}

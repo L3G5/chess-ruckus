@@ -21,3 +21,8 @@ work/*/playwright_*/
 work/*/.cache/
 *.log
 .vite/
+
+work/*/vite-*/
+work/critic-result/standalone/
+work/critic-result/*.json
+work/critic-bands/*.json

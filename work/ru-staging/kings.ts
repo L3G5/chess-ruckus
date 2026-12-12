@@ -1,5 +1,6 @@
+import { royal } from '../ru-pantomime'
 import { retire } from '../choreography/duet'
-import { accent, arc, beat, blink, both, emote, hand, opposite, phase, ramp, skips, wave } from '../choreography/motion'
+import { accent, arc, beat, blink, both, emote, hand, opposite, phase, ramp, skips } from '../choreography/motion'
 import { act, face, type Row } from './stage'
 
 export const kings: Row = {
@@ -74,38 +75,7 @@ export const kings: Row = {
       emote(p, 'scared', protect)
     }
   }),
-  b: act('kb', ({ p, s, t, victim, offer, meet, reply }) => {
-    const tune = beat(t, .092, .212, .439, .567)
-    const angle = accent(t, .129, .222, .301) - accent(t, .3, .371, .439)
-    if (victim) {
-      const fritz = beat(t, .457, .507, .617, .69)
-      const snow = fritz * wave(phase(t, .454, .678), 3.47)
-      const dot = ramp(t, .562, .659)
-      p.aim *= 1 - tune
-      both(p, tune + fritz, .049, .387, .047, -.31, 'point')
-      p.roll += s * (.264 * angle + .105 * snow)
-      p.stretch += .114 * tune + .192 * snow - .164 * dot
-      p.headYaw += s * .408 * snow
-      p.side += s * .097 * snow
-      p.lift += .372 * dot
-      blink(p, fritz)
-      emote(p, 'smile', meet)
-      p.scale *= 1 - ramp(t, .553, .667)
-    } else {
-      const tap = accent(t, .522, .597, .668) + accent(t, .674, .749, .816)
-      both(p, tune, .073, .317, .068, -.396, 'point')
-      p.left.x += .138 * angle
-      p.right.x += .138 * angle
-      p.pitch -= .229 * tune
-      p.headRoll -= s * .349 * angle
-      p.headYaw += s * .277 * offer
-      hand(p, s, tap, -.092, .122, .308, -.179)
-      hand(p, opposite(s), reply, .054, .071, .107, -1.23, 'open')
-      p.pitch += .134 * tap
-      emote(p, 'smile', meet)
-      emote(p, 'angry', reply)
-    }
-  }),
+  b: royal,
   r: act('kr', ({ p, s, t, victim, offer, meet, reply }) => {
     const first = accent(t, .211, .316, .382)
     const yank = accent(t, .384, .481, .581)

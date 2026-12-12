@@ -137,8 +137,8 @@ export function cleanLine(clip:Clip,options:Options,index:number,seed:number){
   if(options.frequency==='off') return
   const scripts=scriptsFor(clip,options)
   const chosen=scripts[(index>>>0)%scripts.length]
-  if(!chosen||chosen.language)return
-  const clean=scripts.filter(s=>!s.language)
+  if(!chosen||chosen.language||chosen.cheeky)return
+  const clean=scripts.filter(s=>!s.language&&!s.cheeky)
   const line=clean.indexOf(chosen)
   return line===(seed>>>0)%clean.length?undefined:line
 }

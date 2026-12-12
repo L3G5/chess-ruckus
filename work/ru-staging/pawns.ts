@@ -1,39 +1,10 @@
+import { queue } from '../ru-pantomime'
 import { retire } from '../choreography/duet'
 import { accent, arc, beat, blink, both, emote, hand, opposite, phase, ramp, wave } from '../choreography/motion'
 import { act, face, type Row } from './stage'
 
 export const pawns: Row = {
-  // First in line slips out for just a moment. Two palms close on the vacancy.
-  p: act('pp', ({ p, s, t, victim, offer, meet, reply }) => {
-    const sideways = beat(t, .116, .288, .566, .823)
-    const shuffle = arc(t, .184, .322) - arc(t, .329, .472)
-    p.yaw += s * (.97 * sideways + .137 * shuffle)
-    p.headYaw -= s * (.65 * sideways + .36 * shuffle)
-    p.roll += s * .177 * shuffle
-    p.stretch -= .12 * Math.abs(shuffle)
-    if (victim) {
-      const leave = ramp(t, .43, .662)
-      hand(p, s, offer, .067, .291, .056, -.27, 'open')
-      hand(p, opposite(s), meet, .17, .118, .083, -.455, 'point')
-      p.headYaw -= s * .55 * leave
-      p.lift += .09 * arc(t, .444, .553) + .085 * arc(t, .555, .667)
-      p.roll += s * .34 * leave
-      both(p, leave, -.112, .099, .12, -.82, 'open')
-      emote(p, 'smile', offer)
-      emote(p, 'oops', leave)
-      retire(p, t, .559, .743, -.727 * s)
-    } else {
-      const grab = beat(t, .526, .689, .784, .949)
-      both(p, sideways, .083, .069, .085, -.568, 'open')
-      both(p, grab, -.206, .114, .151, -.17, 'fist', .18)
-      p.headPitch += .313 * grab
-      p.yaw -= s * .57 * grab
-      p.stretch += .22 * meet - .21 * grab
-      p.aim *= 1 - reply
-      emote(p, 'smile', offer)
-      emote(p, 'smug', grab)
-    }
-  }),
+  p: queue,
   n: act('pn', ({ p, s, t, victim, offer, reply }) => {
     const cap = beat(t, .152, .354, .405, .512)
     const tug = accent(t, .39, .496, .61)

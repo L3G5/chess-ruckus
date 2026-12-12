@@ -292,11 +292,16 @@ test('the result uses the mating move and one history click undoes just one loca
     for(const sq of [uci.slice(0,2),uci.slice(2)])await board.click({position:await square(page,sq)})
   }
   await expect(dialog.locator('.finale b')).toHaveText('Before Breakfast')
-  await dialog.locator('[data-do=finale]').click()
+  const filmFocus=()=>expect(dialog.locator('#watch:focus, [data-film=play]:focus')).toHaveCount(1)
+  await dialog.locator('[data-do=finale]').focus()
+  await page.keyboard.press('Enter')
+  await filmFocus()
   await expect(dialog.locator('#billing')).toContainText('Fool’s mate')
   await button(dialog,'Replay Qh4#').click()
+  await filmFocus()
   await expect(dialog.locator('#billing')).toContainText('Qh4#')
   await button(dialog,'Watch finale').click()
+  await filmFocus()
   await page.keyboard.press('Escape')
   await button(dialog,'Moves').click()
   await button(dialog,'Undo').click()
@@ -479,6 +484,45 @@ test('Comedy settings gate library content independently of capture effects', as
   const first = await exchange.textContent()
   await button(dialog, 'Next exchange').click()
   await expect(exchange).not.toHaveText(first)
+})
+
+test('new optional lines have separate switches and stay out of shared capture links',async({page})=>{
+  const dialog=page.getByRole('dialog')
+  const toggles=async(language,cheeky)=>{
+    await button(page,'Settings').click()
+    await button(dialog,'Comedy').click()
+    await dialog.getByRole('switch',{name:/Strong language/}).setChecked(language)
+    await dialog.getByRole('switch',{name:/Cheeky jokes/}).setChecked(cheeky)
+    await button(dialog,'Apply').click()
+    await button(page,'Move library').click()
+    await button(dialog,'Search library').click()
+  }
+  const query=dialog.getByRole('searchbox')
+  const result=dialog.locator('[data-clip="pxn-story"]')
+  const check=async(words,allowed)=>{
+    await query.fill(words)
+    await expect(result).toHaveCount(Number(allowed))
+    if(!allowed)return
+    await result.click()
+    await expect(dialog.locator('#clip-id')).toBeDisabled()
+    await expect(dialog.locator('#exchange')).toContainText(words)
+    await dialog.locator('#try-style').selectOption('medieval')
+    await expect(dialog.locator('#exchange')).toContainText(words)
+    await expect(dialog.locator('#clip-id')).toBeDisabled()
+  }
+  await toggles(true,false)
+  await check('three exes',false)
+  await check('I can’t see shit',true)
+  await button(dialog,'Next exchange').click()
+  await expect(dialog.locator('#clip-id')).toBeEnabled()
+  await button(dialog,'Close').click()
+  await toggles(false,true)
+  await check('I can’t see shit',false)
+  await check('three exes',true)
+  await button(dialog,'Close').click()
+  await toggles(false,false)
+  await check('three exes',false)
+  await check('I can’t see shit',false)
 })
 
 test('Move library plays a chosen capture and keeps preview choices separate from the game', async ({ page }) => {

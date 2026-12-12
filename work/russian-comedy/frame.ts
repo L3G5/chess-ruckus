@@ -1,7 +1,7 @@
 /** Measured with work/ru-props/framing.ts. Center Y, minimum view height,
  * and horizontal padding in board squares, including prop clearance. */
 export const storyBox:Record<string,[number,number,number]>={
-  pp:[0.44,1.74,1.42],
+  pp:[0.74,2.39,1.48],
   pn:[0.85,2.55,1.85],
   pb:[0.95,2.53,1.54],
   pr:[0.67,2.14,1.49],
@@ -28,7 +28,7 @@ export const storyBox:Record<string,[number,number,number]>={
   qq:[0.95,2.44,1.48],
   kp:[0.97,2.66,2.11],
   kn:[0.97,2.91,1.99],
-  kb:[0.77,2.13,1.86],
+  kb:[0.82,2.18,2.17],
   kr:[1.15,3.1,2.19],
   kq:[1.03,2.97,1.7],
 }

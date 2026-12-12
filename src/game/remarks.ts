@@ -9,7 +9,7 @@ export type Remark = {
 export function record(scene:Scene,move:number,actor:(piece:Piece)=>Actor):Remark[] {
   return scene.lines.map(({speaker,text})=>({
     name:actor(speaker).name, text, piece:speaker, move,
-    language:!!scene.language, cheeky:!!scene.flirt||scene.stunt?.kind==='rude',
+    language:!!scene.language, cheeky:!!scene.cheeky||!!scene.flirt||scene.stunt?.kind==='rude',
   }))
 }
 

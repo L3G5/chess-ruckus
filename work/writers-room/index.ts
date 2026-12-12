@@ -168,7 +168,7 @@ export class Director {
     // draw and rating filters govern all the new material.
     const pool = exchange ? [...scripts.slice(0,1), ...exchange, ...scripts.slice(1)] : scripts
     const allowed = pool.filter(script =>
-      (!script.language || language) &&
+      (!script.language || language) && (!script.cheeky || settings.cheeky) &&
       (other || (script.lead === 'actor' && !script.reply)) &&
       !this.heard.has(script.line) && !(script.reply && this.heard.has(script.reply)))
     if (!allowed.length) return silent
@@ -180,6 +180,7 @@ export class Director {
     }
     if (prompt.serial) scene.serial = prompt.serial
     if (script.language) scene.language = true
+    if (script.cheeky) scene.cheeky = true
     const [first, second] = script.lead === 'actor' ? [actor, other] : [other!, actor]
     scene.lines.push({ speaker: first.piece, square: first.square, text: script.line })
     if (script.reply && second) {

@@ -1,0 +1,16 @@
+pp language 1 29 35 20 21
+pb cheeky 0 33 30 30 34
+nq language 0 20 22 31 25
+bb cheeky 0 25 33 24 28
+br language 0 33 36 22 35
+bq language 1 29 34 24 30
+rp language 0 31 28 32 33
+rn language 0 24 17 30 28
+rr language 1 32 31 29 30
+rq cheeky 0 23 23 33 34
+qp cheeky 1 26 24 20 22
+qb cheeky 0 31 33 27 31
+qr cheeky 0 24 31 31 35
+qq language 0 32 29 31 34
+kq cheeky 1 32 35 15 9
+Checked 15 optional replacements at once, 240 distinct captions. Longest proposed line 36 longest proposed exchange 71

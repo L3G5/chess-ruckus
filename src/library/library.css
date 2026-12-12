@@ -175,6 +175,10 @@
 @media(max-height:540px) and (min-aspect-ratio:6/5){
   #cinema .viewfinder #watch{font-size:12px;left:auto;right:7px;bottom:5px;transform:none}
 }
+@media(max-height:360px) and (min-aspect-ratio:6/5){
+  .modal.library:not(.enlarged){max-height:calc(100dvh - 4px)}
+  .library:not(.enlarged) .shell{max-height:calc(100dvh - 6px)}
+}
 .viewfinder [data-film=reset]{right:53px}
 @media(max-width:375px),(max-height:385px) {
   .viewfinder .control{right:5px;top:5px;min-height:31px;min-width:31px;padding:4px}

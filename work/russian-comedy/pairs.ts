@@ -1,4 +1,5 @@
 import type {Script} from '../writers-room/scripts'
+import {afterDark} from '../ru-after-dark'
 import {interludes} from '../ru-captures'
 
 /** The number identifies the speaker of the setup. Both languages always
@@ -19,7 +20,10 @@ export function registerLines(target:Record<string,string>,rows:readonly Exchang
   }
 }
 for(const [key,act] of Object.entries(interludes)){
-  captureDialogue[key]=act.lines.map(dialogue)
+  const {language,cheeky}=afterDark[key as keyof typeof afterDark]
+  captureDialogue[key]=[...act.lines.map(dialogue),{...dialogue(language),language:true},
+    {...dialogue(cheeky),cheeky:true}]
+  registerLines(captureTranslations,[language,cheeky])
   captureTranslations[act.title[1]]=act.title[0]
   registerLines(captureTranslations,act.lines)
 }

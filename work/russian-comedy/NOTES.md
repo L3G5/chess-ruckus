@@ -117,3 +117,19 @@ All 88 speaking turns passed in Chromium and Firefox with both scripts. At 320 p
 We tried a mate by a queen dropped on the second board, with four separate players. We also tried the announcer switching language during playback. After the scene the move list, result, room and new game stay available. A player who already voted for another game now sees a count of votes. Closing the room doesn't prevent a guest from starting a local match.
 
 We found a double Undo in the result’s game record. Closing the dialog removed its button before the pointer event reached the board. The board now checks where the click started. Playing Fool’s Mate, watching the egg timer, returning to the result and taking back one move must leave that game at 2. g4.
+
+### 21:29 · Finales on the public board
+
+The seventh comedy release passed all 278 tests in its isolated checkout and the fourteen browser scenarios. Firefox played all seventeen finales in production. Chromium repeated the selection and language checks on the downloadable file, and an independent player ran the file in WebKit too. All 33 Pages files matched 2d08533. In a four-seat Bughouse game the last queen drop on B sent every browser to the same scene. The fifth shelf is also open to anyone who wants to nose ahead before playing.
+
+### 21:36 · Optional dialogue and two silent captures
+
+The author and the bilingual critic gave all 30 interludes a cheeky take and a separate swearier one. I accepted fourteen suggested rewrites and revised the hotel key punch line. The fur coats now settle which key she means. Distinct flags let the same sight gag play with a different line. No optional dialogue by default. The four combinations pass an exhaustive casting, archive and translation test. A new end-to-end test caught a stale Copy button after searching. It was redrawn before the chosen line was assigned. The handler already declined these links. The label and disabled state now match. Browser retest passed.
+
+The two prop-free captures have their own new choreography. In the queue, the substitute marks a spot with a finger, steals it, folds both arms and refuses to look. On television the king and bishop tip together, lose the signal and leave the king doing the work of the antenna. I moved the felt slide and clap to the new landmarks, reframed the posters and sampled six seeds at both projection sizes across the four sets without geometric clipping.
+
+The first pass at keeping the dialogue clear of the far edge chooses a caption margin from the two projected heads and holds it through the reply. In the 1,170 close-up study the number of takes with a head center under the caption at 10% fell from 214 to 16. At 94% it fell from 230 to 5. The 720 wide takes had one contact in the middle before, zero after. I am investigating long diagonals between opposite ranks separately.
+
+### 21:46 · Coming and going
+
+An empty corner at contact is not enough. With the longest diagonals the two actors could start in opposite margins, especially in Bughouse. I gave the landing square four times the weight of the departure, booked the reading space earlier in the camera move and let the first line wait up to 9% for a clear view. The reply still lands at contact. The optional captions exposed one extreme wide-angle bishop move. A fast crossing now gets the same consideration as the repeated samples of a stationary actor. The corner study and the 21 browser plans checked 1,890 takes in each edition. All sampled actor centers clear, and every caption visible by 10%. These are point tests on emulated views. The second round of the three offline keyboard tests also passed, including a short landscape WebKit window.

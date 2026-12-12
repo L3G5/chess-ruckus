@@ -144,10 +144,11 @@ export class Stage {
     camera.position.set(Math.sin(b)*Math.cos(a),Math.sin(a),Math.cos(b)*Math.cos(a)).multiplyScalar(d).add(target)
     camera.lookAt(target)
     camera.updateMatrixWorld(true)
-    const inset=MathUtils.clamp(headroom,0,this.height*.32)
+    const inset=MathUtils.clamp(Math.abs(headroom),0,this.height*.37)
+    const reserve=1-(1-w)**5
     const aperture=MathUtils.lerp(this.aperture,height/(1-inset/this.height),w)
     camera.fov=Math.atan(aperture/(2*d))*2/radians
-    camera.setViewOffset(this.width,this.height,0,this.shift*(1-w)-inset*.5*w,this.width,this.height)
+    camera.setViewOffset(this.width,this.height,0,this.shift*(1-w)-Math.sign(headroom)*inset*.5*reserve,this.width,this.height)
     camera.updateProjectionMatrix()
   }
 

@@ -2,7 +2,7 @@ import type { Move } from '../../work/chess/types'
 import type { Stage } from '../art/stage'
 import { heights } from '../art/turning'
 
-type Box={left:number,top:number,right:number,bottom:number,weight:number}
+type Box={left:number,top:number,right:number,bottom:number,weight:number,path?:boolean}
 type SpeechSpace={left?:number,right?:number,caption?:{top:number,live:boolean}}
 const clamp=(x:number,low:number,high:number)=>Math.max(low,Math.min(high,x))
 
@@ -25,8 +25,8 @@ export function placeSpeech(stage:Stage,square:number,width:number,height:number
       weight:star?17:model.piece.role==='k'?6:1})
   }
   for(const {x,y} of flight){
-    const r=unit*.54
-    obstacles.push({left:x-r,right:x+r,top:y-r,bottom:y+r,weight:19})
+    const r=unit*.65
+    obstacles.push({left:x-r,right:x+r,top:y-r,bottom:y+r,weight:19,path:true})
   }
   for(const s of [last?.to,last?.from]) {
     if(s==null)continue
@@ -47,13 +47,19 @@ export function placeSpeech(stage:Stage,square:number,width:number,height:number
         const stem=clamp(x-left,19,width-19)
         const dx=Math.abs(left+stem-x),dy=Math.abs(top-near)
         let score=(dx+dy)/unit+Math.abs(left+width*.5-x)/width*.9+Number(below)*.11
-        let crowded=false
+        let crowded=false,occlusion=0
         for(const b of obstacles){
           const overlapX=Math.min(b.right,left+width)-Math.max(b.left,left)
           const overlapY=Math.min(b.bottom,top+height)-Math.max(b.top,top)
           if(overlapX>-8&&overlapY>-8) crowded=true
-          if(overlapX>0&&overlapY>0) score+=b.weight*(3+8*overlapX*overlapY/(unit*unit))
+          if(overlapX<=0||overlapY<=0)continue
+          const cost=b.weight*(3+8*overlapX*overlapY/(unit*unit))
+          // A pause gives many samples of one head near the destination.
+          // The worst obstruction matters, even if it lasts only a frame.
+          if(b.path)occlusion=Math.max(occlusion,cost)
+          else score+=cost
         }
+        score+=occlusion*3
         if(score<best.score) Object.assign(best,{score,left,top,below,stem,crowded,attached:!flight.length&&dx<15&&dy<unit*.65})
       }
     }

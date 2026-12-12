@@ -15,7 +15,7 @@ const poses:Record<Role,readonly number[]>={
 // Times on the slowed viewing clock. Show the pancake in flight, the
 // accordion open and the pigeon just before it chooses its landing spot.
 const still:Record<string,number>={
-  pp:.415,pn:.442,pb:.345,pr:.502,pq:.361,
+  pp:.681,pn:.442,pb:.345,pr:.502,pq:.361,
   np:.309,nn:.323,nb:.394,nr:.423,nq:.307,
   bp:.353,bn:.443,bb:.387,br:.433,bq:.461,
   rp:.561,rn:.409,rb:.538,rr:.392,rq:.368,

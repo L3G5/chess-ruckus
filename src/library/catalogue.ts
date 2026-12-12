@@ -217,7 +217,7 @@ export function scriptsFor(clip:Clip,options:Options) {
   else if(clip.react==='shuffle') pool=book.openings.chess960.k??[]
   else if(clip.react==='parcel') pool=book.transfer
   else pool=book.moves[clip.role]
-  return pool.filter(s=>(!s.language||options.language)&&(clip.partner||(s.lead==='actor'&&!s.reply)))
+  return pool.filter(s=>(!s.language||options.language)&&(!s.cheeky||options.cheeky)&&(clip.partner||(s.lead==='actor'&&!s.reply)))
 }
 
 export function linesFor(clip:Clip,options:Options,seed:number) {

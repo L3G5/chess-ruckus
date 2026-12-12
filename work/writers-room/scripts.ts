@@ -4,6 +4,7 @@ export interface Script {
   line: string
   reply?: string
   language?: boolean
+  cheeky?: boolean
   /** A tag to play on this speaker's next quiet move. */
   callback?: string
 }

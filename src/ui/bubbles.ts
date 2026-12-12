@@ -28,6 +28,7 @@ export class Bubbles {
   private cooldown=0
   private suspended?:number
   private captionAt?:number
+  private waitForSpace=0
   constructor(private show:Show,private foley:Foley){}
 
   get speechEnd(){
@@ -92,7 +93,11 @@ export class Bubbles {
     this.captionAt=undefined
     this.el.hidden=false
     this.place(index===0)
-    this.el.getAnimations().forEach(a=>{a.cancel();a.play()})
+    this.waitForSpace=capture&&index===0?now+capture.duration*.09:0
+    // The first animation frame has both live actors and the final wide
+    // shot placement. A capture is scheduled just before that frame.
+    if(this.waitForSpace)this.el.style.visibility='hidden'
+    else this.arrive(now)
     if(this.options.antics&&!silent&&!performance&&!chapter) {
       const show=this.show
       const name=this.actors(line.speaker).name
@@ -100,6 +105,28 @@ export class Bubbles {
       show.gesture(line.speaker,'talk',now,{name,stretch})
       this.foley.cue('talk',line.speaker.role,(show.stage.where(line.square).x/show.stage.width-.5)*1.1,stretch,name)
     }
+  }
+
+  /** A long diagonal can start and end on opposite edges of the screen.
+   * Let the near actor clear the caption before it fades in. Limit the
+   * wait to the entrance and keep the reply on the original contact. */
+  private arrive(now:number){
+    if(now<this.waitForSpace){
+      const {stage}=this.show,el=this.el
+      const pad=Math.max(12,Math.min(stage.width/16,stage.height/12))
+      const left=el.offsetLeft-pad,right=left+el.offsetWidth+2*pad
+      const top=el.offsetTop-pad,bottom=top+el.offsetHeight+2*pad
+      const busy=this.stars.some(id=>{
+        const actor=stage.actors.get(id)
+        if(!actor)return false
+        const {x,y}=stage.project(actor.model.head.getWorldPosition(stage.camera.position.clone()))
+        return x>left&&x<right&&y>top&&y<bottom
+      })
+      if(busy)return
+    }
+    this.waitForSpace=0
+    this.el.style.visibility=''
+    this.el.getAnimations().forEach(a=>{a.cancel();a.play()})
   }
 
   language(){
@@ -124,6 +151,8 @@ export class Bubbles {
   hide(){
     if(this.current?.performance||this.current?.chapter)this.show.endSpeech()
     this.show.captionBand=0
+    this.waitForSpace=0
+    this.el.style.visibility=''
     this.el.classList.remove('take')
     this.el.hidden=true
     this.el.replaceChildren()
@@ -170,9 +199,17 @@ export class Bubbles {
     if(key===this.placed)return
     this.placed=key
     // An anchored balloon would sweep across the actors as the lens turns.
-    const place=close?{top:Math.max(5,stage.height*.033),left:(stage.width-w)/2,stem:0,below:false,attached:false}
+    const gap=Math.max(5,stage.height*.033)
+    // Pick the clear margin while still looking at the board. Hold it
+    // through the cut, so switching speakers never flips the caption.
+    let low=this.show.captionBand<0
+    if(take&&!this.show.captionBand&&this.last?.from!=null){
+      const from=stage.where(this.last.from,1).y,to=stage.where(this.last.to,1).y
+      low=from+4*to<stage.height*2.5
+    }
+    const place=close?{top:low?stage.height-gap-h:gap,left:(stage.width-w)/2,stem:0,below:false,attached:false}
       :placeSpeech(stage,sq,w,h,this.stars,this.last,this.speechSpace(!!actor),this.current.capture?this.show.speakingPath():undefined)
-    if(take)this.show.captionBand=Math.max(this.show.captionBand,h+place.top*2)
+    if(take)this.show.captionBand=(low?-1:1)*Math.max(Math.abs(this.show.captionBand),h+gap*2)
     this.el.classList.toggle('below',place.below)
     this.el.classList.toggle('detached',!actor||!place.attached)
     this.el.style.setProperty('--stem',place.stem+'px')
@@ -196,7 +233,10 @@ export class Bubbles {
         this.cooldown=now+(this.options.frequency==='often'?350:1000)
         this.hide()
       }
-    } else this.place()
+    } else {
+      this.place()
+      if(this.waitForSpace)this.arrive(now)
+    }
   }
 }
 

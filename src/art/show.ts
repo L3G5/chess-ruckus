@@ -79,6 +79,7 @@ export class Show {
   private lastFrame=-Infinity
   private drag?:{id:string,at:Vector3}
   private until=0
+  /** Signed pixels of subtitle space. Positive above, negative below. */
   captionBand=0
   onLand?:(turn:Turn,scene:Scene|null)=>void
   constructor(readonly canvas:HTMLCanvasElement,private sound:Foley,readonly mini=false) {
@@ -316,7 +317,7 @@ export class Show {
     const {spec,turn:{result:{move,piece,captured}}}=clip
     if(!captured||move.from===null)return []
     const heads=[]
-    for(const t of [.18,.31,.385,.445,.5,.575,.64,.735,.85]){
+    for(const t of [0,.04,.10,.15,.19,.222,.24,.26,.28,.31,.348,.385,.445,.5,.575,.64,.735,.85]){
       for(const actor of [piece,captured]){
         const entering=actor===piece
         const pose=entering?sampleMove(spec,t):sampleVictim(spec,t)

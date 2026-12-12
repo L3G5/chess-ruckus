@@ -12,6 +12,8 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 В **Библиотеке → Сценки → На троих** есть отдельные истории для шахмат Фишера и шведских шахмат. В **Библиотеке → Сценки → В три хода** у каждой истории три развязки. Выберите финал или нажмите **T**. Во время партии концовку определяет сама игра. В разделе **Ходы → Реплики** можно пересмотреть уже прозвучавшую часть истории.
 
+В разделе **Настройки → Юмор** можно отдельно разрешить **Крепкие выражения** и **Пикантные шутки и жесты**. По умолчанию оба переключателя выключены. Попробуйте [«Я за вами»](https://l3g5.github.io/chess-ruckus/?clip=pxp-story&lang=ru&set=medieval&take=42). В библиотеке кнопка **Другие реплики** меняет диалог. Для каждого из 30 сюжетных взятий есть три обычных диалога и ещё по одному на каждый переключатель.
+
 Use **RU** or **EN** on the board or in the library to change language without restarting. Both languages are searchable. The choice is saved locally. Copied Russian scene links open in Russian. The game record keeps standard chess notation.
 
 ## Sit down and play
@@ -68,7 +70,7 @@ Choose from **Ebony**, **Medieval**, **21st century** and **Fantasy**. Open **Ca
 
 Under **Settings → Game** or **New game → Comedy**, slow motion and auto-zoom on captures start on and work independently. Enable **Close-ups on other moves** to follow ordinary steps, castling, promotions and reserve drops. Enable **Close-ups on antics** for missed slaps and royal double takes. These two extra camera options start off. The camera returns to your previous angle and zoom. Select a piece or orbit to interrupt a reaction. Fast and Reduced skip the close-ups. A browser preference for reduced motion starts the game in Reduced.
 
-**Comedy** lets you set how often the pieces speak and whether to show physical gags. Strong language and cheeky gestures each require their own opt-in. Both start off. Speech appears as text. The sounds, including the little wordless voices, are synthesized in the browser.
+**Comedy** lets you set how often the pieces speak and whether to show physical gags. **Strong language** and **Cheeky jokes and gestures** start off. For each of the 30 story captures, each switch adds one new exchange to the three clean ones. Try [Next in line](https://l3g5.github.io/chess-ruckus/?clip=pxp-story&lang=en&set=medieval&take=42) and use **Next exchange** to hear a different setup. Only the clean takes have a copy link. Speech appears as text. The sounds, including the little wordless voices, are synthesized in the browser.
 
 | Control | Action |
 | --- | --- |

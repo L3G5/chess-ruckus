@@ -1,0 +1,105 @@
+--- work/ru-pantomime/index.ts	2026-12-12 23:20:50.432891904 +0200
++++ work/ru-pantomime/experiments/first.take	2026-12-12 23:15:24.702020308 +0200
+@@ -4,3 +4,3 @@
+ // “Hold my place.” Each forefinger puts a big dot on the square.
+-export const queue = act('pp', ({ p, s, t, victim }) => {
++export const queue = act('pp', ({p,s,t,victim}) => {
+   if (victim) {
+@@ -12,3 +12,2 @@
+     p.aim *= 1 - .82 * point
+-    p.aim += (.733 - p.aim) * returnLook
+     both(p, point, .048, .015 - .058 * here, .184, 2.65, 'point', .18)
+@@ -16,14 +15,11 @@
+     p.stretch -= .13 * here
+-    p.side += s * .666 * aside
+-    p.lift += .224 * arc(t, .383, .525) + .208 * arc(t, .512, .754)
+-    // Keep the face above the thief’s shoulder as the base shrinks.
+-    p.lift += .442 * ramp(t, .6, .705)
+-    p.yaw -= s * 1.13 * (aside - returnLook)
+-    p.headYaw += s * .846 * (aside - returnLook)
+-    p.pitch -= .475 * returnLook
+-    p.headPitch += .614 * returnLook
++    p.side += s * .559 * aside
++    p.lift += .187 * arc(t, .383, .525) + .258 * arc(t, .502, .754)
++    p.yaw -= s * 1.13 * (aside-returnLook)
++    p.headYaw += s * .846 * (aside-returnLook)
++    p.pitch -= .481 * returnLook
++    p.headPitch += .744 * returnLook
+     p.stretch += .097 * outrage
+     both(p, aside, .084, .011, -.078, -.48)
+-    hand(p, s, outrage, -.063, .216, .015, -.782, 'open', .11)
+-    hand(p, opposite(s), outrage, -.091, .012, .202, -1.132, 'open', .144)
++    both(p, outrage, -.051, .345, .144, -.176, 'open', .145)
+     emote(p, 'smile', point + aside)
+@@ -36,3 +32,3 @@
+     const promise = beat(t, .121, .223, .321, .403)
+-    const nod = accent(t, .194, .23, .271) + accent(t, .258, .301, .344)
++    const nod = accent(t,.194,.23,.271) + accent(t,.258,.301,.344)
+     const wind = accent(t, .329, .405, .477)
+@@ -41,4 +37,4 @@
+     const fold = beat(t, .47, .568, .813, .948)
+-    p.advance += (1 - p.advance) * .51 * scoot
+-    p.aim *= 1 - .443 * promise - ramp(t, .423, .537)
++    p.advance += (1-p.advance) * .69 * scoot
++    p.aim *= 1 - ramp(t, .423, .537)
+     p.lift *= 1 - seat
+@@ -47,3 +43,3 @@
+     p.pitch -= .193 * wind + .105 * seat
+-    p.headPitch += .52 * nod + .217 * wind - .141 * fold
++    p.headPitch += .45 * nod + .217 * wind - .141 * fold
+     hand(p, s, promise, -.163, .033, .171, .925)
+@@ -61,6 +57,5 @@
+ // perfect picture of His Majesty until a brief burst of static breaks it.
+-export const royal = act('kb', ({ p, s, t, victim }) => {
+-  // The partners get opposite lead hands but tilt in the same direction.
++export const royal = act('kb', ({p,s,t,victim}) => {
+   const side = victim ? opposite(s) : s
+-  const delay = victim ? .011 : 0
++  const delay = victim ? .025 : 0
+   const time = t - delay
+@@ -73,17 +68,16 @@
+   p.pitch *= 1 - ears
+-  p.roll += .352 * lean
+-  p.stretch += .082 * ears
+-  p.headRoll += .116 * lean
+-  both(p, ears, -.012, victim ? .543 : .625, -.026, -.645, 'point', .245)
++  p.roll += .422 * lean
++  p.headRoll += .163 * lean
++  both(p, ears, .013, .554, -.029, -.701, 'point', .245)
+   emote(p, 'smile', ears)
+   if (victim) {
+-    const fritz = beat(t, .496, .517, .544, .573)
+-    const staticShift = fritz * wave(phase(t, .49, .576), 1.86)
++    const fritz = beat(t, .465, .498, .544, .575)
++    const staticShift = fritz * wave(phase(t,.46,.576),2.48)
+     const squeeze = ramp(t, .531, .594)
+     p.aim *= 1 - squeeze
+-    p.roll -= side * .107 * staticShift
+-    p.stretch += .179 * staticShift - .56 * squeeze
+-    p.lift += .126 * fritz + .509 * squeeze
+-    p.scale *= (1 - .159 * fritz - .296 * squeeze) * (1 - ramp(t, .593, .667))
+-    both(p, squeeze, .064, .19, -.063, -1.497, 'open')
++    p.roll -= side * .211 * staticShift
++    p.stretch += .22 * staticShift - .56 * squeeze
++    p.lift += .438 * squeeze
++    p.scale *= 1 - ramp(t, .593, .667)
++    both(p, squeeze, .134, .19, -.063, -1.497, 'open')
+     blink(p, squeeze)
+@@ -91,8 +85,7 @@
+   } else {
+-    const watch = beat(t, .519, .58, .634, .701)
++    const watch = beat(t, .477, .54, .634, .701)
+     const tap = accent(t, .659, .742, .783)
+-    // One tap to the crown brings the picture back on the wrong head.
+-    const stuck = beat(t, .737, .784, .859, .961)
+-    p.aim += (1 - p.aim) * .775 * watch
+-    p.aim *= 1 - watch * .19 - ramp(t, .648, .727)
++    const stuck = beat(t, .732, .792, .84, .961)
++    p.aim += (1-p.aim) * .775 * watch
++    p.aim *= 1 - watch * .19 - ramp(t,.648,.727)
+     p.headPitch += .356 * watch + .314 * tap
+@@ -102,3 +95,3 @@
+     p.stretch -= .198 * tap
+-    both(p, stuck, -.005, .594, -.026, -.61, 'point', .245)
++    both(p, stuck, .013, .554, -.029, -.701, 'point', .245)
+     emote(p, 'oops', watch)

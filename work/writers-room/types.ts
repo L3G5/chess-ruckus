@@ -47,6 +47,7 @@ export interface Scene {
   lines: Line[]
   /** Preserve the line's original rating for the game record and replay. */
   language?: boolean
+  cheeky?: boolean
   stunt?: Stunt
   /** Pass to the knight/queen capture animation in either direction. */
   flirt?: boolean
