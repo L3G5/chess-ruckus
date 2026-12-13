@@ -1,4 +1,5 @@
 import type {DataConnection,Peer} from 'peerjs'
+import type {Frame} from '../../work/critic-return/isolated'
 import {token} from './invite'
 
 export interface Link {
@@ -23,6 +24,8 @@ export class Transport {
   private local=new Map<string,Link>()
   private remote=new Set<Link>()
   private peer?:Peer
+  private hostFrame?:Frame
+  private negotiating=new Set<Link>()
   private timer=0
   private retry=0
   private probe=0
@@ -115,18 +118,24 @@ export class Transport {
   private attach(c:DataConnection,peer:Peer,failed?:()=>void){
     // A failed negotiation can end before PeerJS emits open or close.
     // Report that to the dialling guest without disturbing a live room.
-    let live=false,ended=false
+    let live=false,ended=false,expiry=0
+    const settled=()=>{
+      this.negotiating.delete(link)
+      if(expiry)window.clearTimeout(expiry)
+      expiry=0
+    }
     const rtc=c.peerConnection
     const state=()=>{if(rtc.connectionState==='failed')link.close()}
     const link:Link={
       receive:noop,ended:noop,
       send:data=>{
         if(!live||!c.open){link.close();return}
-        try{void Promise.resolve(c.send(data)).catch(()=>link.close())}catch{link.close()}
+        try{void Promise.resolve(c.send(this.hostFrame?this.hostFrame.clone(data):data)).catch(()=>link.close())}catch{link.close()}
       },
       close:()=>{
         if(ended)return
         ended=true
+        settled()
         rtc?.removeEventListener('connectionstatechange',state)
         const opened=this.remote.delete(link)
         live=false
@@ -135,11 +144,18 @@ export class Transport {
         else if(!this.closed&&this.peer===peer&&!this.seen)failed?.()
       },
     }
+    if(this.hostFrame){
+      // Unfinished handshakes can hold a browser document even if the
+      // channel never opens. Let only this attempt expire.
+      this.negotiating.add(link)
+      expiry=window.setTimeout(()=>link.close(),30000)
+    }
     rtc?.addEventListener('connectionstatechange',state)
     c.on('error',()=>link.close())
     c.on('close',()=>link.close())
     c.on('data',d=>{if(live)link.receive(d)})
     c.on('open',()=>{
+      settled()
       if(ended||this.closed||this.peer!==peer||(!this.host&&this.seen)){c.close();return}
       this.seen=true
       live=true
@@ -158,7 +174,11 @@ export class Transport {
     this.epoch++
     const peer=this.peer
     this.peer=undefined
-    peer?.destroy()
+    for(const link of this.negotiating)link.close()
+    try{peer?.destroy()}finally{
+      this.hostFrame?.dispose()
+      this.hostFrame=undefined
+    }
   }
   private async connect(){
     const current=++this.epoch
@@ -178,7 +198,12 @@ export class Transport {
     let dialling=false
     this.timer=window.setTimeout(()=>fail(dialling?'route':'unreachable'),20000)
     try{
-      const {Peer}=await import('peerjs')
+      const frame=this.host&&location.protocol!=='file:'
+        ?await import('../../work/critic-return/isolated').then(m=>m.load()).catch(()=>undefined)
+        :undefined
+      if(this.closed||this.epoch!==current){frame?.dispose();return}
+      this.hostFrame=frame
+      const {Peer}=frame?.peer??await import('peerjs')
       if(this.closed||this.epoch!==current)return
       const destination='chess-ruckus-v2-'+this.code.toLowerCase()
       const peer=this.peer=new Peer(this.host?destination:'cr-guest-'+token(),{secure:true,debug:0})

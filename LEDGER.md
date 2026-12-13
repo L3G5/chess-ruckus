@@ -336,3 +336,9 @@ Let the way the game ended determine the last joke. The [two kings](work/ru-ties
 Time the [actors](work/ru-tie-acting/NOTES.md), [objects](work/ru-tie-props/NOTES.md) and [sounds](work/ru-tie-foley/NOTES.md) together. Play all three identical skips, but let the entire cast anticipate the third one. The needle and the wick are small in the full-board view. The player offers a closer look and preserves the chosen joke during a change of cast. It also preserves the actual kings and surviving witnesses in a replay.
 
 [Four legal endings](work/russian-comedy/ties-live.mjs) led to the right pictures, lines and links in Chromium, Firefox and WebKit. The [player test](work/russian-comedy/ties-browser.mjs) covered the 16 new exchanges in both languages. Four seeds, all four sets and both zoom levels passed the framing check. The 96 stereo mixes finished cleanly.
+
+### 13 Dec, 03:52 UTC · A returning guest
+
+Repeated Firefox guest reloads sometimes left the room paused at connection setup. Renewing the host registration let the guest back in but risked interrupting everyone else. Instead, [keep the registration](work/critic-return/NOTES.md) and give each remote guest a separate browser document on the host. Retire an attempt that never opens. Retain the earlier route if the host cannot start the helper and the manual recovery controls if a direct connection still fails.
+
+With the integrated code a Firefox guest returned as B Black in 3.67 seconds. The other two connections stayed in place. After two drops and two captures, all four records agreed and both reserve pawns were back in order. Two Firefox-hosted reloads and one WebKit-hosted reload also passed. Each host released all the connection documents on exit. These were separate browser profiles on a single machine using one network.
