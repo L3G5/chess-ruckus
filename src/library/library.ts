@@ -10,7 +10,7 @@ import type { Role } from '../../work/chess'
 import { Director } from '../../work/writers-room'
 import { artRevision } from '../art/load'
 import { roleName, type SetStyle } from '../game/options'
-import { audible } from '../game/remarks'
+import { castNames, heardHere, quoted, reprise, type Billing } from './reprise'
 import { recordedStory } from '../game/serial'
 import { endings, type Ending } from '../../work/russian-comedy/serials'
 import { curtainFor, type Curtain } from '../game/finale'
@@ -154,6 +154,7 @@ export class Library {
   private listeners=new AbortController()
   private seed=0
   private lineIndex=0
+  private credits:Billing={}
   private subtitles=new Captions()
   private names:[string,string,string]=['','','']
   private linkTimer=0
@@ -197,7 +198,7 @@ export class Library {
       const camera=this.theatre.framing
       const continuing=!!this.theatre.sequence||!!this.theatre.street||this.clip.interlude
         ||this.clip.encore||this.clip.spectator||this.clip.ensemble!==undefined||this.clip.group==='moves'||this.clip.group==='captures'
-      this.load(this.clip,this.turn,this.seed,this.poster,continuing?this.lineIndex:undefined,paused||continuing?at:undefined)
+      this.load(this.clip,this.turn,this.seed,this.poster,continuing?this.lineIndex:undefined,paused||continuing?at:undefined,this.credits)
       if(continuing){
         this.theatre.matchFraming(camera)
         if(!paused)this.start()
@@ -310,7 +311,7 @@ export class Library {
         this.command('play')
       }
     },{signal})
-    this.load(this.clip,turn,screening?.seed??this.curtain?.seed,!!screening,screening?.line)
+    this.load(this.clip,turn,screening?.seed??this.curtain?.seed,!!screening,screening?.line,undefined,screening)
     if(screening||part||turn)this.focusPlayback()
     this.clockId=requestAnimationFrame(this.frame)
   }
@@ -397,7 +398,7 @@ export class Library {
     const paired=group==='solos'&&!!this.clip.personal
     this.load(this.clips.find(c=>c.group===group&&!!c.personal===paired&&(group==='stories'?shelfOf(c)===shelf:group==='specials'||group==='antics'||c.role===role))!)
   }
-  private load(clip:Clip,turn?:Turn,seed=turn?.seed,poster=false,line?:number,pausedAt?:number){
+  private load(clip:Clip,turn?:Turn,seed=turn?.seed,poster=false,line?:number,pausedAt?:number,credits:Billing={}){
     this.pause()
     if(turn||seed===undefined||seed!==this.seed)this.endComparison()
     // One ticket holder changes neighbours through the six scenes. Another
@@ -405,6 +406,7 @@ export class Library {
     seed??=clip.spectator&&this.clip.spectator?this.seed:makeSeed()
     this.turn=turn
     this.clip=clip
+    this.credits={cast:credits.cast,aside:credits.aside}
     const play=clip.personal?recordedPersonal(turn,this.game.options):undefined
     if(play)seed=play.seed
     this.seed=seed
@@ -428,8 +430,8 @@ export class Library {
     const saved=clip.serial?recordedStory(turn,this.game.options):undefined
     const sequence=sequenceFor(clip,options,this.lineIndex,saved,seed,play)
     if(saved&&sequence)this.lineIndex=sequence.row
+    this.theatre.load(clip,this.style,seed,turn,sequence,this.credits.cast)
     this.linkButton()
-    this.theatre.load(clip,this.style,seed,turn,sequence)
     this.cover(poster||!!(sequence||clip.spectator)&&this.game.options.speed==='reduced'&&!this.queue&&pausedAt===undefined)
     this.info()
     if(pausedAt!==undefined)this.seek(pausedAt)
@@ -623,7 +625,9 @@ export class Library {
   /** Only clean exchanges have stable numbers on a fresh device. */
   private canShare(){
     if(!shareable(this.clip))return false
-    if(this.turn)return !this.clip.personal&&!this.clip.serial&&!this.turn.scene?.language&&!this.turn.scene?.cheeky
+    if(this.turn)return !this.clip.personal&&!this.clip.serial&&!this.turn.scene?.language&&!this.turn.scene?.cheeky&&
+      !this.turn.remarks?.some(r=>r.language||r.cheeky)
+    if(this.credits.aside)return true
     const scripts=scriptsFor(this.clip,{...this.game.options,style:this.style})
     const chosen=scripts[(this.lineIndex>>>0)%scripts.length]
     return !chosen?.language&&!chosen?.cheeky
@@ -632,26 +636,29 @@ export class Library {
     clearTimeout(this.linkTimer)
     const button=$<HTMLButtonElement>('#clip-id')
     button.disabled=!this.canShare()
-    const index=this.list.includes(this.clip)?
+    const actionOnly=!button.disabled&&this.turn&&this.ticket().actionOnly
+    const index=actionOnly?either('Action only','Только ход'):this.list.includes(this.clip)?
       String(this.list.indexOf(this.clip)+1).padStart(2,'0')+' / '+String(this.list.length).padStart(2,'0'):
       t(button.disabled?'Private preview':'Copy link')
     button.innerHTML=copied?icon('Check',15)+t('Copied'):index+(button.disabled?'':icon('Copy',14))
-    button.title=t(button.disabled?'Private preview':copied?'Link copied':'Copy link to this routine')
+    button.title=actionOnly?either(copied?'Action copied with new dialogue':'Copy action with new dialogue',
+      copied?'Ход скопирован с другими репликами':'Скопировать ход с другими репликами'):
+      t(button.disabled?'Private preview':copied?'Link copied':'Copy link to this routine')
     button.setAttribute('aria-label',button.title)
     if(copied) this.linkTimer=window.setTimeout(()=>this.linkButton(),1750)
   }
+  private ticket():Billing & {line?:number,actionOnly?:boolean}{
+    const options={...this.game.options,style:this.style}
+    if(!this.turn)return {...this.credits,line:this.credits.aside?undefined:
+      cleanLine(this.clip,options,this.lineIndex,this.seed)}
+    const heard=heardHere(this.turn,this.clip,options)
+    return reprise(this.clip,options,this.theatre.cast,
+      p=>this.game.director.actor(p).name,heard)
+  }
   private link(){
     if(!this.canShare())return
-    const group=this.clip.ensemble!==undefined&&this.turn?.scene?.chorus&&this.turn.remarks?.length
-    const options={...this.game.options,style:this.style}
-    // If the live player heard a clean line from this exact move, copy
-    // just its public line index. Leave all match-specific dialogue out.
-    const heard=this.turn?.remarks
-    const reading=heard?.length&&(this.clip.group==='moves'||this.clip.group==='captures')?
-      scriptsFor(this.clip,options).findIndex(s=>s.line===heard[0].text&&s.reply===heard[1]?.text):-1
-    const staged=!this.turn||this.clip.table||this.theatre.street||group
-    const line=staged||reading>=0?cleanLine(this.clip,options,reading>=0?reading:this.lineIndex,this.seed):undefined
-    const link=previewLink(location.href,this.clip,this.style,this.seed,line)
+    const ticket=this.ticket()
+    const link=previewLink(location.href,this.clip,this.style,this.seed,ticket.line,ticket)
     return link&&link+(russian()?'&lang=ru':'&lang=en')
   }
   private async copyLink(){
@@ -675,7 +682,8 @@ export class Library {
     const director=o.style===game.options.style?game.director:new Director(game.match.initial,undefined,o.style)
     const sequence=theatre.sequence
     const third=theatre.cast.third
-    this.names=[director.actor(lead).name,partner?director.actor(partner).name:'',third?director.actor(third).name:'']
+    const [first,second]=castNames(clip,this.credits.cast)
+    this.names=[first??director.actor(lead).name,second??(partner?director.actor(partner).name:''),third?director.actor(third).name:'']
     if(clip.personal){
       this.names[0]=clip.personal
       if(!turn)this.names[1]=clip.friend!
@@ -683,13 +691,9 @@ export class Library {
     this.subtitles.set(o.frequency!=='off'?sequence:undefined,this.names)
     // A replay shows only dialogue that was actually accepted in play.
     // Keep the punchline for the timed cutaway with both speakers present.
-    const stunt=turn?.scene?.stunt
-    const separate=turn?.scene?.personal&&!clip.personal||turn?.scene?.exchange&&!clip.table||turn?.scene?.serial&&!clip.serial||
-      o.antics&&!!turn?.reaction&&!clip.react&&(turn.scene?.chorus||!!streetScene(stunt?.kind,stunt?.variant))||
-      clip.ensemble!==undefined&&!!turn&&!turn.scene?.chorus
-    const lines=sequence||separate?[]:turn?audible(turn.remarks,o):o.frequency==='off'?[]:
+    const lines=sequence||o.frequency==='off'?[]:turn?heardHere(turn,clip,o):quoted(this.credits.aside)??
       linesFor(clip,o,this.lineIndex).map(line=>({
-        text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
+        text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??this.names[line.partner&&partner?1:0],
       }))
     const patter=$('.patter')
     const beats=clip.react==='draw'&&lines.length===2?schedule([[0,ru(lines[0].text),lines[0].text],
@@ -714,7 +718,8 @@ export class Library {
     if(count>1){
       button.title=t('Next exchange')+' · '+(this.lineIndex%count+1)+either(' of ',' из ')+count
       button.setAttribute('aria-description',button.title)
-      button.innerHTML=icon('Speech',17)+'<span>'+(this.lineIndex%count+1)+'/'+count+'</span>'
+      button.innerHTML=icon('Speech',17)+'<span>'+(this.credits.aside?either('More','Ещё'):(this.lineIndex%count+1)+'/'+count)+'</span>'
+      if(this.credits.aside)button.setAttribute('aria-description',button.title=t('Next exchange'))
     }
   }
   private captions(){
@@ -819,10 +824,13 @@ export class Library {
     if(command==='play') this.playing?this.pause():this.start()
     if(command==='link') void this.copyLink()
     if(command==='lines'){
-      this.lineIndex=(this.lineIndex>>>0)%scriptsFor(this.clip,{...this.game.options,style:this.style}).length+1
+      if(this.credits.aside){
+        this.credits={cast:this.credits.cast}
+        this.lineIndex=firstReading(this.clip,{...this.game.options,style:this.style},this.seed)
+      }else this.lineIndex=(this.lineIndex>>>0)%scriptsFor(this.clip,{...this.game.options,style:this.style}).length+1
       if(this.clip.table){
         const camera=this.theatre.framing
-        this.load(this.clip,undefined,this.seed,this.poster,this.lineIndex)
+        this.load(this.clip,undefined,this.seed,this.poster,this.lineIndex,undefined,this.credits)
         this.theatre.matchFraming(camera)
         return
       }
@@ -875,7 +883,7 @@ export class Library {
       this.load(this.clip,undefined,seed,false,firstReading(this.clip,options,seed))
     }
     if(command==='reset'){
-      this.theatre.load(this.clip,this.style,this.seed,this.turn,this.theatre.sequence)
+      this.theatre.load(this.clip,this.style,this.seed,this.turn,this.theatre.sequence,this.credits.cast)
       this.exchange()
       this.theatre.draw(this.position)
     }

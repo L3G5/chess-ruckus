@@ -912,7 +912,7 @@ export const classicRu: Record<string, string> = {
   "Is it safe?": "Здесь безопаснее?",
   "No. It’s closer to me.": "Нет. Здесь ближе ко мне.",
   "Your hiding place, sir.": "Ваше укрытие, государь.",
-  "We prefer “summer residence.”": "Мы предпочитаем «летняя резиденция».",
+  "We prefer “summer residence.”": "Мы называем это летней резиденцией.",
   "You go first.": "Сначала вы.",
   "I went through you.": "А мне как раз сквозь вас.",
   "One royal relocation. Sign here.": "Одна рокировка. Распишитесь здесь.",

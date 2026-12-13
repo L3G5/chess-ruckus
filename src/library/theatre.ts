@@ -25,6 +25,7 @@ import type { SetStyle } from '../game/options'
 import type { Curtain } from '../game/finale'
 import type { TakeTiming } from '../game/capture'
 import type { Turn } from '../game/match'
+import { publicCast } from './reprise'
 import { type Clip, staging, castFor } from './catalogue'
 
 // Room around the route in squares. Wide props need room to either side.
@@ -114,7 +115,7 @@ export class Theatre {
     if(this.clip.gag)return this.clip.id as Cue
     return kind as Cue
   }
-  load(clip:Clip,style:SetStyle,seed:number,turn?:Turn,sequence?:Sequence) {
+  load(clip:Clip,style:SetStyle,seed:number,turn?:Turn,sequence?:Sequence,cast?:string) {
     this.delivery=undefined
     this.sequence=sequence
     this.stories.clear()
@@ -124,8 +125,8 @@ export class Theatre {
     const stage=this.stage
     stage.setStyle(style)
     stage.table.labels.visible=false
-    this.actors=castFor(clip,this.initial,seed,turn,this.curtain)
-    this.places=staging(clip,seed,turn)
+    this.actors=(!turn&&cast?publicCast(clip,this.initial,cast):undefined)??castFor(clip,this.initial,seed,turn,this.curtain)
+    this.places=staging(clip,seed,turn,this.actors.lead.color)
     this.places.spec.style=style
     if(this.places.spec.captured){
       this.places.spec.crowded=!!turn&&crowdedCapture(turn)

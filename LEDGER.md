@@ -498,3 +498,9 @@ The live replay header and startup recovery reached Pages. All 42 files matched.
 The [second take](work/russian-comedy/NOTES.md) now has another 120 Russian exchanges, each with an English adaptation. [Four of them](docs/second-takes.jpg) put a knight on the radio, a bishop on TV, a queen in a cloud of perfume and a king on the dance floor. Each new pair joined the existing pool. In a 180-game simulation the Normal setting spoke on 24.6% of moves. Six legal captures per browser kept both lines from the board through replay and sharing. Old numbered links kept their readings.
 
 A separate art review identified a stiff collar, hovering lapels, oversized heads and red trim poking through a guard’s breastplate. The first proportion test improved posture without losing the actors’ eyes at phone size. Costume and pose experiments will follow.
+
+### 13 Dec, 10:32 UTC · Which pawn said it?
+
+The 120 new second-take exchanges are live. All 42 files matched the build. The opening script was slow enough to time out on one visit here. Two subsequent browser runs opened all four sample links with the correct scripts. The red-carpet checks now cover both the first flying-carpet joke and the original, explicitly numbered entrance.
+
+The [first-night playtest](work/critic-first-night/NOTES.md) uncovered a real sharing bug. The castle lost a line and its pawn neighbour lost the whole point of an earlier slap. A [reproduction](work/copy-voice/NOTES.md) now keeps the original speakers and lines on a studio board. Checked 4,868 readings, then opened the two reported clips in fresh Chromium, Firefox and WebKit profiles. Black actors use the far rank when leading a studio pawn move or castle. Porting the scene still leaves photos and room details behind.

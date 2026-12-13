@@ -23,6 +23,8 @@ const stock=lineup(stages)
 const cast=companyFor(stages)
 const companies=new WeakMap<Position[],Map<string,Piece>>()
 
+export function actorColor(name:string){return stock.get(name)?.color}
+
 export function performer(name:string,positions:Position[]) {
   let company=companies.get(positions)
   if(!company) {

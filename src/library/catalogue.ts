@@ -292,7 +292,7 @@ export function linesFor(clip:Clip,options:Options,seed:number) {
 
 /** Place examples on legal ranks, including the back rank for castling.
  * A replay keeps the actual squares, cast, variant, random seed and distance. */
-export function staging(clip:Clip,seed:number,turn?:Turn){
+export function staging(clip:Clip,seed:number,turn?:Turn,color:Color='w'){
   const {role,partner,special,variant}=clip
   const staged=clip.group==='stories'||!!clip.personal||!!clip.react||!!clip.spectator
   const actual=staged?undefined:turn?.result.move
@@ -313,6 +313,14 @@ export function staging(clip:Clip,seed:number,turn?:Turn){
   else if(special==='enPassant'){from=35;to=44;other=otherTo=36}
   else if(special==='promotion'){from=51;to=other=otherTo=59}
   else if(clip.group==='captures'&&role==='p'){from=27;to=36;other=otherTo=to}
+  // Public casting can ask Black to lead a pawn move, a drop or a
+  // castle. Keep the same files and mirror the ranks of the studio move.
+  if(!staged&&!actual&&color==='b'){
+    from^=56
+    to^=56
+    other^=56
+    otherTo^=56
+  }
   if(actual){
     from=actual.from??actual.to
     to=actual.to
