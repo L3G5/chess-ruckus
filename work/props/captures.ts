@@ -1,3 +1,5 @@
+import {ponyParadeProps} from '../ru-pony-parade/props'
+import {splashZoneProps} from '../ru-splash-zone/props'
 import {drawbridgeProps} from '../ru-drawbridge/props'
 import {flyingLessonProps} from '../ru-flying-lesson/props'
 import {staffPhotoProps} from '../ru-staff-photo/props'
@@ -19,36 +21,16 @@ import {
 import {payrollProps} from '../ru-payroll/props'
 
 export const encores:Record<string,Props>={
-  nn:flyingLessonProps, nr:drawbridgeProps,
+  nn:flyingLessonProps, nr:drawbridgeProps, nq:ponyParadeProps,
   kr:twirlProps,
   bp:riverbankProps,
   pp:payrollProps,
   pn:sugarProps, pb:clockworkProps, pr:gatekeeperProps, pq:staffPhotoProps,
-  np:marshallerProps, nb:{shared:splash},
+  np:marshallerProps, nb:splashZoneProps,
   bn:{lead:watch}, br:{shared:exhaust},
   rb:{shared:change}, rr:{lead:bolt}, rq:{shared:carpet},
   qn:perfumeProps, qb:{lead:slate},
   kn:{lead:tooth}, kq:{lead:budget},
-}
-
-function splash(root:Group) {
-  const drops=Array.from({length:11},(_,i)=>make(root,m=>{
-    m.ball(i%2?'#179ad7':'#70d4f5',[0,0,0],[.034,.057,.034])
-    m.ball('#d6f8ff',[-.011,.017,.026],[.009,.017,.009])
-  }))
-  return (a:PropFrame,b:PropFrame)=>{
-    const t=a.t
-    drops.forEach((drop,i)=>{
-      const start=.382+.01*i, u=phase(t,start,start+.118)
-      reveal(drop,beat(u,0,.18,.75,1)*(.83+.16*(i%3)))
-      const scatter=arc(u), theta=i*2.4
-      drop.position.copy(a.head).lerp(b.head,.131+.88*u)
-      drop.position.y+=.16+.22*scatter+.099*Math.cos(theta)-.16*u*u
-      drop.position.x+=Math.sin(theta)*(.152+.202*scatter)
-      drop.position.z+=Math.cos(theta)*(.134+.185*scatter)
-      drop.rotation.set(.58*Math.cos(theta),0,Math.sin(theta)*.79*(1-u))
-    })
-  }
 }
 
 function watch(root:Group):Animate {

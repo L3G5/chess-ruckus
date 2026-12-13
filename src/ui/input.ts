@@ -13,6 +13,7 @@ interface Callbacks {
   match:()=>Match
   selection:()=>Selection|null
   blocked:()=>boolean
+  wait:()=>void
   destination:(square:number)=>boolean
   select:(square:number)=>void
   touch:(square:number)=>void
@@ -120,7 +121,7 @@ export class BoardInput {
     let square=e.button!==0||e.altKey?-1:this.resolve(x,y)
     const sel=a.selection()
     const picked=this.pickedAt
-    if(sel&&'square' in sel&&picked&&picked.square===sel.square&&Math.hypot(x-picked.x,y-picked.y)<4&&e.button===0) {
+    if(sel&&'square' in sel&&picked&&picked.square===sel.square&&Math.hypot(x-picked.x,y-picked.y)<4&&e.button===0&&!e.altKey) {
       // A repeat tap on the same head always releases the piece. A marker
       // for the next rank may just have appeared beneath the pointer.
       square=sel.square
@@ -131,6 +132,15 @@ export class BoardInput {
     const allowed=!a.blocked()&&match.playersTurn
     const {yaw,elevation}=this.stage.view
     const own=!!match.home.board[square]&&match.home.board[square]?.color===match.movable
+    // The new position arrives before the move finishes on screen. A
+    // player reaching for a piece early is trying to play, not orbit.
+    // Drop the entire gesture, even if the turn changes before release.
+    // Two pointers can still pinch, and Alt/right-drag still orbit.
+    if(!allowed&&!match.outcome&&!match.roomClosed&&(own||match.bothSides&&match.home.board[square])){
+      this.pointer=undefined
+      a.wait()
+      return
+    }
     if(allowed&&own&&!prev&&!a.destination(square)) {
       a.select(square)
       this.pickedAt={x,y,square}
@@ -209,6 +219,10 @@ export class BoardInput {
     const k=e.key
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' ','Escape'].includes(k)) return
     e.preventDefault()
+    if((k==='Enter'||k===' ')&&(this.action.blocked()||!this.action.match().playersTurn)){
+      this.action.wait()
+      return
+    }
     if(this.action.blocked()) return
     if(k==='Escape') this.action.select(-1)
     else if(k==='Enter'||k===' ') this.action.touch(this.focused)

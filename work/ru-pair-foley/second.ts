@@ -133,3 +133,29 @@ export function limbo(s:Score,side:number){
   s.accent('floorFalls',.667,.166,.79,side)
   s.accent('looseKey',.854,.129,1,-side)
 }
+
+export function rainstorm(s:Score,side:number){
+  s.accent('glove',.187,.088,1.39,side)
+  s.accent('operaHat',.257,.163,.96,side)
+  s.accent('maneSpray',.296,.135,.89,-side)
+  s.accent('maneSpray',.378,.146,1.09,-side)
+  s.accent('brimful',.453,.133,.96,side)
+  s.accent('air',.477,.088,1.36,-side)
+  s.accent('iceCube',.561,.174,.91,side)
+  s.accent('micSwitch',.598,.143,.81,side)
+  s.accent('fountain',.621,.212,1,0)
+  s.accent('iceCube',.847,.102,1.58,-side)
+}
+
+export function ponyShow(s:Score,side:number){
+  s.accent('carrotTop',.181,.121,1.04,side)
+  s.accent('air',.218,.079,1.61,0)
+  s.accent('glove',.318,.104,1.39,-side)
+  s.accent('redBoot',.368,.149,1.16,side)
+  s.accent('redBoot',.444,.168,.98,side)
+  s.accent('redBoot',.5,.195,1.25,side)
+  s.accent('fanfare',.572,.094,.97,side)
+  s.accent('redBoot',.63,.223,.81,side)
+  s.accent('carrotTop',.774,.088,.89,-side)
+  s.accent('carrotSnap',.839,.179,.93,-side)
+}

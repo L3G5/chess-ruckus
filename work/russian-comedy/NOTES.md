@@ -379,3 +379,7 @@ In these [three encores](../../docs/fair.jpg) one answer turns on the timing of 
 ### 13 Dec, 12:35 UTC · Сними ещё одну
 
 The [pawn photographer](../ru-staff-photo/NOTES.md) takes the queen more literally than she expects. A portrait can blink even when the queen is made of wood. The [flying lesson](../ru-flying-lesson/NOTES.md) tumbles into a second joke when the parachute saves a pair of hooves instead of the rider. The [drawbridge](../ru-drawbridge/NOTES.md) has a musical ear and a very large key. The [stereo tests](../ru-pair-foley/NOTES.md) include the exact note in the Russian and English exchanges. The actors' [last gestures](../close-finish/NOTES.md) are easier to see after an extra camera pass.
+
+### 13 Dec, 12:52 UTC · Местами пройдут дожди
+
+«А где вы ещё будете стоять?» works because the rain everywhere in the scene comes from one moving horse. In [this take](../ru-splash-zone/NOTES.md) the bishop opens an opera hat to collect it and watches the level rise. Even the English “scattered showers” gives the question room to work. In [the parade](../ru-pony-parade/NOTES.md), «Разуйтесь. Послушаем» makes the interrupting boots the punchline. The knight gets his just desserts in midair. [Eight frames](../../docs/ponies.jpg) and [both scores](../ru-pair-foley/NOTES.md) are ready to compare.

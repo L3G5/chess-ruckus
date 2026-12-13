@@ -5,7 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
-import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo} from '../ru-pair-foley/second'
+import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow} from '../ru-pair-foley/second'
 import { duetScore } from '../ru-pair-foley'
 import { doubleToast } from '../ru-toast'
 
@@ -42,6 +42,15 @@ const attacks:Partial<Record<Sound,readonly [number,number]>>={
   shoeOnOak:[.0053,.0053],
   slamGate:[.0154,.0053],
   looseKey:[.0058,.0057],
+  operaHat:[.0587,.0971],
+  maneSpray:[.0415,.034],
+  brimful:[.0085,.0085],
+  iceCube:[.0062,.0063],
+  fountain:[.0273,.0375],
+  carrotTop:[.0388,.0926],
+  redBoot:[.0072,.005],
+  fanfare:[.0059,.006],
+  carrotSnap:[.0054,.0052],
   crossWands:[.0053,.0051],launchPad:[.0055,.0185],atomizer:[.0172,.0167],noseful:[.0842,.0842],
   tautLine:[.0997,.1002],wetFin:[.0229,.0211],storey:[.0052,.0051],
   roundDoor:[.1929,.193],string:[.0067,.0067],
@@ -420,9 +429,9 @@ const encores: Record<Role,Record<Victim,Encore>> = {
   n:{
     p:ground,
     n:airshow,
-    b:[['paper',.372,.094,1.66],['paper',.451,.119,1.35],['glove',.487,.192],['skid',.563,.051,.78]],
+    b:rainstorm,
     r:limbo,
-    q:[['knock',.35,.16,.73],['wood',.5,.139,.93],['knock',.62,.177,.84]],
+    q:ponyShow,
   },
   b:{
     p:river,

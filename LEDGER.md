@@ -574,3 +574,11 @@ Quote search passed 772 automated checks, the offline launch and 21 browser case
 The pawn's camera, the knight's flying lesson and the rook's drawbridge have [27 cues and twelve new sounds](work/ru-pair-foley/NOTES.md). The first check caught a five millisecond shutter error and words already in the title of the drawbridge act. After correcting both, 62 checks passed. Each of the three browser engines matched six stereo mixes at four speeds.
 
 At first the flying instructor barely filled a quarter of the phone preview at the closing gesture. One fixed camera move improved the drawbridge but left the instructor unchanged. [Waiting for each exit](work/close-finish/NOTES.md) brought the instructor to 45% and the drawbridge knight to 59% across the sets. No cropped bounds appeared over 72,576 sampled poses. [See the frames](docs/stunts.jpg).
+
+### 13 Dec, 12:52 UTC · When can I touch the knight?
+
+The closer camera passed 789 automated checks, 21 browser cases and the offline launch. All 41 files on Pages matched, and the three new live links opened on the specified Russian lines.
+
+A fresh playthrough caught a real timing problem. Trying to move a piece during Black’s reply turned the whole board, even while the ring on the player’s portrait already suggested it was time to move. The [turn and selection tests](work/turn-badge/NOTES.md) now cover an early drag across a turn boundary, ordinary orbit, and the selected portrait on both sides of a move. The photo on a piece can be tiny on a phone. Selecting it now shows the crop at badge size. All three browser engines kept the same picture after a move without sending it anywhere.
+
+For [the two remaining knight encores](docs/ponies.jpg), the opera hat initially hid the bishop’s eyes and the queen’s crown left the frame on her big kick. Re-timing the brim and sharing the high camera solved both. Following just the actors’ heads left 43 overlaps with the ice and hat on a wide board. Marking their path too got that count to zero on a repeat pass. The [twenty sound cues](work/ru-pair-foley/NOTES.md) matched the recorded output in all three engines.

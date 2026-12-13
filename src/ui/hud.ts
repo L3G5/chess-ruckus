@@ -5,7 +5,7 @@ import { levelName, roleName, sideName, variantName, type Options } from '../gam
 import { $, button, escapeHTML, glyphs, icon } from './icons'
 import type { Signals } from '../online/signals'
 import { partnerBrief, signalControl } from './team'
-import { preparePortraits } from './portraits'
+import { preparePortraits, imageOf } from './portraits'
 import type { Photos } from '../art/stage'
 import type { Show } from '../art/show'
 import { Deliveries } from '../../work/room-handoff'
@@ -89,9 +89,11 @@ export function pocketTokens(list:Piece[],small=false) {
 
 export class Hud {
   private noticeTimer=0
+  private waitHint?:Animation
   private nearBlack=false
   private identify:(piece:Piece)=>string=piece=>roleName[piece.role]
   private photos:Photos=new Map()
+  private style:Options['style']='court'
   private chrome:()=>void
   constructor(private root:HTMLElement) {
     root.innerHTML=room
@@ -119,6 +121,7 @@ export class Hud {
     this.identify=identify
     $('#reserve-live').textContent=''
     this.photos=photos
+    this.style=options.style
     document.body.dataset.style=options.style
     preparePortraits(options.style==='modern'?'rivals':'players')
     const logo=$<HTMLImageElement>('#wordmark')
@@ -178,14 +181,19 @@ export class Hud {
     return match.side(match.view)
   }
 
-  private player(match:Match,side:Color) {
+  private player(match:Match,side:Color,playing:boolean,selected?:Piece) {
     const isPlayer=side===this.near(match)
     const shared=match.bothSides
     const human=match.human(match.view,side)
     const boardName=match.view?'Board B':'Board A'
     const box=$(isPlayer?'#player':'#opponent')
     box.dataset.color=side
-    box.classList.toggle('active',match.home.turn===side&&!match.outcome)
+    box.classList.toggle('active',match.home.turn===side&&!playing&&!match.outcome&&!match.waiting&&!match.disconnected&&!match.roomClosed)
+    const face=$('.portrait',box)
+    if(selected?.color===side){
+      const photo=this.photos.get(selected.id)
+      face.innerHTML=photo?'<img class="chosen-face" alt="" src="'+escapeHTML(photo)+'">':imageOf(selected,this.style)
+    }else if(face.firstChild)face.replaceChildren()
     const name=shared?sideName[side]:isPlayer?(match.local&&match.view===1?'Teammate':'You'):
       human?'Opponent':side==='b'?'Oswald':'Edwin'
     box.classList.toggle('teammate',name==='Teammate')
@@ -200,14 +208,14 @@ export class Hud {
   update(match:Match,selection:Selection|null=null,playing=false,nearBlack=false,signals?:Signals) {
     this.nearBlack=nearBlack
     this.root.classList.toggle('shared',match.bothSides)
-    this.player(match,'w')
-    this.player(match,'b')
+    const picked=selection&&('square' in selection?match.home.board[selection.square]:selection.reserve)
+    this.player(match,'w',playing,picked??undefined)
+    this.player(match,'b',playing,picked??undefined)
     const side=match.movable
     const outcome=match.outcome
     const status=match.status(match.view)
     const last=match.last(match.view)
     const turn=$('#turn')
-    const picked=selection&&('square' in selection?match.home.board[selection.square]:selection.reserve)
     if(picked&&selection){
       const box=$(picked.color===this.near(match)?'#player':'#opponent')
       const actor=t(this.identify(picked))
@@ -228,7 +236,9 @@ export class Hud {
       :playing?'Moving…':action
     const prefix=match.bughouse&&(match.local||match.online)&&!outcome?(match.view?'B · ':'A · '):''
     const check=status.check&&!outcome&&!playing&&!match.roomClosed?t('Check!')+' ':''
-    turn.textContent=prefix+check+t(caption)
+    const statusText=prefix+check+t(caption)
+    if(turn.textContent!==statusText)this.waitHint?.cancel()
+    turn.textContent=statusText
     turn.classList.toggle('warning',status.check&&!outcome)
     if(!playing)this.announce(match,t(caption))
     $('#last').hidden=!last
@@ -337,6 +347,15 @@ export class Hud {
     const target=$('#reserve-live')
     // Repeated deliveries of the same role should be announced separately.
     target.replaceChildren(document.createTextNode(text))
+  }
+
+  wait(){
+    // Draw attention to the current translated status without leaving a
+    // toast behind after the piece lands or covering up a conversation.
+    const turn=$('#turn')
+    this.waitHint?.cancel()
+    this.waitHint=turn.animate([{boxShadow:'0 0 0 4px #f5c66180',backgroundColor:'#8b572280'},
+      {boxShadow:'0 0 0 4px transparent',backgroundColor:'transparent'}],{duration:650,easing:'ease-out'})
   }
 
   notice(message:string,ms=2400) {

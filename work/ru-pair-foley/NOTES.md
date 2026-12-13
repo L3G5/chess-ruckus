@@ -72,3 +72,9 @@ Eight [new instruments](fair.ts) have two synthesized takes each. The timing che
 [The air show](airshow.ts) has a propeller, a whistle that changes pitch as the wing goes past, a great flap of silk and two stirrups going taut. The two knocks at the end are the knight landing and the instructor slapping his own forehead. On the [drawbridge](fortress.ts) the hinge really is B♭3. Both takes get their own scratch, with random pitch disabled for that note. A regression check compares its energy to A and B on either side. The loose key tinkles again at .854.
 
 All 62 focused checks passed. The two line edits following the first run corrected the shutter and removed redundant words already in the bridge title. The 1,920 stereo mixes peaked at .490. Six [browser plays](../russian-comedy/stunts-browser.mjs) per engine matched the reference mix in Chromium, Firefox and WebKit. They span .25× to 1.5× and use four sets in two languages.
+
+## Wet hats and red boots
+
+The knight has [two more numbers](../../docs/ponies.jpg). In [the splash](rain.ts), each bubble rings a little higher as it shrinks. The two cubes land differently, a heavy strike in the hat and a little clink in the hand. In [the parade](parade.ts), each boot lands in two parts. A plucked note under the brass marks the instant the heel catches the carrot. The last bite breaks the core first, the fine strands next.
+
+The [browser run](../russian-comedy/ponies-browser.mjs) matched both channels in Chromium, Firefox and WebKit. The four rates ran from a quarter speed to 1.5×. All four sets and both languages were covered. Both drawings of each sound have a separate measured attack. Across 2,016 stereo mixes the highest peak was 0.491 or less. The theatre framing check found zero cropped body bounds in 27,216 sampled poses and zero cropped endings at three extra aspect ratios.

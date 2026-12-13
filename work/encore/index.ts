@@ -1,3 +1,5 @@
+import {ponyParade} from '../ru-pony-parade'
+import {splashZone} from '../ru-splash-zone'
 import {drawbridge} from '../ru-drawbridge'
 import {flyingLesson} from '../ru-flying-lesson'
 import {staffPhoto} from '../ru-staff-photo'
@@ -33,67 +35,9 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
   n: {
     p: marshaller,
     n: flyingLesson,
-    b: ['Splash zone', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      const shake = wave(phase(t, .345, .538), 2)
-      if (victim) {
-        const duck = beat(t, .416, .495, .652, .726)
-        both(p, duck, -.046, .529, .182, -.57, 'open', .236)
-        p.pitch -= .31 * duck
-        p.headPitch += .334 * duck
-        p.headRoll += s * .22 * shake
-        p.stretch -= .324 * duck
-        // Feet go sideways before the rest of him catches up.
-        p.side += s * .184 * accent(t, .471, .571, .71)
-        p.roll += s * (.47 * react - .81 * ramp(t, .568, .709))
-        p.lift += .036 * react
-        emote(p, 'scared', duck)
-        blink(p, duck)
-        retire(p, t, .547, .699, .56 * s)
-      } else {
-        p.yaw += s * (.711 * offer - .376 * shake)
-        p.headYaw += s * 1.06 * shake
-        p.roll += s * .271 * shake
-        p.headRoll -= s * .513 * shake
-        both(p, meet, .106, .175, -.09, -.982)
-        p.stretch += .242 * reply
-        p.headPitch -= .226 * reply
-        hand(p, s, reply, -.012, .277, .188, -.424, 'open')
-        blink(p, meet)
-        emote(p, 'smile', meet + reply)
-      }
-    }],
+    b: splashZone,
     r: drawbridge,
-    q: ['Who’s the pony?', ({ p, s, t, offer, meet, reply, victim }) => {
-      // The rider and horse fall into the same rhythm, one beat apart.
-      const a = victim ? .352 : .219
-      const lead = arc(t, a, a + .14)
-      const trail = arc(t, a + .14, a + .26)
-      const trot = lead - trail
-      hand(p, s, lead + .41 * trail, -.061, .259, .254, -.39)
-      hand(p, opposite(s), trail + .41 * lead, -.087, .275, .197, -.348)
-      p.roll += s * .342 * trot
-      p.yaw -= s * .517 * trot
-      if (victim) {
-        hand(p, s, offer, .16, .424, .085, -.812, 'point')
-        p.headPitch -= .24 * offer
-        facePartner(p, ramp(t, .38, .482))
-        p.lift += .164 * lead + .235 * trail + .286 * arc(t, .612, .735)
-        p.stretch -= .173 * accent(t, .438, .492, .548)
-        p.roll += s * .447 * ramp(t, .601, .723)
-        both(p, ramp(t, .545, .654), .151, .379, .075, -.875, 'open')
-        emote(p, 'smug', offer)
-        emote(p, 'shock', meet + trail)
-        retire(p, t, .553, .694, -.467 * s)
-      } else {
-        p.lift += .189 * lead + .136 * trail
-        p.pitch -= .312 * meet
-        p.headPitch += .32 * meet
-        hand(p, s, reply, .075, .18, .123, -1.407, 'point')
-        p.headYaw -= .673 * s * reply
-        emote(p, 'smile', lead + trail)
-        emote(p, 'smug', reply)
-      }
-    }],
+    q: ponyParade,
   },
   b: {
     p: riverbank,

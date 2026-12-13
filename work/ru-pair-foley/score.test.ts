@@ -14,6 +14,8 @@ const marks:Record<string,readonly Mark[]>={
   'pq-encore':[['bellows',.22],['canary',.315],['glint',.441],['shutter',.5],['lensVacuum',.588],['cork',.631],['printFeed',.658],['paper',.736],['glint',.857]],
   'nn-encore':[['biplane',.126],['strutWhistle',.257],['biplane',.365],['seatSpring',.404],['helmet',.5],['latch',.544],['silkChute',.569],['stirrups',.604],['glove',.843]],
   'nr-encore':[['jackRise',.243],['hingeFlat',.333],['hingeFlat',.431],['wind',.461],['shoeOnOak',.515],['slamGate',.581],['looseKey',.659],['floorFalls',.667],['looseKey',.854]],
+  'nb-encore':[['glove',.187],['operaHat',.257],['maneSpray',.296],['maneSpray',.378],['brimful',.453],['air',.477],['iceCube',.561],['micSwitch',.598],['fountain',.621],['iceCube',.847]],
+  'nq-encore':[['carrotTop',.181],['air',.218],['glove',.318],['redBoot',.368],['redBoot',.444],['redBoot',.5],['fanfare',.572],['redBoot',.63],['carrotTop',.774],['carrotSnap',.839]],
   'np-encore':[['micSwitch',.158],['glove',.291],['crossWands',.404],['wind',.499],['velvetSeat',.541],['launchPad',.561],['launchPad',.646],['knuckle',.847]],
   'qn-encore':[['glass',.171],['atomizer',.317],['noseful',.347],['levelBubble',.389],['atomizer',.439],['noseful',.5],['petals',.535],['feltStep',.58],['feltStep',.655],['petals',.708]],
   'bp-encore':[['air',.244],['latch',.394],['tautLine',.474],['wetFin',.537],['wetFin',.618],['glove',.712],['string',.843]],

@@ -377,6 +377,59 @@ test('Chess960 validates its number and allows the opening king and rook swap in
   await checkCanvas(board)
 })
 
+test.describe('A touch started during a reply',()=>{
+  test.use({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'})
+
+  test('an early drag on a knight never turns the board or queues a move',async({page,context})=>{
+    const board=page.locator('#board')
+    await page.locator('#locale').tap()
+    await expect(page.locator('#turn')).toHaveText('Ваш ход')
+    // Hold the first frame of Black's reply so even a slow test machine
+    // can dispatch real touch events on both sides of the landing.
+    await page.evaluate(()=>{
+      const game=window.game
+      const show=game.main,tick=show.tick
+      show.tick=function(now){
+        if(this.busy&&game.match.playersTurn)return
+        tick.call(this,now)
+      }
+      window.releaseReply=()=>{show.tick=tick}
+    })
+    for(const s of ['e2','e4'])await board.tap({position:await square(page,s)})
+    await expect(page.locator('#last')).toHaveText(/^1… /)
+    await expect(page.locator('#turn')).toHaveText('Ход…')
+    await expect(page.locator('.person.active')).toHaveCount(0)
+    const box=await board.boundingBox()
+    const camera=()=>page.evaluate(()=>window.stage.view)
+    const original=await camera()
+    const session=await context.newCDPSession(page)
+    const finger=async(type,s)=>{
+      const at=s?await square(page,s):null
+      await session.send('Input.dispatchTouchEvent',{type,touchPoints:at?[{x:box.x+at.x,y:box.y+at.y}]:[]})
+    }
+    await finger('touchStart','g1')
+    await finger('touchMove','f3')
+    expect(await camera()).toEqual(original)
+    await page.evaluate(()=>window.releaseReply())
+    await expect(page.locator('#turn')).toHaveText('Ваш ход')
+    await expect(page.locator('#player')).toHaveClass(/active/)
+    await finger('touchEnd')
+    await expect(page.locator('.picked')).toHaveCount(0)
+    await expect(page.locator('#last')).toHaveText(/^1… /)
+    expect(await camera()).toEqual(original)
+    await finger('touchStart','g1')
+    await expect(page.locator('#player .figure')).toHaveAttribute('data-head','court')
+    await finger('touchMove','f3')
+    await finger('touchEnd')
+    await expect(page.locator('#last')).toHaveText('2. Nf3')
+    await expect(page.locator('#player .figure')).toHaveCount(0)
+    await finger('touchStart','e3')
+    await finger('touchMove','c4')
+    await finger('touchEnd')
+    expect((await camera()).yaw).not.toEqual(original.yaw)
+  })
+})
+
 test.describe('Portrait phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
 
@@ -511,10 +564,18 @@ test('Cast assigns a local photo to one pawn and keeps it there after a drag', a
   await button(dialog, 'Apply').click()
 
   const board = page.locator('#board')
+  const portrait = page.locator('#player .portrait')
+  await board.click({position:await square(page,'e2')})
+  await expect(portrait.locator('.figure')).toHaveAttribute('data-head','court')
+  await board.click({position:await square(page,'d2')})
+  await expect(portrait.locator('img')).toBeVisible()
+  await expect(portrait.locator('img')).toHaveAttribute('src',/^data:image\//)
+  await expect(page.locator('#player .side-pip')).toBeVisible()
   await board.dragTo(board, {
     sourcePosition: await square(page, 'd2'),
     targetPosition: await square(page, 'd4'),
   })
+  await expect(portrait.locator('img,.figure')).toHaveCount(0)
   await button(page, 'Moves').click()
   await expect(button(dialog, 'Replay d4')).toBeVisible()
   await button(dialog, 'Back').click()

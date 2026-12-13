@@ -72,6 +72,7 @@ export class Session {
       match:()=>this.match,
       selection:()=>this.selection,
       blocked:()=>this.paused||this.main.busy||!!this.tween||this.hud.expanded,
+      wait:()=>this.hud.wait(),
       destination:s=>this.activeMoves.has(s),
       select:s=>this.select(s<0?null:{square:s}),
       touch:s=>this.touch(s),
@@ -79,7 +80,7 @@ export class Session {
       drag:(s,x,y)=>this.hud.drag(this.match.home.board[s]??undefined,x,y),
       orient:(yaw,elevation,zoom)=>{
         this.handoff=false
-        this.tween=undefined
+        this.finishRotation()
         this.main.manual()
         this.main.stage.orient(yaw,elevation,zoom)
         this.main.invalidate()
@@ -400,7 +401,8 @@ export class Session {
   private nearBlack=false
   private repaint() {
     this.nearBlack=Math.cos(this.main.stage.yaw)<0
-    this.hud.update(this.match,this.selection,this.main.busy,this.nearBlack,this.room?.frame?.signals)
+    this.hud.update(this.match,this.selection,this.main.busy||!!this.tween,this.nearBlack,this.room?.frame?.signals)
+    this.cursor(this.hover>=0?this.hover:this.focus)
     this.marks()
     if(this.partner) {
       const status=this.match.status(this.match.away)
@@ -435,15 +437,20 @@ export class Session {
       this.hover=square
     }
     if(!this.options) return
+    this.cursor(square)
+    this.marks()
+  }
+
+  // A stationary mouse can become eligible when the opponent lands.
+  private cursor(square:number){
     const piece=this.match.home.board[square]
     const can=!!piece&&piece.color===this.match.movable
-    this.main.canvas.classList.toggle('selectable',!this.main.busy&&this.match.playersTurn&&(can||this.activeMoves.has(square)))
+    this.main.canvas.classList.toggle('selectable',!this.main.busy&&!this.tween&&this.match.playersTurn&&(can||this.activeMoves.has(square)))
     const title=piece?t(this.director.actor(piece).name)+' · '+t(roleName[piece.role])+' '+squareName(square):''
     if(this.lastHover!==title) {
       this.main.canvas.title=title
       this.lastHover=title
     }
-    this.marks()
   }
 
   select(s:Selection|null) {
@@ -632,6 +639,13 @@ export class Session {
       return
     }
     this.tween={begin:this.time,from:yaw,to,angle:elevation,zoom}
+    this.repaint()
+  }
+
+  private finishRotation(){
+    if(!this.tween)return
+    this.tween=undefined
+    this.repaint()
   }
 
   private loop=(time:number)=>{
@@ -658,7 +672,7 @@ export class Session {
       const f=t*t*(3-2*t)
       this.main.stage.orient(from+(to-from)*f,angle+(playAngle(this.options.style)-angle)*f,zoom+(1-zoom)*f)
       this.main.invalidate()
-      if(t===1) this.tween=undefined
+      if(t===1) this.finishRotation()
     }
     if(this.match.bothSides&&this.nearBlack!==(Math.cos(this.main.stage.yaw)<0))this.repaint()
     this.main.tick(now)
@@ -731,7 +745,7 @@ export class Session {
       case 'in': case 'out':
         this.handoff=false
         this.main.manual()
-        this.tween=undefined
+        this.finishRotation()
         stage.orient(stage.yaw,stage.view.elevation,stage.view.zoom*(action==='in'?1.12:1/1.12))
         this.main.invalidate()
         break

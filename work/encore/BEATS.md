@@ -11,9 +11,9 @@ The beats below use the shared action clock. Finished scores live in [second.ts]
 | pq | Staff photo | Queen poses, blinks and slides feet first into the camera. The pawn keeps the print. | Bird .315, shutter .5, suction .588, paper .736 | Bellows camera with canary, instant print |
 | np | Ground crew | Pawn waves the knight off, but the landing pad ejects the marshaller. The victor asks for a belated stop. | Wands .404, wind .499, ejection .561 | Two lighted batons, sprung pad |
 | nn | Flying lesson | The instructor rolls a biplane. The pupil lands on his chin and hangs from a parachute by the hooves. | Propeller .126 .365, flyby .257, helmet .5, silk .569, straps .604 | Biplane and striped parachute |
-| nb | Splash zone | Horse shakes wet mane. Bishop shields hat then skates away. | Shakes .4 .47, splat .51 | Droplets |
+| nb | Splash zone | The bishop catches the spray in an opera hat. A cube flattens it, then the knight gets a cube of his own. | Snap .257, spray .296 .378, cube .561, fountain .621, cube .847 | Folding hat, water, two ice cubes |
 | nr | Drawbridge limbo | Tower raises the gate and gets the knight to limbo. The gate slams, the tower vanishes and the knight has the key. | B-flat hinge .333 .431, shoe .515, gate .581, cellar .667, key .854 | Seven planks on a hinge, gate, tower and brass key |
-| nq | Who’s the pony? | Queen summons a mount. Horse gets her high-stepping instead. | Triplet hoofbeats .36 .50 .62 | |
+| nq | Who’s the pony? | The knight conducts with a carrot. The queen high-kicks it into his mouth. | Boots .368 .444 .50, split .572, heel .63, bite .839 | Red boots, striped stockings, carrot |
 | bp | Fishing for compliments | The pawn bites. The bishop hauls it in and demonstrates the impossible size of the catch. | Line .474, wet fin .537 .618, pluck .843 | Rod, float and riverbank |
 | bn | Count backwards | Bishop swings a finger. Horse follows side to side, sleeps standing up, then sinks snoring. Bishop yawns too. | Tick .31, tock .49, snore .59 | Pocket watch |
 | bb | After you | Two polite bows escalate. Loser gets stuck face down. Winner sidesteps. | Two pitched creaks .29 .5, thunk .62 | |
@@ -47,7 +47,8 @@ The camera-facing routines in [StageProps](../props/index.ts) use the near hand.
 | nn | Wings on the instructor. Parachute lines attached to the pupil’s inverted plinth | Inverted .257, silk .569, taut .604 |
 | nr | Hinge on tower, heel to wood, brass key into palm | Kick .515, gate .581, catch key .659 |
 | np | Victim, both fists | .13–.56 |
-| nb | Mover head | Shake .345–.538, spray .398–.544 |
+| nb | Mover head to bishop’s upturned hat, then back to mover | Full .453, broken brim .598, fountain .621, catch .847 |
+| nq | Queen’s palm to mover’s downbeat to boot to mouth | Toss .218, catch .318, kick .572, crunch .839 |
 | bn | Mover lead, hanging below fist | .16–.575 |
 | br | Victim base | .486–.701 |
 | rb | Victim head to mover lead palm | .53–.675 |

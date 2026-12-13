@@ -177,3 +177,24 @@ test('a shared prop waits for both actors even on its first frame',()=>{
   mover.dispose()
   queen.dispose()
 })
+
+test('a private bow cannot borrow props from an alternate knight and queen capture',()=>{
+  const props=new StageProps()
+  for(const [role,captured] of [['n','q'],['q','n']] as const){
+    const mover=new Carved({role,color:'w',id:'A:b1'})
+    const victim=new Carved({role:captured,color:'b',id:'A:d2'})
+    const spec:MoveSpec={role,captured,encore:true,distance:Math.sqrt(5),seed:43}
+    draw(props,mover,spec,.411)
+    const both=draw(props,victim,spec,.411,true)
+    assert.ok(both.length>0)
+    const bow={...spec,cheeky:true}
+    assert.deepEqual(draw(props,mover,bow,.411),[])
+    assert.deepEqual(draw(props,victim,bow,.411,true),[])
+    assert.equal(props.root.visible,false)
+    draw(props,mover,spec,.411)
+    assert.deepEqual(draw(props,victim,spec,.411,true),both)
+    mover.dispose()
+    victim.dispose()
+  }
+  props.dispose()
+})

@@ -521,7 +521,7 @@ function assemble(name:string, {lead,partner,shared}:Props) {
 }
 
 // Put the important detail on the side facing the current player.
-const nearEncores=new Set(['np','qn','pn','pr','pb','pq','nr'])
+const nearEncores=new Set(['np','qn','pn','pr','pb','pq','nr','nb','nq'])
 const nearProps=new Set(['qp','pq','rp','kq','kr','kb','rq','qb','rn','bq','pn','rr','qq','br','bb','nb','pb','np','nr'])
 
 /** One instance per stage. Sampling by clip time keeps seeking and slow motion deterministic. */
@@ -534,7 +534,10 @@ export class StageProps {
   update(spec:MoveSpec,t:number,actor:Figure,pose:Pose,style:SetStyle,victim=false,facing?:number) {
     const pair=spec.captured && spec.role+spec.captured
     const quick=spec.special==='promotion'&&(pair==='pb'||pair==='pn'||pair==='pq')
-    if(spec.reduced||spec.special&&!quick||t<=0||t>=1) return this.clear()
+    // Their opt-in bow takes priority over both the usual and alternate
+    // capture routines. Never carry a carrot or an atomizer into that act.
+    const bow=spec.cheeky&&(pair==='nq'||pair==='qn')
+    if(spec.reduced||bow||spec.special&&!quick||t<=0||t>=1) return this.clear()
     if(quick&&(spec.encore||spec.interlude))spec={...spec,encore:false,interlude:false}
     const name=pair?(spec.interlude?'interlude:'+pair:spec.encore?'encore:'+pair:pair==='nn'?'Double toast':'capture:'+pair):moveName(spec)
     let act=this.cache.get(name)

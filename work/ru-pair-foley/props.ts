@@ -1,3 +1,5 @@
+import {paradeSounds} from './parade'
+import {rainSounds} from './rain'
 import {portraitSounds} from './portraits'
 import {airshowSounds} from './airshow'
 import {fortressSounds} from './fortress'
@@ -120,4 +122,4 @@ const pagesShut:Instrument=(hz,noise,band)=>{
   }
   return stack
 }
-export const pairSounds={...portraitSounds,...airshowSounds,...fortressSounds,...fairSounds,...runwaySounds,...balconySounds,...matineeSounds,...pawnSounds,...inkSounds,...royalSounds,...houseSounds,...radioSounds,...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}
+export const pairSounds={...paradeSounds,...rainSounds,...portraitSounds,...airshowSounds,...fortressSounds,...fairSounds,...runwaySounds,...balconySounds,...matineeSounds,...pawnSounds,...inkSounds,...royalSounds,...houseSounds,...radioSounds,...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}
