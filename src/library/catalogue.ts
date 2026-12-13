@@ -13,6 +13,7 @@ import { specialPlays, type VariantId } from '../../work/russian-comedy/variants
 import type { Curtain } from '../game/finale'
 import { plays, trioCast, type TrioId } from '../../work/russian-comedy/trios'
 import { chorus, company } from '../../work/russian-comedy/chorus'
+import { frontRow } from '../../work/ru-spectator-reel/lines'
 import { captureDialogue } from '../../work/russian-comedy/pairs'
 import { encoreScripts } from '../../work/encore-writing'
 import { gagLines } from '../../work/gag-lines'
@@ -43,6 +44,7 @@ export type Clip={
   friend?:string
   gag?:Variation
   ensemble?:number
+  spectator?:boolean
   react?:Reaction
   answer?:Reaction
   flirt?:boolean
@@ -106,6 +108,7 @@ export function catalogue(cheeky=false):Clip[] {
     r:'Measure twice',q:'An audience',k:'The royal address',
   }
   for(const role of roles) show('antics','talk-'+role,turns[role],role,{react:'talk'})
+  for(const role of roles) show('antics','front-'+role,frontRow[role].name,role,{partner:'p',spectator:true})
   out.push(...doubleActs(),...auditions(),...personalPlays())
   show('specials','castle','Kingside castling','k',{partner:'r',special:'castle',castle:[4,6,7,5]})
   show('specials','castle-queen','Queenside castling','k',{partner:'r',special:'castle',castle:[4,2,0,3]})
@@ -220,7 +223,8 @@ export function scriptsFor(clip:Clip,options:Options) {
   const {book,captures,flirt,conversation}=productionFor(options.style)
   let pool:Script[]=[]
   if(clip.sketch||clip.serial||clip.personal||clip.trio||clip.finale||clip.specialPlay)return []
-  if(clip.ensemble!==undefined)pool=company(clip.ensemble,clip.react==='cheer').scripts
+  if(clip.spectator)pool=frontRow[clip.role].scripts
+  else if(clip.ensemble!==undefined)pool=company(clip.ensemble,clip.react==='cheer').scripts
   else if(clip.table)pool=clip.table==='rude'&&(!options.antics||!options.cheeky)?[]:shortScripts[clip.table]
   else if(clip.duo) pool=[conversation(...clip.duo)!]
   else if(clip.solo) pool=audition(clip.solo,options.style).lines
@@ -267,7 +271,7 @@ export function linesFor(clip:Clip,options:Options,seed:number) {
  * A replay keeps the actual squares, cast, variant, random seed and distance. */
 export function staging(clip:Clip,seed:number,turn?:Turn){
   const {role,partner,special,variant}=clip
-  const staged=clip.group==='stories'||!!clip.personal||!!clip.react
+  const staged=clip.group==='stories'||!!clip.personal||!!clip.react||!!clip.spectator
   const actual=staged?undefined:turn?.result.move
   const pairs: Record<Role,[number,number]>={
     p:[11,27],n:[26,36],b:[18,36],r:[26,29],q:[26,29],k:[27,28],
@@ -279,7 +283,7 @@ export function staging(clip:Clip,seed:number,turn?:Turn){
     // stand on a dark square. Keep the pair together on d5/e5 for these.
     const dark=clip.sketch==='solemn-oath'||clip.sketch==='kitchen-duty'
     from=to=clip.trio?26:dark?35:27
-    other=otherTo=from+1
+    other=otherTo=from+(clip.spectator?8:1)
   }
   else if(clip.castle){[from,to,other,otherTo]=clip.castle}
   else if(special==='drop'){from=to=other=otherTo=27}

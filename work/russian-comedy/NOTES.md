@@ -239,3 +239,9 @@ The [dialogue review](../critic-dialogue/NOTES.md) paired the writing with the a
 I adopted [84 edited beats and four cards](../critic-dialogue/review.json) across 17 files. The English changed in 84 pairs and the Russian in 36. All 150 capture openings, including the two opt-in kinds, fit within 35 characters in either language. The two longest changes add half a second to the last line of a sketch. The stage waits for the text in either language before ending the shot.
 
 Run `bash work/critic-dialogue/check.sh --current`. The 95 focused tests passed and all 2,102 spoken beats across 822 entries returned the expected translations. These totals describe individual scripts and readings, several of which share a library card. The [browser rehearsal](editor-browser.mjs) uses the same scrubber and language switch available to the player. It checks all the lines and their actual captions in the 28 anecdotes. Each run reads 125 lines in each language, from a 320 × 568 phone through a 1366 × 768 desktop.
+
+### 13 December, 02:04 UTC · Первый ряд
+
+A pawn at the theatre asks the rook to move diagonally. «Мне туда с пересадкой.» A king has previous experience of handing in his crown at the cloakroom. Keep these [six exchanges](../ru-spectator-reel/NOTES.md) in Antics. In a game, let the nearest blocking [spectator](../ru-spectators/NOTES.md) lean once, silently, if that would help us see a capture. Check both seats with real pieces [in the foreground](../ru-angle/NOTES.md).
+
+When the bishop takes the rook, the handle used to pass through a neighbour. Keep it tucked in until [the second knock](../ru-mop/NOTES.md). When the pawn brings the queen [a surplus zucchini](../ru-zucchini/NOTES.md), keep the passing hands lower and step aside. Both bits keep their original dialogue and sound cues.

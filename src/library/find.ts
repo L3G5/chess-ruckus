@@ -26,6 +26,7 @@ const pieceKey:Record<string,string>={
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
 function tags(clip:Clip) {
+  if(clip.spectator)return 'front row spectator audience seats theatre first row первый ряд зрители зал театр партер'
   if(clip.specialPlay){
     const extra=specialPlays.get(clip.specialPlay)!.kind==='bughouse'?
       'bughouse drop reserve шведки шведские шахматы сброс выброс высадка резерв':
@@ -99,6 +100,7 @@ export type Result={clip:Clip,line?:number}
  * that exchange even if random selection would have picked another line. */
 export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   const normalized=fold(query)
+  if(['front row','первый ряд'].includes(normalized))return clips.filter(c=>c.spectator).map(clip=>({clip}))
   if(/^[oо0] [oо0]( [oо0])?$/.test(normalized)){
     const file=normalized.length===3?6:2
     return clips.filter(c=>c.castle?.[1]===file).map(clip=>({clip}))
@@ -124,7 +126,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     }
     // A quoted reply wins over separate word matches elsewhere in the same
     // routine. This matters for short replies such as “Ой! И я!”.
-    const line=normalized&&clip.table&&options.frequency!=='off'?scriptsFor(clip,options).findIndex(s=>
+    const line=normalized&&(clip.table||clip.spectator)&&options.frequency!=='off'?scriptsFor(clip,options).findIndex(s=>
       [s.line,s.reply].some(text=>text&&[text,ru(text)].some(value=>fold(value)===normalized))):-1
     if(normalized&&clip.personal){
       const titles=personalTitle(clip.personal,options.style)

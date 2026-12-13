@@ -25,6 +25,7 @@ const still:Record<string,number>={
 }
 
 export function posterPose(clip:Clip) {
+  if(clip.spectator)return .607
   if(clip.ensemble!==undefined)return [.46,.39,.53,.74,.54][clip.ensemble]
   if(clip.interlude)return still[clip.role+clip.partner]
   if(clip.group==='moves')return poses[clip.role][clip.variant!]

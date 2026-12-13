@@ -1,0 +1,35 @@
+  q: act('pq', ({ p, s, t, victim, offer, meet, reply }) => {
+    const offerUp = beat(t, .25, .423, .471, .595)
+    face(p, meet)
+    if (victim) {
+      const take = ramp(t, .312, .458)
+      const catchIt = accent(t, .443, .512, .612)
+      const pass = ramp(t, .507, .651)
+      hand(p, s, offer, .123, .332, .094, -.811, 'open')
+      both(p, take, -.056, .097 + .16 * pass - .162 * catchIt, .253, -1.27, 'open')
+      p.stretch += .104 * offer - .355 * catchIt
+      p.headPitch += .341 * catchIt
+      p.headYaw += s * .818 * accent(t, .452, .536, .677)
+      p.yaw += s * 1.607 * pass
+      p.roll -= s * .226 * catchIt
+      p.pitch += .492 * pass
+      emote(p, 'smug', offer)
+      emote(p, 'scared', catchIt + pass)
+      retire(p, t, .566, .747, .695 * s)
+    } else {
+      const second = beat(t, .557, .642, .81, .919)
+      const heave = beat(t, .112, .212, .482, .58)
+      both(p, heave + second, -.059, .035 + .14 * offerUp + .064 * second, .198 + .089 * offerUp, -1.24, 'open')
+      p.stretch += -.195 * offer + .173 * offerUp - .185 * accent(t, .519, .614, .714)
+      p.pitch -= .211 * offer + .125 * second
+      p.headPitch += .19 * offer - .339 * offerUp - .29 * second
+      p.left.y -= .053 * second
+      p.right.y -= .053 * second
+      p.aim *= (1 - reply) * (1 - ramp(t,.54,.636))
+      p.headRoll += s * .212 * second
+      emote(p, 'angry', offer)
+      emote(p, 'smile', offerUp)
+      emote(p, 'smug', second)
+    }
+  }),
+}

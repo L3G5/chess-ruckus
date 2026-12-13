@@ -107,33 +107,47 @@ export const pawns: Row = {
     }
   }),
   q: act('pq', ({ p, s, t, victim, offer, meet, reply }) => {
-    const offerUp = beat(t, .25, .423, .471, .595)
     face(p, meet)
     if (victim) {
       const take = ramp(t, .312, .458)
       const catchIt = accent(t, .443, .512, .612)
-      const pass = ramp(t, .507, .651)
+      const pass = ramp(t, .516, .651)
+      // Take the weight low, then pivot before stepping aside. The stem
+      // clears the next file while both hands stay under the zucchini.
+      const cradle = ramp(t, .465, .544)
+      const height = .097 + .16 * pass - .112 * accent(t, .439, .492, .55) - .265 * cradle
+      const reach = .289 - .036 * ramp(t, .452, .487)
+      face(p, ramp(t, .443, .512))
       hand(p, s, offer, .123, .332, .094, -.811, 'open')
-      both(p, take, -.056, .097 + .16 * pass - .162 * catchIt, .253, -1.27, 'open')
+      both(p, take, -.056, height, reach, -1.27, 'open')
       p.stretch += .104 * offer - .355 * catchIt
-      p.headPitch += .341 * catchIt
+      p.headPitch += .314 * catchIt
       p.headYaw += s * .818 * accent(t, .452, .536, .677)
       p.yaw += s * 1.607 * pass
-      p.roll -= s * .226 * catchIt
-      p.pitch += .492 * pass
+      p.roll -= s * .226 * catchIt * ramp(t, .451, .511)
+      p.pitch += .174 * pass
+      p.side -= s * .084 * accent(t, .445, .556, .656)
       emote(p, 'smug', offer)
       emote(p, 'scared', catchIt + pass)
-      retire(p, t, .566, .747, .695 * s)
+      retire(p, t, .566, .747, .695 * s * ramp(t, .607, .725))
     } else {
+      const offerUp = beat(t, .25, .423, .471, .595)
       const second = beat(t, .557, .642, .81, .919)
       const heave = beat(t, .112, .212, .482, .58)
-      both(p, heave + second, -.059, .035 + .14 * offerUp + .064 * second, .198 + .089 * offerUp, -1.24, 'open')
-      p.stretch += -.195 * offer + .173 * offerUp - .185 * accent(t, .519, .614, .714)
-      p.pitch -= .211 * offer + .125 * second
-      p.headPitch += .19 * offer - .339 * offerUp - .29 * second
-      p.left.y -= .053 * second
-      p.right.y -= .053 * second
-      p.aim *= (1 - reply) * (1 - ramp(t,.54,.636))
+      const carry = beat(t, .105, .205, .347, .4)
+      face(p, .46 * carry)
+      p.side *= 1 - .79 * carry
+      // Scoop up the second one and step right on the hop to show it.
+      const brace = beat(t, .546, .635, .693, .76)
+      const height = .035 + .14 * offerUp - .095 * second
+      const reach = .198 + .089 * offerUp + .012 * second
+      both(p, heave + second, -.059, height, reach, -1.24, 'open')
+      both(p, accent(t, .533, .582, .64), -.177, -.051, .036)
+      p.stretch += -.195 * offer + .173 * offerUp - .065 * accent(t, .519, .614, .714)
+      p.pitch -= .211 * offer + .125 * second + .143 * brace
+      p.headPitch += .19 * offer - .339 * offerUp - .29 * second + .131 * brace
+      p.aim *= (1 - reply) * (1 - ramp(t, .54, .636))
+      p.side += .092 * beat(t, .561, .642, .708, .786)
       p.headRoll += s * .212 * second
       emote(p, 'angry', offer)
       emote(p, 'smile', offerUp)

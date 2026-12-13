@@ -252,7 +252,9 @@ const encores: Record<Role,Record<Victim,Phrase[]>> = {
 
 function capture(s: Score, spec: MoveSpec, victim: Victim) {
   const { role } = spec
-  const side = random(spec.seed, 23) > .5 ? .143 : -.143
+  // The mover's prop is heard on -side. Keep the two taps on the hand
+  // the camera selected for the live performance.
+  const side = spec.propSide ? -.143 * spec.propSide : random(spec.seed, 23) > .5 ? .143 : -.143
   const pass = spec.special === 'enPassant'
   s.add('felt', .035, .067, pitch[role], -side)
   if (pass) {

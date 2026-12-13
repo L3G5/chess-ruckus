@@ -26,7 +26,9 @@ import { performance as perform, playedGag, type Variation } from '../game/react
 import type { Options } from '../game/options'
 import type { Cue,Foley } from '../../work/foley/index'
 import type { Figure } from './carved'
-import { sideView, sightline, type Angle } from './framing'
+import { sideView, sightline, spectator, type Angle, type Audience } from './framing'
+import { spectatorPose } from '../../work/ru-spectators'
+import { mopSide, rap } from '../../work/ru-mop'
 import { headY } from './costumes'
 import { Stage, center, shortest, type Frame, type Photos } from './stage'
 
@@ -35,7 +37,7 @@ type Prank = {
   stop?:()=>void
 }
 type Solo = { chapter:Chapter,start:number,end:number }
-type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, dialogue:boolean }
+type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, audience?:Audience, dialogue:boolean }
 type Direction = { ensemble?:number, toward?:string, variant?:Variation, name?:string, stretch?:number }
 type LinePart = { act:Performance['act'], seed:number, part:0|1, line:0|1|2, side:1|-1 }
 type Bit = Direction & { kind:Reaction, start:number, end:number, exchange?:LinePart }
@@ -180,6 +182,10 @@ export class Show {
         this.mini||spec.reduced||spec.slow?1:zoom?1.58:1.28))
     this.motion={turn,start:now+intro,duration,spec,changed:false,scene,zoom,waiting:!!intro,dialogue:!!timing}
     if(zoom) this.motion.angle=this.planView(this.motion)
+    if(this.options.antics&&move.from!==null&&spec.interlude){
+      const side=mopSide(spec,move.from,move.to,this.motion.angle?.yaw??this.stage.yaw)
+      if(side)spec.propSide=side
+    }
     if(!this.mini&&!intro) this.sound.move(spec,duration,this.pan(move.to))
     return duration+intro
   }
@@ -401,8 +407,17 @@ export class Show {
     const view=this.stage.heading,t=actionTime(normal((now-start)/duration),spec.slow)
     const show=spec.reduced||!this.options.antics?0:entrance(t)
     const id=model.piece.id
-    if(id===piece.id) return path(sampleMove(spec,t),from??to,to,view,show,spec.special==='enPassant'?move.capture:undefined)
+    if(id===piece.id){
+      const sample=path(sampleMove(spec,t),from??to,to,view,show,spec.special==='enPassant'?move.capture:undefined)
+      if(spec.propSide)rap(sample.pose,t,spec.propSide,sample.bearing??0)
+      return sample
+    }
     if(id===captured?.id) return path(sampleVictim(spec,t),move.capture!,move.capture!,view,show,from??to)
+    const observer=clip.audience
+    if(clip.zoom&&observer?.id===id&&this.options.antics&&!this.bits.has(id)&&this.solo?.chapter.actor.id!==id){
+      const pose=spectatorPose(model.piece.role,this.stage.style,t,observer.side,model.seed^spec.seed,model.restYaw)
+      return {pose,at:center(observer.square)}
+    }
     if(move.castle&&turn.before.board[move.rookFrom!]!.id===id) {
       return path(samplePartner(spec,t),move.rookFrom!,move.rookTo!,view,show)
     }
@@ -439,9 +454,25 @@ export class Show {
     const line=end.clone()
     if(clip.spec.special==='enPassant')line.z=start.z-(end.z-start.z)
     const yaw=move.drop?stage.yaw:sideView(stage,start,line,taking?.96:.54)
-    const points=taking?[center(move.capture!),start.clone().lerp(end,.67)]
-      :move.drop?[end]:[start.clone().lerp(end,.31),start.clone().lerp(end,.7),end]
-    return sightline(stage,points,[from,move.capture??move.to],yaw)
+    if(taking){
+      // The pair may be closer to the destination than a fixed fraction
+      // of the path predicts. Protect both actors, the entry into the
+      // exchange and the place between them where hands and props meet.
+      const victim=center(move.capture!)
+      const lead=start.clone().lerp(end,sampleMove(clip.spec,.5).advance)
+      const contact=lead.clone().lerp(victim,.5)
+      const entrance=path(sampleMove(clip.spec,.4),from,move.to,yaw,1,
+        clip.spec.special==='enPassant'?move.capture:undefined).at
+      const ignore=[from,move.capture!]
+      const angle=sightline(stage,[victim,lead,contact,entrance],ignore,yaw,.60,'capture')
+      if(this.options.antics){
+        const extra=spectator(stage,lead,victim,ignore,angle)
+        if(extra&&!this.bits.has(extra.id)&&this.solo?.chapter.actor.id!==extra.id)clip.audience=extra
+      }
+      return angle
+    }
+    const points=move.drop?[end]:[start.clone().lerp(end,.31),start.clone().lerp(end,.7),end]
+    return sightline(stage,points,[from,move.to],yaw)
   }
   private trackWalk(clip:Motion,clock:number,t:number) {
     const {move}=clip.turn.result,{spec}=clip

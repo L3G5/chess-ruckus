@@ -1,0 +1,32 @@
+const firstSquash: NonNullable<Props['shared']> = root => {
+  const fruit = make(root, m=>squash(m,false))
+  const end = new Vector3(), rotate = new Matrix4(), orientation = new Quaternion()
+  // The palms point toward each other. The stem stays at the same end throughout.
+  const reverse = new Quaternion().setFromAxisAngle(up,Math.PI)
+  return (a,b)=>{
+    const t=a.t, take=ramp(t,.418,.495)
+    betweenHands(a,fruit.position,.07,.071)
+    betweenHands(b,end,.078,.069)
+    fruit.position.lerp(end,take)
+    fruit.position.y+=.122*arc(t,.416,.496)
+    fruit.quaternion.setFromRotationMatrix(rotate.extractRotation(a.root.matrix))
+    orientation.setFromRotationMatrix(rotate.extractRotation(b.root.matrix)).multiply(reverse)
+    fruit.quaternion.slerp(orientation,take)
+    reveal(fruit,ramp(t,.119,.206)*(1-take+take*sizeOf(b)))
+  }
+}
+
+const another: Builder = root => {
+  const second = make(root, m=>squash(m,true))
+  return c=>{
+    second.position.copy(c.between(0,0))
+    second.position.y+=.061+.054*arc(c.t,.564,.704)
+    second.position.z+=.064
+    second.rotation.z=.187*c.s
+    reveal(second,1.06*beat(c.t,.563,.64,.802,.895))
+  }
+}
+
+export const pawns: Record<string,Props> = {
+  pn:{partner:hat}, pb:{lead:fly}, pr:{lead:broom}, pq:{lead:another,shared:firstSquash},
+}

@@ -735,7 +735,7 @@ function duet(spec: MoveSpec): Act | undefined {
 export const captureName = (spec: MoveSpec) => duet(spec)?.[0]
 
 function staging(p: Pose, spec: MoveSpec, t: number, victim: boolean): Scene {
-  const s = mirror(spec.seed)
+  const s = spec.propSide ?? mirror(spec.seed)
   return {
     p, t, victim, s: victim ? opposite(s) : s,
     offer: beat(t, .031, .191, .284, .447),
@@ -757,7 +757,10 @@ export function take(p: Pose, spec: MoveSpec, t: number) {
   const landAt = spec.role === 'q' ? .864 : spec.role === 'n' ? .749 : .795
   const land = accent(t, landAt - .055, landAt + .009, .964)
   const arrive = ramp(t, .617, landAt)
-  p.advance = mark * ramp(t, .085, .457) + (1 - mark) * arrive
+  // On stage the bishop needs both hands free for the double knock.
+  // Travel down the diagonal before the first tap, then hold the mark.
+  const runUp = spec.propSide ? ramp(t, .033, .356) : ramp(t, .085, .457)
+  p.advance = mark * runUp + (1 - mark) * arrive
   p.aim = .761 * beat(t, .036, .315, .551, .865)
   p.stretch += -.147 * prep + .031 * run - .127 * land
   p.pitch = -.097 * prep + .075 * run + .043 * meet
@@ -792,7 +795,7 @@ export function take(p: Pose, spec: MoveSpec, t: number) {
     }
     case 'b':
       p.lift = .106 * (run + arc(t, .62, landAt))
-      p.side += s * .148 * wave(phase(t, .111, .45))
+      p.side += s * .148 * wave(spec.propSide ? phase(t, .063, .337) : phase(t, .111, .45))
       p.headRoll = .119 * s * meet
       break
     case 'r':

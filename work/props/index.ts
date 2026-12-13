@@ -530,7 +530,7 @@ export class StageProps {
       return
     }
     this.root.visible=act.root.visible=true
-    const side=mirror(spec.seed)
+    const side=spec.propSide??mirror(spec.seed)
     const clock=pair?t:t+.023*(random(spec.seed,2)*2-1)*wave(t)
     slot.cue.set(actor,pose,style,clock,victim?opposite(side):side,facing)
     slot.play?.(slot.cue,actor)

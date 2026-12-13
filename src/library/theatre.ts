@@ -5,6 +5,8 @@ import { StoryStage } from './stories'
 import {storyBox} from '../../work/russian-comedy/frame'
 import { Vector3 } from 'three'
 import { scoreEnsemble } from '../../work/ru-ensemble-foley'
+import { backRowPose, frontRowPose, rowTiming } from '../../work/ru-spectator-reel'
+import { rowSound } from '../../work/ru-spectator-reel/sound'
 import type { Score } from '../../work/foley/score'
 import { groupFrames, supportingCast } from './ensemble'
 import { rehearse } from './lens'
@@ -75,6 +77,7 @@ export class Theatre {
   get groupDuration(){return this.clip.answer==='mate'?4480:3940}
   get duration(){
     if(this.delivery)return this.delivery.duration
+    if(this.clip.spectator)return rowTiming.duration
     if(this.sequence)return this.sequence.duration
     if(this.company)return this.groupDuration
     if(this.street)return streetDuration
@@ -86,6 +89,7 @@ export class Theatre {
     return Math.round(moveDuration(this.spec)*(this.spec.captured?1:1.68))
   }
   get sound():MoveSpec|Cue|Score {
+    if(this.clip.spectator)return rowSound(this.clip.role,this.seed,!!this.delivery)
     if(this.clip.ensemble!==undefined)
       return scoreEnsemble(this.clip.ensemble,this.clip.answer==='mate',this.seed,this.duration)
     const kind=this.clip.react
@@ -122,6 +126,7 @@ export class Theatre {
     this.angle=direction.lengthSq()>0?Math.atan2(direction.x,direction.z)-Math.PI/2:-.27
     this.tilt=.348
     if(clip.castle)this.angle=lead.color==='w'?0:Math.PI
+    if(clip.spectator){this.angle=.475;this.tilt=.248}
     if(spec.special==='enPassant'){
       // Both pawns overlap at contact from the usual side-on lens. Look
       // over the empty file instead and leave the exit square in the shot.
@@ -182,6 +187,14 @@ export class Theatre {
       this.height=lead.role==='p'?1.82:2.13
       this.pivot.y=lead.role==='p'?.61:.735
       this.padding=1.84
+    }
+    if(clip.spectator){
+      // Look down the file. The pawn in the second row comes into view
+      // just as the spectator in the first row leans to the left.
+      const royal=lead.role==='k'||lead.role==='q'
+      this.pivot.y=royal?.628:lead.role==='p'?.488:.56
+      this.height=royal?1.85:lead.role==='p'?1.58:1.72
+      this.padding=1.16
     }
     if(clip.id==='slap-clap'||clip.id==='mock-crown')this.pivot.y+=.115
     if(clip.duo){
@@ -301,10 +314,12 @@ export class Theatre {
       return
     }
     const t=actionTime(clock,spec.slow)
-    const key=this.stage.actors.get(lead.id)?.model.seed??this.seed
-    const pose=clip.duo?sampleConversation(lead.role,partner!.role,this.seed,t,false,1,clip.duo[0])
+    const actor=stage.actors.get(lead.id)?.model
+    const key=actor?.seed??this.seed
+    const pose=clip.spectator?frontRowPose(lead.role,stage.style,t,key^this.seed,actor?.restYaw)
+      :clip.duo?sampleConversation(lead.role,partner!.role,this.seed,t,false,1,clip.duo[0])
       :clip.react?perform(clip.react,lead.role,clip.solo||this.street?this.seed:key,t,1,clip.gag,clip.solo):sampleMove(spec,t)
-    const hero=path(pose,from,to,this.facing,entrance(t),(clip.react&&partner)||spec.special==='enPassant'?other:undefined)
+    const hero=path(pose,from,to,this.facing,clip.spectator?0:entrance(t),(clip.react&&partner)||spec.special==='enPassant'?other:undefined)
     const focus=this.pivot.clone()
     if(this.promoted) {
       const piece=t>=promotionAt?this.promoted:lead
@@ -336,12 +351,13 @@ export class Theatre {
     const frame:FrameSource=model=>{
       if(model.piece.id===lead.id) return hero
       if(!partner) return
-      const p=clip.duo?sampleConversation(partner.role,lead.role,this.seed,t,true,-1,clip.duo[1])
+      const p=clip.spectator?backRowPose(lead.role,stage.style,t)
+        :clip.duo?sampleConversation(partner.role,lead.role,this.seed,t,true,-1,clip.duo[1])
         :clip.answer?perform(clip.answer,partner.role,this.street?this.seed:model.seed,t,-1,clip.gag):
         spec.captured?sampleVictim(spec,t):samplePartner(spec,t)
       return path(p,other,otherTo,this.facing,entrance(t),spec.captured||clip.react?from:undefined)
     }
-    const props=clip.react?undefined:{spec,t,lead:lead.id,victim:partner?.id}
+    const props=clip.react||clip.spectator?undefined:{spec,t,lead:lead.id,victim:partner?.id}
     const frames=stage.arrange(measuring?undefined:0,frame,props)
     if(this.street&&partner)stage.streetBusiness(this.street.id,t,lead,partner,frames,1)
     if(!measuring)stage.renderArranged(frames)

@@ -133,7 +133,8 @@ const firstSquash: NonNullable<Props['shared']> = root => {
     betweenHands(a,fruit.position,.07,.071)
     betweenHands(b,end,.078,.069)
     fruit.position.lerp(end,take)
-    fruit.position.y+=.122*arc(t,.416,.496)
+    // Keep the short toss below the queen's chin as she bends to catch it.
+    fruit.position.y+=.09*arc(t,.416,.496)
     fruit.quaternion.setFromRotationMatrix(rotate.extractRotation(a.root.matrix))
     orientation.setFromRotationMatrix(rotate.extractRotation(b.root.matrix)).multiply(reverse)
     fruit.quaternion.slerp(orientation,take)

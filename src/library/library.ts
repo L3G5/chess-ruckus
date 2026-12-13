@@ -3,6 +3,7 @@ import './stories.css'
 import { Captions, captionsButton, scriptPanel } from './captions'
 import { sequenceFor, storyPoster, storySound } from './stories'
 import { scoreStreet } from '../../work/ru-street-foley'
+import { rowTiming } from '../../work/ru-spectator-reel'
 import { reading,streetDuration,streetScene } from '../../work/russian-comedy/street'
 import { atLine, shortScripts } from '../../work/russian-comedy/stories'
 import type { Role } from '../../work/chess'
@@ -102,6 +103,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
           <button data-shelf="delivery">Bughouse</button>
           <button data-shelf="finale">Finales</button>
         </div>
+        ${control('front','Eye','Front row',true,'aria-pressed="false" hidden')}
         ${control('search','Search','Search library',true,'aria-expanded="false"')}
         <div class="film-search" hidden>
           <input id="query" type="search" placeholder="Name, move or line" autocomplete="off" maxlength="80" aria-label="Search library">
@@ -134,6 +136,7 @@ export class Library {
   private queue=false
   private poster=false
   private searching=false
+  private front=false
   private matches=new Map<Clip,number>()
   private query=$<HTMLInputElement>('#query')
   private rate=1
@@ -170,6 +173,7 @@ export class Library {
       this.curtain=curtainFor(game.match)
       if(this.curtain)this.clip=this.find('f-'+this.curtain.id)
     }
+    this.front=!!this.clip.spectator
     this.theatre=new Theatre(surface,this.style,game.match.initial,game.photos,this.curtain)
     this.observer=new ResizeObserver(()=>{
       this.theatre.resize()
@@ -184,7 +188,7 @@ export class Library {
       const paused=!this.playing
       const at=this.position
       const camera=this.theatre.framing
-      const continuing=!!this.theatre.sequence||!!this.theatre.street||this.clip.interlude||this.clip.encore
+      const continuing=!!this.theatre.sequence||!!this.theatre.street||this.clip.interlude||this.clip.encore||this.clip.spectator
       this.load(this.clip,this.turn,this.seed,this.poster,continuing?this.lineIndex:undefined,paused||continuing?at:undefined)
       if(continuing){
         this.theatre.matchFraming(camera)
@@ -349,6 +353,7 @@ export class Library {
   }
   private find(id:string){return this.clips.find(c=>c.id===id)!}
   private search(enabled:boolean) {
+    this.front=false
     this.searching=enabled
     this.query.value=''
     this.setProgramme()
@@ -360,13 +365,17 @@ export class Library {
     $('#watch').hidden=!enabled
   }
   private browse(group:Category,role:Role,shelf:Shelf='long'){
+    this.front=false
     this.searching=false
     this.query.value=''
     const paired=group==='solos'&&!!this.clip.personal
     this.load(this.clips.find(c=>c.group===group&&!!c.personal===paired&&(group==='stories'?shelfOf(c)===shelf:group==='specials'||group==='antics'||c.role===role))!)
   }
-  private load(clip:Clip,turn?:Turn,seed=turn?.seed??makeSeed(),poster=false,line?:number,pausedAt?:number){
+  private load(clip:Clip,turn?:Turn,seed=turn?.seed,poster=false,line?:number,pausedAt?:number){
     this.pause()
+    // One ticket holder changes neighbours through the six scenes. Another
+    // take can still recast the pawn by supplying a new seed explicitly.
+    seed??=clip.spectator&&this.clip.spectator?this.seed:makeSeed()
     this.turn=turn
     this.clip=clip
     const play=clip.personal?recordedPersonal(turn,this.game.options):undefined
@@ -388,7 +397,7 @@ export class Library {
     if(saved&&sequence)this.lineIndex=sequence.row
     this.linkButton()
     this.theatre.load(clip,this.style,seed,turn,sequence)
-    this.cover(poster||!!sequence&&this.game.options.speed==='reduced'&&!this.queue&&pausedAt===undefined)
+    this.cover(poster||!!(sequence||clip.spectator)&&this.game.options.speed==='reduced'&&!this.queue&&pausedAt===undefined)
     this.info()
     if(pausedAt!==undefined)this.seek(pausedAt)
     else if(poster||this.game.options.speed==='reduced'&&!this.queue) {
@@ -411,6 +420,9 @@ export class Library {
     selected('shelf',shelfOf(this.clip))
     $('#parts').hidden=this.searching||group!=='solos'
     selected('parts',this.clip.personal?'duet':'solo')
+    const front=$('[data-film="front"]')
+    front.hidden=this.searching||group!=='antics'||!this.clips.some(c=>c.spectator)
+    front.setAttribute('aria-pressed',String(this.front))
     $('[data-film="search"]').hidden=this.searching
     $('[data-film="search"]').setAttribute('aria-expanded',String(this.searching))
     $('.film-search').hidden=!this.searching
@@ -419,7 +431,7 @@ export class Library {
     const results=this.searching?findClips(this.clips,this.query.value,options):undefined
     this.matches.clear()
     for(const item of results??[])if(item.line!==undefined)this.matches.set(item.clip,item.line)
-    const entries=results?results.map(r=>r.clip):this.clips.filter(c=>c.group===group&&!!c.personal===!!this.clip.personal&&
+    const entries=results?results.map(r=>r.clip):this.clips.filter(c=>c.group===group&&(!this.front||c.spectator)&&!!c.personal===!!this.clip.personal&&
       (group==='stories'?shelfOf(this.clip)===shelfOf(c):!grouped||c.role===role))
     // A new set can change the lines that satisfied a search.
     if(this.queue&&(entries.length<2||!entries.includes(this.clip))) this.playMode()
@@ -614,7 +626,7 @@ export class Library {
         text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
       }))
     const patter=$('.patter')
-    theatre.delivery=clip.ensemble!==undefined&&lines.length===2?
+    theatre.delivery=clip.spectator&&lines.length===2?rowTiming:clip.ensemble!==undefined&&lines.length===2?
       {duration:theatre.groupDuration,opening:theatre.groupDuration/2,reply:theatre.groupDuration/2}:
       turn&&(turn.result.status.check||turn.result.status.over)?
       undefined:theatre.street&&lines.length===2?
@@ -654,7 +666,7 @@ export class Library {
     if(this.turn)return
     const visit=nextVisit(this.clip.table)??previousVisit(this.clip.table)
     if(visit)return this.find('bit-'+visit)
-    const options=alternatives(this.clip,this.clips)
+    const options=this.clip.spectator?this.clips.filter(c=>c.spectator):alternatives(this.clip,this.clips)
     if(options.length>1)return options[(options.indexOf(this.clip)+1)%options.length]
   }
   private command(command:string) {
@@ -667,6 +679,12 @@ export class Library {
       return
     }
     if(command==='dismiss')this.subtitles.close(true)
+    if(command==='front'){
+      this.playMode()
+      this.front=!this.front
+      if(this.front&&!this.clip.spectator)this.load(this.clips.find(c=>c.spectator)!)
+      else this.setProgramme()
+    }
     if(command==='compare'){
       if(this.clip.serial&&!this.turn){this.changeEnding((this.lineIndex+1)%3);return}
       const next=this.nextRoutine()

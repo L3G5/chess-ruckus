@@ -1,7 +1,9 @@
 import { labelsRu } from './labels'
+import { frontTranslations } from '../ru-spectator-reel/lines'
 
 export const libraryRu: Record<string, string> = {
   ...labelsRu,
+  ...frontTranslations,
 
   // titles
   "First day": "Первый рабочий день",

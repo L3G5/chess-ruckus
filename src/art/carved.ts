@@ -13,6 +13,7 @@ export interface Figure {
   readonly root:Group
   readonly head:Group
   readonly mask?:Group
+  readonly restYaw?:number
   readonly seed:number
   readonly piece:Piece
   handAnchor(side:-1|1):Mesh
@@ -81,6 +82,7 @@ export class Carved implements Figure {
   private url?:string
   private photo?:Cameo
   private readonly turn:number
+  get restYaw(){return this.turn}
 
   constructor(readonly piece:Piece) {
     const {role,color}=piece,key=role+color

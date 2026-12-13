@@ -87,6 +87,7 @@ export class Puppet {
   private readonly face: Mesh
   private readonly mood: Face
   private readonly turn: number
+  get restYaw(){return this.turn}
   private readonly headAngle: number
   private photo?:Cameo
   private url?: string

@@ -75,6 +75,8 @@ export interface MoveSpec {
   encore?: boolean
   /** Third capture, from the Russian sketch repertoire. */
   interlude?: boolean
+  /** Keep a handheld prop on the clear side for a full live close-up. */
+  propSide?: Side
   /** Stretch the approach and exit on the shared presentation clock. */
   slow?: boolean
 }

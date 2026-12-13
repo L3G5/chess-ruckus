@@ -126,7 +126,9 @@ const mop: Builder = root => {
   return c=>{
     atGrip(c,handle.position)
     handle.rotation.set(-c.pitch+.124,0,-c.roll-.104*c.s,'YXZ')
-    reveal(handle,beat(c.t,.108,.174,.541,.654))
+    // Clear the first neighboring square on a long diagonal before
+    // lifting the handle. The two taps stay at .321 and .480.
+    reveal(handle,beat(c.t,.245,.299,.541,.654))
   }
 }
 

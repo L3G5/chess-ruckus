@@ -1,0 +1,44 @@
+  q: act('pq', ({ p, s, t, victim, offer, meet, reply }) => {
+    const offerUp = beat(t, .25, .423, .471, .595)
+    face(p, meet)
+    if (victim) {
+      const take = ramp(t, .312, .458)
+      const catchIt = accent(t, .443, .512, .612)
+      const pass = ramp(t, .516, .651)
+      // Catch the weight low. Pivot on the square before stepping aside
+      // so neither end swings through the next file.
+      const cradle = ramp(t, .465, .544)
+      face(p, ramp(t, .443, .512))
+      hand(p, s, offer, .123, .332, .094, -.811, 'open')
+      both(p, take, -.056, .097 + .16 * pass - .162 * catchIt - .265 * cradle, .253, -1.27, 'open')
+      p.stretch += .104 * offer - .355 * catchIt
+      p.headPitch += .341 * catchIt
+      p.headYaw += s * .818 * accent(t, .452, .536, .677)
+      p.yaw += s * 1.607 * pass
+      p.roll -= s * .226 * catchIt
+      p.pitch += .174 * pass
+      p.side -= s * .091 * accent(t, .462, .556, .656)
+      emote(p, 'smug', offer)
+      emote(p, 'scared', catchIt + pass)
+      retire(p, t, .566, .747, .695 * s * ramp(t, .607, .725))
+    } else {
+      const second = beat(t, .557, .642, .81, .919)
+      const heave = beat(t, .112, .212, .482, .58)
+      const carry = beat(t, .105, .205, .347, .4)
+      face(p, .7 * carry)
+      p.side *= 1 - .73 * carry
+      // Lean back under the second load, keeping it below the grin.
+      const brace = beat(t, .546, .635, .68, .754)
+      both(p, heave + second, -.059, .035 + .14 * offerUp - .095 * second, .198 + .089 * offerUp, -1.24, 'open')
+      both(p, accent(t, .533, .582, .64), -.177, -.051, .036)
+      p.stretch += -.195 * offer + .173 * offerUp - .065 * accent(t, .519, .614, .714)
+      p.pitch -= .211 * offer + .125 * second + .395 * brace
+      p.headPitch += .19 * offer - .339 * offerUp - .29 * second + .385 * brace
+      p.aim *= (1 - reply) * (1 - ramp(t,.54,.636))
+      p.headRoll += s * .212 * second
+      emote(p, 'angry', offer)
+      emote(p, 'smile', offerUp)
+      emote(p, 'smug', second)
+    }
+  }),
+}

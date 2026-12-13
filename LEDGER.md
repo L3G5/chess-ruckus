@@ -294,3 +294,9 @@ For [the two human sets](work/ru-materials/NOTES.md), give hands and faces the s
 ### 13 Dec, 01:36 UTC · Test the jokes against what the audience sees
 
 The king’s slippers and pillow gave away the end of his visit on the library card. A pawn asking for a raise sounded too much like the older routine. His new retort uses his own king’s boast. I revised [84 beats and four cards](work/critic-dialogue/NOTES.md), checked all 2,102 beats for language conflicts and [rehearsed each anecdote in both languages](work/russian-comedy/editor-browser.mjs). Chromium, Firefox and WebKit displayed all 250 tested captions inside their panels.
+
+### 13 Dec, 02:04 UTC · Can the audience see the joke?
+
+The [camera audit](work/critic-sight/REPORT.md) found that a fixed mark on the diagonal often missed the place where the actors actually stopped. Aim at the two actors and their meeting point. When one foreground neighbour is still in the way, let that piece quietly make room. In [1,840 desktop views](work/ru-angle/NOTES.md) the number of scenes with more than a quarter of a body hidden fell from 46 to 10. No bystander covered half an actor. In 120 games the silent reaction appeared on 21% of captures across seats and sets.
+
+The [bishop](work/ru-mop/NOTES.md) now chooses the clear hand before arguing with the upstairs rook. The two knocks follow it in stereo. The [pawn's gift](work/ru-zucchini/NOTES.md) gets a lower scoop so the queen and a neighbour at e3 have room. The 576 mop trials and 112 zucchini trials found no further contact with neighbours in those scenes. The [six bilingual front row scenes](work/ru-spectator-reel/NOTES.md) give the bystanders proper speaking parts in the library. This brings the default library to 551 titles, with four more behind the gesture setting.
