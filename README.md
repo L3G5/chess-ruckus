@@ -42,6 +42,8 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 Вспомнили пару слов из партии? Откройте поиск и введите их по-русски или по-английски. [В начале списка](docs/find-quote.jpg) появятся ходы с этими словами. Выберите ход, чтобы увидеть повтор с теми же героями. В шведках буквы A и B указывают доску.
 
+**[Поиск по записи хода](docs/find-move.jpg)** работает и без реплик. Нажмите **/** в библиотеке. По запросу `e4` видны ходы с обеих досок. Введите `B · 1… П@e5`, чтобы увидеть, как чёрные выставили пешку на доске B. Попробуйте `=К`, `bxa8=N`, `О-О-О` или `на проходе`. В разделе **В этой партии** вы увидите свои ходы, а в **Библиотеке** сможете посмотреть примеры.
+
 В **Ходы → Реплики** нажмите на любую строку диалога, чтобы увидеть сцену из своей партии. Номер хода подскажет, с чего начался разговор. Немую сценку можно открыть по названию прямо под ходом. В **Шалостях** выберите **Первый ряд**, чтобы посмотреть, [почему король больше не сдаёт корону в гардероб](https://l3g5.github.io/chess-ruckus/?clip=front-k&set=medieval&take=42&lang=ru).
 
 Уже придумали ответ? Во время длинной анимации нажмите **Дальше** или **S** (русская **Ы**). Ход завершится сразу. Кнопкой можно пропустить и [шалость крупным планом](docs/phone.jpg) после хода. На телефоне в портретной ориентации такие сценки сразу видны крупным планом. Чтобы оставить в кадре всю доску, отключите **Приближать шалости**. Нажмите **V**, чтобы посмотреть его с самого начала. В «Шведках» вторая доска продолжит играть в своём темпе.
@@ -169,6 +171,8 @@ Open **Move library** or press **L** to watch the cast perform in close-up witho
 **[Favorites](docs/favorites.jpg)** keeps a take, its set and the selected lines in your browser. Tap the star above the scene. Open the circled star beside Search to play the list, newest first. Tap the filled star to remove that particular reading. Try keeping two different punchlines for the same capture and switching languages. Favorites use a studio board and published material. They leave out private previews, photos, invitations and game records. With browser storage blocked the list lasts until the page reloads.
 
 **[Find a line from your game](docs/find-quote.jpg)** by typing a name or part of a joke in either language. The first results lead back to the moves where you heard it, with board letters in Bughouse. You can also try a move like **B Nxe5**. Save the scene before a rematch if you want to keep it.
+
+**[Find a move](docs/find-move.jpg)** even with dialogue off. Press **/** in the library. Try `e4` to see both boards or `B · 1… P@e5` to see the pawn Black dropped on B. **This game** shows what happened at your table. **Move library** offers examples. Try `=N`, `bxa8=N`, `O-O-O` or `exd6 e.p.` and see the [notation guide](work/game-notation/NOTES.md) for more.
 
 | Section | What to try |
 | --- | --- |

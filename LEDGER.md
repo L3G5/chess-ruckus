@@ -684,3 +684,11 @@ The promotion release passed 981 automated checks and 27 browser scenarios. The 
 The pawn, knight and bishop already carried their running jokes onto the board. A rook asking the stork for directions still made an unrelated entrance. We gave the remaining three roles [nine matching moves](work/ru-story-moves/NOTES.md) with 36 short readings in each language. The three new moves per role belong to recurring stories, so ordinary moves keep their twelve-turn rotation. The library now has 573 entries with the default settings.
 
 The first rehearsals exposed a flying map, a bandage that covered the king’s eyes and a rook reaching through its own door. Sampling the hands, portraits and props helped put the grips back together. We checked sequences going forwards and backwards, and played all nine stories with legal moves in three browsers. A [bilingual edit](work/critic-punchlines/REPORT.md) caught mismatched genders and jokes that gave away the surprise before it appeared.
+
+The rook, queen and king entrances shipped after 1,007 automated checks and 27 browser scenarios. Chromium, Firefox and WebKit played all nine new entrances. The metered sound matched the score at speeds from 0.25× to 1.5×. The 41 deployed files matched the build. All nine public scene links loaded the expected Russian lines.
+
+### 13 Dec, 17:15 UTC · Two pawns on e4
+
+When a player typed a move into the library, a silent move had no chance of turning up. [Search by notation](work/game-notation/NOTES.md) now reads the score on both boards, including moves made with chatter off. An early version found 1…d5 but played the pawn's walk in place of a recorded slap attempt. Matching accepted speech to turns by identity kept the old shortcut without giving a move somebody else's line.
+
+The [studio search](work/special-search/NOTES.md) recognizes Russian and English moves, drops, promotions, Chess960 and Bughouse. All four Chess960 castling performances proved playable on either flank across 3,840 legal castling tests. Typed promotion initials, both e4 pawns, a black reserve drop and the undone and restored score passed in three browsers. A player can switch languages in place.

@@ -135,7 +135,7 @@ try{
     assert.ok((await history.first().textContent()).includes(move))
     await history.first().tap()
     assert.equal(await signed(),san)
-    assert.ok((await score()).includes(move[0]+' · '+san))
+    assert.ok((await score()).includes(move),await score())
     assert.ok((await speech()).includes(line))
   }
   await p.locator('#playhead').evaluate(e=>{e.value=530;e.dispatchEvent(new Event('input',{bubbles:true}))})

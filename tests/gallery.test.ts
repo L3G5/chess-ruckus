@@ -65,7 +65,8 @@ test('search covers routines, pairs, exchange text and names from the currently 
   assert.equal(matching('Chess960 castle').length,11)
   assert.equal(matching('O-O').length,5)
   assert.equal(matching('0-0-0').at(0)?.clip.id,'castle-queen')
-  assert.equal(matching('O-O-O').length,1)
+  assert.deepEqual(matching('O-O-O').map(r=>r.clip.id),
+    ['castle-queen',...matching('O-O').slice(1).map(r=>r.clip.id)])
   assert.deepEqual(matching('О-О'),matching('O-O'))
   assert.deepEqual(matching('О-О-О'),matching('O-O-O'))
   assert.deepEqual(matching('0–О–O+'),matching('O-O-O'))

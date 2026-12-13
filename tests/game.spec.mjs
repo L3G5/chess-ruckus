@@ -1,3 +1,4 @@
+import {silentRecord,findMove} from '../work/game-notation/fixture.mjs'
 import {beforePromotion,locationOnBoard,promotions} from '../work/promotion-touch/fixture.mjs'
 import {checkDismissal} from '../work/room-guards/interact.mjs'
 import {stage as stageHistory} from '../work/move-trail/play.mjs'
@@ -929,6 +930,30 @@ test('Favorites keeps two readings of one take across a fresh visit and a change
   await page.keyboard.press('Escape')
   await expect(page.locator('body')).toHaveAttribute('data-style','court')
   await expect(page.locator('#last')).not.toContainText('e4')
+})
+
+test('silent moves can be replayed on either Bughouse board without inventing a line',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  expect(await silentRecord(page)).toEqual(['e4','e4','d5','exd5','P@e5'])
+  const hits=await findMove(page,'e4')
+  const selected=page.locator('#billing')
+  await expect(hits).toHaveCount(2)
+  await expect(hits.first()).toContainText('B · 1. e4')
+  await hits.last().click()
+  await expect(selected).toContainText('A · 1. e4')
+  await expect(hits.last()).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('#try-style')).toHaveValue('medieval')
+  const query=page.locator('#query')
+  await query.fill('A · 1… P@e5')
+  await expect(hits).toHaveCount(0)
+  await query.fill('B · 1… П@e5')
+  await expect(hits).toHaveCount(1)
+  await query.press('Enter')
+  await expect(selected).toContainText('B · 1… P@e5')
+  await expect(hits).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('#exchange p')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  expect(await page.evaluate(()=>game.match.turns.length)).toBe(5)
 })
 
 test('a remembered line in either language opens the game, even with an unrelated preview set',async ({page})=>{

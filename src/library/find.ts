@@ -9,6 +9,7 @@ import { isDelivery, previousVisit } from '../../work/russian-comedy/deliveries'
 import { specialPlays } from '../../work/russian-comedy/variants'
 import { plays } from '../../work/russian-comedy/trios'
 import { moveWords } from '../../work/ru-move-words'
+import { specialDescription, specialNotation } from '../../work/special-search'
 import { featuredScripts, groups, scriptsFor, type Clip } from './catalogue'
 
 export function billing(clip:Clip){
@@ -36,7 +37,8 @@ const familiar:Record<string,Role>={
   ладья:'r',ладью:'r',ладьей:'r',ладье:'r',ферзь:'q',ферзя:'q',ферзем:'q',ферзю:'q',
   королевой:'q',королеве:'q',король:'k',короля:'k',королем:'k',королю:'k',
 }
-const pieceKey:Record<string,string>={...familiar,п:'p',к:'n',с:'b',л:'r',ф:'q',кр:'k'}
+const pieceKey:Record<string,string>={...familiar,п:'p',к:'n',с:'b',л:'r',ф:'q',кр:'k',
+  pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q',king:'k'}
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
 // Include visible props and gestures even with dialogue off. Keep short
@@ -60,17 +62,19 @@ function remembered(clip:Clip,words:string[]){
   return words.length>0&&words.every(w=>keys.some(key=>w.length>=4?key.startsWith(w):key===w))
 }
 
+const bughouseNames='Bughouse шведки шведские шахматы'
+const chess960Names='Chess960 Fischer Random шахматы Фишера'
 function tags(clip:Clip) {
   if(clip.spectator)return 'front row spectator audience seats theatre first row первый ряд зрители зал театр партер'
   if(clip.specialPlay){
     const extra=specialPlays.get(clip.specialPlay)!.kind==='bughouse'?
-      'bughouse drop reserve шведки шведские шахматы сброс выброс высадка резерв':
-      'Chess960 Fischer Random castle castling шахматы Фишера рокировка'
+      bughouseNames+' drop reserve сброс выброс высадка резерв':
+      chess960Names+' castle castling рокировка'
     return 'variants варианты '+extra+(clip.specialPlay==='postcard-again'?' promotion превращение':'')
   }
   if(clip.finale){
     const id=clip.finale
-    const extra=id==='rush'?'bughouse drops reserve шведские шахматы сброс выброс высадка':
+    const extra=id==='rush'?bughouseNames+' drops reserve сброс выброс высадка':
       id==='castle'?'castle castling 960 рокировка':id==='hatch'?'underpromotion pawn превращение пешки':
       id==='repeat'||id==='fifty'||id==='quiet'||id==='bare'?'draw ничья':
       id==='resign'?'resign сдался сдаюсь':''
@@ -79,8 +83,8 @@ function tags(clip:Clip) {
   }
   if(clip.trio){
     const mode=plays.get(clip.trio)!.mode
-    const kind=mode==='chess960'?'960 Chess960 Fischer random шахматы Фишера':
-      mode==='bughouse'?'bughouse шведские шахматы резерв передача':'classic классика'
+    const kind=mode==='chess960'?chess960Names:
+      mode==='bughouse'?bughouseNames+' резерв передача':'classic классика'
     return 'trios three players sketches Russian anecdotes на троих трио анекдоты сценки '+kind+(clip.trio==='snooze'?' castle castling рокировка':'')
   }
   if(clip.serial)return 'stories three moves ending outcome serial recurring Russian три хода история финал истории сериал концовки'
@@ -89,10 +93,10 @@ function tags(clip:Clip) {
     const cue=clip.table==='crownBack'?'promotion pawn demotion превращение пешка снова':
       clip.table.startsWith('entryCheck')?'check шах':previousVisit(clip.table)?
       'return repeat comeback опять возвращение снова':'first visit arrival встреча знакомство'
-    return 'bughouse drop pocket delivery reserve courier шведки шведские резерв передача курьер высадка за доской '+cue
+    return bughouseNames+' drop pocket delivery reserve courier резерв передача курьер высадка за доской '+cue
   }
   if(clip.table)return 'on the board banter реплики обмен разговоры за доской '+({
-    castle:'castling рокировка',shuffle:'960 Chess960 рокировка',pass:'en passant взятие на проходе',mock:'mock queen передразнить',
+    castle:'castling рокировка',shuffle:chess960Names+' рокировка',pass:'en passant взятие на проходе',mock:'mock queen передразнить',
     rude:'cheeky gesture жест',
     check:'check шах',mate:'checkmate мат',repetition:'threefold repetition повторение',
     draw:'draw ничья',promotion:'promotion превращение',fork:'fork вилка',race:'last rank проходная',
@@ -105,7 +109,8 @@ function tags(clip:Clip) {
     opposition:'opposition kings оппозиция королей',early:'early queen development ранний выход ферзя',
   })[clip.table]
   if(clip.interlude)return 'stories Russian skits anecdote байки анекдоты русские сценки'
-  if(clip.castle)return 'castle castling рокировка'
+  if(clip.castle)return 'castle castling рокировка '+(clip.special==='castle960'?chess960Names:'')
+  if(clip.react==='shuffle')return chess960Names
   if(clip.react==='slap')return 'slap slapstick dodge miss пощечина оплеуха промах'
   if(clip.react==='mock')return 'mock mimic queen caught передразнить ферзь королева'
   if(clip.react==='rude')return 'rude gesture caught неприличный жест'
@@ -131,8 +136,8 @@ function tags(clip:Clip) {
   }
   if(clip.id==='alarm')return 'check шах'
   if(clip.id==='mate')return 'checkmate мат'
-  if(clip.id==='parcel')return 'transfer reserve передача резерв'
-  if(clip.special==='drop')return 'reserve высадка резерв'
+  if(clip.id==='parcel')return bughouseNames+' transfer reserve передача резерв'
+  if(clip.special==='drop')return bughouseNames+' reserve высадка резерв'
   if(clip.personal)return 'sketch characters voices friends with a friend stories actors cast сценки сюжеты персонажи друзья в паре актёры герои'
   if(clip.solo)return 'bio audition voice character биография голос персонаж'
   if(clip.duo)return 'conversation dialogue разговор диалог'
@@ -145,15 +150,12 @@ export type Result={clip:Clip,line?:number}
 export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   const normalized=fold(query)
   if(['front row','первый ряд'].includes(normalized))return clips.filter(c=>c.spectator).map(clip=>({clip}))
-  if(/^[oо0] [oо0]( [oо0])?$/.test(normalized)){
-    const file=normalized.length===3?6:2
-    return clips.filter(c=>c.castle?.[1]===file).map(clip=>({clip}))
-  }
+  const move=specialNotation(query,normalized)
+  if(move)return clips.filter(move).map(clip=>({clip}))
   if(['castle','castling','рокировка'].includes(normalized))
     return clips.filter(c=>c.castle||c.table==='castle'||c.table==='shuffle'||c.sketch==='short-or-long'||
       c.sketch==='office-hours'||c.trio==='snooze'||c.specialPlay?.startsWith('house-')).map(clip=>({clip}))
-  if(['en passant','ep','e p','взятие на проходе','на проходе'].includes(normalized))
-    return clips.filter(c=>c.special==='enPassant'||c.table==='pass').map(clip=>({clip}))
+  const special=specialDescription(normalized,pieceKey)
   const words=terms(['шах и мат','шах мат'].includes(normalized)?'мат':
     ['check and mate','check mate'].includes(normalized)?'mate':query)
   const content=words.filter(w=>!connectors.has(w))
@@ -167,7 +169,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   const roleIndex=counted?words.findIndex((word,i)=>i>0&&i<=3&&Object.hasOwn(afterNumber,word)):-1
   const same=roleIndex>0?afterNumber[words[roleIndex]]:undefined
   const many=Object.hasOwn(plurals,words[0])?plurals[words[0]]:undefined
-  const pairs:Result[]=[],categories:Result[]=[]
+  const moves:Result[]=[],pairs:Result[]=[],categories:Result[]=[]
   const required=same?words.filter((_,i)=>i>0&&i!==roleIndex):words
   const exact:Result[]=[],quotes:Result[]=[],names:Result[]=[],headings:Result[]=[],actions:Result[]=[],results:Result[]=[]
   for(const clip of clips){
@@ -178,7 +180,8 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     }
     // A quoted reply wins over separate word matches elsewhere in the same
     // routine. This matters for short replies such as “Ой! И я!”.
-    const line=normalized&&(clip.table||clip.spectator||clip.group==='moves'||clip.group==='captures')&&options.frequency!=='off'?scriptsFor(clip,options).findIndex(s=>
+    const scripted=clip.table||clip.spectator||clip.group==='moves'||clip.group==='captures'||clip.group==='specials'
+    const line=normalized&&scripted&&options.frequency!=='off'?scriptsFor(clip,options).findIndex(s=>
       [s.line,s.reply].some(text=>text&&[text,ru(text)].some(value=>fold(value)===normalized))):-1
     if(normalized&&clip.personal){
       const titles=personalTitle(clip.personal,options.style)
@@ -192,6 +195,10 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     }
     if(line!==-1){
       quotes.push({clip,line})
+      continue
+    }
+    if(special&&clip.group==='specials'){
+      if(special(clip))moves.push({clip})
       continue
     }
     if(same&&[clip.role,clip.partner,clip.third].filter(role=>role===same).length<2)continue
@@ -252,7 +259,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   // reader has typed or pasted the precise title from the programme.
   const spelled=(c:Clip)=>Number([c.name,ru(c.name)].includes(query.trim()))
   exact.sort((a,b)=>spelled(b.clip)-spelled(a.clip)||Number(!!b.clip.sketch)-Number(!!a.clip.sketch))
-  return [...exact,...names,...quotes,...pairs,...headings,...actions,...categories,...results]
+  return [...exact,...moves,...names,...quotes,...pairs,...headings,...actions,...categories,...results]
 }
 
 /** A shared URL may select a clean line even though another cast has a

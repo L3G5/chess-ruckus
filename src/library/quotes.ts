@@ -4,9 +4,28 @@ import { audible, type Remark } from '../game/remarks'
 import { ru } from '../i18n'
 import { conversations, type Conversation } from '../ui/banter'
 import { fold } from './find'
+import { isNotationQuery, notationHits } from '../../work/game-notation'
 
 export type Quotation={
   turn:Turn,part:Conversation['part'],move:string,line:Remark
+}
+
+export type GameHit=Quotation|{turn:Turn,move:string,line?:never,part?:never}
+
+/** Use the score to find turns even if no one spoke. Keep an existing
+ * shortcut to an exchange or a reaction when it belongs to that turn. */
+export function searchRecord(turns:Turn[],archive:Remark[],options:Options,query:string):GameHit[]{
+  if(!isNotationQuery(query))return quotations(turns,archive,options,query)
+  const hits=notationHits(turns,query,options.variant==='bughouse')
+  const spoken=audible(archive,options)
+  if(!hits.length||!spoken.length)return hits
+  const takes=new Map<Turn,Quotation>()
+  for(const {index,move,part,lines} of conversations(turns,spoken,options)){
+    if(index===undefined||!move)continue
+    const turn=turns[index]
+    if(!takes.has(turn))takes.set(turn,{turn,move,part,line:lines[0]})
+  }
+  return hits.map(h=>takes.get(h.turn)??h)
 }
 
 /** Search only accepted speech linked to a move that still exists in

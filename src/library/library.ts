@@ -35,7 +35,7 @@ import { billing, cleanLine, findClips, otherCasts, type GuestReading } from './
 import { variantStory } from './variants'
 import { inspired } from './inspired'
 import { laterEnding, neighbors, moveLabel } from './timeline'
-import { quotations, type Quotation } from './quotes'
+import { searchRecord, type GameHit } from './quotes'
 import { canonical, excerpt, favorites, readingFor, sameTake, savedKey, type Bookmark } from './saved'
 import { previewLink, shareable, type Screening } from './links'
 
@@ -155,7 +155,7 @@ export class Library {
   private queue=false
   private poster=false
   private searching=false
-  private heard:Quotation[]=[]
+  private gameHits:GameHit[]=[]
   private savedMode=false
   private bookmarks:Bookmark[]=[]
   private savedIndex=-1
@@ -619,12 +619,12 @@ export class Library {
 
   private currentIndex(){
     if(this.savedMode)return this.savedIndex
-    const hit=this.turn?this.heard.findIndex((h,i)=>h.turn===this.turn&&this.list[i]===this.clip):-1
-    return hit>=0?hit:this.list.indexOf(this.clip,this.heard.length)
+    const hit=this.turn?this.gameHits.findIndex((h,i)=>h.turn===this.turn&&this.list[i]===this.clip):-1
+    return hit>=0?hit:this.list.indexOf(this.clip,this.gameHits.length)
   }
   private selectEntry(index:number){
     if(this.savedMode){this.openBookmark(index);return}
-    const hit=this.heard[index]
+    const hit=this.gameHits[index]
     if(hit){
       this.endComparison()
       this.style=this.game.options.style
@@ -632,12 +632,15 @@ export class Library {
     }
     this.load(this.list[index],hit?.turn)
   }
-  private quoteCards(more:boolean){
-    if(!this.heard.length)return ''
+  private gameCards(more:boolean){
+    if(!this.gameHits.length)return ''
     const header=(label:string)=>'<h4 class="search-group">'+label+'</h4>'
-    const buttons=this.heard.map(({line,move},i)=>
-      '<button data-quote="'+i+'"><span>'+icon('CirclePlay',17)+'</span><span>'+
-      escapeHTML(move+' · '+t(line.name))+'<small>'+escapeHTML(t(line.text))+'</small></span></button>')
+    const buttons=this.gameHits.map(({line,move,turn},i)=>{
+      const name=line?.name??this.game.director.actor(turn.result.piece).name
+      const description=line?.text??this.list[i].name
+      return '<button data-quote="'+i+'"><span>'+icon('CirclePlay',17)+'</span><span>'+
+        escapeHTML(move+' · '+t(name))+'<small>'+escapeHTML(t(description))+'</small></span></button>'
+    })
     return header(either('This game','В этой партии'))+buttons.join('')+(more?header(t('Move library')):'')
   }
   private setProgramme(refreshLink=true){
@@ -672,16 +675,16 @@ export class Library {
     const list=$('#reel-list')
     const options={...this.game.options,style:this.style}
     const results=this.searching?findClips(this.clips,this.query.value,options):undefined
-    const prior=this.heard
-    this.heard=this.searching?quotations(this.game.match.turns,this.game.voice?.archive??[],this.game.options,this.query.value):[]
-    const different=this.heard.length!==prior.length||this.heard.some((h,i)=>h.turn!==prior[i].turn||h.line!==prior[i].line)
-    this.suggestion=!this.heard.length&&results?.length===0&&this.query.value.trim()?
+    const prior=this.gameHits
+    this.gameHits=this.searching?searchRecord(this.game.match.turns,this.game.voice?.archive??[],this.game.options,this.query.value):[]
+    const different=this.gameHits.length!==prior.length||this.gameHits.some((h,i)=>h.turn!==prior[i].turn||h.line!==prior[i].line)
+    this.suggestion=!this.gameHits.length&&results?.length===0&&this.query.value.trim()?
       (this.guests??=otherCasts(this.clips,options))(this.query.value,this.style):undefined
     this.matches.clear()
     for(const item of results??[])if(item.line!==undefined)this.matches.set(item.clip,item.line)
     const catalog=results?results.map(r=>r.clip):this.clips.filter(c=>c.group===group&&(!this.front||c.spectator)&&!!c.personal===!!this.clip.personal&&
       (group==='stories'?shelfOf(this.clip)===shelfOf(c):!grouped||c.role===role))
-    const entries=this.heard.length?[...this.heard.map(h=>this.recordedClip(h.turn,h.part)),...catalog]:catalog
+    const entries=this.gameHits.length?[...this.gameHits.map(h=>this.recordedClip(h.turn,h.part)),...catalog]:catalog
     // A new set can change the lines that satisfied a search.
     if(this.queue&&!this.history()&&!entries.includes(this.clip))this.playMode()
     this.navigation(entries.length)
@@ -692,7 +695,7 @@ export class Library {
       this.list=entries
       list.dataset.production=this.style
       list.classList.toggle('results',this.searching)
-      list.innerHTML=this.quoteCards(!!catalog.length)+catalog.map((clip,i)=>{
+      list.innerHTML=this.gameCards(!!catalog.length)+catalog.map((clip,i)=>{
         const marker=clip.group==='moves'&&!this.searching?String(i+1).padStart(2,'0'):
           icon(clip.group==='captures'?clip.partner!:clip.role,19)
         const sub=clip.personal?(this.searching?t(clip.friend!)+' · ':'')+this.storyTitle(clip.personal):clip.specialPlay?(clip.specialPlay.startsWith('house-')?'Chess960':'Bughouse'):clip.finale?finaleReasons[clip.finale][1]:this.searching?groups[clip.group]+' · '+billing(clip):
@@ -704,7 +707,7 @@ export class Library {
     }
     if(refreshLink)this.linkButton()
     const index=this.currentIndex()
-    const quoted=index>=0&&index<this.heard.length
+    const quoted=index>=0&&index<this.gameHits.length
     selected('quote',quoted?String(index):'')
     selected('clip',quoted?'':this.clip.id)
     if(follow){
