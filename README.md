@@ -44,6 +44,8 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 В **Ходы → Реплики** нажмите на любую строку диалога, чтобы увидеть сцену из своей партии. Номер хода подскажет, с чего начался разговор. Немую сценку можно открыть по названию прямо под ходом. В **Шалостях** выберите **Первый ряд**, чтобы посмотреть, [почему король больше не сдаёт корону в гардероб](https://l3g5.github.io/chess-ruckus/?clip=front-k&set=medieval&take=42&lang=ru).
 
+Уже придумали ответ? Во время длинной анимации нажмите **Дальше** или **S** (русская **Ы**). Ход завершится сразу. Нажмите **V**, чтобы посмотреть его с самого начала. В «Шведках» вторая доска продолжит играть в своём темпе.
+
 Звук на доске и в Библиотеке включается одной кнопкой с динамиком или клавишей **M** (русская **Ь**). Посмотрите [«В погоню за пробкой»](https://l3g5.github.io/chess-ruckus/?clip=n10&set=medieval&take=42&lang=ru) и послушайте, как конь её ловит. Если открыть историю ходов посреди взятия, а потом вернуться к доске, движение и звук продолжатся с той же секунды.
 
 [Взгляните на четыре сценки по кадрам](docs/matinee.jpg). [Пешка машет королеве](https://l3g5.github.io/chess-ruckus/?clip=pxq&set=medieval&take=42&lang=ru), [слон берёт интервью у пустой клетки](https://l3g5.github.io/chess-ruckus/?clip=bxp&set=modern&take=43&lang=ru), а [одного лепестка](https://l3g5.github.io/chess-ruckus/?clip=qxp&set=festival&take=41&lang=ru) оказывается достаточно для обморока. В [меню новой партии](docs/menu-ru.png) можно выбрать любую из четырёх трупп.
@@ -211,6 +213,8 @@ Open **Move library** or press **L** to watch the cast perform in close-up witho
 
 Choose from **Ebony**, **Medieval**, **21st century** and **Fantasy**. Open **Cast & photos** to read a piece’s bio or put a photo on its starting square. You can crop and zoom the photo. Select the piece to see its portrait or the cropped photo beside its current name and square. **Watch sketch** previews it before you apply your choices. Photos follow each named character through Chess960 shuffles, promotion, capture and transfer. Photos stay in this tab. A reload clears the photos. Online rooms can restore the game in the same tab.
 
+If you already know your reply, tap **Skip** during a long move or press **S** to finish the current animation. **V** still replays it from the start. In Bughouse the other board keeps playing at its own pace.
+
 If you reach for a piece while the bot is still moving, the game highlights the turn message. Wait for the gold ring on your portrait to play. Drag an empty square, right-drag or hold Alt as you drag to turn the board.
 
 Under **Settings → Game** or **New game → Comedy**, slow motion and auto-zoom on captures start on and work independently. Enable **Close-ups on other moves** to follow ordinary steps, castling, promotions and reserve drops. Enable **Close-ups on antics** for missed slaps and royal double takes. These two extra camera options start off. The camera returns to your previous angle and zoom. Select a piece or orbit to interrupt a reaction. Fast and Reduced skip the close-ups. A browser preference for reduced motion starts the game in Reduced.
@@ -228,6 +232,7 @@ You can choose your next piece while a conversation finishes. On crowded boards 
 | **Esc** | Cancel or close |
 | **U** / **Y** | Undo / redo |
 | **N** / **C** / **H** / **L** | New game / cast / game record / library |
+| **S** | Finish the current animation |
 | **V** | Replay the latest move |
 | **F** in the library | Enlarge the preview or restore the list |
 | **T** / **,** / **.** in the library | Compare routines / step backward / step forward |

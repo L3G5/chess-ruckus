@@ -344,6 +344,7 @@ body[data-style=festival] .hint{color:#fff3cc}
 .expanded #other{cursor:zoom-out}
 @media(max-aspect-ratio:6/5){
   #news #last{display:flex;font-size:.82em;border:none;padding:0}
+  #news #skip{min-height:1.64em;font-size:.9em;margin:.15em 0}
   #news #last::after{inset:-2px -5px -6px -5px}
   #game .person .takes{justify-content:flex-start}
   #game #bubble{max-width:min(70vw,330px)}

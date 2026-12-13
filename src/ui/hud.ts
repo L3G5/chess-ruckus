@@ -67,6 +67,7 @@ export const room = `
     <button type="button" data-do="new" id="format" title="Change game type"></button>
     <i class="diamond"></i>
     <span id="turn"></span>
+    <button type="button" id="skip" data-do="skip" aria-keyshortcuts="S" hidden>${icon('SkipForward',16)}<span></span></button>
     <button type="button" id="last" data-do="replay" aria-keyshortcuts="V" hidden>${icon('CirclePlay',17)}<span></span></button>
   </div>
   <div class="view-tools" aria-label="Camera controls">
@@ -90,6 +91,7 @@ export function pocketTokens(list:Piece[],small=false) {
 export class Hud {
   private noticeTimer=0
   private waitHint?:Animation
+  private skipVisible=false
   private nearBlack=false
   private identify:(piece:Piece)=>string=piece=>roleName[piece.role]
   private photos:Photos=new Map()
@@ -100,6 +102,15 @@ export class Hud {
     this.chrome=bindText(root)
     this.language()
   }
+  allowSkip(allow:boolean){
+    if(this.skipVisible===allow)return
+    this.skipVisible=allow
+    this.waitHint?.cancel()
+    const skip=$('#skip'),restore=!allow&&document.activeElement===skip
+    $('#turn').hidden=allow
+    skip.hidden=!allow
+    if(restore)$('#board').focus({preventScroll:true})
+  }
   libraryLabel(){
     const short=matchMedia('(max-aspect-ratio:6/5)').matches||
       this.root.classList.contains('tandem')&&matchMedia('(min-height:571px) and (max-height:720px)').matches
@@ -109,6 +120,10 @@ export class Hud {
   language(){
     this.chrome()
     this.libraryLabel()
+    const skip=$('#skip')
+    $('span',skip).textContent=either('Skip','Дальше')
+    skip.title=either('Finish this animation (S)','Завершить эту анимацию (S)')
+    skip.setAttribute('aria-label',either('Skip this animation','Дальше · Завершить эту анимацию'))
     const button=$('#locale')
     button.textContent=localeCode()
     button.setAttribute('aria-label',button.title=localeTitle())
@@ -352,7 +367,7 @@ export class Hud {
   wait(){
     // Draw attention to the current translated status without leaving a
     // toast behind after the piece lands or covering up a conversation.
-    const turn=$('#turn')
+    const turn=$(this.skipVisible?'#skip':'#turn')
     this.waitHint?.cancel()
     this.waitHint=turn.animate([{boxShadow:'0 0 0 4px #f5c66180',backgroundColor:'#8b572280'},
       {boxShadow:'0 0 0 4px transparent',backgroundColor:'transparent'}],{duration:650,easing:'ease-out'})

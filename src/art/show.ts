@@ -58,8 +58,8 @@ type Prank = {
   story:StreetScene,stunt:Stunt,seed:number,start:number,duration:number,side:1|-1,
   stop?:()=>void
 }
-type Solo = { chapter:Chapter,start:number,end:number }
-type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, audience?:Audience, dialogue:boolean, room?:number|false }
+type Solo = { chapter:Chapter,start:number,end:number,stop?:()=>void }
+type Motion = { turn:Turn, waiting:boolean, skipAt:number, stop?:()=>void, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, audience?:Audience, dialogue:boolean, room?:number|false }
 type Direction = { ensemble?:GroupTake, first?:boolean, toward?:string, variant?:Variation, name?:string, stretch?:number }
 type LinePart = { act:Performance['act'], seed:number, part:0|1, line:0|1|2, side:1|-1 }
 type Bit = Direction & { kind:Reaction, start:number, end:number, exchange?:LinePart }
@@ -163,6 +163,14 @@ export class Show {
     this.invalidate()
   }
   get busy(){return !!this.motion}
+  offerSkip(now:number){return !!this.motion&&now>=this.motion.skipAt}
+  /** Land once, using the committed position, without advancing either
+   * board's clock. A pending introduction has no move sound to stop yet. */
+  skip(now:number){
+    if(!this.motion)return
+    this.motion.stop?.()
+    this.finish(now,this.motion)
+  }
   get tracking(){return !!this.motion?.zoom&&!this.motion.waiting||!!this.cutaway}
   get watchingAntics(){return !!this.cutaway}
   get ends(){return this.until}
@@ -233,7 +241,9 @@ export class Show {
     const duration=timing?timing.duration:zoom&&!spec.captured?Math.max(1630,Math.round(moveDuration(spec)*2.14))
       :Math.round(moveDuration(spec)*(this.options.speed==='fast'?.55:
         this.mini||spec.reduced||spec.slow?1:zoom?1.58:1.28))
-    this.motion={turn,start:now+intro,duration,spec,changed:false,scene,zoom,waiting:!!intro,dialogue:!!timing}
+    // Skip is always available by key. Avoid flashing a button on short steps.
+    const skipAt=duration+intro>=1480?now+420:Infinity
+    this.motion={turn,start:now+intro,duration,spec,changed:false,scene,zoom,waiting:!!intro,dialogue:!!timing,skipAt}
     if(zoom) this.motion.angle=this.planView(this.motion)
     if(spec.captured&&move.from!==null){
       const dir=center(move.to).sub(center(move.from))
@@ -244,7 +254,7 @@ export class Show {
       const side=mopSide(spec,move.from,move.to,this.motion.angle?.yaw??this.stage.yaw)
       if(side)spec.propSide=side
     }
-    if(!this.mini&&!intro) this.sound.move(spec,duration,this.pan(move.to))
+    if(!this.mini&&!intro) this.motion.stop=this.sound.move(spec,duration,this.pan(move.to))
     return duration+intro
   }
   private pan(sq:number) {
@@ -295,14 +305,14 @@ export class Show {
   monologue(chapter:Chapter,now:number,duration:number,name:string,square:number){
     const {actor,id}=chapter
     const {moment,seed}=latest(chapter)
-    this.sound.line(scoreSerial(id,moment,seed,{name,role:actor.role},duration),this.pan(square))
+    const stop=this.sound.line(scoreSerial(id,moment,seed,{name,role:actor.role},duration),this.pan(square))
     if(this.stage.reduced||!this.stage.actors.has(actor.id))return
     if(!this.props){
       this.props=new SerialProps()
       this.stage.storyProps.add(this.props.root)
     }
     this.bits.delete(actor.id)
-    this.solo={chapter,start:now,end:now+duration}
+    this.solo={chapter,start:now,end:now+duration,stop}
     // A departing piece speaks just before a slow capture. Its close-up
     // follows the capture directly, so spare the audience a second zoom.
     if(moment!=='taken'&&this.options.speed==='normal'&&this.options.zoomAntics){
@@ -314,6 +324,7 @@ export class Show {
     this.invalidate()
   }
   endSpeech(){
+    this.solo?.stop?.()
     this.solo=undefined
     this.props?.clear()
     for(const [id,bit] of this.bits)if(bit.exchange)this.bits.delete(id)
@@ -410,9 +421,8 @@ export class Show {
   release(piece:Piece,now:number){
     const motion=this.motion
     if(!motion||motion.turn.result.captured?.id!==piece.id)return
-    if(!this.mini)this.sound.stop()
     if(this.solo?.chapter.actor.id===piece.id)this.endSpeech()
-    this.finish(now,motion)
+    this.skip(now)
   }
   setDrag(id?:string,at?:Vector3|null){
     this.drag=id&&at?{id,at}:undefined
@@ -653,7 +663,7 @@ export class Show {
       if(now<clip.start)clip=undefined
       else{
         clip.waiting=false
-        this.sound.move(clip.spec,clip.duration,this.pan(clip.turn.result.move.to))
+        clip.stop=this.sound.move(clip.spec,clip.duration,this.pan(clip.turn.result.move.to))
       }
     }
     if(clip) {

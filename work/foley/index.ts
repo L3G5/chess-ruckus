@@ -94,8 +94,8 @@ export class Foley {
     }
   }
 
-  move(spec: MoveSpec, durationMs: number, pan = 0): void {
-    if (this.audible && this.context) this.play(scoreMove(spec, durationMs, this.antics), pan)
+  move(spec: MoveSpec, durationMs: number, pan = 0) {
+    if (this.audible && this.context) return this.play(scoreMove(spec, durationMs, this.antics), pan)
   }
 
   /** A single line on the board can overlap the previous move or check. */

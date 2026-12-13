@@ -618,3 +618,9 @@ The [second playtest](work/critic-second-night/NOTES.md) had Brio return on skis
 The knight entrances passed 870 automated checks and 24 browser scenarios. The single-file build opened offline, two Bughouse engines answered and all 41 files matched on Pages. I opened the three Russian links there and checked the captions and 3D canvas.
 
 [The last three rook encores](docs/rooks.jpg) all let the object finish the joke. A giant coin makes the rook cover its ears. A loose screw costs an entire fortress. A red carpet bows before the queen can. The [new scores](work/ru-pair-foley/NOTES.md) passed in three browsers at four speeds after lowering the penny’s ring and the applause. No cropped bodies in 27,720 poses. A mitten briefly covered half the carpet’s eyes on a crowded phone. A small lift during the flight restored the sightline.
+
+### 13 Dec, 14:31 UTC · Ready to reply
+
+The rook scenes passed 896 checks. One of the 24 browser cases still expected the carpet at 48% where the queen used to step on it. I updated the check to 57.3%, the queen’s flight, and verified the playhead stays there during comparisons and a phone rotation. All 41 files matched on Pages and all three Russian links opened with the right captions.
+
+The player in the [phone trial](work/critic-second-night/NOTES.md) sometimes knew the next move well before landing. The [Skip button](work/skip/NOTES.md) commits the visual result on the main board. The camera returns, the bot may play sooner and the history keeps the complete exchange. A separate sound handle keeps a cut short on one board from silencing the rest of the room. All three browser engines passed with two moves running on separate Bughouse boards.

@@ -79,6 +79,30 @@ test('a library visit preserves both board tracks, the offset and the original c
   assert.ok(Math.abs(starts[5].offset-.205)<.00001)
 })
 
+test('finishing a move after a pause stops only that take, with no tail on the next resume',()=>{
+  const {f,starts,wait,stops}=rig()
+  const partner=f.line(scoreCue('slap','p',42),-.4)
+  const cut=f.move({role:'r',captured:'b',encore:true,seed:23,distance:2},3200,.35)
+  assert.ok(partner&&cut)
+  wait(90)
+  f.pauseBoard(true)
+  assert.equal(stops.size,2)
+  stops.clear()
+  wait(4000,true)
+  f.pauseBoard(false)
+  assert.equal(starts.length,4)
+  assert.equal(starts[1].buffer,starts[3].buffer)
+  cut()
+  cut()
+  assert.deepEqual([...stops],[starts[1].buffer])
+  f.pauseBoard(true)
+  wait(600,true)
+  f.pauseBoard(false)
+  assert.equal(starts.length,5)
+  assert.equal(starts[4].buffer,starts[0].buffer)
+  partner()
+})
+
 test('new game, cancelled gesture, late pause or a muted return discards pending board sound',()=>{
   for(const why of ['reset','cancel','end','mute','draft']){
     const {f,starts,wait}=rig()

@@ -401,6 +401,7 @@ export class Session {
   private nearBlack=false
   private repaint() {
     this.nearBlack=Math.cos(this.main.stage.yaw)<0
+    this.hud.allowSkip(this.main.offerSkip(this.time))
     this.hud.update(this.match,this.selection,this.main.busy||!!this.tween,this.nearBlack,this.room?.frame?.signals)
     this.cursor(this.hover>=0?this.hover:this.focus)
     this.marks()
@@ -677,6 +678,7 @@ export class Session {
     }
     if(this.match.bothSides&&this.nearBlack!==(Math.cos(this.main.stage.yaw)<0))this.repaint()
     this.main.tick(now)
+    this.hud.allowSkip(this.main.offerSkip(now))
     this.partner?.tick(now)
     this.voice.tick(now)
     if(this.handoff&&!this.main.watchingAntics&&!this.main.busy)this.look(false)
@@ -713,6 +715,19 @@ export class Session {
     this.menu.livePreview()
   }
 
+  private skipAnimation(){
+    const turn=this.main.playing
+    if(!turn||this.paused||this.hud.expanded)return
+    // A line accepted before takeoff is already part of the record. Clear
+    // the live caption before landing can create a fresh one for check.
+    if(turn.remarks?.length)this.voice.hide()
+    this.main.skip(this.time)
+    // The engine may still be thinking. Shorten just the scheduled delay
+    // for this board and leave a newly started check or stunt intact.
+    const job=this.jobs[turn.board]
+    if(job)job.readyAt=Math.min(job.readyAt,Math.max(this.main.ends+20,this.time+260))
+  }
+
   command(action:string) {
     if(action==='resign'&&this.match.online&&!this.match.outcome&&(!this.room?.complete||this.match.waiting))return
     if(action==='resign'&&this.match.outcome) {
@@ -740,6 +755,7 @@ export class Session {
           change.catch(()=>this.hud.notice('Full screen is unavailable in this window.'))
         }
         break
+      case 'skip': this.skipAnimation(); break
       case 'undo': this.takeBack(); break
       case 'redo': this.takeBack(true); break
       case 'flip': case 'reset': this.look(action==='flip');break
@@ -795,7 +811,7 @@ export class Session {
       }
       return
     }
-    const action=({f:'flip',r:'reset',m:'sound',u:'undo',y:'redo',n:'new',c:'cast',l:'library',v:'replay',b:'switch','?':'help',h:'moves','+':'in','-':'out'} as Record<string,string>)[key]
+    const action=({f:'flip',r:'reset',m:'sound',s:'skip',u:'undo',y:'redo',n:'new',c:'cast',l:'library',v:'replay',b:'switch','?':'help',h:'moves','+':'in','-':'out'} as Record<string,string>)[key]
     if(action) {e.preventDefault();this.command(action)}
     if(key==='escape') this.select(null)
   }

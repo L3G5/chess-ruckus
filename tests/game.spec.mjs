@@ -915,3 +915,52 @@ test('a remembered line in either language opens the game, even with an unrelate
   await page.keyboard.press('Escape')
   expect(await page.evaluate(()=>game.match.turns.length)).toBe(11)
 })
+
+test('finishing one capture settles the real turn once and leaves a full replay',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  const result=await page.evaluate(()=>{
+    const g=window.game
+    g.begin({...g.options,players:'local',turnBoard:false,slowCaptures:true,autoZoom:true,
+      frequency:'normal',speed:'normal'})
+    g.match.push(0,{from:12,to:28},43)
+    g.match.push(0,{from:51,to:35},44)
+    g.apply(g.options,new Map(),true)
+    const original=g.director.afterMove
+    g.director.afterMove=(_,r)=>({lines:[
+      {speaker:r.piece,square:28,text:'I clock out at five.'},
+      {speaker:r.captured,square:35,text:'Here’s five. You’re off!'},
+    ]})
+    let count=0
+    const land=g.main.onLand
+    g.main.onLand=(...args)=>{count++;land(...args)}
+    g.perform(0,{from:28,to:35},36)
+    g.director.afterMove=original
+    const turn=g.main.playing,stage=g.main.stage
+    const before=g.main.offerSkip(g.time)
+    // Exercise the real camera, caption placement and UI command before
+    // a slow screenshot or keyboard event can outlive the take.
+    g.time+=700
+    g.main.tick(g.time)
+    g.voice.tick(g.time)
+    g.repaint()
+    const button=document.getElementById('skip')
+    const visible=!button.hidden
+    const zoom=g.main.tracking
+    button.click()
+    g.command('skip')
+    return {
+      before,visible,zoom,count,san:turn.result.san,plies:g.match.turns.length,
+      hidden:button.hidden,busy:g.main.busy,tracking:g.main.tracking,
+      landed:stage.actors.get(turn.result.piece.id).square,
+      gone:!stage.actors.has(turn.result.captured.id),
+      settings:[g.options.slowCaptures,g.options.autoZoom],
+    }
+  })
+  expect(result).toEqual({before:false,visible:true,zoom:true,count:1,san:'exd5',plies:3,
+    hidden:true,busy:false,tracking:false,landed:35,gone:true,settings:[true,true]})
+  await expect(page.locator('#turn')).toHaveText('Black to move')
+  await expect(page.locator('#bubble')).toBeHidden()
+  await page.keyboard.press('v')
+  await expect(page.locator('#exchange p')).toHaveCount(2)
+  await expect(page.locator('#exchange')).toContainText('Here’s five. You’re off!')
+})

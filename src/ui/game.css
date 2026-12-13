@@ -138,6 +138,11 @@ body[data-style=festival]{--pair:6}
   display:flex;gap:16px;align-items:center;font:600 clamp(16px,2.2dvh,26px) var(--body);color:#fff0cf;text-shadow:var(--shadow)}
 #format{color:var(--gold);gap:6px;height:100%;text-shadow:var(--shadow)}
 #turn.warning {color:#ff976e}
+#skip{position:relative;gap:.35em;min-height:clamp(26px,4.8dvh,40px);padding:0 .62em;
+  color:var(--bright);border-radius:999px;background:#462c16;box-shadow:inset 0 0 0 1px #efbe689c}
+#skip::after{content:"";position:absolute;inset:-2px -4px}
+#skip .icon{color:var(--gold);width:1em;height:1em}
+#skip:hover{background:#604122}
 #last{border-left:1px solid #eed4a44f;padding:4px 0 4px 14px;color:var(--bright);gap:.34em;
   font-variant-numeric:tabular-nums;text-shadow:var(--shadow);position:relative}
 #last .icon{color:var(--gold);width:1.1em;height:1.1em}
