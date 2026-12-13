@@ -428,3 +428,9 @@ All [twelve tab runs](work/critic-table/VERIFICATION.md) passed in three browser
 An HTTP 522 on the fourth seat also occurred with a local copy using the public connection service. [Separated three waits](work/ru-loading/NOTES.md) for downloading, registration and contacting the host. A late reply keeps the original guest. All three browsers passed the simulated 62-second join. Four independent profiles played through the service after several failures and one manual retry. Their exported records agreed after a rematch.
 
 Split the large entry module and separated the capture dialogue collection from helpers used by other sketches. In the development sample, changing one line went from 700 to 217 KiB of JavaScript on a return visit. The first visit costs about 1% more code. The standalone file still contains the whole game.
+
+### 13 Dec, 07:31 UTC · Getting back to the right seat
+
+The [public four-player rematch](work/ru-loading/NOTES.md) passed despite four HTTP 522 responses during registration. The next [phone review](work/critic-room-phone/REPORT.md) found a saved host offered a guest button while host recovery was out of view. Moved host recovery to the fixed footer and gave Enter the same behavior. Disconnected guests no longer see stale seat checks or a promise that their seat will automatically open. The board distinguishes a closed room from a pause.
+
+The partner board's team control was sitting on the corner rook in short landscape windows. Moved both controls into the header and restored the seat exchange arrow at 320 pixels. The [browser check](work/critic-room-phone/partner.mjs) reached all 64 squares across eleven screen sizes in both languages.

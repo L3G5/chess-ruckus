@@ -18,7 +18,13 @@
 #b-brief .in-hand {margin-inline-start:2px;line-height:1;min-width:0}
 #b-brief .in-hand small {font-size:10px}
 #b-brief .in-hand .icon {min-width:0;flex-shrink:1}
-#game.expanded #ask-team{width:40px;height:40px;top:52px;left:15px}
+#game.expanded #ask-team{width:40px;height:40px;top:6px;left:8px}
+#game.tandem.expanded #partner:has(#ask-team:not([hidden]))>header{padding-left:48px}
+@media(max-height:375px),(max-width:360px){
+  #game.tandem.expanded #partner:has(#ask-team:not([hidden]))>header{
+    flex-direction:column;justify-content:center;gap:0;line-height:1.1
+  }
+}
 
 .board-pop {
   position:fixed;inset:0;margin:auto;background:var(--panel);color:var(--text);border-radius:16px;

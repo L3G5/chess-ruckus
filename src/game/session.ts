@@ -205,7 +205,7 @@ export class Session {
         this.lockstep()
         this.repaint()
         if(connected!==room.complete){
-          if(!room.complete)this.hud.notice('Game paused. Open Room to reconnect.',4800)
+          if(!room.complete)this.hud.notice(room.connected?'Paused. Waiting for a player.':'Game paused. Open Room to reconnect.',4800)
           else if(!reassigned&&this.match.turns.length)this.hud.notice('All players connected.')
           connected=room.complete
         }
@@ -243,6 +243,7 @@ export class Session {
     const r=this.room,m=this.match
     if(!r||!m.online)return
     m.disconnected=!r.complete
+    m.roomClosed=r.problem==='closed'
     // A promotion chooser pauses both animations. A move made on the other
     // board in the meantime must not swallow this player's promotion choice.
     m.waiting=!!r.pending||!!r.record&&(r.record.moves(m.view).length>m.moves(m.view).length||

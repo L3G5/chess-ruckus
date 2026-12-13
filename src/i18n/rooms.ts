@@ -19,8 +19,13 @@ export const roomRu:Record<string,string>={
   'This tab remembers the room. Try to return to your seat, even if the room is full.':
     'Вкладка запомнила комнату. Попробуйте вернуться на своё место, даже если все места заняты.',
   'Resume as host':'Вернуться ведущим',
+  'This tab saved the room. Resume as host to restore the moves and seats.':
+    'Комната сохранена в этой вкладке. Вернитесь ведущим, чтобы восстановить ходы и места игроков.',
+  'Join as a guest':'Войти как гость',
   'Invite people you trust. Online play uses PeerJS to connect browsers. Keep this tab open. Photos and comedy preferences stay on your device.':
     'Приглашайте тех, кому доверяете. Браузеры соединяются через PeerJS. Не закрывайте вкладку. Фото и настройки юмора остаются на вашем устройстве.',
+  'Paused. Waiting for a player.':'Пауза. Ждём возвращения игрока.',
+  'Room closed':'Комната закрыта',
   'The host ended the room.':'Ведущий закрыл комнату.',
   'This game is read-only. You can still replay the moves or save the record.':'Игру можно только просматривать. Доступны повторы и сохранение записи партии.',
   'All seats are taken. Ask the host to open a seat.':'Все места заняты. Попросите ведущего освободить место.',
@@ -59,6 +64,8 @@ export const roomRu:Record<string,string>={
   'End room':'Закрыть комнату','Leave room':'Выйти','Your room':'Ваша комната','Online room':'Сетевая игра',
   'End this room?':'Закрыть комнату?','Leave this room?':'Выйти из комнаты?',
   'This ends the game for everyone.':'Игра закончится для всех.',
+  'This tab will forget your seat. Ask the host to open it for another player.':
+    'Эта вкладка забудет ваше место. Попросите ведущего освободить его для другого игрока.',
   'Your seat will open for another player.':'Ваше место сможет занять другой игрок.',
   'Enter a valid room code or invitation link.':'Проверьте код комнаты или ссылку-приглашение.',
 }

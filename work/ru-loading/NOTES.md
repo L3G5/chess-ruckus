@@ -36,3 +36,7 @@ The comparison uses the same source with and without the split. The changed vers
 The first pass grouped translations with shared motion functions and caused most files to change. The next round retained the board and movement, then the dialogue helper extraction also kept the main animation bundle. A changed capture line now fetches the entry, script and theatre while keeping the existing board, moves, sound, animation, cast, sketches and Three.js.
 
 For inspecting dependencies, `node work/ru-loading/modules.mjs` writes the module graph and `node work/ru-loading/tree.cjs --list` lists the names in the initial bundle.
+
+## On the published site
+
+The new local production build connected all four profiles through the public service in 107 seconds after several HTTP 522 responses. A separate Pages run finished downloading the four games in sequence in 114 seconds. Its host met four consecutive HTTP 522 responses before registration succeeded. All three guests took seats and the match began at 281 seconds. Both boards played. All four profiles kept their seats for round two and saved identical records. The timed join and recovery results are from separate browser profiles on one computer. Connections between networks can differ.

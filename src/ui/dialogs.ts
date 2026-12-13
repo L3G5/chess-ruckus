@@ -31,6 +31,8 @@ const settingsTabs:Tab[]=[['settings','Game','Settings'],['sets','Pieces','n'],c
 const danger='action danger'
 const primary='action gold'
 const mainButton=(text:string,action:string,stamp:Icon='Check',cl=primary)=>button(text,stamp,action,cl,true)
+const joinButton=(prompt:ReturnType<typeof joinPrompt>)=>prompt.resume?
+  mainButton(prompt.label,'resume','RotateCcw'):mainButton(prompt.label,'apply','Users')
 const cancel='<button class="simple" data-do="cancel">Cancel</button>'
 const reasons={
   resign:'You resigned',checkmate:'Checkmate',stalemate:'Stalemate',insufficient:'Insufficient material',
@@ -77,9 +79,9 @@ export class Dialogs {
         e.preventDefault()
         return
       }
-      if(e.key==='Enter'&&(e.target as HTMLElement).id==='join-code'){
+      if(e.key==='Enter'&&!e.isComposing&&(e.target as HTMLElement).id==='join-code'){
         e.preventDefault()
-        this.click('apply')
+        this.click(joinPrompt(this.invite).resume?'resume':'apply')
       }
     })
     d.addEventListener('cancel',e=>{
@@ -143,16 +145,12 @@ export class Dialogs {
         const prompt=joinPrompt(this.invite)
         const tip=$('#join-tip',d)
         if(tip.textContent!==t(prompt.tip))tip.textContent=t(prompt.tip)
-        d.querySelector('[data-do=resume]')?.remove()
-        if(prompt.resume){
-          tip.insertAdjacentHTML('afterend',prompt.resume)
-          localize($('.join-box',d))
+        $('.guest-option',d).hidden=!prompt.resume
+        const apply=$('footer [data-do=apply],footer [data-do=resume]',d)
+        if(apply.getAttribute('aria-label')!==t(prompt.label)){
+          apply.outerHTML=joinButton(prompt)
+          localize($('footer',d))
         }
-        const apply=$('[data-do=apply]',d)
-        const label=t(prompt.label)
-        apply.setAttribute('aria-label',label)
-        apply.title=label
-        $('span',apply).textContent=label
       }
       if(input.id==='scharnagl'){
         this.positionText=input.value
@@ -351,7 +349,8 @@ export class Dialogs {
     this.joining=true
     this.invite=pretty(code)
     this.render()
-    this.dialog.querySelector<HTMLButtonElement>('[data-do="resume"],[data-do="apply"]')?.focus({preventScroll:true})
+    this.dialog.querySelector<HTMLButtonElement>('footer [data-do="resume"],footer [data-do="apply"]')?.focus({preventScroll:true})
+    $('#join-code',this.dialog).scrollIntoView({block:'nearest'})
   }
 
   show(mode:string) {
@@ -414,8 +413,9 @@ export class Dialogs {
         this.active==='settings'?settingsPanel(this.draft):
         this.active==='comedy'?comedyPanel(this.draft):this.castBody()
       const info=isNew&&this.game.match.turns.length>0&&!this.game.match.outcome?'<span class="caution">Starting replaces this game.</span>':''
-      const label=online?(join?.label??'Create room'):isNew?'Start game':'Apply'
-      this.frame(title,body,info+cancel+mainButton(label,'apply',online?'Users':isNew?'Play':'Check'),tabs)
+      const label=online?'Create room':isNew?'Start game':'Apply'
+      const primary=join?joinButton(join):mainButton(label,'apply',online?'Users':isNew?'Play':'Check')
+      this.frame(title,body,info+cancel+primary,tabs)
       const field=this.dialog.querySelector<HTMLInputElement>('#scharnagl')
       if(field&&this.positionText!==undefined){
         field.value=this.positionText
@@ -562,13 +562,14 @@ export class Dialogs {
           this.show('new')
         }else{
           this.mode=this.active='leaving'
-          const what=r.host?'This ends the game for everyone.':'Your seat will open for another player.'
+          const what=r.host?'This ends the game for everyone.':r.connected?'Your seat will open for another player.':
+            'This tab will forget your seat. Ask the host to open it for another player.'
           this.frame(r.host?'End this room?':'Leave this room?',message(what),cancel+mainButton(r.host?'End room':'Leave room','exit','X',danger))
         }
       }
       return
     }
-    if(action==='apply'||action==='resume') {
+    if(action==='apply'||action==='resume'||action==='guest') {
       if(!this.valid()) return
       if(this.randomSide) this.draft.side=Math.random()<.5?'w':'b'
       const draft=this.draft,photos=new Map(this.photos)

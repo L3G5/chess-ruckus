@@ -23,7 +23,7 @@ test('the returning guest prompt follows only the current code and keeps saved d
       assert.equal(roomRu[prompt.label],'Вернуться')
       assert.match(prompt.tip,/Try to return.*even if the room is full/)
       assert.match(roomRu[prompt.tip],/Попробуйте вернуться.*даже если все места заняты/)
-      assert.equal(prompt.resume,'')
+      assert.equal(prompt.resume,false)
       assert.ok(!joinPanel(prompt).includes(guest))
     }
     for(const input of ['',other,code.slice(1)]){
@@ -33,12 +33,15 @@ test('the returning guest prompt follows only the current code and keeps saved d
     }
     memory.set('ruckus:host:'+code,saved)
     const host=joinPrompt(code)
-    assert.match(host.resume,/Resume as host/)
-    assert.equal(host.label,'Join room')
+    assert.equal(host.resume,true)
+    assert.equal(host.label,'Resume as host')
+    assert.match(host.tip,/restore the moves and seats/)
+    assert.match(roomRu[host.tip],/восстановить ходы и места/)
+    assert.match(joinPanel(host),/Join as a guest/)
     assert.ok(!joinPanel(host).includes(saved))
     blocked=true
     assert.equal(joinPrompt(code).label,'Join room')
-    assert.equal(joinPrompt(code).resume,'')
+    assert.equal(joinPrompt(code).resume,false)
   }finally{
     if(old)Object.defineProperty(globalThis,'sessionStorage',old)
     else Reflect.deleteProperty(globalThis,'sessionStorage')

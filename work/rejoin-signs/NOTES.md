@@ -23,3 +23,9 @@ node work/rejoin-signs/lobby.mjs
 node --import tsx --test --experimental-test-isolation=none work/rejoin-signs/*.test.ts work/multiplayer/*.test.ts work/ru-return/*.test.ts work/critic-crossing/*.test.ts work/critic-return/*.test.ts work/localization/*.test.ts
 ./node_modules/.bin/tsc --noEmit
 ```
+
+## Host and guest on a short screen
+
+The [touch review](../critic-room-phone/REPORT.md) found that the host could accidentally try to join the room they were meant to restore. When this tab has saved the room, its default footer action restores the host. Pressing Enter in the code field does the same. The secondary guest choice stays beside an explanation of what will be restored. Editing the code updates both actions and keeps the caret in place.
+
+The room shows live seats and offers only while linked to the host. A disconnected guest who leaves may need the host to free their seat. Connected players waiting for somebody else see a waiting message. Closing a room changes both boards to a read-only state. The last confirmed moves are still available.

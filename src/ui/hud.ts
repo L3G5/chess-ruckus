@@ -222,14 +222,14 @@ export class Hud {
         '<span class="reserve-label"> · '+t('reserve')+'</span>')
     }
     const toMove=(side:Color)=>sideName[side]+' to move'
-    const action=match.disconnected?'Paused':match.waiting?either('Updating…','Обновление…'):
+    const action=match.roomClosed?'Room closed':match.disconnected?'Paused':match.waiting?either('Updating…','Обновление…'):
       (match.local||match.online)&&!match.human(match.view,match.home.turn)?either('Bot thinking…','Бот думает…'):
       match.bothSides||match.local?toMove(match.home.turn):
       match.playersTurn?'Your move':match.online?'Their move':'Thinking…'
     const caption=outcome?(match.local||match.online?match.resultTitle():outcome.winner?outcome.winner===match.side(outcome.board)?'You win':'You lose':'Draw')
       :playing?'Moving…':action
     const prefix=match.bughouse&&(match.local||match.online)&&!outcome?(match.view?'B · ':'A · '):''
-    const check=status.check&&!outcome&&!playing?t('Check!')+' ':''
+    const check=status.check&&!outcome&&!playing&&!match.roomClosed?t('Check!')+' ':''
     turn.textContent=prefix+check+t(caption)
     turn.classList.toggle('warning',status.check&&!outcome)
     if(!playing)this.announce(match,t(caption))

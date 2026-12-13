@@ -113,6 +113,7 @@ export class Match {
   /** While an online move awaits host confirmation no second move can start. */
   waiting=false
   disconnected=false
+  roomClosed=false
   constructor(options:GameOptions, initial=startingBoards(options)) {
     this.options={...options}
     this.initial=initial

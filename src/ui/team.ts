@@ -104,7 +104,7 @@ export function partnerBrief(m:Match,signals?:Signals){
   const local=m.local||m.bothSides
   const mover=local?t(sideName[toMove]):t(allyTurn?'Ally':'Rival')
   const bot=!human&&(m.local||m.online)
-  const status=m.outcome?t('Finished'):m.disconnected?t('Paused'):check?mover+' · '+t('Check!'):
+  const status=m.outcome?t('Finished'):m.roomClosed?t('Room closed'):m.disconnected?t('Paused'):check?mover+' · '+t('Check!'):
     bot?either('Bot thinking…','Бот думает…'):local?t(sideName[toMove]+' to move'):t(allyTurn?'Ally to move':'Rival to move')
   panel.classList.toggle('in-check',check)
   panel.dataset.toMove=toMove

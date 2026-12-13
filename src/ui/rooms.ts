@@ -11,15 +11,16 @@ export function inviteLink(code:string){
 
 export function joinPrompt(value:string){
   const code=readCode(value)
-  const restore=code&&roomMemory(code,'host')
+  const restore=!!code&&!!roomMemory(code,'host')
   // Guest memory can predate the first successful connection.
   const returning=code&&!restore&&roomMemory(code,'guest')
   return {
     value,
-    label:returning?'Rejoin room':'Join room',
-    tip:returning?'This tab remembers the room. Try to return to your seat, even if the room is full.':
+    label:restore?'Resume as host':returning?'Rejoin room':'Join room',
+    tip:restore?'This tab saved the room. Resume as host to restore the moves and seats.':
+      returning?'This tab remembers the room. Try to return to your seat, even if the room is full.':
       'The host chooses the game and the teams. You can pick an open seat in the room.',
-    resume:restore?button('Resume as host','RotateCcw','resume','action gold',true):'',
+    resume:restore,
   }
 }
 
@@ -29,7 +30,7 @@ export function joinPanel({value,tip,resume}:ReturnType<typeof joinPrompt>){
     <input id="join-code" aria-describedby="join-tip" value="${escapeHTML(value)}" placeholder="XXXXX-XXXXX-XXXXX" type="text" maxlength="1024" autocapitalize="characters" spellcheck="false" autocomplete="off">
     <small id="join-error" role="status"></small>
     <p class="tip" id="join-tip" role="status">${tip}</p>
-    ${resume}
+    <div class="guest-option"${resume?'':' hidden'}>${button('Join as a guest','Users','guest','simple',true)}</div>
     </div>`
 }
 
@@ -87,7 +88,9 @@ export function roomPanel(r:Room){
     body.push('<div class="repair">'+button('Reconnect','RefreshCw','retry','action',true)+
       (r.problem==='duplicate'?button('Join another seat','Users','fresh','simple',true):'')+'</div>')
   }
-  if(f){
+  // A guest can still read the last confirmed game while disconnected.
+  // Occupancy and seat offers require a live link to the host.
+  if(f&&r.connected){
     const rules=f.rules
     const two=rules.variant==='bughouse'
     const occupants=humans(rules)
