@@ -27,6 +27,9 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  highFive:[.0081,.0082],fist:[.005,.005],payslip:[.0538,.0667],pebble:[.005,.0051],
+  stanchion:[.0052,.0054],watchTick:[.0053,.0053],velvetRope:[.0052,.0052],
+  felt:[.0653,.0661],cork:[.005,.005],glass:[.0058,.0058],
   timeClock:[.0053,.0053],wetInk:[.0071,.007],inkPop:[.006,.0059],
   pickleJar:[.0062,.0053],lidTwist:[.0272,.0313],sealingPing:[.0052,.0051],
   blindRoll:[.2132,.2083],blindSpring:[.0195,.0342],buckleDown:[.0523,.0726],
@@ -430,9 +433,20 @@ const duets: Record<Role, Record<Victim, Phrase[]>> = {
 
 // Each alternate capture has its own cues at the beats in encore/BEATS.md.
 // These are board-space times. Score.add maps them onto a slow camera take.
-const encores: Record<Role,Record<Victim,Phrase[]>> = {
+type Encore = Phrase[] | ((s:Score,side:number)=>void)
+const encores: Record<Role,Record<Victim,Encore>> = {
   p:{
-    p:[['knock',.247,.131,1.63],['knock',.382,.144,1.49],['paper',.466,.15,1.27],['stamp',.59,.132,.69]],
+    p(s,side){
+      s.accent('fist',.232,.181,1.05,-side)
+      s.accent('fist',.361,.193,1.29,side)
+      s.accent('payslip',.456,.172,1.11,-side)
+      s.accent('watchTick',.467,.097,1.08,-side)
+      s.accent('payslip',.536,.142,1.41,-side)
+      s.accent('payslip',.605,.192,.92,-side)
+      s.accent('pebble',.648,.171,1.16,side)
+      s.accent('paper',.795,.114,.74,-side)
+      s.accent('payslip',.89,.144,1.45,-side)
+    },
     n:[['reel',.269,.071,1.68],['squeak',.417,.13,.92],['grunt',.583,.115,1.19]],
     b:[['ratchet',.296,.136],['ratchet',.431,.111,1.18],['spring',.522,.109,1.24]],
     r:[['knock',.294,.135,1.44],['knock',.392,.128,1.7],['ascend',.445,.069,1.22],['stamp',.594,.219,.75]],
@@ -494,12 +508,14 @@ function capture(s: Score, spec: MoveSpec, victim: Victim, antics:boolean) {
   } else if(play){
     if(antics)play(s,side,spec)
   } else {
-    const score=spec.encore&&!spec.special?encores:duets
-    score[role][victim].forEach(([sound, t, gain, rate], i) =>
+    const part=(spec.encore&&!spec.special?encores:duets)[role][victim]
+    if(typeof part==='function')part(s,side)
+    else part.forEach(([sound, t, gain, rate], i) =>
       s.add(sound, t, gain, rate, i % 2 ? side : -side))
   }
   // The new duets and the double toast have their own contacts.
-  if (!doubleToast(spec)&&(!play||!antics)) s.add('knock', contactAt, pass ? .123 : .277, (pitch[role] + pitch[victim]) / 2, side)
+  const pantomime=!spec.special&&role==='p'&&victim==='p'&&(spec.encore||spec.interlude)
+  if (!pantomime&&!doubleToast(spec)&&(!play||!antics)) s.add('knock', contactAt, pass ? .123 : .277, (pitch[role] + pitch[victim]) / 2, side)
   if (spec.special !== 'promotion') {
     const t = role === 'q' ? .864 : role === 'n' ? .749 : .795
     // Leave room for the hiccup that jumps from the knight to the bishop.

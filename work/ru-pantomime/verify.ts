@@ -36,6 +36,8 @@ for (let seed = 0; seed < 128; ++seed) {
   const place = sampleVictim(pp,.28)
   assert.ok(place.left.gesture === 'point' && place.right.gesture === 'point')
   assert.ok(place.left.roll < -2.4 && place.right.roll > 2.4)
+  const hop = sampleMove(pp,.503)
+  assert.ok(hop.lift>.5&&hop.advance>.36)
   const winner = sampleMove(pp,.617), protest = sampleVictim(pp,.617)
   assert.ok(winner.left.x > .31 && winner.right.x < -.31)
   assert.ok(winner.face === 'smug' && winner.aim === 0 && winner.advance > .68)
@@ -56,4 +58,4 @@ for (let seed = 0; seed < 128; ++seed) {
 }
 console.log('128 seeds, both king distances, all start, finish, scene and movement checks passed')
 console.log('Folded arms until victim reaches half scale in ms', Math.floor(Math.min(...overlap)), Math.ceil(Math.max(...overlap)))
-console.log('Suggested PP and KB poster actions',actionTime(.681,true),actionTime(.402,true))
+console.log('Suggested PP and KB poster actions',actionTime(.508,true),actionTime(.402,true))

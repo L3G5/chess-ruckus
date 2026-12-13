@@ -16,7 +16,7 @@ const poses:Record<Role,readonly number[]>={
 // Times on the slowed viewing clock. Show the pancake in flight, the
 // accordion open and the pigeon just before it chooses its landing spot.
 const still:Record<string,number>={
-  pp:.681,pn:.442,pb:.345,pr:.502,pq:.361,
+  pp:.508,pn:.442,pb:.345,pr:.502,pq:.361,
   np:.309,nn:.323,nb:.394,nr:.423,nq:.307,
   bp:.353,bn:.443,bb:.387,br:.433,bq:.461,
   rp:.561,rn:.409,rb:.538,rr:.392,rq:.368,
@@ -27,7 +27,7 @@ const still:Record<string,number>={
 // Elapsed time in the slowed first take. For example the ruler is
 // already folded on the answer and the hall is still on its feet.
 const captureStills:Record<string,number>={
-  pxn:.5,pxb:.239,pxr:.345,nxp:.475,nxb:.55,nxr:.451,nxq:.374,
+  pxp:.5,'pxp-encore':.586,pxn:.5,pxb:.239,pxr:.345,nxp:.475,nxb:.55,nxr:.451,nxq:.374,
   rxp:.69,bxn:.721,bxb:.436,bxr:.608,bxq:.445,rxn:.55,rxb:.535,rxr:.594,rxq:.47,
   qxn:.5,qxb:.535,qxr:.631,qxq:.67,
   kxp:.604,kxn:.465,kxb:.5,kxr:.423,kxq:.408,

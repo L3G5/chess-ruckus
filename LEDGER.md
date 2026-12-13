@@ -476,3 +476,9 @@ A separate first-time player review found two problems to follow up. A copied ga
 The eleven revised captures and 60 bilingual exchanges reached Pages. All 42 files matched and all five new king and doorman scenes played offline.
 
 A [Bughouse rehearsal](work/critic-bughouse-captain/REPORT.md) completed the four-person and two-against-bots lineups. The same photo pawn crossed the boards twice. The four exports agreed. With the boards sharing a device, switching during a capture could put the delivery cue over the wrong board. The [new receipt](work/room-handoff/NOTES.md) follows its intended reserve through switches and rotations. The phone and desktop tests now land on the right destination three times in one flight. Reduced motion follows with just the outline. A second playtest finding concerns arrivals while watching a replay, which will need a visible return cue.
+
+### 13 Dec, 09:54 UTC · When the same pawn takes twice
+
+The delivery fix passed the clean tests and 18 browser cases. In a second rehearsal, three games covered the shared table, four online seats and two friends against bots. The four-player game completed 14 half-moves, the second online game 15. The participants’ records agreed. All 42 files matched Pages.
+
+An [adversarial playtest](work/critic-first-night/NOTES.md) found three consecutive silent pawn captures hard to tell apart. Now the high five sends a pawn flying, the winner of rock-paper-scissors unfolds a double shift and a queue jumper takes the whole velvet barrier along. [Twelve frames](docs/three-pawns.jpg) compare the three takes. The [stereo tests](work/ru-pair-foley/NOTES.md) checked the snap and two paper flicks against a stretched animation. Chrome and WebKit matched the expected playback, including 0.25×. A desktop screenshot caught the edge of a post under a caption with zoom disabled. The corrected version passed the phone and desktop views.

@@ -7,7 +7,7 @@ import { interludeProps } from './index'
 import { Rehearsal, specFor } from './rehearse'
 
 const cues: Record<string, number> = {
-  pn:.387, pb:.377, pr:.309, pq:.452, np:.421, nn:.315, nb:.319, nr:.371, nq:.493,
+  pp:.503,pn:.387, pb:.377, pr:.309, pq:.452, np:.421, nn:.315, nb:.319, nr:.371, nq:.493,
   bp:.349, bn:.453, bb:.363, br:.48, bq:.517, rp:.478, rn:.364, rb:.326, rr:.451,
   rq:.434, qp:.513, qn:.472, qb:.46, qr:.391, qq:.447, kp:.537, kn:.465, kr:.528, kq:.431,
 }
@@ -27,10 +27,10 @@ function render(stage:Rehearsal, spec:MoveSpec, t:number, reverse=false, court=f
 
 test('Interlude prop table covers every capture with a physical object',()=>{
   assert.deepEqual(Object.keys(cues).sort(),Object.keys(interludeProps).sort())
-  assert.deepEqual(Object.keys(interludes).filter(x=>!interludeProps[x]).sort(),['kb','pp'])
+  assert.deepEqual(Object.keys(interludes).filter(x=>!interludeProps[x]).sort(),['kb'])
   const stage=new Rehearsal()
   try{
-    for(const key of ['kb','pp'])assert.deepEqual(render(stage,specFor(key,43),.431),[])
+    for(const key of ['kb'])assert.deepEqual(render(stage,specFor(key,43),.431),[])
     for(const [key,t] of Object.entries(cues)){
       const spec=specFor(key,42)
       const first=render(stage,spec,t)
@@ -57,7 +57,7 @@ test('Interlude prop table covers every capture with a physical object',()=>{
       }
     })
     stage.props.dispose()
-    assert.ok(made>=28)
+    assert.ok(made>=29)
     assert.equal(disposed,made)
   }finally{stage.dispose()}
 })

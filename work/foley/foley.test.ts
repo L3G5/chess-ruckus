@@ -194,7 +194,7 @@ test('unknown speakers use the stock voice and names only affect talk', () => {
 
 test('all 60 duets differ and align at contact even at fast speed', () => {
   const physical:Record<string,[string,number][]>={
-    kp:[['glove',.547],['crownSlip',.711]],rp:[['timeClock',.459],['inkPop',.605]],
+    pp:[['highFive',.5],['cork',.552]],kp:[['glove',.547],['crownSlip',.711]],rp:[['timeClock',.459],['inkPop',.605]],
     kb:[['pickleJar',.475],['sealingPing',.545]],kn:[['feltStep',.371],['heave',.508]],
     kr:[['blindRoll',.319],['blindSpring',.631]],
     bq:[['micSwitch',.478],['micCover',.575]],rn:[['ruleSnap',.475],['ruleSnap',.604]],
@@ -218,6 +218,10 @@ test('all 60 duets differ and align at contact even at fast speed', () => {
         assert.ok(hits.some(h=>h.sound==='cardFlip'&&h.at===.545*.453))
       } else if(!encore&&role==='n'&&captured==='p'){
         assert.ok(hits.some(h=>h.sound==='buckle'&&h.at===.512*.453))
+      } else if(encore&&role==='p'&&captured==='p'){
+        assert.ok(hits.some(h=>h.sound==='payslip'&&h.at===.605*.453))
+        assert.ok(hits.some(h=>h.sound==='pebble'&&h.at===.648*.453))
+        assert.ok(!hits.some(h=>h.sound==='knock'))
       } else if(!encore&&physical[role+captured]){
         for(const [sound,t] of physical[role+captured]){
           assert.ok(hits.some(h=>h.sound===sound&&h.at===t*.453),sound)

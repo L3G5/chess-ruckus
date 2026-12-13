@@ -9,7 +9,6 @@ import {Hz} from '../foley/instruments.ts'
 import {Score,scoreMove} from '../foley/score.ts'
 import {moveDuration} from '../choreography/index.ts'
 import {stereo} from '../ru-finale-foley/mix.ts'
-import {libraryRu} from '../ru-library/index.ts'
 import assert from 'node:assert/strict'
 
 function bins(samples){
@@ -45,7 +44,8 @@ export function testMoves(title,list,queries){
       const expected=stereo(adjusted,0)
       await p.goto(url+'?clip='+id+'&set='+style+'&take='+seed+'&lang='+lang)
       await el('#watch').waitFor()
-      assert.equal(await el('#clip-name').innerText(),lang==='ru'?libraryRu[clip.name]:clip.name)
+      if(lang==='ru')assert.match(ru(clip.name),/[А-Яа-яЁё]/)
+      assert.equal(await el('#clip-name').innerText(),lang==='ru'?ru(clip.name):clip.name)
       if(spec.captured){
         assert.equal(lines.length,2)
         const labels=await el('#exchange p').allTextContents()

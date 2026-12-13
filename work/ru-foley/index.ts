@@ -26,12 +26,20 @@ function reeds(t: number, rate: number, gain: number): Cues {
   ]
 }
 
-const sounds: Record<Role, Record<Victim, Cues>> = {
+type Part=Cues|((s:Score,side:number)=>void)
+const sounds: Record<Role, Record<Victim, Part>> = {
   p: {
-    p: [
-      ['felt',.28,.103,1.22,1], ['felt',.41,.117,1.06,-1],
-      ['felt',.47,.092,1.43,1.84], ['clap',.558,.167,.85,-1],
-    ],
+    p(s,side){
+      s.accent('stanchion',.112,.123,.97,-side)
+      s.accent('stanchion',.123,.096,1.25,side)
+      s.accent('watchTick',.162,.156,.84,-side)
+      s.accent('watchTick',.21,.142,1.23,-side)
+      s.accent('glove',.28,.093,1.57,side)
+      s.accent('felt',.418,.141,.93,side)
+      s.accent('air',.503,.138,1.51,-side)
+      s.accent('velvetRope',.565,.185,1.05,side)
+      s.accent('wool',.619,.123,1.14,-side)
+    },
     n: [
       ['paper',.329,.08,.88,1], ['felt',.47,.132,.84,1],
       ['squeak',.562,.085,.79,1.2], ['knock',.642,.068,.73,1.72],
@@ -172,7 +180,9 @@ const sounds: Record<Role, Record<Victim, Cues>> = {
 }
 
 export function scoreInterlude(s: Score, role: Role, victim: Victim, side: number): void {
-  for (const [sound, mark, gain, rate, actor, spread] of sounds[role][victim]) {
+  const part=sounds[role][victim]
+  if(typeof part==='function')return part(s,side)
+  for (const [sound, mark, gain, rate, actor, spread] of part) {
     const count = s.hits.length
     s.add(sound, mark, gain, rate, actor * side, spread)
     // Preserve the gesture mark for seeking and speed changes. The renderer

@@ -25,7 +25,10 @@ test('thirty different scores. Voices can be removed without removing props',()=
     const score=scoreMove(spec,1000)
     assert.deepEqual(score.hits.slice(1,1+notes.length).map(h=>h.sound),notes)
     assert.deepEqual(score,scoreMove(spec,1000))
-    assert.ok(score.hits.some(h=>h.sound==='knock'&&h.at===.5))
+    if(spec.role==='p'&&spec.captured==='p') {
+      assert.ok(score.hits.some(h=>h.sound==='velvetRope'&&h.at===.565))
+      assert.ok(!score.hits.some(h=>h.sound==='knock'))
+    }else assert.ok(score.hits.some(h=>h.sound==='knock'&&h.at===.5))
     const muted=scoreMove(spec,1000,false)
     assert.deepEqual(muted.hits.map(h=>h.sound),score.hits.map(h=>h.sound).filter(sound=>!isVoice(sound)))
     for(const encore of [true,false]) assert.notDeepEqual(score,scoreMove({...spec,interlude:false,encore},1000))

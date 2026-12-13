@@ -29,3 +29,12 @@ The [music hall](house.ts) uses separate notes for the queen’s tuning fork and
 In the [royal scenes](royal.ts), the glass rim rings just before the metal lid grips. A window blind unrolls and springs back with a different pattern of clicks. For the king’s ride the leather compresses under him, then a rising whistle follows him into the air. The pawn tries to cover a crown whose ornaments keep clinking. The [time clock](ink.ts) combines a heavy wooden knock with rubber, trapped air and a wet pop on release.
 
 The 25 scored pairings passed 1,200 stereo checks in four playback modes. Measured peak amplitude reached .491 at most. Running `node --import tsx work/ru-pair-foley/attacks.mjs paper` picked up a roughly three millisecond offset in one take of the paper sound, now corrected in the motion score.
+
+## Two shifts or a place in the queue?
+
+In one six-ply opening a [first-time player](../critic-first-night/NOTES.md) saw three pawn captures in succession and thought the joke had repeated. Give each version a distinct rhythm, object and contact.
+
+- For the high five, a glove fakes low and a pair of cupped palms makes a short pressure pop. The incoming pawn keeps one hand raised. A little cork and an ascending squeal follow the departing pawn.
+- The [pay slip](../ru-payroll/NOTES.md) gets two hollow fist counts, a reveal and two paper flicks. One edge cracks before the body of the slip flexes. The rock rolls away on a string of shrinking ticks.
+- In the [queue](../ru-queue/NOTES.md), brass posts clank, a pocket watch ticks twice, the waiting pawn slips aside and the other one hops over the rope. The cord twangs sharply a moment before the winner folds both arms.
+- [Seven synthesized sounds](pawns.ts) replace the common wooden knock on these three scenes. Use `node --import tsx work/ru-pair-foley/attacks.mjs` to check the accents. The [mix tests](score.test.ts) cover 1,248 first takes and 96 extra takes for the payroll and queue, including checks that en passant and reduced motion stay separate. Browser energy checks compare both channels against the offline mix on a 10 ms grid. [Twelve phone frames](../../docs/three-pawns.jpg) come from `node --import tsx work/ru-pair-foley/three.mjs`.

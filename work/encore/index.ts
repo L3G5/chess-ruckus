@@ -1,3 +1,4 @@
+import {payroll} from '../ru-payroll'
 import type { Act } from '../choreography/duet'
 import { retire } from '../choreography/duet'
 import type { Pose, Role } from '../choreography/model'
@@ -13,36 +14,7 @@ function facePartner(p: Pose, weight: number) {
 
 export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
   p: {
-    p: ['Rock, paper, payroll', ({ p, s, t, meet, reply, victim }) => {
-      const count = accent(t, .13, .249, .318) + accent(t, .32, .382, .441)
-      const play = beat(t, .429, .489, .542, .622)
-      facePartner(p, meet)
-      p.stretch -= .19 * count
-      p.pitch += .13 * count
-      p.headPitch += .22 * play
-      hand(p, s, count, -.097, .268, .15, -.6)
-      hand(p, opposite(s), count + meet, -.107, -.01, .129, -.87, 'open')
-      hand(p, s, play, -.097, .092, .232, -.32, victim ? 'fist' : 'open', .33)
-      emote(p, 'angry', count + meet)
-      if (victim) {
-        // Rock insists on being a rock. Tuck both arms in for the roll.
-        const tuck = ramp(t, .501, .568)
-        p.roll -= s * 4.84 * ramp(t, .514, .721)
-        p.stretch -= .26 * tuck
-        p.lift += .126 * arc(t, .517, .693) + .01 * tuck
-        both(p, tuck, -.132, .047, .074, -.66, 'fist')
-        blink(p, tuck)
-        emote(p, 'oops', tuck)
-        retire(p, t, .56, .723, .649 * s)
-      } else {
-        // Consult the winning hand, turn it over and show the audience.
-        hand(p, s, reply, .035, .264, .08, -1.84, 'open', .3)
-        p.headYaw += .87 * s * reply
-        p.roll += s * .245 * reply
-        p.aim *= 1 - reply
-        emote(p, 'smug', play + reply)
-      }
-    }],
+    p: payroll,
     n: ['One sugar lump', ({ p, s, t, meet, reply, victim }) => {
       const beg = beat(t, .146, .362, .423, .51)
       const sniff = accent(t, .398, .497, .56)

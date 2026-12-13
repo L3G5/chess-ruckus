@@ -45,6 +45,8 @@ test('a remembered pawn prop or action finds its own move without dialogue',()=>
 
 test('search separates similar takes, pairs, and the two actors wearing sunglasses',()=>{
   for(const [query,id] of [
+    ['pawn payslip','pxp-encore'],['расчётный листок','pxp-encore'],
+    ['velvet rope','pxp-story'],['пешка без очереди','pxp-story'],
     ['штампом пропуск','rxp'],['pawn checkmark','rxp'],['king flying saddle','kxn'],
     ['пешка в очках','p10'],['king sunglasses','k4'],['конь с бокалом','n0'],
     ['knight cork foam','n10'],['bottle barrel roll','n11'],['слон с флажками','b9'],

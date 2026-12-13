@@ -19,6 +19,7 @@ const marks:Record<string,readonly Mark[]>={
   kn:[['leather',.202],['feltStep',.371],['buckleDown',.427],['grunt',.465],['heave',.508],['air',.62]],
   kp:[['feltStep',.258],['feltStep',.375],['pleats',.487],['glove',.547],['crownSlip',.547],['glove',.638],['crownSlip',.711]],
   rp:[['paper',.232],['fringe',.362],['timeClock',.459],['wetInk',.5],['buckleDown',.569],['inkPop',.605],['feltStep',.664]],
+  pp:[['glove',.305],['air',.445],['highFive',.5],['cork',.552],['fright',.638],['glove',.736]],
   pn:[['leather',.155],['indicator',.245],['indicator',.305],['leather',.415],['cabTurn',.515],['toot',.565],['freewheel',.642]],
   nb:[['glint',.186],['wool',.337],['twirl',.445],['haloClasp',.52],['haloClasp',.558],['glint',.625]],
   bb:[['secret',.312],['earPop',.389],['broadcast',.478],['broadcast',.523],['hornStop',.558],['glove',.664],['glove',.827]],
@@ -118,4 +119,36 @@ test('mix complete first, faster and longer versions with both seed families and
   }
   t.diagnostic(JSON.stringify({n,peak,quietest,loudest}))
   assert.ok(peak<.75&&quietest>.005&&loudest<.085)
+})
+
+test('the payslip and the queue have their own contacts, even when the second line stretches a capture',()=>{
+  const readings:[Partial<MoveSpec>,Mark[]][]=[
+    [{encore:true},[['fist',.232],['fist',.361],['payslip',.456],['watchTick',.467],
+      ['payslip',.536],['payslip',.605],['pebble',.648],['paper',.795],['payslip',.89]]],
+    [{interlude:true},[['stanchion',.112],['stanchion',.123],['watchTick',.162],['watchTick',.21],
+      ['glove',.28],['felt',.418],['air',.503],['velvetRope',.565],['wool',.619]]],
+  ]
+  const centres=new Map<Float32Array,number>()
+  for(const [part,contacts] of readings)for(const seed of [0,1,11,42,43,86]){
+    const base={...spec('pp',seed),...part,distance:Math.SQRT2}
+    for(const slow of [true,false])for(const ms of [453,1100,2740,4700]){
+      const cue={...base,slow},s=scoreMove(cue,ms)
+      assert.equal(s.hits[0].sound,'felt')
+      assert.equal(s.hits.at(-1)!.sound,'wood')
+      assert.equal(s.hits.length,contacts.length+2)
+      for(const [i,[sound,time]] of contacts.entries()){
+        const h=s.hits[i+1],data=sample(sound,h.take)
+        assert.equal(h.sound,sound)
+        if(!centres.has(data))centres.set(data,attack(data))
+        const at=h.at-(h.attack??0)+centres.get(data)!/h.rate
+        assert.ok(Math.abs(actionTime(at*1000/ms,slow)-time)<.006,sound+' '+time)
+      }
+      const mix=levels(stereo(s,.83),ms)
+      assert.ok(mix.peak<.75&&mix.rms>.005&&mix.rms<.085)
+    }
+    for(const override of [{special:'enPassant'} as const,{reduced:true}]){
+      const plain=scoreMove({...base,...override},1000)
+      assert.ok(!plain.hits.some(h=>h.sound in pairSounds))
+    }
+  }
 })

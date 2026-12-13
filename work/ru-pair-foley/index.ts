@@ -97,6 +97,14 @@ const plays:Record<string,Action>={
     s.accent('inkPop',.605,.219,1.03,0)
     s.accent('feltStep',.664,.199,1.23,side)
   },
+  pp(s,side){
+    s.accent('glove',.305,.162,1.25,-side)
+    s.accent('air',.445,.116,1.3,side)
+    s.accent('highFive',.5,.304,.98,0)
+    s.accent('cork',.552,.146,1.32,side)
+    s.accent('fright',.638,.078,1.17,side)
+    s.accent('glove',.736,.071,1.36,-side)
+  },
   pn(s,side,{special}){
     s.accent('leather',.155,.127,.88,-side)
     s.accent('indicator',.245,.148,1.19,-side)

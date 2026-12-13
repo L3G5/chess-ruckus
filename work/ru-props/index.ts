@@ -6,7 +6,9 @@ import { rooks } from './rooks'
 import { queens } from './queens'
 import { kings } from './kings'
 
-/** Capture interludes keyed by mover and victim role. The queue and antenna are pure mime. */
+import {queueProps} from '../ru-queue/props'
+
+/** Capture interludes keyed by mover and victim role. */
 export const interludeProps: Record<string, Props> = {
-  ...pawns, ...knights, ...bishops, ...rooks, ...queens, ...kings,
+  pp:queueProps, ...pawns, ...knights, ...bishops, ...rooks, ...queens, ...kings,
 }

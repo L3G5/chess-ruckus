@@ -6,7 +6,10 @@ import {
   type Animate, type PropFrame, type Props,
 } from './frame'
 
+import {payrollProps} from '../ru-payroll/props'
+
 export const encores:Record<string,Props>={
+  pp:payrollProps,
   pn:{lead:sugar}, pb:{lead:clockwork}, pq:{lead:camera},
   np:{partner:batons}, nb:{shared:splash},
   bn:{lead:watch}, br:{shared:exhaust},

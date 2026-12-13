@@ -116,7 +116,7 @@ export const moveWords:Record<string,string>={
   kxr:'прячется укрытие шторка шторкой шторой штора штору занавес занавеска занавеской ширма жалюзи силуэт тень свет машет hiding hides shelter blind curtain screen shadow waving silhouette',
   kxq:'подпись расписывается росчерк перо пером перья чернила чернилами пропуск подписывает выход табличка signature signing flourish quill pen ink exit pass card sign signs',
 
-  'pxp-encore':'бумага кулаки катится fists rolls',
+  'pxp-encore':'бумага кулаки катится расчётный листок расчётка квиток квитанция смена часы выплаты платёжка жалованье fists rolls paystub payslip slip receipt paycheck overtime timesheet wages',
   'pxn-encore':'кубик ныряет cube dive',
   'pxb-encore':'ключик заводит раскручивается key clockwork',
   'pxr-encore':'измеряет вытягивается height measure stretch',
@@ -147,7 +147,7 @@ export const moveWords:Record<string,string>={
   'kxr-encore':'вращается разворот revolving spin',
   'kxq-encore':'монета монетка деньги прячет coin money',
 
-  'pxp-story':'очередь вклинивается queue cuts',
+  'pxp-story':'очередь вклинивается верёвка бархатная ограждение канат канатом через перепрыгивает стойки часами карманные без очереди влезает queue cuts jumps rope velvet barrier stanchions posts pocket watch queueing',
   'pxn-story':'шапка ушанка ушанке глаза hat earflaps ushanka',
   'pxb-story':'муха ушами fly ears',
   'pxr-story':'метла метлой веник подметает broom sweep',

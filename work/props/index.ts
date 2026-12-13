@@ -592,7 +592,8 @@ export class StageProps {
       return
     }
     this.root.visible=act.root.visible=true
-    const near=pair&&nearProps.has(pair)&&!spec.encore&&!spec.interlude?spec.cameraSide:undefined
+    const useNear=pair==='pp'?(spec.encore||spec.interlude):pair&&nearProps.has(pair)&&!spec.encore&&!spec.interlude
+    const near=useNear?spec.cameraSide:undefined
     const side=near??spec.propSide??mirror(spec.seed)
     const clock=quick?promotionGesture(t):pair?t:gestureTime(spec.seed,t)
     slot.cue.set(actor,pose,style,clock,victim?opposite(side):side,facing)

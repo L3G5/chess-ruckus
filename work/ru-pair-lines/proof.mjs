@@ -1,7 +1,8 @@
 // Frames from the live viewer at phone size with the buttons hidden.
 import {withReel} from '../russian-comedy/preview.mjs'
 import {clockTime} from '../choreography/index.ts'
-import {pairReadings} from '../russian-comedy/pairs.ts'
+import {availableClips,firstReading,linesFor} from '../../src/library/catalogue.ts'
+import {defaults} from '../../src/game/options.ts'
 import {ru} from '../../src/i18n/index.ts'
 import assert from 'node:assert/strict'
 import {writeFileSync} from 'node:fs'
@@ -11,20 +12,21 @@ export const duets=[
   ['qxn','medieval',42,[.265,.413,.523,.645]],
   ['kxq','modern',43,[.255,.42,.537,.63]],
 ]
-export async function proof(stem,shots){
+export async function proof(stem,shots,titles=false){
   await withReel(stem,async({p,el,url,view,seek})=>{
     let body=''
     let width=0
-    for(const [id,style,seed,beats] of shots){
+    for(const [id,style,seed,beats,line] of shots){
       await view(390,844)
-      await p.goto(url+'?clip='+id+'&set='+style+'&take='+seed+'&lang=ru')
+      await p.goto(url+'?clip='+id+'&set='+style+'&take='+seed+'&lang=ru'+(line==null?'':'&line='+line))
       await el('#watch').waitFor()
       assert.equal(await el('#cinema').getAttribute('data-clip-id'),id)
       await p.addStyleTag({content:'.viewfinder > :not(canvas){visibility:hidden!important}'})
       await p.waitForTimeout(700)
-      const title=(await el('#billing').innerText()).trim()
-      const pair=pairReadings(id[0]+id[2],style)[(seed-42)%4]
-      const lines=[pair.line,pair.reply]
+      const title=(await el(titles?'#clip-name':'#billing').innerText()).trim()
+      const options={...defaults(),style}
+      const clip=availableClips(options).find(c=>c.id===id)
+      const lines=linesFor(clip,options,line??firstReading(clip,options,seed)).map(l=>l.text)
       const subtitles=await el('#exchange p').allTextContents()
       for(const [i,t] of lines.entries())assert.ok(subtitles[i].endsWith(ru(t)),t)
       const box=await el('#preview').boundingBox()
@@ -47,8 +49,10 @@ export async function proof(stem,shots){
     body{margin:0;padding:29px 32px 32px;background:#181510;color:#f6e9d7;font:22px/1.3 Georgia,serif}
     header,article{display:flex;align-items:center}
     header{gap:24px;margin-bottom:15px}
+    ${titles?'header{display:grid;grid-template-columns:241px 1.14fr 1fr}header>*{text-wrap:balance}':' '}
     b{font:600 14px/1.5 Arial,sans-serif;text-transform:uppercase;letter-spacing:1.5px;color:#e4b76c}
     em{font-size:18px;margin-left:auto;color:#dbc5ab}
+    ${titles?'em{margin-left:0}':' '}
     section+section{margin-top:28px}
     article{gap:6px}
     img{border-radius:5px;min-width:0;flex:1}
