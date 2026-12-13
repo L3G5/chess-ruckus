@@ -20,7 +20,7 @@ export const modernParts = {
     ["Это я муху! Верните бухгалтерию!", "Just a fly! Come back, Payroll!"],
   ],
   Len: [
-    ["Час шефа — две моих зарплаты.", "The boss earns my pay by nine."],
+    ["Час шефа — две мои зарплаты.", "Boss makes my pay twice an hour."],
     ["Он зевнул на твои отпускные.", "That yawn was your holiday pay."],
     ["На его «м-м-м» я бы снял двушку.", "One “um” would cover my rent."],
   ],
@@ -37,7 +37,7 @@ export const modernParts = {
   Winnie: [
     ["Терминал завис на чаевых.", "The till froze on “Add a tip.”"],
     ["Сколько он хочет за карту?", "How much to get the card back?"],
-    ["Карту отдал. Выкупаем чек.", "Now it’s holding the receipt."],
+    ["Карту отдал. Выкупаем чек.", "Got it. Now ransom the receipt."],
   ],
   Fizz: [
     ["Кто поймает пробку, тому шлем!", "Catch the cork, win a helmet!"],
@@ -162,7 +162,7 @@ export const modernParts = {
   ],
 
   Tess: [
-    ["Взял в банке отросток фикуса.", "I borrowed a fern from the bank."],
+    ["Взял в банке отросток фикуса.", "The bank lent me a ficus cutting."],
     ["Под какой процент?", "At what interest rate?"],
     ["Пристав пришёл с лейкой.", "A bailiff with a watering can!"],
   ],
@@ -290,7 +290,7 @@ export const modernParts = {
   Dolly: [
     ["На повторе я лучше прыгну!", "I’ll jump better on the replay!"],
     ["Ты и в замедленном упала.", "You fell in slow motion too."],
-    ["Зато задом наперёд я на коне!", "In reverse I get back on!"],
+    ["Зато задом наперёд я на коне!", "Play it backward. A perfect mount!"],
   ],
   Pearl: [
     ["Чей живот урчит в эфире?", "Whose stomach’s live on air?"],
@@ -313,9 +313,9 @@ export const modernParts = {
     ["Покажите клювом, пожалуйста.", "Point with your beak, please."],
   ],
   Encore: [
-    ["Ну как вам мой третий поклон?", "How was my third bow?"],
-    ["Ноутбук поклонился. До щелчка.", "The laptop bowed shut."],
-    ["Зал погас. Требуют на бис!", "Lights out. They want an encore!"],
+    ["Кто на третьем поклоне хлопнул?", "Who clapped on my third bow?"],
+    ["Ноутбук. Крышкой.", "Your laptop. With its lid."],
+    ["Откройте! Пусть ещё похлопает!", "Open it! I want another round!"],
   ],
   Hector: [
     ["Созвать прессу! У меня ик… ик…", "Call the press! Hic… hic…"],

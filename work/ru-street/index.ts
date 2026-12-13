@@ -98,7 +98,7 @@ export const street = {
       id: 'drum',
       title: ['Барабанная дробь', 'Drumroll'],
       lines: [
-        [0, '«Бум! Иду неслышно!»', '“Boom! Light as a feather!”', 'А это я ещё на цыпочках.', 'That was me on tiptoe.'],
+        [0, '«Бум! Иду неслышно!»', '“BOOM! Quiet as a mouse!”', 'Тсс. Сейчас соло каблука.', 'Hush. My heel has a solo.'],
         [1, 'А дальше что сыграешь?', 'What will you play next?', 'Паузу. Очень длинную.', 'A rest. A very long rest.'],
         [1, 'Кто-то стучал?', 'Did someone knock?', 'Я! Выпустите!', 'Me! Let me out!'],
       ],
@@ -108,7 +108,7 @@ export const street = {
       title: ['Кукольный театр', 'Puppet Show'],
       lines: [
         [1, 'Кто это мне дерзит?', 'Who’s that talking back?', 'Носок. Второй стесняется.', 'My sock. The other one’s shy.'],
-        [0, '«Молчать! Я говорю!»', '“Silence! I’m speaking!”', 'А второй рот кто закроет?', 'Who’ll hush the other mouth?'],
+        [0, '«Молчать! Я говорю!»', '“Silence! I’m speaking!”', 'А второй рот кто закроет?', 'And your OTHER mouth?'],
         [0, '«Вон из моего дворца!»', '“Out of my palace!”', 'А ну марш в стирку!', 'Off to the laundry basket!'],
       ],
     },

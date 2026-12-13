@@ -120,7 +120,7 @@ export const anecdotes = [
       [0, 'boast', 'У нас тут незаменимых нет!', 'Everyone here is replaceable!'],
       [1, 'shrug', 'Тогда я на обед.', 'Great. I’m off to lunch.'],
       [0, 'panic', 'Стой! Уйдёшь — мне шах!', 'Wait! You move, I’m in check!'],
-      [1, 'deadpan', 'Так вот, насчёт прибавки…', 'So. About that raise…'],
+      [1, 'deadpan', 'А сколько платят незаменимым?', 'What’s an irreplaceable pawn worth?'],
     ],
   },
   {
@@ -140,7 +140,7 @@ export const anecdotes = [
     pair: ['q', 'k'],
     lines: [
       [0, 'inspect', 'Ты мусор вынес?', 'Did you take the trash out?'],
-      [1, 'panic', 'Мне тут, между прочим, мат в два хода!', 'I’m two moves from checkmate!'],
+      [1, 'panic', 'Мне тут, между прочим, мат в два хода!', 'I’ll be checkmated in two moves!'],
       [0, 'count', 'Аккурат до бака и обратно.', 'Perfect. One to the curb, one back.'],
     ],
   },
@@ -162,7 +162,7 @@ export const anecdotes = [
     title: ['Дело о пропаже', 'The Case of the Bakery'],
     pair: ['n', 'b'],
     lines: [
-      [0, 'deny', 'Да я в эту кондитерскую ни ногой!', 'I never walked into that bakery!'],
+      [0, 'deny', 'В кондитерскую? Да я туда ни копытом!', 'I never set hoof in that bakery!'],
       [1, 'inspect', 'А через прилавок легко перепрыгнуть?', 'Is it easy to jump the counter?'],
       [0, 'shrug', 'Туда — да.', 'Going in, sure.'],
       [1, 'whisper', 'А обратно?', 'Coming out?'],
@@ -236,7 +236,7 @@ export const anecdotes = [
       [1, 'inspect', 'Надпись?', 'Inscription?'],
       [0, 'bow', '«Здесь стоял король».', '“Here stood the king.”'],
       [1, 'point', 'Ставить куда?', 'Where shall it go?'],
-      [0, 'flinch', 'Между нами. И поскорее.', 'Between us. Quickly, please.'],
+      [0, 'flinch', 'Между нами. На диагональ. Живо!', 'Between us. On that diagonal. NOW.'],
     ],
   },
   {
@@ -280,7 +280,7 @@ export const anecdotes = [
     pair: ['r', 'n'],
     lines: [
       [0, 'count', 'А правда, что конь трёх пешек стоит?', 'Is a knight really worth three pawns?'],
-      [1, 'boast', 'Я и за четверых могу!', 'I can do the work of four!'],
+      [1, 'boast', 'Я и за четверых могу!', 'I could take on four!'],
       [0, 'offer', 'Отлично. Вот тебе четыре лопаты.', 'Great. Here are your four shovels.'],
     ],
   },
@@ -294,7 +294,7 @@ export const anecdotes = [
       [0, 'insist', 'Две.', 'Two.'],
       [1, 'celebrate', 'По рукам!', 'Sold!'],
       [0, 'panic', 'Да у вас конь в теплицу влетел!', 'Your knight just went through a greenhouse!'],
-      [1, 'deadpan', 'У вас.', 'Your knight.'],
+      [1, 'deadpan', 'У вас.', 'Yours. We shook on it.'],
     ],
   },
   {

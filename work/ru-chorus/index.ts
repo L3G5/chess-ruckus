@@ -12,13 +12,13 @@ export const chorusBits = {
       [1, 'Мат?! А кто из окна машет?', 'Checkmate?! Who’s waving?', 'Ваш чемодан. Он успел.', 'Your suitcase. It made it.'],
       [0, 'Ходов нет. Вызвать вам такси?', 'Out of moves. Need a cab?', 'Да. Вон до той скамейки.', 'Yes. As far as that bench.'],
       [1, 'А у меня билет туда-обратно!', 'But I paid for a return ticket!', 'Обратно только сдача.', 'Only your change comes back.'],
-      [0, 'Конечная. Ничего не забыли?', 'Last stop. Forget anything?', 'Как играть в шахматы.', 'How to play chess.'],
+      [0, 'Конечная. Ничего не забыли?', 'Last stop. Forget anything?', 'Царство. Вон, на полке.', 'My kingdom. Top rack.'],
     ],
   },
   water: {
     check: [
       [0, 'Это вы по трубам стучите?', 'You banging on the pipes?', 'Отвечаю на шах. Зубами.', 'Tapping my reply. With my teeth.'],
-      [1, 'Кран до упора крутить?!', 'Turn it all the way?!', 'До визга и чуть назад.', 'Till you squeal. Then ease off.'],
+      [1, 'Кран до упора крутить?!', 'Turn it all the way?!', 'До визга и чуть назад.', 'Till it squeaks. Back a hair.'],
       [0, 'Видели, как мыло ускользнуло?', 'See how the soap got away?', 'Тише! Я учусь.', 'Shh! I’m taking notes.'],
       [1, 'Меня сквозь пену видно?!', 'You can see through the suds?!', 'Вас сквозь стены слышно!', 'I can hear you through walls!'],
     ],

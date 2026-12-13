@@ -27,7 +27,7 @@ export const courtParts = {
   Kit: [
     ["Ставлю королю кол. Анонимно.", "King gets one star. Anonymous."],
     ["Ответ. «Кит, после игры зайди».", "The reply? “Kit, see me later.”"],
-    ["Как узнал?! Я ж левой ставила!", "How’d he know? I used my left!"],
+    ["Как узнал?! Я ж левой ставила!", "How?! I drew that star lefty!"],
   ],
   Gus: [
     ["Кому ещё убрать корочку?", "Who else wants the crusts off?"],
@@ -37,7 +37,7 @@ export const courtParts = {
   Winnie: [
     ["Сегодня проезд бесплатный!", "No toll today!"],
     ["А поднять шлагбаум всё ещё пять?", "Still five to lift the gate?"],
-    ["Опустить три. На голову даром!", "Free if I drop it on your head!"],
+    ["Опустить три. На голову даром!", "Down, three. On your head, free!"],
   ],
   Fizz: [
     ["Мне в трактире выделили стену!", "My very own wall at the tavern!"],
@@ -65,7 +65,7 @@ export const courtParts = {
     ["Кузнец! А сам-то в сапогах!", "Farrier, take your boots off!"],
   ],
   Rita: [
-    ["Сколько пешек спасли на батуте?", "How many pawns did we save?"],
+    ["Сколько пешек спасли на батуте?", "How many pawns hit our trampoline?"],
     ["Одну. Уже в девятый раз.", "One. That was its ninth bounce."],
     ["Хватайте её на спуске!", "Catch it on the way down!"],
   ],
@@ -118,7 +118,7 @@ export const courtParts = {
   Una: [
     ["А вот и наша старинная башня!", "And here’s our historic tower!"],
     ["Уна, бегом! Опять уезжает!", "Run, Una! It’s getting away!"],
-    ["Исторический центр, стоять!", "Old Town! Stay!"],
+    ["А ну стоять! Ты же недвижимость!", "Get back here! You’re a landmark!"],
   ],
   Port: [
     ["Пропал мой конь! В награду овёс!", "Lost my horse! Reward in oats!"],
@@ -224,7 +224,7 @@ export const courtParts = {
   Moss: [
     ["Старинную паутину не трогать!", "Hands off that historic cobweb!"],
     ["У неё тоже охранная грамота?", "Is it a listed building too?"],
-    ["У паука. Он помнит стройку.", "The spider is. He saw me built."],
+    ["У паука. Он помнит стройку.", "The spider. He saw me go up."],
   ],
   Lena: [
     ["Полцены — до середины моста.", "Half fare. Half a bridge."],
@@ -263,7 +263,7 @@ export const courtParts = {
     ["Опять проехали! Уже три рубля.", "Missed it. Make that three."],
   ],
   Val: [
-    ["Накопила! Купила свою клетку!", "At last! A nest of my own!"],
+    ["Накопила! Купила свою клетку!", "At last! My own square footage!"],
     ["Вэл, а канарейка в курсе?", "Does the canary know?"],
     ["Соседка! Дай и мне на качелях!", "Move over! My turn on the swing!"],
   ],

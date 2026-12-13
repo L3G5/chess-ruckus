@@ -30,7 +30,7 @@ export const finales = [
     cast: ['b', 'k'],
     lines: [
       [1, 'inspect', 'Слон, нравится тебе эта диагональ?', 'Fond of that diagonal, bishop?'],
-      [0, 'celebrate', 'Ещё бы! Отсюда я вам и ставлю мат!', 'Love it! I got checkmate from here!'],
+      [0, 'celebrate', 'Ещё бы! Отсюда я вам и ставлю мат!', 'Love it! I checkmated you from here!'],
       [1, 'offer', 'Дарю.', 'It’s yours.'],
       [0, 'flinch', 'А ножницы зачем?', 'What are the scissors for?'],
       [1, 'deadpan', 'Вырежу. В прихожей себе постелешь.', 'I’ll cut it out. It’ll make a nice rug.'],
@@ -45,7 +45,7 @@ export const finales = [
       [0, 'point', 'Вон куда унесли!', 'They took it all the way over there!'],
       [1, 'sigh', 'А вы мне всё равно мат поставили.', 'And you still got me. Checkmate.'],
       [0, 'ponder', 'А что ж вбок-то не сдвинули?', 'Why didn’t they go sideways?'],
-      [1, 'mutter', 'За поворот — ещё один трон!', 'One turn costs a whole throne!'],
+      [1, 'mutter', 'За угол они полцарства запросили!', 'Half my kingdom to turn ONE corner!'],
     ],
   },
   {
@@ -118,7 +118,7 @@ export const finales = [
       [1, 'mutter', 'Я и стоя признаю, что мат.', 'I can admit defeat standing up.'],
       [0, 'count', 'Так. В длину как раз.', 'There. Just the right length.'],
       [1, 'inspect', 'Это у вас что за рокировка?', 'What kind of castling is this?'],
-      [0, 'shrug', 'Нашему кровать беру. Вы ж одного роста?', 'Buying a bed. You’re both king-size.'],
+      [0, 'shrug', 'Нашему кровать беру. Вы ж одного роста?', 'My king needs a bed. King size, right?'],
     ],
   },
   {

@@ -1,0 +1,85 @@
+# id, row if applicable, then tab-separated zero-based beat, RU, EN. A single = keeps the source.
+sketch/work-party	1	=	I could take on four!
+sketch/monument	4	Между нами. На диагональ. Живо!	Between us. On that diagonal. NOW.
+sketch/pastry-case	0	В кондитерскую? Да я туда ни копытом!	I never set hoof in that bakery!
+sketch/after-dinner	1	=	I’ll be checkmated in two moves!
+sketch/market-day	5	=	Yours. We shook on it.
+special/postcard-queen	5	=	Gotcha! I was all ears too.
+special/postcard-again	4	=	Those are my pants.
+trio/textbook	5	=	They cut it to two question marks.
+finale/mate-r	4	За угол они полцарства запросили!	Half my kingdom to turn ONE corner!
+finale/mate-b	1	=	Love it! I checkmated you from here!
+finale/castle	4	=	My king needs a bed. King size, right?
+serial/parrot	1	=	Polly yells “Check!” I leap off my throne!
+serial/ice	3	=	My ice cream! It’s down your collar!
+serial/barber	1	=	Left tip up. Right tip… on the floor.
+serial/elastic	0	=	Jump rope! Which two hooves go first?
+serial/paper	3	=	Aha! So YOU’RE that lump in my wallpaper!
+serial/paper	4	С обоями снимайте. Клей хороший.	Peel us off together. I use good paste.
+court/Winnie	2	=	Down, three. On your head, free!
+court/Una	2	А ну стоять! Ты же недвижимость!	Get back here! You’re a landmark!
+medieval/Len	2	Первого жарят. Второго — кости.	1st, roast goose. 2nd, bones.
+modern/Len	0	Час шефа — две мои зарплаты.	Boss makes my pay twice an hour.
+modern/Winnie	2	=	Got it. Now ransom the receipt.
+capture/pp/0	0	=	Weren’t you in line behind me?
+capture/pp/0	1	=	Behind you? I’m in line FOR you.
+language/nn	0	В оркестре ложками нельзя.	No spoons in the orchestra. Fine.
+language/nn	1	А в чёртовой столовой-то почему?!	But in the damn cafeteria?!
+language/nb	1	=	Whole office. Union sent the twigs.
+language/qp	0	=	You’ve only got one damn claim tag!
+cheeky/qb	0	В пьесе нет «Целуй меня»!	“Kiss me” isn’t in the script!
+cheeky/qb	1	А я уже полчаса как не суфлёр.	I quit prompting half an hour ago.
+cheeky/qr	0	Скажете, я вернулась в полночь!	Say I got home at midnight.
+cheeky/qr	1	Полночь уже занята. Вашим мужем.	Midnight’s taken. By your husband.
+cheeky/qq	1	=	You open ’em. I’ll count.
+street/drum/0	0	=	“BOOM! Quiet as a mouse!”
+street/puppet/1	1	=	And your OTHER mouth?
+chorus/train/mate/3	1	Царство. Вон, на полке.	My kingdom. Top rack.
+chorus/water/check/1	1	=	Till it squeaks. Back a hair.
+courier/deliverAgain/6	1	=	Shh! Hooked a queen with a pawn!
+courier/arrivalP/5	1	Мой фан-клуб. В полном составе!	My fan club. Every last one!
+courier/repeatP/5	0	Опять фан-клуб свистит?	Your fan club whistling again?
+courier/repeatP/5	1	Чайник. Он у нас председатель.	The kettle. Club president.
+courier/repeatP/3	1	=	Step back! Can’t? You’re staying!
+courier/repeatB/5	1	=	Ear on your forehead? Now I can.
+courier/arrivalB/1	1	=	All the cherries in ONE corner?!
+courier/arrivalQ/5	1	=	Queens. Over one shoulder. Dibs!
+courier/repeatQ/5	1	=	Kings this season. Try me on!
+courier/entryCheckN/0	0	=	Quit snorting! I’m the KING!
+courier/entryCheckR/2	1	С радостью! Вы ж дверь загородили!	=
+club/fianchetto/0	1	=	Straight ahead. I don’t go there.
+club/early/2	0	=	Out without your entourage?!
+club/pin/4	0	=	Don’t! The king’s right behind me!
+club/opposition/0	1	=	Careful! I planted potatoes there!
+street/drum/0	1	Тсс. Сейчас соло каблука.	Hush. My heel has a solo.
+live/draw/2	0	На двоих один кубок дали!	One cup between us!
+live/draw/2	1	Поровну. Тебе чай, мне кубок.	You get the tea, I get the cup.
+live/race/6	0	Ты до короны-то дотянешься?	Can you even reach the crown?
+capture/kq/2	0	Да там всего одна горошина!	I put ONE pea under there!
+modern/Encore	0	Кто на третьем поклоне хлопнул?	Who clapped on my third bow?
+modern/Encore	1	Ноутбук. Крышкой.	Your laptop. With its lid.
+modern/Encore	2	Откройте! Пусть ещё похлопает!	Open it! I want another round!
+capture/kn/0	0	=	We shall be on our high horse!
+capture/nb/0	0	=	The wedding. Let’s clear the air.
+capture/pn/2	0	=	It hangs down to my tail!
+capture/br/0	0	=	What dropped at 3 a.m.?
+capture/br/0	1	=	Property values downstairs.
+capture/bn/2	0	Грибное место не выдавайте!	Don’t say where you found me!
+capture/bn/2	1	А в газете карту убрать?	Pull the front-page map?
+capture/rb/0	0	=	Crossing diagonally again?!
+capture/rb/0	1	=	Then turn the crosswalk.
+capture/kr/0	0	=	Where’s Gran? Where’s the kid?
+capture/kr/0	1	=	Both on the third floor! Steady!
+language/br	0	=	Why the hell drill at 2 a.m.?
+language/rq	0	Кто, к чёрту, учил его ругаться?!	=
+court/Val	0	=	At last! My own square footage!
+court/Rita	0	=	How many pawns hit our trampoline?
+court/Kit	2	=	How?! I drew that star lefty!
+court/Moss	2	=	The spider. He saw me go up.
+medieval/Sal	2	Эй! За язык-то меня не тяните!	Don’t pull! That’s my tongue!
+medieval/Dolly	2	=	The well won. Still hasn’t paid.
+modern/Dolly	2	=	Play it backward. A perfect mount!
+modern/Tess	0	=	The bank lent me a ficus cutting.
+sketch/pay-talk	3	А сколько платят незаменимым?	What’s an irreplaceable pawn worth?
+capture/kp/0	0	Так это и есть высокий пост?	Is this my promotion?
+capture/kp/0	1	Выше вас только чемоданы.	Only the luggage outranks you.

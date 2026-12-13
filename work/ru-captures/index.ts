@@ -4,7 +4,7 @@ export const interludes = {
   pp: {
     title: ['Я за вами', 'Next in line'],
     lines: [
-      [1, 'Вы же за мной занимали!', 'You said you were after me!', 'За вами. Не за колбасой же.', 'I am. I’m not here for sausages.'],
+      [1, 'Вы же за мной занимали!', 'Weren’t you in line behind me?', 'За вами. Не за колбасой же.', 'Behind you? I’m in line FOR you.'],
       [0, 'Тут ферзей дают?', 'Are they giving out queens?', 'Кончились. По пешке в одни руки.', 'All gone. One pawn per customer now.'],
       [1, 'Подержите мне место, я мигом!', 'Hold my spot? I’ll be right back!', 'Держу. Обеими руками. Не отдам.', 'Got it. Both hands. It’s mine now.'],
     ],
@@ -14,7 +14,7 @@ export const interludes = {
     lines: [
       [1, 'Я ж в этой шапке ничего не вижу!', 'I can’t see a thing in this hat!', 'А вы как хотели играть вслепую?', 'First time playing blindfold chess?'],
       [0, 'Зачем ушанку на глаза?', 'Why pull it down so low?', 'У меня тут долги в каждом доме.', 'I owe this whole street money.'],
-      [1, 'Да она мне до хвоста!', 'It comes all the way down to my tail!', 'Отлично. На шарфе сэкономим.', 'Good. Saves us buying a scarf.'],
+      [1, 'Да она мне до хвоста!', 'It hangs down to my tail!', 'Отлично. На шарфе сэкономим.', 'Good. Saves us buying a scarf.'],
     ],
   },
   pb: {
@@ -60,7 +60,7 @@ export const interludes = {
   nb: {
     title: ['С лёгким паром!', 'Steam room secrets'],
     lines: [
-      [1, 'Мне бы пару слов о вашей свадьбе…', 'Let’s clear the air about the wedding.', 'Пару? С удовольствием!', 'But I just got the steam going!'],
+      [1, 'Мне бы пару слов о вашей свадьбе…', 'The wedding. Let’s clear the air.', 'Пару? С удовольствием!', 'But I just got the steam going!'],
       [0, 'Может, ещё веничком пройтись?', 'Another go with the twigs?', 'Оставьте нас с веником. Он всё видел.', 'Leave us alone. Those twigs saw it all.'],
       [1, 'Ну и пар! Ничего не видно!', 'Too much steam! I can’t see!', 'Хоть раз уйдёшь без новостей.', 'No gossip to take home for once!'],
     ],
@@ -94,7 +94,7 @@ export const interludes = {
     lines: [
       [0, 'А вас точно можно есть?', 'Are you sure you’re edible?', 'Сперва съедят, потом спрашивают.', 'Eat first, ask later. Typical.'],
       [1, 'Главное, грибницу не повредите!', 'Mind the mushroom patch!', 'Конечно. Пусть ещё пони растут.', 'Of course. We want more ponies.'],
-      [1, 'Только не выдавайте грибное место!', 'Don’t tell a soul where you found me!', 'А в газету можно?', 'Can I tell the paper?'],
+      [1, 'Грибное место не выдавайте!', 'Don’t say where you found me!', 'А в газете карту убрать?', 'Pull the front-page map?'],
     ],
   },
   bb: {
@@ -108,7 +108,7 @@ export const interludes = {
   br: {
     title: ['Соседи сверху', 'The upstairs neighbors'],
     lines: [
-      [0, 'Что у вас там в три ночи упало?', 'What dropped at three in the morning?', 'Цены на квартиры под нами.', 'The rent on the flats below us.'],
+      [0, 'Что у вас там в три ночи упало?', 'What dropped at 3 a.m.?', 'Цены на квартиры под нами.', 'Property values downstairs.'],
       [0, 'Тише! Мне соседей не слышно!', 'Quiet! I can’t hear the neighbors!', 'Которые слева? Они помирились.', 'Next door? They made up.'],
       [1, 'Хватит стучать в потолок!', 'Stop banging on the ceiling!', 'А как у вас песню заказать?', 'How else do we request a song?'],
     ],
@@ -140,7 +140,7 @@ export const interludes = {
   rb: {
     title: ['По зебре', 'Zebra crossing'],
     lines: [
-      [0, 'Вы опять наискосок!', 'You’re crossing at an angle again!', 'А вы зебру поверните.', 'Then turn the stripes.'],
+      [0, 'Вы опять наискосок!', 'Crossing diagonally again?!', 'А вы зебру поверните.', 'Then turn the crosswalk.'],
       [1, 'А по диагонали у вас можно?', 'May I cross diagonally anywhere?', 'Можно. На той стороне.', 'Yes. On the other side.'],
       [0, 'Вы красный видели?', 'Didn’t you see the red light?', 'А это по белым или по чёрным?', 'Is red a light square or a dark one?'],
     ],
@@ -204,7 +204,7 @@ export const interludes = {
   kp: {
     title: ['Верхняя полка', 'The top bunk'],
     lines: [
-      [1, 'Вы же обещали повышение!', 'You promised me a promotion!', 'Вы уже у потолка. Куда ещё?', 'You’ve hit the ceiling. What’s left?'],
+      [1, 'Так это и есть высокий пост?', 'Is this my promotion?', 'Выше вас только чемоданы.', 'Only the luggage outranks you.'],
       [0, 'На какой станции вас разбудить?', 'Which stop do we wake you at?', 'Где пешки в ферзи пересаживаются.', 'Where pawns change for queens.'],
       [1, 'А почему это вам нижнюю?', 'Why do you get the lower bunk?', 'Падать недалеко. Мы замеряли.', 'Shorter fall. We measured.'],
     ],
@@ -212,7 +212,7 @@ export const interludes = {
   kn: {
     title: ['Конный памятник', 'The bronze horse'],
     lines: [
-      [0, 'Мы будем на коне!', 'We shall sit astride a horse!', 'А вон те голуби на ком?', 'And who will the pigeons sit on?'],
+      [0, 'Мы будем на коне!', 'We shall be on our high horse!', 'А вон те голуби на ком?', 'And who will the pigeons sit on?'],
       [0, 'А вы в бронзе хороши!', 'You look splendid in bronze!', 'Вы меня в овсе не видали!', 'Wait till you see me in oats!'],
       [0, 'Памятник простоит века!', 'It’ll stand for centuries!', 'Постойте. У меня договор на два часа.', 'Hang on. I signed up for two hours.'],
     ],
@@ -228,7 +228,7 @@ export const interludes = {
   kr: {
     title: ['Репка', 'The giant turnip'],
     lines: [
-      [0, 'Где бабка? Где внучка?', 'Get Granny! She’ll help us pull!', 'Обе на третьем этаже. Не трясите!', 'She’s on my third floor. Don’t shake!'],
+      [0, 'Где бабка? Где внучка?', 'Where’s Gran? Where’s the kid?', 'Обе на третьем этаже. Не трясите!', 'Both on the third floor! Steady!'],
       [1, 'Вы тут что весной посадили?', 'What did you plant here in spring?', 'Одного сторожа. С будкой.', 'One guard. In his little hut.'],
       [1, 'А обратно кто сажать будет?', 'Who’s going to plant me again?', 'А вы разве не на один сезон?', 'We thought you were an annual.'],
     ],
@@ -238,7 +238,7 @@ export const interludes = {
     lines: [
       [0, 'Что вам мешало спать?', 'What kept you awake?', 'Сорок матрасов. Я боюсь высоты.', 'Forty mattresses. I hate heights.'],
       [1, 'Я из-за вас глаз не сомкнула!', 'I didn’t sleep a wink!', 'Мы тоже. Караулили горошину.', 'Neither did we. We were guarding the pea.'],
-      [0, 'Всего одна горошина!', 'It was one little pea!', 'А вы её из супа хоть вынули?', 'Did you take it out of the soup?'],
+      [0, 'Да там всего одна горошина!', 'I put ONE pea under there!', 'А вы её из супа хоть вынули?', 'Did you take it out of the soup?'],
     ],
   },
 } as const

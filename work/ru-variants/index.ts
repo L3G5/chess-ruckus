@@ -60,7 +60,7 @@ export const specials = [
       [1, 'bow', 'Я весь внимание.', 'I’m all ears.'],
       [0, 'insist', 'Поближе. Ещё чуточку…', 'Closer. Just a little closer…'],
       [1, 'whisper', 'Ну так как же?', 'Go on. How?'],
-      [0, 'laugh', 'Цап! Мы оба уши развесили.', 'Gotcha! I fell for it too.'],
+      [0, 'laugh', 'Цап! Мы оба уши развесили.', 'Gotcha! I was all ears too.'],
     ],
   },
   {
@@ -72,7 +72,7 @@ export const specials = [
       [1, 'ponder', 'А тут опять пешка. Обидно?', 'Back to being a pawn. Tough, huh?'],
       [0, 'mutter', 'Форму жалко. На заказ ведь шили!', 'I just got this uniform tailored!'],
       [1, 'offer', 'Ну, воротничок-то вам в самый раз!', 'At least the collar fits!'],
-      [0, 'deadpan', 'Это брюки.', 'These are the pants.'],
+      [0, 'deadpan', 'Это брюки.', 'Those are my pants.'],
     ],
   },
   {

@@ -1,0 +1,1402 @@
+[
+  {
+    "source": "anekdot",
+    "id": "sketch/work-party",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "boast",
+    "before": [
+      "Я и за четверых могу!",
+      "I can do the work of four!"
+    ],
+    "after": [
+      "Я и за четверых могу!",
+      "I could take on four!"
+    ],
+    "file": "work/anekdot/index.ts"
+  },
+  {
+    "source": "anekdot",
+    "id": "sketch/monument",
+    "beat": 4,
+    "speaker": 0,
+    "cue": "flinch",
+    "before": [
+      "Между нами. И поскорее.",
+      "Between us. Quickly, please."
+    ],
+    "after": [
+      "Между нами. На диагональ. Живо!",
+      "Between us. On that diagonal. NOW."
+    ],
+    "file": "work/anekdot/index.ts"
+  },
+  {
+    "source": "anekdot",
+    "id": "sketch/pastry-case",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "deny",
+    "before": [
+      "Да я в эту кондитерскую ни ногой!",
+      "I never walked into that bakery!"
+    ],
+    "after": [
+      "В кондитерскую? Да я туда ни копытом!",
+      "I never set hoof in that bakery!"
+    ],
+    "file": "work/anekdot/index.ts"
+  },
+  {
+    "source": "anekdot",
+    "id": "sketch/after-dinner",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "panic",
+    "before": [
+      "Мне тут, между прочим, мат в два хода!",
+      "I’m two moves from checkmate!"
+    ],
+    "after": [
+      "Мне тут, между прочим, мат в два хода!",
+      "I’ll be checkmated in two moves!"
+    ],
+    "file": "work/anekdot/index.ts"
+  },
+  {
+    "source": "anekdot",
+    "id": "sketch/market-day",
+    "beat": 5,
+    "speaker": 1,
+    "cue": "deadpan",
+    "before": [
+      "У вас.",
+      "Your knight."
+    ],
+    "after": [
+      "У вас.",
+      "Yours. We shook on it."
+    ],
+    "file": "work/anekdot/index.ts"
+  },
+  {
+    "source": "ru-variants",
+    "id": "special/postcard-queen",
+    "beat": 5,
+    "speaker": 0,
+    "cue": "laugh",
+    "before": [
+      "Цап! Мы оба уши развесили.",
+      "Gotcha! I fell for it too."
+    ],
+    "after": [
+      "Цап! Мы оба уши развесили.",
+      "Gotcha! I was all ears too."
+    ],
+    "file": "work/ru-variants/index.ts"
+  },
+  {
+    "source": "ru-variants",
+    "id": "special/postcard-again",
+    "beat": 4,
+    "speaker": 0,
+    "cue": "deadpan",
+    "before": [
+      "Это брюки.",
+      "These are the pants."
+    ],
+    "after": [
+      "Это брюки.",
+      "Those are my pants."
+    ],
+    "file": "work/ru-variants/index.ts"
+  },
+  {
+    "source": "ru-trios",
+    "id": "trio/textbook",
+    "beat": 5,
+    "speaker": 0,
+    "cue": "count",
+    "before": [
+      "Покороче. Два вопросительных знака.",
+      "Sort of. Two question marks."
+    ],
+    "after": [
+      "Покороче. Два вопросительных знака.",
+      "They cut it to two question marks."
+    ],
+    "file": "work/ru-trios/index.ts"
+  },
+  {
+    "source": "ru-finales",
+    "id": "finale/mate-r",
+    "beat": 4,
+    "speaker": 1,
+    "cue": "mutter",
+    "before": [
+      "За поворот — ещё один трон!",
+      "One turn costs a whole throne!"
+    ],
+    "after": [
+      "За угол они полцарства запросили!",
+      "Half my kingdom to turn ONE corner!"
+    ],
+    "file": "work/ru-finales/index.ts"
+  },
+  {
+    "source": "ru-finales",
+    "id": "finale/mate-b",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "celebrate",
+    "before": [
+      "Ещё бы! Отсюда я вам и ставлю мат!",
+      "Love it! I got checkmate from here!"
+    ],
+    "after": [
+      "Ещё бы! Отсюда я вам и ставлю мат!",
+      "Love it! I checkmated you from here!"
+    ],
+    "file": "work/ru-finales/index.ts"
+  },
+  {
+    "source": "ru-finales",
+    "id": "finale/castle",
+    "beat": 4,
+    "speaker": 0,
+    "cue": "shrug",
+    "before": [
+      "Нашему кровать беру. Вы ж одного роста?",
+      "Buying a bed. You’re both king-size."
+    ],
+    "after": [
+      "Нашему кровать беру. Вы ж одного роста?",
+      "My king needs a bed. King size, right?"
+    ],
+    "file": "work/ru-finales/index.ts"
+  },
+  {
+    "source": "ru-serials",
+    "id": "serial/parrot",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "middle",
+    "before": [
+      "Кеша как крикнет «Шах!» — я с трона!",
+      "Polly says “Check!” I hit the ceiling."
+    ],
+    "after": [
+      "Кеша как крикнет «Шах!» — я с трона!",
+      "Polly yells “Check!” I leap off my throne!"
+    ],
+    "file": "work/ru-serials/index.ts"
+  },
+  {
+    "source": "ru-serials",
+    "id": "serial/ice",
+    "beat": 3,
+    "speaker": 0,
+    "cue": "take",
+    "before": [
+      "Моё эскимо! У вас за шиворотом!",
+      "My ice cream! Down the back of your neck!"
+    ],
+    "after": [
+      "Моё эскимо! У вас за шиворотом!",
+      "My ice cream! It’s down your collar!"
+    ],
+    "file": "work/ru-serials/index.ts"
+  },
+  {
+    "source": "ru-serials",
+    "id": "serial/barber",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "middle",
+    "before": [
+      "Левый ус к уху. Правый… на пол.",
+      "Left tip to the ear. Right tip… floor."
+    ],
+    "after": [
+      "Левый ус к уху. Правый… на пол.",
+      "Left tip up. Right tip… on the floor."
+    ],
+    "file": "work/ru-serials/index.ts"
+  },
+  {
+    "source": "ru-serials",
+    "id": "serial/elastic",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "setup",
+    "before": [
+      "И я в резиночки! А как на четырёх?",
+      "Jump rope! How about on four hooves?"
+    ],
+    "after": [
+      "И я в резиночки! А как на четырёх?",
+      "Jump rope! Which two hooves go first?"
+    ],
+    "file": "work/ru-serials/index.ts"
+  },
+  {
+    "source": "ru-serials",
+    "id": "serial/paper",
+    "beat": 3,
+    "speaker": 0,
+    "cue": "take",
+    "before": [
+      "Ага! Вот кто под обоями шевелится!",
+      "Aha! That lump in the wallpaper moves!"
+    ],
+    "after": [
+      "Ага! Вот кто под обоями шевелится!",
+      "Aha! So YOU’RE that lump in my wallpaper!"
+    ],
+    "file": "work/ru-serials/index.ts"
+  },
+  {
+    "source": "ru-serials",
+    "id": "serial/paper",
+    "beat": 4,
+    "speaker": 0,
+    "cue": "taken",
+    "before": [
+      "Снимайте с обоями. Я на совесть клею.",
+      "Take the wall too. I use good paste."
+    ],
+    "after": [
+      "С обоями снимайте. Клей хороший.",
+      "Peel us off together. I use good paste."
+    ],
+    "file": "work/ru-serials/index.ts"
+  },
+  {
+    "source": "ru-personal-court",
+    "id": "court/Winnie",
+    "beat": 2,
+    "speaker": 0,
+    "cue": "later",
+    "before": [
+      "Опустить три. На голову даром!",
+      "Free if I drop it on your head!"
+    ],
+    "after": [
+      "Опустить три. На голову даром!",
+      "Down, three. On your head, free!"
+    ],
+    "file": "work/ru-personal-court/index.ts"
+  },
+  {
+    "source": "ru-personal-court",
+    "id": "court/Una",
+    "beat": 2,
+    "speaker": 0,
+    "cue": "later",
+    "before": [
+      "Исторический центр, стоять!",
+      "Old Town! Stay!"
+    ],
+    "after": [
+      "А ну стоять! Ты же недвижимость!",
+      "Get back here! You’re a landmark!"
+    ],
+    "file": "work/ru-personal-court/index.ts"
+  },
+  {
+    "source": "ru-personal-medieval",
+    "id": "medieval/Len",
+    "beat": 2,
+    "speaker": 0,
+    "cue": "later",
+    "before": [
+      "Гуся жарят первого. Не мой день.",
+      "Roast on the first. My day off."
+    ],
+    "after": [
+      "Первого жарят. Второго — кости.",
+      "1st, roast goose. 2nd, bones."
+    ],
+    "file": "work/ru-personal-medieval/index.ts"
+  },
+  {
+    "source": "ru-personal-modern",
+    "id": "modern/Len",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Час шефа — две моих зарплаты.",
+      "The boss earns my pay by nine."
+    ],
+    "after": [
+      "Час шефа — две мои зарплаты.",
+      "Boss makes my pay twice an hour."
+    ],
+    "file": "work/ru-personal-modern/index.ts"
+  },
+  {
+    "source": "ru-personal-modern",
+    "id": "modern/Winnie",
+    "beat": 2,
+    "speaker": 0,
+    "cue": "later",
+    "before": [
+      "Карту отдал. Выкупаем чек.",
+      "Now it’s holding the receipt."
+    ],
+    "after": [
+      "Карту отдал. Выкупаем чек.",
+      "Got it. Now ransom the receipt."
+    ],
+    "file": "work/ru-personal-modern/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/pp/0",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Вы же за мной занимали!",
+      "You said you were after me!"
+    ],
+    "after": [
+      "Вы же за мной занимали!",
+      "Weren’t you in line behind me?"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/pp/0",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "reply",
+    "before": [
+      "За вами. Не за колбасой же.",
+      "I am. I’m not here for sausages."
+    ],
+    "after": [
+      "За вами. Не за колбасой же.",
+      "Behind you? I’m in line FOR you."
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "language/nn",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Из оркестра нас уже выгнали.",
+      "We got kicked out of the orchestra."
+    ],
+    "after": [
+      "В оркестре ложками нельзя.",
+      "No spoons in the orchestra. Fine."
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "language/nn",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "reply",
+    "before": [
+      "А теперь из грёбаной столовой.",
+      "Now the fucking cafeteria."
+    ],
+    "after": [
+      "А в чёртовой столовой-то почему?!",
+      "But in the damn cafeteria?!"
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "language/nb",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "reply",
+    "before": [
+      "Весь отдел. Веник от профсоюза.",
+      "All of us. Twigs from the union."
+    ],
+    "after": [
+      "Весь отдел. Веник от профсоюза.",
+      "Whole office. Union sent the twigs."
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "language/qp",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "У вас же один чёртов номерок!",
+      "You’ve only got one damn ticket!"
+    ],
+    "after": [
+      "У вас же один чёртов номерок!",
+      "You’ve only got one damn claim tag!"
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "cheeky/qb",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Почему вы шепчете «Целуй меня»?",
+      "Why are you whispering “Kiss me”?"
+    ],
+    "after": [
+      "В пьесе нет «Целуй меня»!",
+      "“Kiss me” isn’t in the script!"
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "cheeky/qb",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Я уже полчаса не на работе.",
+      "I clocked out half an hour ago."
+    ],
+    "after": [
+      "А я уже полчаса как не суфлёр.",
+      "I quit prompting half an hour ago."
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "cheeky/qr",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Я дома с полуночи. Ясно?",
+      "I got home at midnight. Got it?"
+    ],
+    "after": [
+      "Скажете, я вернулась в полночь!",
+      "Say I got home at midnight."
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "cheeky/qr",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Уже пять. Ещё семь раз соврать?",
+      "It’s five. Shall I fake seven more?"
+    ],
+    "after": [
+      "Полночь уже занята. Вашим мужем.",
+      "Midnight’s taken. By your husband."
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "cheeky/qq",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Ты открывай, я буду считать.",
+      "You open. I’ll count."
+    ],
+    "after": [
+      "Ты открывай, я буду считать.",
+      "You open ’em. I’ll count."
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-street",
+    "id": "street/drum/0",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "«Бум! Иду неслышно!»",
+      "“Boom! Light as a feather!”"
+    ],
+    "after": [
+      "«Бум! Иду неслышно!»",
+      "“BOOM! Quiet as a mouse!”"
+    ],
+    "file": "work/ru-street/index.ts"
+  },
+  {
+    "source": "ru-street",
+    "id": "street/puppet/1",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "А второй рот кто закроет?",
+      "Who’ll hush the other mouth?"
+    ],
+    "after": [
+      "А второй рот кто закроет?",
+      "And your OTHER mouth?"
+    ],
+    "file": "work/ru-street/index.ts"
+  },
+  {
+    "source": "ru-chorus",
+    "id": "chorus/train/mate/3",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Как играть в шахматы.",
+      "How to play chess."
+    ],
+    "after": [
+      "Царство. Вон, на полке.",
+      "My kingdom. Top rack."
+    ],
+    "file": "work/ru-chorus/index.ts"
+  },
+  {
+    "source": "ru-chorus",
+    "id": "chorus/water/check/1",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "reply",
+    "before": [
+      "До визга и чуть назад.",
+      "Till you squeal. Then ease off."
+    ],
+    "after": [
+      "До визга и чуть назад.",
+      "Till it squeaks. Back a hair."
+    ],
+    "file": "work/ru-chorus/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/deliverAgain/6",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Тсс! На пешку клюнул ферзь!",
+      "Shh! A queen bit on my pawn!"
+    ],
+    "after": [
+      "Тсс! На пешку клюнул ферзь!",
+      "Shh! Hooked a queen with a pawn!"
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/arrivalP/5",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "reply",
+    "before": [
+      "Мои поклонники! Слышите?",
+      "My fans! Hear that?"
+    ],
+    "after": [
+      "Мой фан-клуб. В полном составе!",
+      "My fan club. Every last one!"
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/repeatP/5",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Опять поклонники свистят?",
+      "Your fans whistling again?"
+    ],
+    "after": [
+      "Опять фан-клуб свистит?",
+      "Your fan club whistling again?"
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/repeatP/5",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "reply",
+    "before": [
+      "Это чайник. Тоже поклонник.",
+      "The kettle. My biggest fan."
+    ],
+    "after": [
+      "Чайник. Он у нас председатель.",
+      "The kettle. Club president."
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/repeatP/3",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Шаг назад! Не можешь? Служи!",
+      "Step back! See? Still a pawn."
+    ],
+    "after": [
+      "Шаг назад! Не можешь? Служи!",
+      "Step back! Can’t? You’re staying!"
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/repeatB/5",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "reply",
+    "before": [
+      "С ухом на лбу? Теперь могу.",
+      "With your ear up front? Sure!"
+    ],
+    "after": [
+      "С ухом на лбу? Теперь могу.",
+      "Ear on your forehead? Now I can."
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/arrivalB/1",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Как вы ехали?! Вишни в углу!",
+      "Cherries, all in one corner!"
+    ],
+    "after": [
+      "Как вы ехали?! Вишни в углу!",
+      "All the cherries in ONE corner?!"
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/arrivalQ/5",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Вас. На руках. Я первый.",
+      "Queens. Worn on one shoulder."
+    ],
+    "after": [
+      "Вас. На руках. Я первый.",
+      "Queens. Over one shoulder. Dibs!"
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/repeatQ/5",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Теперь вы меня. Я первый!",
+      "No. This year we wear kings."
+    ],
+    "after": [
+      "Теперь вы меня. Я первый!",
+      "Kings this season. Try me on!"
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/entryCheckN/0",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Не ржите! Я всё-таки король!",
+      "Quit that neighing! I’m king!"
+    ],
+    "after": [
+      "Не ржите! Я всё-таки король!",
+      "Quit snorting! I’m the KING!"
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-couriers",
+    "id": "courier/entryCheckR/2",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "С радостью! Вы на выходе!",
+      "Gladly! You’re in the doorway!"
+    ],
+    "after": [
+      "С радостью! Вы ж дверь загородили!",
+      "Gladly! You’re in the doorway!"
+    ],
+    "file": "work/ru-couriers/index.ts"
+  },
+  {
+    "source": "ru-club",
+    "id": "club/fianchetto/0",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "reply",
+    "before": [
+      "Только прямо. А я туда ни ногой!",
+      "Straight ahead? I’d get lost!"
+    ],
+    "after": [
+      "Только прямо. А я туда ни ногой!",
+      "Straight ahead. I don’t go there."
+    ],
+    "file": "work/ru-club/index.ts"
+  },
+  {
+    "source": "ru-club",
+    "id": "club/early/2",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Вы куда без свиты?!",
+      "Where’s your entourage?!"
+    ],
+    "after": [
+      "Вы куда без свиты?!",
+      "Out without your entourage?!"
+    ],
+    "file": "work/ru-club/index.ts"
+  },
+  {
+    "source": "ru-club",
+    "id": "club/pin/4",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "За мной король. Не смешите!",
+      "My king’s watching. Be serious!"
+    ],
+    "after": [
+      "За мной король. Не смешите!",
+      "Don’t! The king’s right behind me!"
+    ],
+    "file": "work/ru-club/index.ts"
+  },
+  {
+    "source": "ru-club",
+    "id": "club/opposition/0",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Осторожно! У меня там картошка!",
+      "Careful! My potatoes are there!"
+    ],
+    "after": [
+      "Осторожно! У меня там картошка!",
+      "Careful! I planted potatoes there!"
+    ],
+    "file": "work/ru-club/index.ts"
+  },
+  {
+    "source": "ru-street",
+    "id": "street/drum/0",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "А это я ещё на цыпочках.",
+      "That was me on tiptoe."
+    ],
+    "after": [
+      "Тсс. Сейчас соло каблука.",
+      "Hush. My heel has a solo."
+    ],
+    "file": "work/ru-street/index.ts"
+  },
+  {
+    "source": "ru-live",
+    "id": "live/draw/2",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "А кубок как делить?",
+      "How do we split the cup?"
+    ],
+    "after": [
+      "На двоих один кубок дали!",
+      "One cup between us!"
+    ],
+    "file": "work/ru-live/index.ts"
+  },
+  {
+    "source": "ru-live",
+    "id": "live/draw/2",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Мне нижнюю половину. Чай пить.",
+      "I get the bottom half. For my tea."
+    ],
+    "after": [
+      "Поровну. Тебе чай, мне кубок.",
+      "You get the tea, I get the cup."
+    ],
+    "file": "work/ru-live/index.ts"
+  },
+  {
+    "source": "ru-live",
+    "id": "live/race/6",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Там высоко, между прочим.",
+      "Long way up, you know."
+    ],
+    "after": [
+      "Ты до короны-то дотянешься?",
+      "Can you even reach the crown?"
+    ],
+    "file": "work/ru-live/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/kq/2",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Всего одна горошина!",
+      "It was one little pea!"
+    ],
+    "after": [
+      "Да там всего одна горошина!",
+      "I put ONE pea under there!"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-personal-modern",
+    "id": "modern/Encore",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Ну как вам мой третий поклон?",
+      "How was my third bow?"
+    ],
+    "after": [
+      "Кто на третьем поклоне хлопнул?",
+      "Who clapped on my third bow?"
+    ],
+    "file": "work/ru-personal-modern/index.ts"
+  },
+  {
+    "source": "ru-personal-modern",
+    "id": "modern/Encore",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Ноутбук поклонился. До щелчка.",
+      "The laptop bowed shut."
+    ],
+    "after": [
+      "Ноутбук. Крышкой.",
+      "Your laptop. With its lid."
+    ],
+    "file": "work/ru-personal-modern/index.ts"
+  },
+  {
+    "source": "ru-personal-modern",
+    "id": "modern/Encore",
+    "beat": 2,
+    "speaker": 0,
+    "cue": "later",
+    "before": [
+      "Зал погас. Требуют на бис!",
+      "Lights out. They want an encore!"
+    ],
+    "after": [
+      "Откройте! Пусть ещё похлопает!",
+      "Open it! I want another round!"
+    ],
+    "file": "work/ru-personal-modern/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/kn/0",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Мы будем на коне!",
+      "We shall sit astride a horse!"
+    ],
+    "after": [
+      "Мы будем на коне!",
+      "We shall be on our high horse!"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/nb/0",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Мне бы пару слов о вашей свадьбе…",
+      "Let’s clear the air about the wedding."
+    ],
+    "after": [
+      "Мне бы пару слов о вашей свадьбе…",
+      "The wedding. Let’s clear the air."
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/pn/2",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Да она мне до хвоста!",
+      "It comes all the way down to my tail!"
+    ],
+    "after": [
+      "Да она мне до хвоста!",
+      "It hangs down to my tail!"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/br/0",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Что у вас там в три ночи упало?",
+      "What dropped at three in the morning?"
+    ],
+    "after": [
+      "Что у вас там в три ночи упало?",
+      "What dropped at 3 a.m.?"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/br/0",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Цены на квартиры под нами.",
+      "The rent on the flats below us."
+    ],
+    "after": [
+      "Цены на квартиры под нами.",
+      "Property values downstairs."
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/bn/2",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Только не выдавайте грибное место!",
+      "Don’t tell a soul where you found me!"
+    ],
+    "after": [
+      "Грибное место не выдавайте!",
+      "Don’t say where you found me!"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/bn/2",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "reply",
+    "before": [
+      "А в газету можно?",
+      "Can I tell the paper?"
+    ],
+    "after": [
+      "А в газете карту убрать?",
+      "Pull the front-page map?"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/rb/0",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Вы опять наискосок!",
+      "You’re crossing at an angle again!"
+    ],
+    "after": [
+      "Вы опять наискосок!",
+      "Crossing diagonally again?!"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/rb/0",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "А вы зебру поверните.",
+      "Then turn the stripes."
+    ],
+    "after": [
+      "А вы зебру поверните.",
+      "Then turn the crosswalk."
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/kr/0",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Где бабка? Где внучка?",
+      "Get Granny! She’ll help us pull!"
+    ],
+    "after": [
+      "Где бабка? Где внучка?",
+      "Where’s Gran? Where’s the kid?"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/kr/0",
+    "beat": 1,
+    "speaker": 1,
+    "cue": "reply",
+    "before": [
+      "Обе на третьем этаже. Не трясите!",
+      "She’s on my third floor. Don’t shake!"
+    ],
+    "after": [
+      "Обе на третьем этаже. Не трясите!",
+      "Both on the third floor! Steady!"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "language/br",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Зачем, блин, сверлить в два ночи?",
+      "Drilling at two in the damn morning?"
+    ],
+    "after": [
+      "Зачем, блин, сверлить в два ночи?",
+      "Why the hell drill at 2 a.m.?"
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-after-dark",
+    "id": "language/rq",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Кто его, чёрт возьми, учил ругаться?",
+      "Who the hell taught him to swear?"
+    ],
+    "after": [
+      "Кто, к чёрту, учил его ругаться?!",
+      "Who the hell taught him to swear?"
+    ],
+    "file": "work/ru-after-dark/index.ts"
+  },
+  {
+    "source": "ru-personal-court",
+    "id": "court/Val",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Накопила! Купила свою клетку!",
+      "At last! A nest of my own!"
+    ],
+    "after": [
+      "Накопила! Купила свою клетку!",
+      "At last! My own square footage!"
+    ],
+    "file": "work/ru-personal-court/index.ts"
+  },
+  {
+    "source": "ru-personal-court",
+    "id": "court/Rita",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Сколько пешек спасли на батуте?",
+      "How many pawns did we save?"
+    ],
+    "after": [
+      "Сколько пешек спасли на батуте?",
+      "How many pawns hit our trampoline?"
+    ],
+    "file": "work/ru-personal-court/index.ts"
+  },
+  {
+    "source": "ru-personal-court",
+    "id": "court/Kit",
+    "beat": 2,
+    "speaker": 0,
+    "cue": "later",
+    "before": [
+      "Как узнал?! Я ж левой ставила!",
+      "How’d he know? I used my left!"
+    ],
+    "after": [
+      "Как узнал?! Я ж левой ставила!",
+      "How?! I drew that star lefty!"
+    ],
+    "file": "work/ru-personal-court/index.ts"
+  },
+  {
+    "source": "ru-personal-court",
+    "id": "court/Moss",
+    "beat": 2,
+    "speaker": 0,
+    "cue": "later",
+    "before": [
+      "У паука. Он помнит стройку.",
+      "The spider is. He saw me built."
+    ],
+    "after": [
+      "У паука. Он помнит стройку.",
+      "The spider. He saw me go up."
+    ],
+    "file": "work/ru-personal-court/index.ts"
+  },
+  {
+    "source": "ru-personal-medieval",
+    "id": "medieval/Sal",
+    "beat": 2,
+    "speaker": 0,
+    "cue": "later",
+    "before": [
+      "Я на звонницу не полезу!",
+      "I’m not climbing that belfry!"
+    ],
+    "after": [
+      "Эй! За язык-то меня не тяните!",
+      "Don’t pull! That’s my tongue!"
+    ],
+    "file": "work/ru-personal-medieval/index.ts"
+  },
+  {
+    "source": "ru-personal-medieval",
+    "id": "medieval/Dolly",
+    "beat": 2,
+    "speaker": 0,
+    "cue": "later",
+    "before": [
+      "Уступила. Жду денег из колодца.",
+      "Fine. His round. Still waiting."
+    ],
+    "after": [
+      "Уступила. Жду денег из колодца.",
+      "The well won. Still hasn’t paid."
+    ],
+    "file": "work/ru-personal-medieval/index.ts"
+  },
+  {
+    "source": "ru-personal-modern",
+    "id": "modern/Dolly",
+    "beat": 2,
+    "speaker": 0,
+    "cue": "later",
+    "before": [
+      "Зато задом наперёд я на коне!",
+      "In reverse I get back on!"
+    ],
+    "after": [
+      "Зато задом наперёд я на коне!",
+      "Play it backward. A perfect mount!"
+    ],
+    "file": "work/ru-personal-modern/index.ts"
+  },
+  {
+    "source": "ru-personal-modern",
+    "id": "modern/Tess",
+    "beat": 0,
+    "speaker": 0,
+    "cue": "first",
+    "before": [
+      "Взял в банке отросток фикуса.",
+      "I borrowed a fern from the bank."
+    ],
+    "after": [
+      "Взял в банке отросток фикуса.",
+      "The bank lent me a ficus cutting."
+    ],
+    "file": "work/ru-personal-modern/index.ts"
+  },
+  {
+    "source": "anekdot",
+    "id": "sketch/pay-talk",
+    "beat": 3,
+    "speaker": 1,
+    "cue": "deadpan",
+    "before": [
+      "Так вот, насчёт прибавки…",
+      "So. About that raise…"
+    ],
+    "after": [
+      "А сколько платят незаменимым?",
+      "What’s an irreplaceable pawn worth?"
+    ],
+    "file": "work/anekdot/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/kp/0",
+    "beat": 0,
+    "speaker": 1,
+    "cue": "first",
+    "before": [
+      "Вы же обещали повышение!",
+      "You promised me a promotion!"
+    ],
+    "after": [
+      "Так это и есть высокий пост?",
+      "Is this my promotion?"
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-captures",
+    "id": "capture/kp/0",
+    "beat": 1,
+    "speaker": 0,
+    "cue": "reply",
+    "before": [
+      "Вы уже у потолка. Куда ещё?",
+      "You’ve hit the ceiling. What’s left?"
+    ],
+    "after": [
+      "Выше вас только чемоданы.",
+      "Only the luggage outranks you."
+    ],
+    "file": "work/ru-captures/index.ts"
+  },
+  {
+    "source": "ru-personal-titles",
+    "id": "court/Val",
+    "beat": "title",
+    "before": [
+      "Своя жилплощадь",
+      "A Cosy Little Nest"
+    ],
+    "after": [
+      "Своя жилплощадь",
+      "A Place of My Own"
+    ],
+    "file": "work/ru-personal-titles/index.ts"
+  },
+  {
+    "source": "ru-serials",
+    "id": "serial/tooth",
+    "beat": "title",
+    "before": [
+      "Тронная речь",
+      "Open Wide, Sire"
+    ],
+    "after": [
+      "Откройте рот, государь!",
+      "Open Wide, Sire"
+    ],
+    "file": "work/ru-serials/index.ts"
+  },
+  {
+    "source": "russian-comedy/stories",
+    "id": "live/castle",
+    "beat": "title",
+    "before": [
+      "В тапочках и с подушкой",
+      "Slippers and a Pillow"
+    ],
+    "after": [
+      "Король зашёл на минутку",
+      "Just Dropping In"
+    ],
+    "file": "work/russian-comedy/stories.ts"
+  },
+  {
+    "source": "russian-comedy/stories",
+    "id": "live/home",
+    "beat": "title",
+    "before": [
+      "Ну, как там за границей?",
+      "Home from Abroad"
+    ],
+    "after": [
+      "Из дальних стран",
+      "Home from Abroad"
+    ],
+    "file": "work/russian-comedy/stories.ts"
+  }
+]

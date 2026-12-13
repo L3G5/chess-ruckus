@@ -22,7 +22,7 @@ export const medievalParts = {
   Len: [
     ["Мне отдали полгуся. Живого!", "Got my half a goose. Alive!"],
     ["Он твой по чётным, что ли?", "Yours on even days, is he?"],
-    ["Гуся жарят первого. Не мой день.", "Roast on the first. My day off."],
+    ["Первого жарят. Второго — кости.", "1st, roast goose. 2nd, bones."],
   ],
   Kit: [
     ["С ворот стёрли отзыв о короле!", "My royal review! Scraped off!"],
@@ -93,7 +93,7 @@ export const medievalParts = {
   Sal: [
     ["Бом! Бом! Пропал колокол! Бом!", "Ding! Dong! Missing bell! Ding!"],
     ["Да вон же! Сам себя ищет!", "There! It’s looking for itself!"],
-    ["Я на звонницу не полезу!", "I’m not climbing that belfry!"],
+    ["Эй! За язык-то меня не тяните!", "Don’t pull! That’s my tongue!"],
   ],
   Jem: [
     ["Ну как я тесто? С одного шлепка!", "I knead dough in one slap!"],
@@ -290,7 +290,7 @@ export const medievalParts = {
   Dolly: [
     ["Эй, в колодце! Я за всех плачу!", "Hey, down the well! I’m paying!"],
     ["Опять спорите, кто угощает?", "Still arguing over who pays?"],
-    ["Уступила. Жду денег из колодца.", "Fine. His round. Still waiting."],
+    ["Уступила. Жду денег из колодца.", "The well won. Still hasn’t paid."],
   ],
   Pearl: [
     ["За стеной опять про меня шепчут!", "I hear them talking about me!"],

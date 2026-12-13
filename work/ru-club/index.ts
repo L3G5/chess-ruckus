@@ -41,7 +41,7 @@ export const clubBits = {
     [1, 'Я за тебя в огонь и в воду!', 'I’d swim an ocean for you!', 'Давай в воду. И с мылом.', 'Please do. Take some soap.'],
   ],
   fianchetto: [
-    [1, 'Я вам вид не загораживаю?', 'Am I blocking your view?', 'Только прямо. А я туда ни ногой!', 'Straight ahead? I’d get lost!'],
+    [1, 'Я вам вид не загораживаю?', 'Am I blocking your view?', 'Только прямо. А я туда ни ногой!', 'Straight ahead. I don’t go there.'],
     [0, 'Отсюда весь ваш двор видно!', 'I can see your whole yard!', 'Мам, у нас что, няня — слон?!', 'Mom! A bishop for a babysitter?!'],
     [1, 'Вы мне весь затылок нагрели!', 'My neck’s hot from your breath!', 'Повернись. Щёчки погреем.', 'Turn around. Cheeks next.'],
     [0, 'Пешка, я у тебя за спиной.', 'Pawn, I’m right behind you.', 'Почешите. Повыше… Левее…', 'Scratch there. Higher… Left…'],
@@ -53,7 +53,7 @@ export const clubBits = {
     [0, 'А что ж вы даже не дрожите?', 'How come you never tremble?', 'За меня вон король дрожит.', 'My king does it for me.'],
     [1, 'А если я всё-таки прыгну?', 'What if I jump anyway?', 'А король? С его-то коленями?', 'And your king? With those knees?'],
     [0, 'Что это вы на месте скачете?', 'Why are you jogging in place?', 'Шагомер уже пять вёрст насчитал!', 'My watch says five miles!'],
-    [1, 'За мной король. Не смешите!', 'My king’s watching. Be serious!', 'А он вам заячьи уши делает!', 'He’s giving you bunny ears!'],
+    [1, 'За мной король. Не смешите!', 'Don’t! The king’s right behind me!', 'А он вам заячьи уши делает!', 'He’s giving you bunny ears!'],
     [0, 'Замрите! С вас лепить буду.', 'Freeze! I’ll sculpt you.', 'А можно сразу из шоколада?', 'Can you do me in chocolate?'],
   ],
   battery: [
@@ -81,7 +81,7 @@ export const clubBits = {
     [0, 'Ваша дорожка, государь!', 'All clear for you, Sire!', 'Нумеруй. Я в классики!', 'Number the squares. Hopscotch!'],
   ],
   opposition: [
-    [0, 'Между нами пустая клетка.', 'One empty square between us.', 'Осторожно! У меня там картошка!', 'Careful! My potatoes are there!'],
+    [0, 'Между нами пустая клетка.', 'One empty square between us.', 'Осторожно! У меня там картошка!', 'Careful! I planted potatoes there!'],
     [1, 'Давайте встретимся посередине!', 'Let’s meet halfway!', 'А давайте вы первый.', 'By all means. You first.'],
     [0, 'Вы на мою половину зашли!', 'You’re on my side!', 'Это тень! Сейчас подберу.', 'It’s my shadow! I’ll tuck it in.'],
     [1, 'Руку мне пожать хотите?', 'Want to shake my hand?', 'Да я до перца тянусь!', 'Just the pepper, thanks.'],
@@ -91,7 +91,7 @@ export const clubBits = {
   early: [
     [1, 'Ваше Величество! Вы уже встали?', 'Your Majesty! You’re up already?', 'Я во сне хожу. Я далеко?', 'I sleepwalk. How far did I get?'],
     [0, 'Я уже тут! Ты где там?!', 'I’m here! What’s keeping you?', 'Четвёртый сапог натягиваю!', 'Pulling on boot number four!'],
-    [1, 'Вы куда без свиты?!', 'Where’s your entourage?!', 'Я от свиты.', 'That’s who I’m running from.'],
+    [1, 'Вы куда без свиты?!', 'Out without your entourage?!', 'Я от свиты.', 'That’s who I’m running from.'],
     [0, 'Выход королевы! Где оркестр?', 'I’m on! Where’s the band?', 'Пока храпят. Но в ноту!', 'Still snoring. In tune, though!'],
     [1, 'Вы ж велели до утра не будить!', 'You said to let you sleep in!', 'А кто всю ночь во сне скакал?!', 'Who kept sleep-galloping?!'],
     [0, 'Чего ты ждёшь? Я ж вышла!', 'I’m out! What’s the holdup?', 'Вашего «Ой, ключи!»', 'Your usual “Oops! My keys!”'],

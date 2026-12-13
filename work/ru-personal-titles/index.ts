@@ -56,7 +56,7 @@ export const personalTitles = {
     Flo: ['Толпа, не дави!', 'Easy, You Lot!'],
     Ted: ['Рифма для трона', 'Rhyme Royal'],
     Nan: ['Такси до трона', 'Taxi to the Throne'],
-    Val: ['Своя жилплощадь', 'A Cosy Little Nest'],
+    Val: ['Своя жилплощадь', 'A Place of My Own'],
     Ace: ['Сам себе шеф', 'My Own Boss'],
     Hal: ['Печенье под замком', 'The Biscuit Tower'],
     Fay: ['В кадре спасение', 'Caught on the Run'],

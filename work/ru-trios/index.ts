@@ -22,7 +22,7 @@ export const trios = [
       [0, 'notice', 'И с мамиными словами!', 'And they quoted Mom!'],
       [2, 'insist', '«Ну куда ты этим конём полез?!»', '“What are you DOING with that knight?!”'],
       [1, 'flinch', 'Прямо так и написано?', 'They printed all that?'],
-      [0, 'count', 'Покороче. Два вопросительных знака.', 'Sort of. Two question marks.'],
+      [0, 'count', 'Покороче. Два вопросительных знака.', 'They cut it to two question marks.'],
     ],
   },
   {

@@ -36,7 +36,7 @@ type TitleCard=readonly [string,string,Role,Role,boolean?]
 // Write the Russian title first. A few words should set the stage without
 // giving away the last line. The boolean means the two actors are teammates.
 export const titles:Record<Situation,TitleCard>={
-  castle:     ['В тапочках и с подушкой','Slippers and a Pillow','k','r',true],
+  castle:     ['Король зашёл на минутку','Just Dropping In','k','r',true],
   shuffle:    ['Рассадка на 960 мест','Seating for 960','k','r',true],
   pass:       ['На секундочку','Just a Second','p','p'],
   near:       ['Нос к носу','Nose to Nose','p','p'],
@@ -51,7 +51,7 @@ export const titles:Record<Situation,TitleCard>={
   fork:       ['На двоих','Table for Two','n','k'],
   race:       ['Одна клетка до счастья','One Square to Go','p','k'],
   reversal:   ['Задний ход','Backing Up','b','k',true],
-  home:       ['Ну, как там за границей?','Home from Abroad','n','k',true],
+  home:       ['Из дальних стран','Home from Abroad','n','k',true],
   ...clubTitles,
   ...courierTitles,
 }

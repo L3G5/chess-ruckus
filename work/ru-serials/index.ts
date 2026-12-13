@@ -38,12 +38,12 @@ export const serials = [
     setup:  ['Кто сказал, что с эскимо не скачут?', 'Who says I can’t jump with ice cream?', 'boast'],
     middle: ['Так. Палочка тут. Эскимо не видали?', 'Right. Got the stick. Seen my ice cream?', 'inspect'],
     move:   ['На палочке «Вы выиграли коня». Меня?!', 'My stick says “You win a pony!” Me?!', 'notice'],
-    take:   ['Моё эскимо! У вас за шиворотом!', 'My ice cream! Down the back of your neck!', 'point'],
+    take:   ['Моё эскимо! У вас за шиворотом!', 'My ice cream! It’s down your collar!', 'point'],
     taken:  ['Меня берите! Палочку оставьте. Там приз!', 'Take me! Leave the stick. It’s a winner!', 'insist'],
   },
   {
     id: 'elastic', role: 'n', title: ['В резиночки', 'Jump Rope'],
-    setup:  ['И я в резиночки! А как на четырёх?', 'Jump rope! How about on four hooves?', 'ponder'],
+    setup:  ['И я в резиночки! А как на четырёх?', 'Jump rope! Which two hooves go first?', 'ponder'],
     middle: ['Передние-то прыгнули. А задние где?', 'Front hooves are over. Where’s my rear?', 'freeze'],
     move:   ['Выше резинку! По шею! МНЕ по шею!', 'Raise the rope! Neck high! MY neck!', 'boast'],
     take:   ['Ага! На резинку заступили! Смена!', 'You stepped on the rope! Out you go!', 'point'],
@@ -54,8 +54,8 @@ export const serials = [
     setup:  ['Обои поклею. Вы только не охайте.', 'I’ll hang the wallpaper. No gasping.', 'deny'],
     middle: ['Конечно, наискосок. Я ж слон!', 'Of course it’s diagonal. I’m a bishop!', 'shrug'],
     move:   ['Обои-то ровно. Вы голову наклоните.', 'The stripes are straight. Tilt your head.', 'inspect'],
-    take:   ['Ага! Вот кто под обоями шевелится!', 'Aha! That lump in the wallpaper moves!', 'notice'],
-    taken:  ['Снимайте с обоями. Я на совесть клею.', 'Take the wall too. I use good paste.', 'deadpan'],
+    take:   ['Ага! Вот кто под обоями шевелится!', 'Aha! So YOU’RE that lump in my wallpaper!', 'notice'],
+    taken:  ['С обоями снимайте. Клей хороший.', 'Peel us off together. I use good paste.', 'deadpan'],
   },
   {
     id: 'china', role: 'b', title: ['В посудной лавке', 'Handle with Care'],
@@ -68,7 +68,7 @@ export const serials = [
   {
     id: 'barber', role: 'b', title: ['Усы', 'The Moustache'],
     setup:  ['Усы подстричь? На себе покажу!', 'A moustache trim? Watch me do mine.', 'offer'],
-    middle: ['Левый ус к уху. Правый… на пол.', 'Left tip to the ear. Right tip… floor.', 'count'],
+    middle: ['Левый ус к уху. Правый… на пол.', 'Left tip up. Right tip… on the floor.', 'count'],
     move:   ['Один ус? Так у нас полгорода ходит!', 'Half a moustache? Half the town has one.', 'inspect'],
     take:   ['Эту половину оставим? Ой. Вопрос снят.', 'Keep this half? Oops. Forget I asked.', 'freeze'],
     taken:  ['Пустите! Усы-то отрастут!', 'Let go! Moustaches grow back!', 'panic'],
@@ -124,7 +124,7 @@ export const serials = [
   {
     id: 'parrot', role: 'k', title: ['Новое словечко', 'A New Word'],
     setup:  ['Купил попугая. Одно слово знает. «Шах».', 'Bought a parrot. Knows one word. “Check.”', 'mutter'],
-    middle: ['Кеша как крикнет «Шах!» — я с трона!', 'Polly says “Check!” I hit the ceiling.', 'flinch'],
+    middle: ['Кеша как крикнет «Шах!» — я с трона!', 'Polly yells “Check!” I leap off my throne!', 'flinch'],
     move:   ['Теперь я Кеше кричу «Шах». Прыгает!', 'Now I yell “Check!” Polly jumps too!', 'laugh'],
     take:   ['Ага! Вот кто научил попугая!', 'Aha! So YOU taught my parrot!', 'point'],
     check:  ['Кеша, я занят… Как не Кеша?!', 'Polly, I’m busy… That WASN’T Polly?!', 'panic'],
@@ -138,7 +138,7 @@ export const serials = [
     check:  ['Лев! А ну с герба сюда! Работа есть!', 'Lion! Off the shield! You’re on duty!', 'insist'],
   },
   {
-    id: 'tooth', role: 'k', title: ['Тронная речь', 'Open Wide, Sire'],
+    id: 'tooth', role: 'k', title: ['Откройте рот, государь!', 'Open Wide, Sire'],
     setup:  ['А можно я к зубному пойду без свиты?', 'Must the whole court come to my dentist?', 'sigh'],
     middle: ['Рот открою — все встают. Думают, речь.', 'I open my mouth. They rise for my speech.', 'shrug'],
     move:   ['А-а-а… Сядьте! Я зуб показываю!', 'Aah… Sit down! I’m showing him my tooth!', 'deny'],

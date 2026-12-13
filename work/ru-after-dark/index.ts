@@ -26,11 +26,11 @@ export const afterDark = {
     cheeky: [0, 'Мой завтрак не видали?', 'Seen my breakfast?', 'Вы на что намекаете? Это берет!', 'What are you implying? It’s a beret!'],
   },
   nn: {
-    language: [1, 'Из оркестра нас уже выгнали.', 'We got kicked out of the orchestra.', 'А теперь из грёбаной столовой.', 'Now the fucking cafeteria.'],
+    language: [1, 'В оркестре ложками нельзя.', 'No spoons in the orchestra. Fine.', 'А в чёртовой столовой-то почему?!', 'But in the damn cafeteria?!'],
     cheeky: [0, 'Два стука — «скучаю».', 'Two taps for “I miss you.”', 'Три — «муж уехал»! Быстрей!', 'Three for “Husband away!” Faster!'],
   },
   nb: {
-    language: [1, 'Какая сволочь в баню послала?', 'Which bastard sent me to the sauna?', 'Весь отдел. Веник от профсоюза.', 'All of us. Twigs from the union.'],
+    language: [1, 'Какая сволочь в баню послала?', 'Which bastard sent me to the sauna?', 'Весь отдел. Веник от профсоюза.', 'Whole office. Union sent the twigs.'],
     cheeky: [1, 'Мне бы веничком по шее…', 'Could you do my neck?', 'Ага. Какой засос прикрыть?', 'Sure. Which hickey am I hiding?'],
   },
   nr: {
@@ -54,7 +54,7 @@ export const afterDark = {
     cheeky: [0, 'Тише дышите! Муж услышит.', 'Quit panting. My husband’ll hear!', 'Это он. На параллельном.', 'That’s him on the extension.'],
   },
   br: {
-    language: [0, 'Зачем, блин, сверлить в два ночи?', 'Drilling at two in the damn morning?', 'Ищу, откуда этот стук.', 'Trying to track down that knocking.'],
+    language: [0, 'Зачем, блин, сверлить в два ночи?', 'Why the hell drill at 2 a.m.?', 'Ищу, откуда этот стук.', 'Trying to track down that knocking.'],
     cheeky: [0, 'Вы бы хоть кровать смазали!', 'At least oil those bedsprings!', 'Да мы уже на полу!', 'We’re already on the floor!'],
   },
   bq: {
@@ -78,11 +78,11 @@ export const afterDark = {
     cheeky: [1, 'Сколько там между нами?', 'How close are we?', 'Если муж спросит, два забора.', 'If my husband asks, two fences.'],
   },
   rq: {
-    language: [1, 'Кто его, чёрт возьми, учил ругаться?', 'Who the hell taught him to swear?', 'А тональность не узнаёте?', 'Recognize the key?'],
+    language: [1, 'Кто, к чёрту, учил его ругаться?!', 'Who the hell taught him to swear?', 'А тональность не узнаёте?', 'Recognize the key?'],
     cheeky: [0, 'Сколько за колыбельную?', 'How much for a lullaby?', 'Спеть — сто. Промолчать — двести.', 'Ten to sing. Twenty to keep quiet.'],
   },
   qp: {
-    language: [1, 'У вас же один чёртов номерок!', 'You’ve only got one damn ticket!', 'Да. От всего гардероба.', 'Yes. For the entire cloakroom.'],
+    language: [1, 'У вас же один чёртов номерок!', 'You’ve only got one damn claim tag!', 'Да. От всего гардероба.', 'Yes. For the entire cloakroom.'],
     cheeky: [1, 'У вас тут ключ от номера!', 'There’s a hotel key in here!', 'Уточните. В какой из шуб?', 'Narrow it down. Which fur coat?'],
   },
   qn: {
@@ -91,15 +91,15 @@ export const afterDark = {
   },
   qb: {
     language: [0, 'Что у меня после «Прощай»?', 'What comes after “Farewell”?', 'Две страницы «на хрен». Ваш почерк.', 'Two pages of “Fuck off.” All yours.'],
-    cheeky: [0, 'Почему вы шепчете «Целуй меня»?', 'Why are you whispering “Kiss me”?', 'Я уже полчаса не на работе.', 'I clocked out half an hour ago.'],
+    cheeky: [0, 'В пьесе нет «Целуй меня»!', '“Kiss me” isn’t in the script!', 'А я уже полчаса как не суфлёр.', 'I quit prompting half an hour ago.'],
   },
   qr: {
     language: [1, 'Мне по штату раз в час ку-ку.', 'I go cuckoo once an hour.', 'А я, чёрт возьми, круглосуточно!', 'I do it round the damn clock!'],
-    cheeky: [0, 'Я дома с полуночи. Ясно?', 'I got home at midnight. Got it?', 'Уже пять. Ещё семь раз соврать?', 'It’s five. Shall I fake seven more?'],
+    cheeky: [0, 'Скажете, я вернулась в полночь!', 'Say I got home at midnight.', 'Полночь уже занята. Вашим мужем.', 'Midnight’s taken. By your husband.'],
   },
   qq: {
     language: [0, 'Да сколько вас там, чёрт возьми?', 'How many of you are in there?', 'Судя по зарплате, один человек.', 'One, judging by the damn paycheck.'],
-    cheeky: [0, 'Сколько у тебя бывших?', 'How many exes have you got?', 'Ты открывай, я буду считать.', 'You open. I’ll count.'],
+    cheeky: [0, 'Сколько у тебя бывших?', 'How many exes have you got?', 'Ты открывай, я буду считать.', 'You open ’em. I’ll count.'],
   },
   kp: {
     language: [1, 'И как, чёрт побери, спускаться?', 'How the hell do I get down?', 'Терпение. Сейчас затормозим.', 'Patience. We’re about to brake.'],

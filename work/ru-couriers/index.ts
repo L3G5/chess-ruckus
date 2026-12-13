@@ -7,7 +7,7 @@ export const courierBits = {
     [1, 'Чемодан распаковали?', 'Unpacked your suitcase yet?', 'Тсс! Там ещё пешки спят.', 'Shh! Pawns sleeping inside.'],
     [1, 'Ловлю, ловлю! Ну как?', 'Got you this time! Better?', 'За нос?!', 'By the nose?!'],
     [0, 'Вот ваши ключи от дворца!', 'Here are your palace keys!', 'Я уж привык в окно.', 'I’m used to the window now.'],
-    [0, 'Как на рыбалке? Клюёт?', 'Any luck fishing, Sire?', 'Тсс! На пешку клюнул ферзь!', 'Shh! A queen bit on my pawn!'],
+    [0, 'Как на рыбалке? Клюёт?', 'Any luck fishing, Sire?', 'Тсс! На пешку клюнул ферзь!', 'Shh! Hooked a queen with a pawn!'],
     [1, 'Слышите, как море шумит?', 'Hear the roar of the sea?', 'Это у вас в животе.', 'That’s your stomach.'],
   ],
   arrivalP: [
@@ -16,15 +16,15 @@ export const courierBits = {
     [1, 'Что ж тебя в конверте-то?', 'Why send you in an envelope?', 'А в ящике я гремлю.', 'I rattle in a box.'],
     [0, 'Как к вам в пешки попасть?', 'Can I join your pawns?', 'Шаг назад! Не можешь? Беру!', 'Step back! Can’t? You’re in!'],
     [1, 'Ты на чём это качаешься?', 'What are you rocking on?', 'На пуговке. Она с кармана.', 'A button off the pocket.'],
-    [1, 'Кто там тебе так свистит?', 'Who’s whistling at you?', 'Мои поклонники! Слышите?', 'My fans! Hear that?'],
+    [1, 'Кто там тебе так свистит?', 'Who’s whistling at you?', 'Мой фан-клуб. В полном составе!', 'My fan club. Every last one!'],
   ],
   repeatP: [
     [1, 'Ты за мной за короной?', 'In line behind me for a crown?', 'За вами! Вы с моей ушли!', 'I’m after you! You took mine!'],
     [0, 'Ура! Вторая нога!', 'Hooray! My other foot!', 'Вот и славно. Две левых.', 'Lovely. Two left feet.'],
     [0, 'Скорей вскрывайте конверт!', 'Hurry! Open the envelope!', 'Зачем изнутри заклеивать?!', 'You sealed it from INSIDE?!'],
-    [0, 'А как из пешек уволиться?', 'How do I quit being a pawn?', 'Шаг назад! Не можешь? Служи!', 'Step back! See? Still a pawn.'],
+    [0, 'А как из пешек уволиться?', 'How do I quit being a pawn?', 'Шаг назад! Не можешь? Служи!', 'Step back! Can’t? You’re staying!'],
     [1, 'Пуговка больше не болтается?', 'Is that button still loose?', 'Пришили. Вместе со мной.', 'They sewed it on. Me too.'],
-    [1, 'Опять поклонники свистят?', 'Your fans whistling again?', 'Это чайник. Тоже поклонник.', 'The kettle. My biggest fan.'],
+    [1, 'Опять фан-клуб свистит?', 'Your fan club whistling again?', 'Чайник. Он у нас председатель.', 'The kettle. Club president.'],
   ],
   entryCheckP: [
     [1, 'Ты откуда, горошина?!', 'Where’d you come from, pea?!', 'Из-под вашего матраса.', 'Under your mattress.'],
@@ -51,7 +51,7 @@ export const courierBits = {
     [1, 'А постучать в калитку?', 'Next time, knock on the gate!', 'Тук-тук… А где стена?', 'Knock knock! Where’s the wall?'],
   ],
   entryCheckN: [
-    [1, 'Не ржите! Я всё-таки король!', 'Quit that neighing! I’m king!', 'А мне что, лаять?!', 'What should I do, bark?!'],
+    [1, 'Не ржите! Я всё-таки король!', 'Quit snorting! I’m the KING!', 'А мне что, лаять?!', 'What should I do, bark?!'],
     [1, 'Стой! Куда с подковой?!', 'Whoa! Why the horseshoe?!', 'Это на счастье! Мне.', 'Good luck! Mine.'],
     [1, 'Стража! Ставьте ограду!', 'Guards! Put up a fence!', 'Повыше! Я тренируюсь!', 'Higher! I’m a show jumper!'],
     [0, 'Шах! Чего не хлопаем?', 'Check! Where’s my applause?', 'Четыре копыта! Хлопай за нас!', 'Four hooves! Clap for us!'],
@@ -60,7 +60,7 @@ export const courierBits = {
   ],
   arrivalB: [
     [1, 'А где второй сапог?', 'Where’s your other boot?', 'Упал на клетку другого цвета.', 'It fell on the wrong color.'],
-    [0, 'Вам пирог с той доски!', 'A pie from the other board!', 'Как вы ехали?! Вишни в углу!', 'Cherries, all in one corner!'],
+    [0, 'Вам пирог с той доски!', 'A pie from the other board!', 'Как вы ехали?! Вишни в углу!', 'All the cherries in ONE corner?!'],
     [1, 'Слон, у вас дверь покосилась!', 'Bishop, your door’s crooked!', 'Что вы! Под меня делали!', 'It’s a custom fit! Watch!'],
     [0, 'Вам чёлку подровнять?', 'Want your bangs trimmed?', 'Чтоб опять одно ухо торчало?!', 'And have ONE ear stick out?!'],
     [1, 'Да вы же насквозь промокли!', 'You’re soaked through!', 'Косой дождь. Куда я, туда он.', 'Slanting rain. Follows me.'],
@@ -72,7 +72,7 @@ export const courierBits = {
     [1, 'Ну как, удобна косая дверь?', 'How’s that slanted door?', 'Мне-то да. А вы как войдёте?', 'Fits me. How’ll YOU get in?'],
     [0, 'А усы-то хоть подровнять?', 'A quick trim of the mustache?', 'Сперва верните мне бровь!', 'Give me my eyebrow back first!'],
     [1, 'Опять за вами косой дождь?', 'Still chased by slanting rain?', 'Не догонит! Я в лужу. Нырь!', 'I’ll hide in this puddle!'],
-    [1, 'Ну, теперь скажете прямо?', 'Ready to tell me straight?', 'С ухом на лбу? Теперь могу.', 'With your ear up front? Sure!'],
+    [1, 'Ну, теперь скажете прямо?', 'Ready to tell me straight?', 'С ухом на лбу? Теперь могу.', 'Ear on your forehead? Now I can.'],
   ],
   entryCheckB: [
     [1, 'Я же за угол завернул!', 'But I went around the corner!', 'Срезать надо было. Как я.', 'Should’ve cut it. Like me.'],
@@ -101,7 +101,7 @@ export const courierBits = {
   entryCheckR: [
     [1, 'А вы боком не пройдёте?', 'Can’t you squeeze in sideways?', 'Я и боком той же ширины.', 'I’m just as wide that way.'],
     [1, 'Кто тут за меня стеной?!', 'Who’s my wall of defense?!', 'Я! С другой стороны.', 'Me! From the other side.'],
-    [0, 'Дзынь! Выходить будете?', 'Ding! Getting off here?', 'С радостью! Вы на выходе!', 'Gladly! You’re in the doorway!'],
+    [0, 'Дзынь! Выходить будете?', 'Ding! Getting off here?', 'С радостью! Вы ж дверь загородили!', 'Gladly! You’re in the doorway!'],
     [1, 'Вы мне на ногу дом уронили!', 'You dropped a house on my toe!', 'Это пока одно крыльцо.', 'That’s just the porch.'],
     [1, 'Поговорим за углом?', 'Can we talk around the corner?', 'За каким из моих четырёх?', 'Which of my four?'],
     [0, 'Куда тут припарковаться?', 'Where can I park?', 'Подальше. За той доской!', 'Way past the other board!'],
@@ -112,7 +112,7 @@ export const courierBits = {
     [1, 'Вы к нам надолго?', 'Staying long?', 'Пока вы не устанете кланяться.', 'Till you get tired of bowing.'],
     [1, 'Вам комнату с выходом в сад?', 'A room with a garden exit?', 'С восемью. Привычка.', 'Eight exits. Old habit.'],
     [1, 'Как же вас там взяли?!', 'How did they catch you?!', 'Букетом приманили.', 'They used a bouquet as bait.'],
-    [0, 'Что у вас нынче носят?', 'What’s in fashion at court?', 'Вас. На руках. Я первый.', 'Queens. Worn on one shoulder.'],
+    [0, 'Что у вас нынче носят?', 'What’s in fashion at court?', 'Вас. На руках. Я первый.', 'Queens. Over one shoulder. Dibs!'],
   ],
   repeatQ: [
     [1, 'Опять комар! Хлопнуть?', 'Mosquito’s back! Clap now?', 'После дуэта. Я дам знак!', 'After our duet. I’ll cue you!'],
@@ -120,7 +120,7 @@ export const courierBits = {
     [0, 'Вы до сих пор кланяетесь?', 'You’re still bowing?!', 'На втором поклоне заклинило.', 'I got stuck on the second bow.'],
     [0, 'Куда все восемь дверей ведут?', 'Where do all eight doors lead?', 'Ко мне. Я уже жалею.', 'To me. I regret it already.'],
     [1, 'Букетик примете?', 'Flowers for you?', 'Пусть выйдет тот, кто в нём.', 'Whoever’s in there, come out.'],
-    [0, 'Меня ещё носят на руках?', 'Are queens still in fashion?', 'Теперь вы меня. Я первый!', 'No. This year we wear kings.'],
+    [0, 'Меня ещё носят на руках?', 'Are queens still in fashion?', 'Теперь вы меня. Я первый!', 'Kings this season. Try me on!'],
   ],
   entryCheckQ: [
     [0, 'Ну как вам мой выход?', 'How did you like my entrance?', 'Теперь бы мне найти свой.', 'Now to find my exit.'],

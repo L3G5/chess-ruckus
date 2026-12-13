@@ -109,7 +109,7 @@ export const liveBits = {
   draw: [
     [0, 'Как будем делить призового коня?', 'How do we split the prize horse?', 'Я беру ту половину, что ест овёс.', 'I get the end that eats the oats.'],
     [0, 'Ну и что скажем дома?', 'What do we tell our families?', 'Что хотим. Главное, по отдельности.', 'Anything we like. Just go separately.'],
-    [0, 'А кубок как делить?', 'How do we split the cup?', 'Мне нижнюю половину. Чай пить.', 'I get the bottom half. For my tea.'],
+    [0, 'На двоих один кубок дали!', 'One cup between us!', 'Поровну. Тебе чай, мне кубок.', 'You get the tea, I get the cup.'],
     [0, 'Ну что, обнимемся?', 'Hug it out?', 'Через клеточку, пожалуйста.', 'Keep a square between us, please.'],
     [1, 'А как же овации?', 'What about our standing ovation?', 'Давай я тебе, ты мне.', 'I’ll clap for you. You clap for me.'],
     [1, 'Жму вашу руку!', 'Let’s shake on it!', 'Ты сперва пешку из рукава вынь.', 'Get that pawn out of your sleeve first.'],
@@ -143,7 +143,7 @@ export const liveBits = {
     [1, 'Там, между прочим, тупик!', 'Dead end up ahead!', 'Дайте развернуться и уйду.', 'Let me turn around and I’ll leave.'],
     [0, 'Я уже вижу финиш!', 'I can see the finish line!', 'Давай я ленточку подальше отнесу?', 'Want me to move the tape back a bit?'],
     [1, 'Там дальше ничего нет!', 'There’s nothing up there!', 'Как, уже ни одной вакансии?', 'Not a single opening left?'],
-    [1, 'Там высоко, между прочим.', 'Long way up, you know.', 'Я со своей табуреткой.', 'I brought my own step stool.'],
+    [1, 'Ты до короны-то дотянешься?', 'Can you even reach the crown?', 'Я со своей табуреткой.', 'I brought my own step stool.'],
     [0, 'Я к вам ненадолго. На один шаг.', 'Just one little step, I promise.', 'Знаю я вас. Потом не выгонишь.', 'You all say that. Then you move in.'],
   ],
   reversal: [

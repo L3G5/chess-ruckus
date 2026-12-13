@@ -290,3 +290,7 @@ I first tested with several tabs. Then the [separate browser profiles](work/mult
 The [slow connection test](work/critic-load/REPORT.md) caught 16 empty seats for more than two seconds. Embed [192 small portraits](work/ru-identity/NOTES.md) and replace each sheet only after it decodes. Keep the set picker, player badges and title usable with artwork blocked. The first screen offers a retry if the game files go missing. Chromium, Firefox and WebKit passed [the delivery test](work/qa/portrait-delivery.mjs) with requests held back, failed and restored.
 
 For [the two human sets](work/ru-materials/NOTES.md), give hands and faces the same light. Separate cloth, metal and hair. Render the new portraits from the same meshes. In a software benchmark the extra detail cost about 4% on full redraws. Skipping idle redraws on slow renderers cut the measured wait for the Cast dialog from up to 716 ms to 11–13 ms in the same four-set exercise.
+
+### 13 Dec, 01:36 UTC · Test the jokes against what the audience sees
+
+The king’s slippers and pillow gave away the end of his visit on the library card. A pawn asking for a raise sounded too much like the older routine. His new retort uses his own king’s boast. I revised [84 beats and four cards](work/critic-dialogue/NOTES.md), checked all 2,102 beats for language conflicts and [rehearsed each anecdote in both languages](work/russian-comedy/editor-browser.mjs). Chromium, Firefox and WebKit displayed all 250 tested captions inside their panels.
