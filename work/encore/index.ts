@@ -1,3 +1,6 @@
+import {cufflink} from '../ru-cufflink'
+import {inflation} from '../ru-inflation'
+import {lookingGlass} from '../ru-looking-glass'
 import {slate} from '../ru-slate'
 import {lifting} from '../ru-lifting'
 import {ovation} from '../ru-ovation'
@@ -27,7 +30,7 @@ import type { Act } from '../choreography/duet'
 import { retire } from '../choreography/duet'
 import type { Pose, Role } from '../choreography/model'
 import {
-  TAU, accent, arc, beat, blink, both, emote, hand, opposite, phase, ramp, wave,
+  accent, arc, beat, blink, both, emote, hand, opposite, phase, ramp, wave,
 } from '../choreography/motion'
 
 // The shared approach leaves both actors turned slightly towards the audience.
@@ -70,103 +73,11 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     n: perfume,
     b:slate,
     r:lifting,
-    q: ['Mirror rehearsal', ({ p, s, t, offer, meet, reply, victim }) => {
-      const sway = beat(t, .065, .216, .267, .42) - beat(t, .283, .417, .482, .612)
-      const pose = beat(t, .077, .226, .485, .604)
-      facePartner(p, pose)
-      p.roll += .387 * s * sway
-      p.headRoll -= .267 * s * sway
-      hand(p, s, pose, -.039, .245 + .157 * sway, .193, -.385, 'open')
-      hand(p, opposite(s), pose, -.039, .245 - .157 * sway, .193, -.385, 'open')
-      emote(p, 'smile', offer + meet)
-      if (victim) {
-        const panic = wave(phase(t, .482, .695), 1.5)
-        p.side -= .231 * s * panic
-        p.roll += .316 * s * panic
-        p.yaw -= .728 * s * panic
-        p.stretch -= .545 * ramp(t, .547, .647)
-        both(p, ramp(t, .514, .587), .137, .436, -.049, -.815, 'open')
-        emote(p, 'scared', ramp(t, .463, .525))
-        retire(p, t, .573, .711)
-      } else {
-        blink(p, accent(t, .435, .489, .543))
-        p.headPitch += .319 * reply
-        p.headRoll += .517 * s * reply
-        p.roll -= .194 * s * reply
-        hand(p, s, reply, -.147, .145, .194, -.686, 'point')
-        emote(p, 'smug', reply)
-      }
-    }],
+    q:lookingGlass,
   },
   k: {
-    p: ['I dub thee', ({ p, s, t, meet, reply, victim }) => {
-      const one = accent(t, .184, .319, .388)
-      const two = accent(t, .359, .448, .504)
-      const prick = accent(t, .457, .511, .575)
-      facePartner(p, meet)
-      if (victim) {
-        const leak = ramp(t, .508, .585)
-        const whirl = phase(t, .504, .744)
-        p.roll += .22 * s * (one - two)
-        p.stretch += .379 * meet - .461 * leak
-        both(p, meet, .109, .026, .088, -1.221, 'open')
-        p.lift += .691 * arc(t, .514, .751)
-        p.side -= .222 * s * wave(whirl)
-        p.yaw += s * 1.39 * TAU * whirl
-        p.pitch -= .628 * leak
-        p.headPitch -= .163 * meet
-        emote(p, 'smile', meet)
-        emote(p, 'shock', prick + leak)
-        retire(p, t, .552, .724, .382 * s)
-      } else {
-        hand(p, s, one, -.063, .067, .31, -1.16, 'open')
-        hand(p, opposite(s), two, -.072, .147, .321, -1.14, 'open')
-        hand(p, s, prick, -.164, .256, .433, -1.108, 'point', .139)
-        p.roll += s * .259 * (one - two)
-        p.headPitch += .156 * meet
-        p.pitch -= .227 * reply + .103 * accent(t, .508, .571, .654)
-        p.yaw += s * .925 * reply
-        hand(p, s, reply, -.13, .255, .207, -.267, 'point')
-        p.headYaw += .713 * s * reply
-        emote(p, 'smug', meet)
-        emote(p, 'oops', reply)
-      }
-    }],
-    n: ['Royal dentist', ({ p, s, t, offer, meet, reply, victim }) => {
-      const pull = beat(t, .486, .539, .57, .673)
-      const examine = beat(t, .206, .368, .52, .641)
-      facePartner(p, examine)
-      if (victim) {
-        p.pitch -= .226 * offer + .179 * examine + .116 * accent(t, .024, .106, .197)
-        p.headPitch -= .256 * examine
-        p.stretch += .117 * meet - .356 * pull
-        p.headYaw -= s * 1.19 * pull
-        p.roll += .67 * s * pull
-        p.lift += .243 * arc(t, .483, .647)
-        both(p, pull, -.063, .316, .147, -.21, 'open')
-        // Keep the sore cheek covered through the retreat.
-        hand(p, s, ramp(t, .565, .655), -.111, .231, .214, -.471, 'open')
-        blink(p, pull)
-        emote(p, 'smile', examine)
-        emote(p, 'sad', ramp(t, .478, .528))
-        retire(p, t, .58, .731, -.534 * s)
-      } else {
-        p.roll += s * .246 * offer
-        p.stretch -= .184 * examine
-        p.pitch -= .457 * pull
-        p.headPitch += .314 * examine
-        hand(p, s, examine, -.255, .513, .496, -.493)
-        hand(p, s, pull, .24, -.057, -.347, .392)
-        hand(p, opposite(s), pull, .141, .288, -.057, -.37, 'open')
-        p.lift += .146 * arc(t, .498, .651)
-        hand(p, s, reply, -.057, .273, .216, -.081)
-        p.headYaw += s * .846 * reply
-        p.headRoll -= s * .312 * reply
-        emote(p, 'angry', examine)
-        emote(p, 'scared', pull)
-        emote(p, 'smug', reply)
-      }
-    }],
+    p:inflation,
+    n:cufflink,
     b: ['Hide and seek', ({ p, s, t, offer, meet, reply, victim }) => {
       const peer = beat(t, .402, .487, .605, .717)
       if (victim) {

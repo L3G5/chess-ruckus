@@ -28,6 +28,9 @@ const marks:Record<string,readonly Mark[]>={
   'qp-encore':[['fringe',.204],['loneClap',.288],['balcony',.419],['balcony',.507],['primaries',.562],['crystals',.606],['balcony',.726],['primaries',.766],['fringe',.864]],
   'qr-encore':[['popCuff',.232],['felt',.315],['towerHeave',.424],['mopSwish',.487],['mopSwish',.532],['mopSwish',.577],['suds',.598],['air',.652],['suds',.72],['soapSkid',.787],['popCuff',.91]],
   'qb-encore':[['projector',.155],['cutRail',.247],['swoon',.332],['peep',.365],['air',.411],['cutRail',.487],['swoon',.515],['peep',.532],['glove',.578],['cutRail',.623],['swoon',.688],['peep',.73],['fringe',.778],['projector',.848]],
+  'qq-encore':[['frameChime',.168],['copyNote',.216],['copyNote',.216],['copyNote',.329],['copyNote',.329],['copyNote',.404],['whiskers',.457],['sneezePuff',.517],['air',.571],['waxFlick',.625],['frameChime',.704],['fringe',.778],['whiskers',.911]],
+  'kp-encore':[['pumpShoe',.163],['airPump',.252],['airPump',.352],['airPump',.431],['rankPin',.465],['valvePop',.526],['airSquawk',.583],['airSquawk',.657],['airSquawk',.723],['feltStep',.795],['airPump',.903]],
+  'kn-encore':[['sleeveSnap',.155],['toothPop',.279],['air',.337],['royalCuff',.408],['sleeveSnap',.478],['toothPop',.519],['air',.573],['royalCuff',.628],['fringe',.709],['tinkly',.858],['tinkly',.916]],
   'np-encore':[['micSwitch',.158],['glove',.291],['crossWands',.404],['wind',.499],['velvetSeat',.541],['launchPad',.561],['launchPad',.646],['knuckle',.847]],
   'qn-encore':[['glass',.171],['atomizer',.317],['noseful',.347],['levelBubble',.389],['atomizer',.439],['noseful',.5],['petals',.535],['feltStep',.58],['feltStep',.655],['petals',.708]],
   'bp-encore':[['air',.244],['latch',.394],['tautLine',.474],['wetFin',.537],['wetFin',.618],['glove',.712],['string',.843]],
@@ -97,6 +100,15 @@ test('physical contacts peak on the gesture even when the clock stretches',()=>{
         from=i+1
       }
       assert.equal(s.hits.some(h=>h.sound==='knock'&&h.at<s.seconds*.75),key==='pr')
+      if(key==='qq-encore'){
+        const tones=s.hits.filter(h=>h.sound==='copyNote')
+        assert.equal(tones.length,5)
+        for(const i of [0,2]){
+          assert.notEqual(tones[i].offset,0)
+          assert.deepEqual(tones[i],{...tones[i+1],offset:-tones[i+1].offset})
+        }
+        assert.equal(tones[4].offset,tones[0].offset)
+      }
       if(key==='bn'){
         const [a,b]=s.hits.filter(h=>h.sound==='hic')
         assert.deepEqual([a.take,a.rate,a.attack,a.offset],[b.take,b.rate,b.attack,-b.offset])

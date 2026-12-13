@@ -28,9 +28,9 @@ The beats below use the shared action clock. Finished scores live in [second.ts]
 | qn | Eau de stable | Queen spritzes a sample. A horse desperate for air makes off with a daisy. | Spray .317 .439, sniff .347 .5, petals .535 .708 | Squeeze bulb and flower |
 | qb | Cut! | Each swoon ends with the actor peeking at the director. The actor steals the slate. The director has excellent technique. | Slate .247 .487 .623, peek .365 .532 .73 | Hinged clapperboard |
 | qr | Heavy lifting | The queen hoists a tower and washes the square under it. The floor turns out to be slippery. | Lift .424, swishes .487 .532 .577, skid .787 | Mop and bubbles |
-| qq | Mirror rehearsal | Queens tilt, tilt back in sync. One blinks. The reflection panics, zigzags and collapses. | Glints .28 .49, glass trill .57 | |
-| kp | I dub thee | Timid king taps both shoulders. Pawn expects a promotion and inflates. Sharp fingertip, pawn deflates and flies off like a balloon. | Pings .32 .46, pop .52, squeal .56 | |
-| kn | Royal dentist | King leans in for an inspection. Horse bares teeth. King yanks, horse whips its head sideways, king checks tiny prize. | Creak .39, suction .5, bright ding .69 | Tiny white tooth on lead glove |
+| qq | Mirror rehearsal | Two synchronized poses. A wink goes unanswered. The reflection sneezes a pair of whiskers over the frame and onto the other queen. | Paired tines .216 .329, single .404, sneeze .517, wax .625 | [Gilt mirror](../ru-looking-glass/NOTES.md) |
+| kp | I dub thee | Three presses of the royal bellows. The new knight swells with pride until the king pulls out the medal. | Pedal .252 .352 .431, pin .465, valve .526, answering hiccup .903 | [Concertina, tube, inflated jacket and plug](../ru-inflation/NOTES.md) |
+| kn | Royal dentist | One crowned tooth fills an empty buttonhole. The king offers the other sleeve. The hussar obliges. | Pops .279 .519, catches .408 .628, glints .858 .916 | [Matching tooth cufflinks](../ru-cufflink/NOTES.md) |
 | kb | Hide and seek | King counts with eyes covered. Bishop hides behind its own hands. King peeks, bishop curls into a tiny ball. | Muffled ticks .27 .38, surprise chord .51 | |
 | kr | Wrong way round | The king accepts a dance, and the tower turns into a revolving door. | Sleeve .353, rising floors .459 .522, door .698 | Telescoping tower and door |
 | kq | The royal budget | Queen indicates a huge sum. King offers a tiny pinch. Queen flings hands up and storms away in two stomps. King hides his money. | Cash register .48, stomps .56 .66 | Coin on lead glove |

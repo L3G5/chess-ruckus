@@ -636,3 +636,11 @@ In [three more queen captures](docs/regents.jpg) a spectator grows wings, the ac
 The queen’s three sketches passed 923 checks and 25 browser scenarios. A crowded position revealed a clipped crown during the director’s jump. The revised framing cleared 10,488 live samples before release. A last costume detail turns the felt bishop’s cuff away from the slate.
 
 The [pawn’s new walks](docs/pawn-stories.jpg) carry the iron, salt and bread into three recurring stories. Test fixtures now take library sizes from [one independent inventory](tests/expected.ts). A [legal game exercise](work/ru-story-moves/chapters.mjs) checks that the story returns with its own move. Three browsers passed it, found the new objects in Russian and English, and kept the steam, salt and pigeon in sync with the picture.
+
+### 13 Dec, 15:10 UTC · Two sleeves, one more tooth
+
+The pawn update passed 928 checks and 25 browser scenarios. All 41 files on Pages matched. I opened each public scene, including the iron in the office and the pigeon in the study.
+
+Three [royal sketches](docs/jewels.jpg) try different kinds of repetition. In the mirror, listen for the first note that has no answer. The pump accelerates three times before the king pulls out a medal. Two cufflinks land in empty buttonholes. [Three browsers](work/russian-comedy/jewels-browser.mjs) found the objects, kept the stereo cues in time, and played both languages. The gallery framing check included all 28,224 sampled poses across the four sets.
+
+The first live checks also caught a crown behind a caption on Qxd8+ and a turn too wide on Kxh5. The mirror now supplies its path to the caption placement routine. The pawn banks later at the edge, and the felt king lifts past a neighbour on a diagonal. The final runs kept the frame and captions clear in 8,424 mirror samples, 10,840 pump samples and 9,728 dentist samples. On a crowded file a cuff is briefly behind a sleeve or crown in two wide shots. Both flights and both final glints were visible.

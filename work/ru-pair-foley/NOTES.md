@@ -104,3 +104,9 @@ The first full-speed run exceeded our RMS limit on the giant penny (0.04529 at s
 [The silent film](screenTest.ts) starts with a sprocket and a little answer from the gate. The director claps two strips of maple together. A string section swoons, a pluck checks whether anyone noticed. On the third clap the bishop gets to direct. In [the housework](housework.ts) the two actors pop their cuffs to show off their biceps. The sound of lifting the tower takes just a fraction of the time devoted to mopping the square.
 
 Two working names were already taken. I kept the existing `matinee` sounds and `skid`, named the new ones `screenTest` and `soapSkid`, and measured the new skid again. The 2,592 stereo renders peaked at 0.5035. [The player](../russian-comedy/regents-browser.mjs) matched the score in Chromium, Firefox and WebKit. All four casts were tested for the pawn and the [timing checks](score.test.ts) also reject a stray shutter or chime from a different set.
+
+### Two by two
+
+For the [mirror](reflection.ts), each of the first two music-box notes has an identical twin across the stereo field. The fifth note has no twin. That’s the wink. The sneeze blows the whiskers from right to left or the other way round depending on the camera. For the [royal tailor](molar.ts), a sleeve snaps before each tooth pops. The enamel hits the buttonhole before the clasp closes. A third pair of strokes comes from the [pedal](pump.ts). The squeal of air losing pressure changes pitch with the pawn’s attempts to steer.
+
+[The player](../russian-comedy/jewels-browser.mjs) matched the prepared score in both channels in Chromium, Firefox and WebKit. The full mix sweep covered 2,736 renders with a peak below .504 and RMS from .0087 to .0505. The new equality check will fail if random variation makes the queens audibly different before the wink.

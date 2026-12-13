@@ -5,7 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
-import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand,roseGale,salute,streetBallet,parcelPost,windfall,flyingCarpet,applause,springClean,filmTake} from '../ru-pair-foley/second'
+import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand,roseGale,salute,streetBallet,parcelPost,windfall,flyingCarpet,applause,springClean,filmTake,vanity,dub,boutique} from '../ru-pair-foley/second'
 import { duetScore } from '../ru-pair-foley'
 import { doubleToast } from '../ru-toast'
 
@@ -105,6 +105,20 @@ const attacks:Partial<Record<Sound,readonly [number,number]>>={
   cutRail:[.0054,.005],
   swoon:[.1154,.1161],
   peep:[.0353,.0357],
+  frameChime:[.0057,.0058],
+  copyNote:[.0059,.0059],
+  whiskers:[.0993,.0801],
+  sneezePuff:[.0406,.0357],
+  waxFlick:[.0052,.0051],
+  pumpShoe:[.072,.065],
+  airPump:[.0053,.0054],
+  rankPin:[.0055,.0055],
+  valvePop:[.0057,.0057],
+  airSquawk:[.0953,.0976],
+  sleeveSnap:[.0886,.0813],
+  toothPop:[.0249,.0235],
+  royalCuff:[.0061,.0054],
+  tinkly:[.0466,.079],
   crossWands:[.0053,.0051],launchPad:[.0055,.0185],atomizer:[.0172,.0167],noseful:[.0842,.0842],
   tautLine:[.0997,.1002],wetFin:[.0229,.0211],storey:[.0052,.0051],
   roundDoor:[.1929,.193],string:[.0067,.0067],
@@ -550,11 +564,11 @@ const encores: Record<Role,Record<Victim,Encore>> = {
     n:perfume,
     b:filmTake,
     r:springClean,
-    q:[['glass',.302,.069,.91],['glass',.466,.074,1.28],['glass',.556,.097,1.37],['glass',.596,.069,1.58],['glass',.64,.079,1.25]],
+    q:vanity,
   },
   k:{
-    p:[['glass',.321,.08,.93],['glass',.453,.082,1.34],['cork',.516,.24,1.16],['descend',.567,.071,1.42]],
-    n:[['hinge',.312,.081,.84],['cork',.508,.231,.84],['glass',.701,.088,1.24]],
+    p:dub,
+    n:boutique,
     b:[['knock',.266,.104,.74],['knock',.379,.117,.8],['string',.517,.081,1.25],['string',.546,.069,1.875]],
     r:ballroom,
     q:[['ratchet',.389,.131,1.31],['glass',.481,.101,1.11],['stamp',.553,.193,1.12],['stamp',.66,.171,.98]],

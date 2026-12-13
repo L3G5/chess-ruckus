@@ -407,3 +407,7 @@ The repairman fixes a squeak. The customer’s reply «Вкрути обратн
 ### 13 Dec, 15:01 UTC · А второе будет?
 
 On the road, a parcel of salt counts as a meal if you sprinkle it on the right hand. Ask for a second course and watch which hand turns over first. In English “Second course? Another pinch?” has to land while you can still see the first nine grains. The iron gets two hisses, one for itself and one for the traveller. A pigeon helps with the luggage in the third story. [The pawn’s three entrances](../../docs/pawn-stories.jpg) add twelve new readings in each language.
+
+### 13 Dec, 15:10 UTC · Надел
+
+«И надел мне полагается?» The new knight wants a plot of land along with the title. When the plug comes out, he gets [whatever he lands on](../ru-inflation/NOTES.md). In both languages the shorter line belongs to the pawn. The plot in [the mirror](../ru-looking-glass/NOTES.md) starts with an unseen count’s kiss and ends with his moustache on the wrong person. And if one loose tooth happens to fit the king’s sleeve, [a second one](../ru-cufflink/NOTES.md) makes it a pair. [Four moments from each of the three](../../docs/jewels.jpg).

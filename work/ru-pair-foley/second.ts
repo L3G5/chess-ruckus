@@ -335,3 +335,52 @@ export function filmTake(s:Score,side:number){
   s.accent('fringe',.778,.092,1.5,side)
   s.accent('projector',.848,.054,.781,0)
 }
+
+export function vanity(s:Score,side:number){
+  s.accent('frameChime',.168,.101,.919,0)
+  // Matching takes and pitches, down to the attack. A solo wink breaks
+  // the symmetry, even for a listener watching the queens in profile.
+  const pair=(t:number,gain:number,rate:number)=>{
+    s.accent('copyNote',t,gain,rate,-side)
+    const a=s.hits.at(-1)!
+    s.hits.push({...a,offset:side})
+  }
+  pair(.216,.102,.794)
+  pair(.329,.108,1)
+  s.accent('copyNote',.404,.156,1.189,-side)
+  s.accent('whiskers',.457,.127,1.242,side)
+  s.accent('sneezePuff',.517,.192,1.07,side)
+  s.accent('air',.571,.14,1.42,0)
+  s.accent('waxFlick',.625,.227,.879,-side)
+  s.accent('frameChime',.704,.123,.764,0)
+  s.accent('fringe',.778,.107,1.39,side)
+  s.accent('whiskers',.911,.125,.81,-side)
+}
+
+export function dub(s:Score,side:number){
+  s.accent('pumpShoe',.163,.108,1.17,-side)
+  s.accent('airPump',.252,.153,.857,-side)
+  s.accent('airPump',.352,.159,1.13,-side)
+  s.accent('airPump',.431,.171,1.4,-side)
+  s.accent('rankPin',.465,.124,1.17,side)
+  s.accent('valvePop',.526,.235,.958,side)
+  s.accent('airSquawk',.583,.115,1.314,side)
+  s.accent('airSquawk',.657,.107,.974,-side)
+  s.accent('airSquawk',.723,.087,.681,side)
+  s.accent('feltStep',.795,.09,.88,-side)
+  s.accent('airPump',.903,.115,1.67,-side)
+}
+
+export function boutique(s:Score,side:number){
+  s.accent('sleeveSnap',.155,.114,.95,-side)
+  s.accent('toothPop',.279,.177,.91,side)
+  s.accent('air',.337,.104,1.44,0)
+  s.accent('royalCuff',.408,.138,1,-side)
+  s.accent('sleeveSnap',.478,.133,1.33,-side)
+  s.accent('toothPop',.519,.209,1.197,side)
+  s.accent('air',.573,.095,1.7,0)
+  s.accent('royalCuff',.628,.143,1.499,-side)
+  s.accent('fringe',.709,.118,.91,side)
+  s.accent('tinkly',.858,.088,.778,-side)
+  s.accent('tinkly',.916,.081,1.171,side)
+}

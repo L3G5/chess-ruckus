@@ -1,3 +1,6 @@
+import {cufflinkProps} from '../ru-cufflink/props'
+import {inflationProps} from '../ru-inflation/props'
+import {lookingGlassProps} from '../ru-looking-glass/props'
 import {slateProps} from '../ru-slate/props'
 import {liftingProps} from '../ru-lifting/props'
 import {ovationProps} from '../ru-ovation/props'
@@ -33,6 +36,8 @@ import {
 import {payrollProps} from '../ru-payroll/props'
 
 export const encores:Record<string,Props>={
+  kp:inflationProps,
+  qq:lookingGlassProps,
   qr:liftingProps,
   rn:parkingProps,
   rp:rollCallProps,
@@ -47,7 +52,7 @@ export const encores:Record<string,Props>={
   bn:hypnosisProps, br:launchWindowProps,
   rb:refundProps, rr:flatpackProps, rq:carpetProps,
   qp:ovationProps, qn:perfumeProps, qb:slateProps,
-  kn:{lead:tooth}, kq:{lead:budget},
+  kn:cufflinkProps, kq:{lead:budget},
 }
 
 function mint(m:Clay) {
@@ -58,25 +63,6 @@ function mint(m:Clay) {
     m.tube(bronze,[[-.036,.017,s*.018],[-.024,-.006,s*.018],[0,.022,s*.018],
       [.024,-.006,s*.018],[.036,.017,s*.018]],.007,5,6)
     m.block(bronze,[0,-.025,s*.018],[.062,.009,.007],.002)
-  }
-}
-
-function tooth(root:Group):Animate {
-  const molar=make(root,m=>{
-    for(const s of sides) {
-      m.lathe('#ffeabf',[[.001,-.086],[.013,-.078],[.019,-.041],[.033,.017],[.038,.038]],
-        [.041*s,0,0],[0,0,.073*s],12)
-      for(const j of sides)m.ball('#fffbee',[s*.036,.085,j*.021],[.044,.046,.043],[0,0,-.144*s])
-    }
-    m.block('#fffbf3',[0,.056,0],[.154,.105,.122],.042)
-  })
-  return c=>{
-    const {s,t}=c
-    c.grip(molar,s)
-    reveal(molar,beat(t,.492,.551,.803,.88))
-    molar.position.y+=(c.plush?.163:c.human?.128:.139)*molar.scale.y
-    molar.position.z+=.021
-    molar.rotation.set(-.117,-1.03,-s*.223,'YXZ')
   }
 }
 
