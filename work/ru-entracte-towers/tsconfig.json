@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["towers.ts", "towers.test.ts"]
+}

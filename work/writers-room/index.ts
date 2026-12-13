@@ -12,7 +12,7 @@ import { productionFor, type Era, type Production } from '../eras'
 import { tied,type GroupTake } from '../russian-comedy/ties'
 import { company } from '../russian-comedy/chorus'
 import { captureDialogue, pairReadings } from '../russian-comedy/pairs'
-import { encoreScripts } from '../encore-writing'
+import { encoreFor } from '../encore-writing'
 import { gagLines } from '../gag-lines'
 import { other, say, type Script } from './scripts'
 import type { Actor, BanterSettings, Scene, Stunt } from './types'
@@ -362,7 +362,7 @@ export class Director {
         }
         if (buddy) return { actor, other: buddy, scripts: book.interrupted, chance: 0.92 }
       }
-      if (encore) return { actor, other: target, scripts: encoreScripts[role][captured.role], chance: 0.69 }
+      if (encore) return { actor, other: target, scripts: encoreFor(role,captured.role,this.era), chance: 0.69 }
       const rivalry = this.personal(piece, captured)
       if (rivalry) return { actor, other: target, scripts: [rivalry], chance: 0.8 }
       const scripts = [...captures[role][captured.role]]

@@ -77,7 +77,8 @@ test('Solos use the cast profile, the selected line and the corresponding tab', 
 
 test('enlarging a scene keeps its take and controls across a phone rotation',async ({page})=>{
   await page.setViewportSize({width:390,height:844})
-  await page.goto('/?clip=rxq-encore&set=medieval&take=42')
+  // Keep checking the original exchange now that unnumbered takes open with fresh material.
+  await page.goto('/?clip=rxq-encore&set=medieval&take=42&line=0')
   const d=page.getByRole('dialog')
   const film=d.locator('#preview'),timeline=d.locator('#playhead')
   await expect(button(d,'Play scene')).toBeFocused()

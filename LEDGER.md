@@ -490,3 +490,11 @@ The three pawn takes reached Pages. The 42 deployed files matched the build. All
 The initial module now gets one automatic retry before play begins. A reload alone worked on Chromium and Firefox. WebKit remembered a missing dependency, so the retry uses a fresh path for a failed import. [Startup tests](work/qa/entry-retry.mjs) on all three engines passed with each of the ten initial scripts failed in turn. A persistent failure left the manual retry and an unread invitation intact. Errors after the board opens leave the game alone.
 
 A [header in the library](work/room-replay/NOTES.md) now shows the next move, an incoming piece, requests, the result or a reconnect action while the board is paused. The test initially expected the wrong team to win after A Black resigned. The display correctly gave B Black’s team the win. All four profiles exported the same record. Classic, Chess960 and two friends against bots also passed.
+
+### 13 Dec, 10:16 UTC · Which floor is that?
+
+The live replay header and startup recovery reached Pages. All 42 files matched. The build passed 702 automated checks and 18 browser cases.
+
+The [second take](work/russian-comedy/NOTES.md) now has another 120 Russian exchanges, each with an English adaptation. [Four of them](docs/second-takes.jpg) put a knight on the radio, a bishop on TV, a queen in a cloud of perfume and a king on the dance floor. Each new pair joined the existing pool. In a 180-game simulation the Normal setting spoke on 24.6% of moves. Six legal captures per browser kept both lines from the board through replay and sharing. Old numbered links kept their readings.
+
+A separate art review identified a stiff collar, hovering lapels, oversized heads and red trim poking through a guard’s breastplate. The first proportion test improved posture without losing the actors’ eyes at phone size. Costume and pose experiments will follow.

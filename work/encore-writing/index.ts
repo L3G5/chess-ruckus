@@ -1,4 +1,6 @@
 import type { Role } from '../chess'
+import type { Era } from '../eras'
+import { encoreReadings } from '../russian-comedy/pairs'
 import { say, other, strong, type Script } from '../writers-room/scripts'
 
 // Dialogue for the second set of captures. Read across a row for one taker.
@@ -178,4 +180,8 @@ export const encoreScripts: Record<Role, Record<Exclude<Role, 'k'>, Script[]>> =
       strong(other('That’s a damn button!', 'Solid brass.')),
     ],
   },
+}
+
+export function encoreFor(role:Role,victim:Exclude<Role,'k'>,style:Era){
+  return [...encoreScripts[role][victim],...encoreReadings(role+victim,style)]
 }

@@ -16,8 +16,8 @@ import { plays, trioCast, type TrioId } from '../../work/russian-comedy/trios'
 import { tied,ties,type GroupTake } from '../../work/russian-comedy/ties'
 import { chorus, company } from '../../work/russian-comedy/chorus'
 import { frontRow } from '../../work/ru-spectator-reel/lines'
-import { captureDialogue, pairReadings } from '../../work/russian-comedy/pairs'
-import { encoreScripts } from '../../work/encore-writing'
+import { captureDialogue, encoreReadings, pairReadings } from '../../work/russian-comedy/pairs'
+import { encoreFor } from '../../work/encore-writing'
 import { gagLines } from '../../work/gag-lines'
 import type { Script } from '../../work/writers-room/scripts'
 import type { Options } from '../game/options'
@@ -227,7 +227,8 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn, 
 /** These new readings are appended to keep earlier numbered links stable. */
 export function featuredScripts(clip:Clip,options:Options) {
   if(clip.group==='moves')return moveAsides(clip.role,clip.variant,options.style)
-  if(clip.group==='captures'&&!clip.interlude&&!clip.encore&&!clip.flirt){
+  if(clip.encore)return encoreReadings(clip.role+clip.partner,options.style)
+  if(clip.group==='captures'&&!clip.interlude&&!clip.flirt){
     return pairReadings(clip.role+clip.partner,options.style)
   }
   return []
@@ -245,7 +246,7 @@ export function scriptsFor(clip:Clip,options:Options) {
   else if(clip.solo) pool=audition(clip.solo,options.style).lines
   else if(clip.flirt&&options.cheeky) pool=flirt[clip.role as 'n'|'q']
   else if(clip.interlude) pool=captureDialogue[clip.role+clip.partner]
-  else if(clip.encore) pool=encoreScripts[clip.role][clip.partner as Exclude<Role,'k'>]
+  else if(clip.encore) pool=encoreFor(clip.role,clip.partner as Exclude<Role,'k'>,options.style)
   else if(clip.group==='captures') pool=[...captures[clip.role][clip.partner as Exclude<Role,'k'>],...featuredScripts(clip,options)]
   else if(clip.special==='promotion') pool=book.promotion[clip.promotion as 'q'|'n'|'b'|'r']
   else if(clip.special==='drop') pool=book.drop[clip.role]

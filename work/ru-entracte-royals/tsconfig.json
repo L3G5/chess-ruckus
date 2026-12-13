@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["royals.ts", "royals.test.ts"]
+}

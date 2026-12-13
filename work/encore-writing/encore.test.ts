@@ -5,7 +5,7 @@ import { productionFor } from '../eras'
 import { Director } from '../writers-room'
 import { companyFor } from '../writers-room/cast'
 import { rivals } from '../writers-room/rivals'
-import { encoreScripts } from './index'
+import { encoreFor, encoreScripts } from './index'
 
 const victims = ['p', 'n', 'b', 'r', 'q'] as const
 const roles = [...victims, 'k'] as const
@@ -52,7 +52,7 @@ test('the director casts every encore in order, with opt-in ratings and mute', (
       const muted = new Director(before, () => 0)
       assert.equal(muted.afterMove(before, result, 1, { ...settings, frequency: 'off' },{encore:true}), null)
       for (const language of [false, true]) {
-        const available = encoreScripts[role][victim].filter(s => language || !s.language)
+        const available = encoreFor(role,victim,'court').filter(s => language || !s.language)
         for (const [slot, s] of available.entries()) {
           // Pass the frequency check, then choose this exact script.
           const dice = [0, (slot + 0.5) / available.length]

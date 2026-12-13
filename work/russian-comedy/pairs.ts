@@ -2,6 +2,9 @@ import type {Script} from '../writers-room/scripts'
 import {afterDark} from '../ru-after-dark'
 import {interludes} from '../ru-captures'
 import {first} from '../ru-pair-lines/first'
+import {pawns} from '../ru-entracte-pawns/pawns'
+import {towers} from '../ru-entracte-towers/towers'
+import {royals} from '../ru-entracte-royals/royals'
 import type {Era} from '../eras'
 
 import { dialogue,registerLines } from './dialogue'
@@ -32,4 +35,17 @@ export function pairReadings(key:string,style:Era):Script[]{
   if(!lines)return []
   const cast=style==='medieval'?4:style==='modern'?5:3
   return [lines[0],lines[cast],lines[1],lines[2]]
+}
+
+// Second takes have a shared Russian joke and three cast readings.
+// Preserve the older exchanges at the front for numbered links.
+const encores=new Map<string,Script[]>()
+for(const [key,rows] of Object.entries({...pawns,...towers,...royals})){
+  registerLines(captureTranslations,rows)
+  encores.set(key,rows.map(dialogue))
+}
+
+export function encoreReadings(key:string,style:Era):Script[]{
+  const page=encores.get(key)
+  return page?[page[0],page[style==='modern'?3:style==='medieval'?2:1]]:[]
 }

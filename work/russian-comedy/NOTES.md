@@ -349,3 +349,17 @@ In Chromium all four checking captures by the king retained the Russian opening 
 The [player review](../critic-first-night/NOTES.md) focused on **1. e4 d5 2. exd5 c6 3. dxc6 bxc6**. A single role pair, three different takes, no lines spoken and almost the same impression each time. We kept the high five, gave [the payroll](../ru-payroll/NOTES.md) two shifts and let [the queue jumper](../ru-queue/NOTES.md) hop over a reversing barrier. [Three rows of pictures](../../docs/three-pawns.jpg) compare those actions.
 
 The first automatic desktop check caught two small overlaps with the stanchion when auto-zoom was off. Bringing it in by .128 square cleared all 832 sampled views. On the pay slip, at least 97% of each hand and the paper stayed readable in the sampled close-ups. Numbers come from the software renderer. The scenes still draw from the existing dialogue. Both languages have silent search terms and distinct [sound cues](../ru-pair-foley/NOTES.md).
+
+### 13 Dec, 10:16 UTC · The second take
+
+A fresh round of original Russian material with English stage versions. The [pawns and knights](../ru-entracte-pawns/NOTES.md), [bishops and rooks](../ru-entracte-towers/NOTES.md), and [royals](../ru-entracte-royals/NOTES.md) add 40 dialogues each. Across 30 pairings there is one new common exchange and a choice of three local ones for Ebony and Fantasy together, Medieval or 21st Century. All prior numbered readings retain their places.
+
+[Four examples](../../docs/second-takes.jpg) show how a flight controller, a television poll, the flies near a perfume bottle and a tower's waist change the reading of a gesture. The [script checks](../encore-writing/readings.test.ts) played 240 assignments and verified 480 unique lines across both languages. The live rehearsal used legal captures for each of the six moving roles on both sides of the joke. Chromium, WebKit and Firefox kept the line during replay, link sharing, opening the link and changing language.
+
+The game still makes one speech decision. With 180 simulated games and a one-ply search, 12,313 moves per setting gave 0.0%, 10.2%, 24.6% and 70.1% dialogue in Off, Rare, Normal and Often respectively. Normal admitted 95 new second-take exchanges in this sample. The pool is deliberately easier to explore in the viewer than in a single game.
+
+```sh
+node --import tsx work/russian-comedy/balance.ts 180
+node --import tsx work/russian-comedy/duets-live.mjs encore
+node --import tsx work/encore-writing/proof.mjs
+```
