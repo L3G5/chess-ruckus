@@ -19,8 +19,22 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('/node_modules/three/')) return 'three'
+        // Preload independent parts of the game in parallel. Keep shared
+        // primitives with the movement and board code so a new conversation
+        // can reuse the cached models, sounds and animation routines.
+        manualChunks: {
+          three: ['three'],
+          moves: ['work/choreography/moves.ts', 'work/ru-captures/index.ts',
+            'work/choreography/motion.ts', 'work/choreography/model.ts'],
+          sound: ['work/foley/score.ts'],
+          board: ['src/art/stage.ts', 'work/chess/legal.ts', 'work/chess/geometry.ts', 'work/writers-room/cast.ts'],
+          cast: ['work/ru-classic/index.ts', 'work/ru-modern/index.ts',
+            'work/ru-medieval/index.ts', 'work/ru-library/index.ts'],
+          sketches: ['personal', 'serials', 'variants', 'finales', 'trios', 'stories', 'street', 'ties', 'chorus']
+            .map(name => 'work/russian-comedy/' + name + '.ts'),
+          script: ['work/writers-room/index.ts', 'work/russian-comedy/pairs.ts'],
+          acting: ['src/art/show.ts'],
+          theatre: ['src/library/theatre.ts'],
         },
       },
     },

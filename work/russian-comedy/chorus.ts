@@ -1,6 +1,6 @@
 import { chorusBits } from '../ru-chorus'
 import { ensembleTakes } from '../ru-ensemble'
-import { dialogue,registerLines } from './pairs'
+import { dialogue,registerLines } from './dialogue'
 
 export type Theme=(typeof ensembleTakes)[number]['id']
 export type GroupClip=`${'alarm'|'mate'}-${Theme}`

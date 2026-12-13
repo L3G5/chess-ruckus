@@ -1,6 +1,6 @@
 import {street} from '../ru-street'
 import type {Script} from '../writers-room/scripts'
-import {dialogue,registerLines} from './pairs'
+import {dialogue,registerLines} from './dialogue'
 
 export type Variation=1|2|3|4|5|6|7|8|9
 export type StreetScene=typeof street[keyof typeof street][number]

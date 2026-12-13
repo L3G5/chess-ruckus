@@ -1,6 +1,6 @@
 import type { Reason,Status } from '../chess/types'
 import { tieBits } from '../ru-ties'
-import { dialogue,registerLines } from './pairs'
+import { dialogue,registerLines } from './dialogue'
 
 export type Tie=Exclude<Reason,'checkmate'>
 export type TieClip=`draw-${Tie}`

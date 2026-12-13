@@ -10,7 +10,7 @@ import { clubBits } from '../ru-club'
 import { clubTitles } from '../ru-club/titles'
 import type { Role } from '../chess'
 import type { Script } from '../writers-room/scripts'
-import { dialogue, registerLines, type Exchange } from './pairs'
+import { dialogue, registerLines, type Exchange } from './dialogue'
 
 export type Sketch=typeof anecdotes[number]
 export type StoryId=Sketch['id']

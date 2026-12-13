@@ -12,6 +12,10 @@ export const roomRu:Record<string,string>={
   'Leave the current room to join another one.':'Выйдите из этой комнаты, чтобы перейти в другую.',
   'The host chooses the game and the teams. You can pick an open seat in the room.':'Ведущий выбирает правила и состав команд. В комнате можно занять свободное место.',
   'Rejoin room':'Вернуться',
+  'Loading online play…':'Загружаем сетевую игру…',
+  'Online play failed to load. Reload this tab to try again.':'Не удалось загрузить сетевую игру. Обновите вкладку, чтобы попробовать снова.',
+  'Contacting the connection service…':'Связываемся с сервером…',
+  'The service didn’t answer. Trying again…':'Сервер не ответил. Пробуем ещё раз…',
   'This tab remembers the room. Try to return to your seat, even if the room is full.':
     'Вкладка запомнила комнату. Попробуйте вернуться на своё место, даже если все места заняты.',
   'Resume as host':'Вернуться ведущим',

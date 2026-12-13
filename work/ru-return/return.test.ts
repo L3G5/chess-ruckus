@@ -54,21 +54,65 @@ test('a guest with no board yet retries the route once, keeps the seat and expla
   })
 })
 
-test('a bad code, browser limitation and a signaling outage before join have their own messages',()=>{
+test('loading, registration, downloads and invalid seats have distinct bilingual messages',()=>{
   timers(later=>{
     const room=Room.join('empty'),status=room['pipe']['hooks'].status
     const messages=new Set<string>()
-    for(const state of ['missing','webRTC','inuse','unreachable'] as const){
+    for(const state of ['missing','webRTC','inuse','download','loading','service','connecting'] as const){
       status(state)
       assert.equal(room.retrying,false)
       messages.add(roomMessage(room))
       assert.ok(roomRu[roomMessage(room)])
     }
-    assert.equal(messages.size,4)
+    assert.equal(messages.size,7)
     status('route')
     assert.equal(later.size,1)
     room.close(false)
     assert.equal(later.size,0)
+  })
+})
+
+test('temporary service failures get two new attempts with the same seat before the manual retry',()=>{
+  timers(later=>{
+    const room=Room.join('initial'),pipe=room['pipe'],send=pipe['hooks'].status
+    const key=room['key']
+    let count=0
+    pipe.reconnect=()=>{count++;send('service')}
+    for(let i=1;i<=2;i++){
+      send('unreachable')
+      send('unreachable')
+      assert.equal(later.size,1)
+      assert.equal(room.retrying,true)
+      assert.ok(roomRu[roomMessage(room)])
+      assert.match(roomMessage(room),/service didn’t answer/)
+      const [again]=later.values()
+      again()
+      assert.equal(count,i)
+      assert.equal(room.retrying,false)
+      assert.equal(room['key'],key)
+    }
+    send('unreachable')
+    assert.equal(room.retrying,false)
+    assert.match(roomMessage(room),/service is unavailable/)
+    assert.ok(roomRu[roomMessage(room)])
+    assert.equal(later.size,0)
+    room.reconnect()
+    assert.equal(count,3)
+    room.close(false)
+  })
+})
+
+test('a late server reply keeps the new path instead of launching a duplicate dial',()=>{
+  timers(later=>{
+    const room=Room.join('late')
+    const send=room['pipe']['hooks'].status
+    send('unreachable')
+    assert.equal(later.size,1)
+    send('connecting')
+    assert.equal(later.size,0)
+    assert.equal(room.retrying,false)
+    assert.match(roomMessage(room),/Connecting to the host/)
+    room.close(false)
   })
 })
 

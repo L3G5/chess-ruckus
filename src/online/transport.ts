@@ -8,7 +8,7 @@ export interface Link {
   receive:(data:unknown)=>void
   ended:()=>void
 }
-export type Signal='connecting'|'cloud'|'tab'|'unreachable'|'missing'|'inuse'|'webRTC'|'route'
+export type Signal='connecting'|'loading'|'download'|'service'|'cloud'|'tab'|'unreachable'|'missing'|'inuse'|'webRTC'|'route'
 type Hooks={linked:(link:Link)=>void,status:(s:Signal)=>void}
 type ChannelPacket={from:string,to?:string,type:'ping'|'available'|'hello'|'send'|'bye',data?:unknown,locked?:boolean}
 const noop=()=>{}
@@ -187,16 +187,22 @@ export class Transport {
       if(this.closed||this.epoch!==current)return
       if(!this.host&&this.seen)return
       window.clearTimeout(this.timer)
-      if(this.host&&issue!=='inuse'&&issue!=='webRTC'){
+      if(this.host&&issue!=='inuse'&&issue!=='webRTC'&&issue!=='download'){
         window.clearTimeout(this.retry)
         this.retry=window.setTimeout(()=>this.reconnect(),6500)
       }
       this.hooks.status(issue)
     }
-    // Only a signaling failure means the service is unavailable. Once a
-    // guest reaches the service, a timeout concerns the path to the host.
-    let dialling=false
-    this.timer=window.setTimeout(()=>fail(dialling?'route':'unreachable'),20000)
+    // Downloading the optional player, registering with the service and
+    // finding a path to the host can each take a while on a cold visit.
+    let failure:Signal='download'
+    const wait=(phase:Signal,issue:Signal,ms=20000)=>{
+      failure=issue
+      window.clearTimeout(this.timer)
+      this.timer=window.setTimeout(()=>fail(issue),ms)
+      this.hooks.status(phase)
+    }
+    wait('loading','download',60000)
     try{
       const frame=this.host&&location.protocol!=='file:'
         ?await import('../../work/critic-return/isolated').then(m=>m.load()).catch(()=>undefined)
@@ -205,6 +211,7 @@ export class Transport {
       this.hostFrame=frame
       const {Peer}=frame?.peer??await import('peerjs')
       if(this.closed||this.epoch!==current)return
+      wait('service','unreachable')
       const destination='chess-ruckus-v2-'+this.code.toLowerCase()
       const peer=this.peer=new Peer(this.host?destination:'cr-guest-'+token(),{secure:true,debug:0})
       peer.on('open',()=>{
@@ -214,7 +221,7 @@ export class Transport {
           window.clearTimeout(this.timer)
           this.hooks.status('cloud')
         }else if(!this.seen){
-          dialling=true
+          wait('connecting','route')
           this.attach(peer.connect(destination,{serialization:'binary',reliable:true}),peer,()=>fail('route'))
         }
       })
@@ -230,7 +237,7 @@ export class Transport {
         else if(e.type==='browser-incompatible')fail('webRTC')
         else if(!this.host||peer.disconnected||peer.destroyed)fail('unreachable')
       })
-    }catch{fail('unreachable')}
+    }catch{fail(failure)}
   }
   reconnect(){
     if(this.closed)return

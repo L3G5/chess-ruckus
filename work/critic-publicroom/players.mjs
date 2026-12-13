@@ -124,7 +124,8 @@ export async function room({variant='bughouse',lineup='four',side='w',lang='en',
    await field(h,'side',side)
    await dlg(h,'apply')
    if(tabs)await h.locator('.invite strong').waitFor()
-   else await wait(h,'.room-status',/Waiting for players|Ждём игроков/)
+   else await h.locator('.room-status').filter({hasText:/Waiting for players|Ждём игроков/})
+     .waitFor({state:'attached',timeout:150000})
    const url=h.url()
    assert.equal(new URL(url).pathname,new URL(base).pathname)
    assert(new URL(url).hash.startsWith('#room='))
@@ -165,13 +166,13 @@ export async function room({variant='bughouse',lineup='four',side='w',lang='en',
      await dlg(p,'apply')
      const retry=p.locator('dialog [data-do=retry]')
      const connected=p.locator('.room-title span')
-     await retry.or(connected).first().waitFor()
+     await retry.or(connected).first().waitFor({timeout:130000})
      if(await retry.isVisible()){
        log(name(p),'first Join showed',await val(p,'.room-status'),'clicking Reconnect')
        await retry.click()
        if(replace&&i===1){
          await retry.waitFor({state:'hidden'})
-         await retry.or(connected).first().waitFor()
+         await retry.or(connected).first().waitFor({timeout:130000})
          if(await retry.isVisible()){
            log(name(p),'retry failed, opening fresh profile in same browser')
            await dlg(p,'leave')

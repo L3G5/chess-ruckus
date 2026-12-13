@@ -47,9 +47,12 @@ export const issues:Record<Problem,string>={
   unavailable:'That seat or action is no longer available.',
 }
 export function roomMessage(r:Room){
-  if(r.retrying)return 'The connection dropped. Trying again…'
+  if(r.retrying)return r.signal==='unreachable'?'The service didn’t answer. Trying again…':'The connection dropped. Trying again…'
   if(r.problem)return issues[r.problem]
   if(!r.connected||r.host&&!r.complete){
+    if(r.signal==='loading')return 'Loading online play…'
+    if(r.signal==='download')return 'Online play failed to load. Reload this tab to try again.'
+    if(r.signal==='service')return 'Contacting the connection service…'
     if(r.signal==='webRTC')return 'Online play needs a browser with WebRTC. Tabs on this device can still connect.'
     if(r.signal==='missing')return 'Room not found. Check the code and make sure the host is online.'
     if(r.signal==='inuse')return 'Another tab is hosting this room. Close it before resuming.'
@@ -80,7 +83,7 @@ export function roomPanel(r:Room){
   const body:string[]=[]
   body.push('<div class="invite"><div><small>Room code</small><strong>'+pretty(r.code)+'</strong></div>'+copy+'</div>')
   body.push('<p class="room-status" role="status">'+roomMessage(r)+'</p>')
-  if(!r.complete&&!r.retrying&&(r.problemLost||['unreachable','missing','webRTC','inuse','route'].includes(r.signal))){
+  if(!r.complete&&!r.retrying&&(r.problemLost||['unreachable','download','missing','webRTC','inuse','route'].includes(r.signal))){
     body.push('<div class="repair">'+button('Reconnect','RefreshCw','retry','action',true)+
       (r.problem==='duplicate'?button('Join another seat','Users','fresh','simple',true):'')+'</div>')
   }

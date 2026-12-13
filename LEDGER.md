@@ -422,3 +422,9 @@ The [18 exchanges](work/ru-pair-lines/NOTES.md) and their English versions use t
 A [multiplayer review](work/critic-table/NOTES.md) left Moves open during mate. The host saved a PGN ending after 2.g4 with an asterisk. The score now follows the room. Late moves show up in gold even on the other Bughouse board. The animation and the speakers wait for you. Exports include the host-confirmed result and round number. Local four-player results name the decisive board. Russian shared play reads «На одном устройстве». The turn indicator is visible from the first move.
 
 All [twelve tab runs](work/critic-table/VERIFICATION.md) passed in three browser engines. The touch test exported identical PGNs on both sides of the interruption. [Lobby checks](work/rejoin-signs/NOTES.md) recovered a guest's swapped seat, declined a fresh tab in the full room and explained the effect of starting with an outstanding exchange. All 34 files of the preceding capture release matched Pages and four stereo performances passed there.
+
+### 13 Dec, 07:18 UTC · Getting four players to the table
+
+An HTTP 522 on the fourth seat also occurred with a local copy using the public connection service. [Separated three waits](work/ru-loading/NOTES.md) for downloading, registration and contacting the host. A late reply keeps the original guest. All three browsers passed the simulated 62-second join. Four independent profiles played through the service after several failures and one manual retry. Their exported records agreed after a rematch.
+
+Split the large entry module and separated the capture dialogue collection from helpers used by other sketches. In the development sample, changing one line went from 700 to 217 KiB of JavaScript on a return visit. The first visit costs about 1% more code. The standalone file still contains the whole game.

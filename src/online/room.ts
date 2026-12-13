@@ -57,7 +57,14 @@ export class Room {
           // A returning tab has no frame until the host sends the record.
           // Give a failed guest connection one fresh route even then.
           if(s==='route')this.autoRetry(this.playing?3:1)
-          else if(this.playing&&(s==='unreachable'||s==='missing'||s==='inuse'))this.autoRetry()
+          else if(s==='unreachable')this.autoRetry(this.playing?3:2)
+          else if(this.playing&&(s==='missing'||s==='inuse'))this.autoRetry()
+          else if(s==='connecting'&&this.reconnectAt){
+            // Registration succeeded just after the timeout. Keep the
+            // working connection for the whole negotiation with the host.
+            window.clearTimeout(this.reconnectAt)
+            this.reconnectAt=0
+          }
         }
         if(table&&s==='cloud'&&this.problem==='lost')this.problem=undefined
         this.changed()
