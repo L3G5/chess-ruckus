@@ -1,10 +1,11 @@
 import {promotionCue} from '../choreography/timing'
 import type { Score } from '../foley/score'
-import type { MoveSpec } from '../choreography'
+import type { MoveSpec, Role } from '../choreography'
 
 type Action=(s:Score,side:number,spec:MoveSpec)=>void
 
-const plays:Record<string,Action>={
+type Duet=`${Role}${Exclude<Role,'k'>}`
+const plays:Record<Duet,Action>={
   bq(s,side){
     s.accent('micSwitch',.225,.157,1,-side)
     s.accent('fringe',.332,.081,1.1,0)
@@ -104,6 +105,44 @@ const plays:Record<string,Action>={
     s.accent('cork',.552,.146,1.32,side)
     s.accent('fright',.638,.078,1.17,side)
     s.accent('glove',.736,.071,1.36,-side)
+  },
+  pq(s,side,{special}){
+    s.accent('fringe',.193,.106,1.22,side)
+    s.accent('fringe',.305,.107,1.26,side)
+    s.accent('wool',.305,.142,1.03,-side)
+    s.accent('pleats',.411,.128,.91,-side)
+    s.accent('foamHand',.49,.21,1.03,-side)
+    s.accent('air',.554,.119,1.46,-side)
+    s.accent('velvetSeat',special?promotionCue(.621):.621,.153,1.2,side)
+    if(!special)s.accent('air',.69,.075,1.6,-side)
+  },
+  bp(s,side){
+    s.accent('micSwitch',.234,.136,1.14,-side)
+    s.accent('micSlide',.354,.153,.93,0)
+    s.accent('pleats',.434,.129,1.31,side)
+    s.accent('micSlide',.487,.093,.75,side)
+    s.accent('fright',.548,.103,1.37,side)
+    s.accent('micSlide',.584,.119,1.55,0)
+    s.accent('wool',.663,.101,1.43,side)
+    s.accent('micTile',.699,.252,1,side)
+  },
+  qp(s,side){
+    s.accent('fringe',.185,.114,1.09,-side)
+    s.accent('ribbon',.39,.109,.83,0)
+    s.accent('petals',.432,.146,.98,-side)
+    s.accent('petals',.522,.152,1.47,side)
+    s.accent('quickHeart',.596,.196,1.06,side)
+    s.accent('wood',.682,.244,1.11,side)
+    s.accent('wood',.71,.078,1.44,side)
+  },
+  nn(s,side){
+    s.accent('buckle',.162,.121,1.21,-side)
+    s.accent('leather',.294,.127,1.04,-side)
+    s.accent('air',.363,.102,1.18,side)
+    s.accent('glass',.468,.167,1,-side)
+    s.accent('glass',.525,.124,1.167,side)
+    s.accent('lastSip',.602,.169,1.03,-side)
+    s.accent('hic',.698,.107,1.1,side)
   },
   pn(s,side,{special}){
     s.accent('leather',.155,.127,.88,-side)
@@ -236,7 +275,8 @@ const plays:Record<string,Action>={
 
 export function duetScore(spec:MoveSpec){
   if(spec.cheeky)return
-  // The door, last fold and wheel turn happen before the costume change.
-  if(spec.special?spec.special!=='promotion'||!['r','b','n'].includes(spec.captured??''):spec.interlude||spec.encore)return
-  return plays[spec.role+(spec.captured??'')]
+  const {role,captured,special,interlude,encore}=spec
+  if(!captured||captured==='k'||special&&special!=='promotion')return
+  if(!special&&(encore||interlude))return
+  return plays[`${role}${captured}`]
 }

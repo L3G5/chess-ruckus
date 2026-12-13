@@ -38,3 +38,13 @@ In one six-ply opening a [first-time player](../critic-first-night/NOTES.md) saw
 - The [pay slip](../ru-payroll/NOTES.md) gets two hollow fist counts, a reveal and two paper flicks. One edge cracks before the body of the slip flexes. The rock rolls away on a string of shrinking ticks.
 - In the [queue](../ru-queue/NOTES.md), brass posts clank, a pocket watch ticks twice, the waiting pawn slips aside and the other one hops over the rope. The cord twangs sharply a moment before the winner folds both arms.
 - [Seven synthesized sounds](pawns.ts) replace the common wooden knock on these three scenes. Use `node --import tsx work/ru-pair-foley/attacks.mjs` to check the accents. The [mix tests](score.test.ts) cover 1,248 first takes and 96 extra takes for the payroll and queue, including checks that en passant and reduced motion stay separate. Browser energy checks compare both channels against the offline mix on a 10 ms grid. [Twelve phone frames](../../docs/three-pawns.jpg) come from `node --import tsx work/ru-pair-foley/three.mjs`.
+
+## The last sip
+
+[All thirty pairings](index.ts) now have dedicated first takes. [The new voices of their props](matinee.ts) range from an enormous inflated glove down to a single plucked petal. An open microphone chasing a ducking pawn picks up the thump through its casing just as the grille touches the board. Keep the gap between .4 and .6 of the toast for glass alone. The last gulp begins at .602 and the hiccup follows it. Promotion allows the foam hand to shrink before the pawn changes clothes.
+
+On the second take, the [line and float](../ru-riverbank/NOTES.md) fly up as the reel locks into place. Each wet flick is a chorus of ripples. When the [rook gains two floors](../ru-twirl/NOTES.md) the second lock goes up in pitch and the chime sounds. [These instruments](balcony.ts) and the first takes are generated locally with two deterministic versions each.
+
+The [mix test](score.test.ts) rendered 1,536 performances including the new second takes. Peak .490, whole-clip RMS .0087 to .0492. It checked the energy peak of each marked sound on each side of the change to slow motion. In Chromium, Firefox and WebKit [the first takes](../russian-comedy/matinee-browser.mjs) kept their timing at .25×, .5×, 1× and 1.5×. [The second takes](../russian-comedy/balcony-browser.mjs) include the revolving dance and the phone vote. Device and Bluetooth latency remain outside this check.
+
+Render [the first four scenes](../../docs/matinee.jpg) with `node --import tsx work/ru-pair-foley/matinee-proof.mjs`. To [see both encores](../../docs/second-takes.jpg) run `node --import tsx work/encore-writing/proof.mjs`.

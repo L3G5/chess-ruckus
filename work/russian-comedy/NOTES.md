@@ -363,3 +363,7 @@ node --import tsx work/russian-comedy/balance.ts 180
 node --import tsx work/russian-comedy/duets-live.mjs encore
 node --import tsx work/encore-writing/proof.mjs
 ```
+
+### 13 Dec, 11:08 UTC · A microphone, a giant hand, one petal and two balconies
+
+A joke that needs ‘Выше прыгай’ should actually make the pawn jump. The bishop’s [interview](../ru-source/NOTES.md) does, and then the mic reaches the empty square. Search for ‘поролоновая перчатка’ to compare the [royal wave](../ru-royal-wave/NOTES.md) to the pawn’s version. The [pawn and the bouquet](../ru-last-petal/NOTES.md) pass one petal between them. The queen keeps the flowers. In [the vote](../ru-riverbank/NOTES.md) the pawn is still gripping the goldfish when it takes its appeal to the audience. A [tower at the ball](../ru-twirl/NOTES.md) rises two floors. The English lines, including ‘Which floor is that?!’, follow the same gestures. The [sound tests](../ru-pair-foley/NOTES.md) now cover all 30 first takes.

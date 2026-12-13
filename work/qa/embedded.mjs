@@ -36,7 +36,7 @@ try{
   assert.deepEqual(errors,[])
   console.log('Eight embedded portraits at '+url,stamp)
   await p.waitForTimeout(420)
-  await p.screenshot({path:'work/qa/screens/'+(live?'pages':'blocked')+'-menu.png',timeout:12000})
+  await p.screenshot({path:'work/qa/screens/'+(live?'pages':'blocked')+'-menu.png',timeout:live?180000:12000})
 }finally{
   await engine.close()
   await srv?.close()

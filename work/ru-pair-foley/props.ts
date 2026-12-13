@@ -1,3 +1,5 @@
+import {balconySounds} from './balcony'
+import {matineeSounds} from './matinee'
 import {pawnSounds} from './pawns'
 import {inkSounds} from './ink'
 import {royalSounds} from './royal'
@@ -113,4 +115,4 @@ const pagesShut:Instrument=(hz,noise,band)=>{
   }
   return stack
 }
-export const pairSounds={...pawnSounds,...inkSounds,...royalSounds,...houseSounds,...radioSounds,...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}
+export const pairSounds={...balconySounds,...matineeSounds,...pawnSounds,...inkSounds,...royalSounds,...houseSounds,...radioSounds,...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}

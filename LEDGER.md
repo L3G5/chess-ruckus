@@ -512,3 +512,11 @@ Sharing the original cast and lines passed 716 automated checks and 18 browser c
 The [gallery review](work/critic-gallery/NOTES.md) led to new [costumes](docs/costumes.jpg) for all twelve roles in Medieval and 21st century. Heads sit lower. Coats lift separately at each shoulder, elbows fold with the hand, and a guard’s tabard ends inside the breastplate. The [fitting tests](work/atelier-fit/NOTES.md) followed over 220,000 points around the moving sleeves and 168,960 around the neck. The office set regained the hidden brow samples on phone boards. Re-rendered the full menu pictures, the eight built-in set previews and all 192 miniature portraits.
 
 The first clean run exposed a short knock, a floating stethoscope and a shallow bow into the halo. Recalibrated each against the new surfaces. With the moving fabric included in the measurement the stethoscope now stays within .0012 of a square through the jump. All three browser engines kept the miniature portraits visible with full sheets blocked and loaded all 16 pictures in a normal run.
+
+### 13 Dec, 11:08 UTC · What happens after the last clink?
+
+Both human sets reached Pages. The final run passed 724 automated checks and 18 browser cases. All 42 hosted files matched. The [phone menu](docs/menu-ru.png) displayed eight different embedded portraits. The first screenshot attempt hit a 12-second wait for web fonts after the portrait check had already passed. Gave the live screenshot longer to wait and inspected the result.
+
+In [four first takes](docs/matinee.jpg) a pawn imitates a queen with a giant glove, a bishop interviews the empty square, a pawn swoons over one petal, and two knights have a last sip. In the [second takes](docs/second-takes.jpg), a bishop lands a pawn with a goldfish, and the king has to reach another two floors to put a hand around a rook’s waist. A promotion fits in the foam glove before the pawn changes costume. All 30 first takes now have their own scored contacts. The four new ones matched the expected stereo output at four speeds in three engines.
+
+The next multiplayer playtest found the host sees the same Connected label for everyone after a seat swap and gets too little guidance on restoring a Wi-Fi room. Investigating both and the Chess960 help at the narrowest widths.

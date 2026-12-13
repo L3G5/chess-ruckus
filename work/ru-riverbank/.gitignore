@@ -1,0 +1,5 @@
+/.cache/
+/screens/
+/drafts/
+/vite-*/
+*.log

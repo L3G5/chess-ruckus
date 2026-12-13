@@ -122,10 +122,10 @@ test('the queen keeps the roses while one petal follows the pawn in the first ta
 
 test('encore props follow both anchors in either order and survive a rewind and a cast change',()=>{
   const cues:Record<string,number>={
-    pp:.565,pn:.362,pb:.414,pq:.502,np:.252,nb:.48,bn:.344,br:.587,rb:.604,
+    kr:.522,bp:.474,pp:.565,pn:.362,pb:.414,pq:.502,np:.252,nb:.48,bn:.344,br:.587,rb:.604,
     rr:.731,rq:.413,qn:.501,qb:.369,kn:.661,kq:.489,
   }
-  const original:Record<string,number>={kb:.49,kr:.49,bq:.478,rn:.52,rq:.49,qb:.4,nb:.337,bb:.474,br:.423,qq:.466,rr:.5,pn:.454,nn:.468,bp:.335,rp:.465,qp:.602,kq:.489,nr:.47,np:.44,pb:.448}
+  const original:Record<string,number>={pq:.49,kb:.49,kr:.49,bq:.478,rn:.52,rq:.49,qb:.4,nb:.337,bb:.474,br:.423,qq:.466,rr:.5,pn:.454,nn:.468,bp:.335,rp:.465,qp:.602,kq:.489,nr:.47,np:.44,pb:.448}
   const props=new StageProps()
   for(const Model of [Puppet,Carved])for(const [encore,cases] of [[true,cues],[false,original]] as const) {
     for(const [pair,t] of Object.entries(cases)) {
@@ -144,7 +144,7 @@ test('encore props follow both anchors in either order and survive a rewind and 
         assert.deepEqual(render(spec,.975),[])
         assert.deepEqual(render(spec,t,true),first,pair)
         assert.deepEqual(render({...spec,reduced:true},t),[])
-        assert.deepEqual(render({...spec,special:'promotion'},t,true),pair==='pb'||pair==='pn'?render({...spec,encore:false},t):[])
+        assert.deepEqual(render({...spec,special:'promotion'},t,true),pair==='pb'||pair==='pn'||pair==='pq'?render({...spec,encore:false},t):[])
         if(!encore)assert.deepEqual(render({...spec,encore:undefined},t),first)
         if(encore&&!original[pair])assert.deepEqual(render({...spec,encore:false},t),[])
       }

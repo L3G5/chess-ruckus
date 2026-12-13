@@ -90,7 +90,7 @@ export function sampleMove(spec: MoveSpec, t: number): Pose {
   else if (spec.special === 'promotion') {
     if (t < promotionAt) {
       const before = t / promotionAt
-      if (spec.captured) take(p, spec, spec.captured === 'b' || spec.captured === 'n'
+      if (spec.captured) take(p, spec, spec.captured === 'b' || spec.captured === 'n' || spec.captured === 'q'
         ? promotionGesture(t) : t + .083 * ramp(t, .541, promotionAt))
       else performRoutine(p, spec, before)
     } else {

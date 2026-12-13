@@ -6,6 +6,9 @@ import {
 } from './motion'
 
 import { retire, type Act, type Scene } from './duet'
+import {lastPetal} from '../ru-last-petal'
+import {source} from '../ru-source'
+import {royalWave} from '../ru-royal-wave'
 import { encores } from '../encore'
 import {autograph} from '../ru-autograph'
 import {lastOrders} from '../ru-last-orders'
@@ -66,31 +69,7 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     n: steering,
     b: gagOrder,
     r: anybodyHome,
-    q: ['The understudy', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      // The pawn waits, studies the queen, then copies her curtain call.
-      const waveAtCrowd = victim ? offer : reply
-      p.aim *= 1 - .95 * waveAtCrowd
-      hand(p, s, waveAtCrowd, .086, .421, .041, -.45 + .63 * wave(t, 5), 'open', .16)
-      hand(p, opposite(s), waveAtCrowd, -.149, .029, .188, -1.08, 'open')
-      p.roll += s * .203 * waveAtCrowd
-      p.headPitch -= .23 * waveAtCrowd
-      emote(p, 'smug', waveAtCrowd)
-      if (victim) {
-        const curtsy = ramp(t, .484, .621)
-        p.aim *= 1 - curtsy
-        p.stretch -= .391 * curtsy
-        p.headPitch += .42 * curtsy
-        p.pitch += .294 * curtsy
-        both(p, react, .158, .028, .067, -1.18, 'open')
-        emote(p, 'oops', meet)
-        retire(p, t, .586, .755, .4 * s)
-      } else {
-        p.headPitch -= .357 * meet
-        p.stretch += .232 * reply
-        p.lift += .173 * arc(t, .54, .795)
-        emote(p, 'smile', offer)
-      }
-    }],
+    q: royalWave,
   },
   n: {
     p: allAboard,
@@ -125,27 +104,7 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     q: carriage,
   },
   b: {
-    p: ['Anonymous source', ({ p, s, t, meet, reply, react, victim }) => {
-      // A public announcement, followed by two frantic attempts to hide.
-      if (victim) {
-        both(p, meet, -.159, .229, .214, -.262, 'open')
-        p.stretch -= .225 * meet
-        p.lift = .343 * arc(t, .497, .636) + .134 * arc(t, .636, .745)
-        p.side = -.246 * s * arc(t, .497, .636)
-        p.roll = s * .46 * wave(phase(t, .491, .74))
-        p.headYaw -= s * .698 * react
-        blink(p, meet)
-        emote(p, 'scared', meet + react)
-        retire(p, t, .57, .771, .479 * s)
-      } else {
-        hand(p, s, beat(t, .04, .19, .5, .59), -.174, .215, .182, -.368)
-        hand(p, opposite(s), meet, .179, .149, .092, -1.514, 'point', .23)
-        p.yaw -= s * .839 * meet
-        p.headYaw -= .37 * s * meet
-        p.roll -= s * .164 * reply
-        emote(p, 'smug', meet + reply)
-      }
-    }],
+    p: source,
     n: hiccups,
     b: gossip,
     r: houseCall,
@@ -159,31 +118,7 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     q: royalBox,
   },
   q: {
-    p: ['Bouquet for one', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        both(p, meet, -.147, .304, .252, -.293, 'open')
-        p.headPitch -= .31 * meet
-        // One touch and the fan swoons, hands clasped to the heart.
-        p.pitch -= 1.16 * ramp(t, .512, .649)
-        p.lift += .024 * ramp(t, .512, .649)
-        p.headRoll += s * .383 * react
-        both(p, react, -.166, .064, .128, -.692, 'open')
-        blink(p, react)
-        emote(p, 'smile', meet + react)
-        retire(p, t, .573, .768, -.318 * s)
-      } else {
-        // An offer, one loose petal for the admirer, the rest for herself.
-        hand(p, s, offer, .019, .243, .157, -.172, 'fist')
-        hand(p, s, meet, -.162, .101, .089, -.062, 'fist')
-        hand(p, opposite(s), meet, -.167, .061, .247, -.382, 'open')
-        hand(p, s, reply, -.057, .273, .197, .119, 'fist')
-        p.pitch += .173 * meet
-        p.headPitch += .173 * meet - .264 * reply
-        p.roll -= s * .268 * offer
-        p.stretch += .176 * reply
-        emote(p, 'smug', reply)
-      }
-    }],
+    p: lastPetal,
     n: royalEscort,
     b: tuning,
     r: takeASeat,

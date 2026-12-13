@@ -130,8 +130,8 @@ export function promote(p: Pose, spec: MoveSpec, t: number) {
   const s = mirror(spec.seed)
   const height = { q: .224, n: .17, b: .311, r: .051 }[role]
   if (t < promotionAt) {
-    // Let the hands finish the last fold or release the steering wheel.
-    const prepare = spec.captured === 'b' || spec.captured === 'n'
+    // Let the hands finish folding, driving or waving to the queen.
+    const prepare = spec.captured === 'b' || spec.captured === 'n' || spec.captured === 'q'
       ? beat(t, .679, .709, .718, promotionAt)
       : beat(t, spec.captured ? .601 : .528, .646, .718, promotionAt)
     p.scale *= 1 - ramp(t, .677, promotionAt)

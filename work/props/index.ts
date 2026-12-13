@@ -1,3 +1,4 @@
+import {royalWaveProps} from '../ru-royal-wave/props'
 import { ExtrudeGeometry, Group, Mesh, Shape, Vector3 } from 'three'
 import type { Figure } from '../../src/art/carved'
 import { halfPi, tau, type Point } from '../../src/art/sculpt'
@@ -27,7 +28,9 @@ import {blindProps} from '../ru-blind/props'
 import {autographProps} from '../ru-autograph/props'
 import { interludeProps } from '../ru-props'
 import {timecardProps} from '../ru-timecard/props'
-import { encores, microphone } from './captures'
+import {sourceProps} from '../ru-source/props'
+import {lastPetalProps} from '../ru-last-petal/props'
+import { encores } from './captures'
 import { tutu, liftDoors } from '../ru-pawn-rush/props'
 import { unionRep, heavyweight } from '../ru-pawn-weight/props'
 import { freightLift, brickByBrick } from '../ru-rook-lift/props'
@@ -349,45 +352,6 @@ function flowers(root:Group):Animate {
   }
 }
 
-function present(c:PropFrame,bunch:Group|Mesh) {
-  const {t,s}=c
-  const extend=beat(t,.248,.422,.521,.647), keep=beat(t,.546,.676,.773,.924)
-  c.grip(bunch,s)
-  reveal(bunch,1.29*beat(t,.052,.172,.751,.886))
-  bunch.rotation.set(.162+.15*extend-.264*keep,-.4*s,s*(-.31+.419*extend+.456*keep))
-}
-
-function bouquet(root:Group):Animate {
-  const bunch=roses(root,1)
-  return c=>present(c,bunch)
-}
-
-function fallingPetal(root:Group) {
-  const anchor=new Group(), toward=new Vector3()
-  const petal=make(root,m=>{
-    m.ball('#fa2145',[0,0,0],[.074,.094,.018])
-    m.ball('#ff816a',[.022,.021,.009],[.041,.065,.015],[0,0,-.331])
-  },'matte')
-  return (queen:PropFrame,pawn:PropFrame)=>{
-    const u=phase(queen.t,.468,.738)
-    reveal(petal,beat(u,0,.091,.79,1))
-    if(!petal.visible)return
-    // Find the bloom in board space on every seek. The petal follows the
-    // swooning pawn while the queen lifts the bouquet out of reach.
-    present(queen,anchor)
-    anchor.updateMatrix()
-    petal.position.set(0,.296,.055).applyMatrix4(anchor.matrix).applyMatrix4(queen.root.matrix)
-    const drift=ramp(u,0,.651)
-    toward.subVectors(queen.foot,pawn.foot).setY(0).normalize()
-    petal.position.lerp(pawn.head,drift)
-    petal.position.addScaledVector(toward,drift*(.178+.058*wave(u)))
-    petal.position.y+=.206*arc(u)-.083*u
-    petal.position.x+=toward.z*.119*wave(u)
-    petal.position.z-=toward.x*.119*wave(u)
-    petal.rotation.set(3.16*u,.823+5.14*u,4.5*u)
-  }
-}
-
 function fan(root:Group):Animate {
   const hub=make(root,m=>{
     m.drum(bronze,[0,0,-.031],.04,.04,.12,face)
@@ -514,6 +478,7 @@ const acts:Record<string,Builder> = {
 }
 
 const captures:Record<string,Props>={
+  pq:royalWaveProps,
   nn:{lead:toast,partner:toast},
   nr:lastOrdersProps,
   np:allAboardProps,
@@ -531,9 +496,9 @@ const captures:Record<string,Props>={
   kb:preserveProps,
   kr:blindProps,
   kq:autographProps,
-  bp:{lead:microphone},
+  bp:sourceProps,
   rp:timecardProps,
-  qp:{lead:bouquet,shared:fallingPetal},
+  qp:lastPetalProps(roses),
 }
 
 function track(parent:Group,name:string,build?:Builder) {
@@ -556,7 +521,7 @@ function assemble(name:string, {lead,partner,shared}:Props) {
 }
 
 // Put the important detail on the side facing the current player.
-const nearProps=new Set(['rp','kq','kr','kb','rq','qb','rn','bq','pn','rr','qq','br','bb','nb','pb','np','nr'])
+const nearProps=new Set(['qp','pq','rp','kq','kr','kb','rq','qb','rn','bq','pn','rr','qq','br','bb','nb','pb','np','nr'])
 
 /** One instance per stage. Sampling by clip time keeps seeking and slow motion deterministic. */
 export class StageProps {
@@ -567,7 +532,7 @@ export class StageProps {
 
   update(spec:MoveSpec,t:number,actor:Figure,pose:Pose,style:SetStyle,victim=false,facing?:number) {
     const pair=spec.captured && spec.role+spec.captured
-    const quick=spec.special==='promotion'&&(pair==='pb'||pair==='pn')
+    const quick=spec.special==='promotion'&&(pair==='pb'||pair==='pn'||pair==='pq')
     if(spec.reduced||spec.special&&!quick||t<=0||t>=1) return this.clear()
     if(quick&&(spec.encore||spec.interlude))spec={...spec,encore:false,interlude:false}
     const name=pair?(spec.interlude?'interlude:'+pair:spec.encore?'encore:'+pair:pair==='nn'?'Double toast':'capture:'+pair):moveName(spec)
@@ -592,7 +557,8 @@ export class StageProps {
       return
     }
     this.root.visible=act.root.visible=true
-    const useNear=pair==='pp'?(spec.encore||spec.interlude):pair&&nearProps.has(pair)&&!spec.encore&&!spec.interlude
+    const useNear=pair==='bp'&&!spec.interlude||
+      (pair==='pp'?(spec.encore||spec.interlude):pair&&nearProps.has(pair)&&!spec.encore&&!spec.interlude)
     const near=useNear?spec.cameraSide:undefined
     const side=near??spec.propSide??mirror(spec.seed)
     const clock=quick?promotionGesture(t):pair?t:gestureTime(spec.seed,t)

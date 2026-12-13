@@ -76,7 +76,8 @@ test('promotion hides the switch, keeps the capture duet and reveals the selecte
           assert.deepEqual(sampleVictim(spec,t), sampleVictim(base,t))
         }
         // The instructor swings broadside just after the wheel comes loose.
-        sync({...spec, slow:true}, captured==='n'?.515:.5, .78, .893, .958)
+        // The foam hand pops open just before the queen ducks.
+        sync({...spec, slow:true}, captured==='n'?.515:captured==='q'?.49:.5, .78, .893, .958)
       }
       sync(spec, .78, .893, .958)
       for (const t of frames) clean(sampleMove(spec,t))

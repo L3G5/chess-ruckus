@@ -37,7 +37,7 @@ import { Stage, center, shortest, playAngle, type Frame, type Photos } from './s
 
 // Fraction of the gap between actors occupied by a low prop. Tall
 // props (crowns, lights, the halo) already clear the front row.
-const propAt:Record<string,number>={pn:.4,bb:.4,kq:.4,br:.25,bp:.16}
+const propAt:Record<string,number>={pn:.4,bb:.4,kq:.4,br:.25,bp:.53}
 
 type Prank = {
   story:StreetScene,stunt:Stunt,seed:number,start:number,duration:number,side:1|-1,

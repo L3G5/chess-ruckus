@@ -194,6 +194,10 @@ test('unknown speakers use the stock voice and names only affect talk', () => {
 
 test('all 60 duets differ and align at contact even at fast speed', () => {
   const physical:Record<string,[string,number][]>={
+    'bp-encore':[['tautLine',.474],['wetFin',.618]],
+    'kr-encore':[['storey',.459],['liftChime',.522],['roundDoor',.698]],
+    pq:[['foamHand',.49],['velvetSeat',.621]],bp:[['micSlide',.487],['micTile',.699]],
+    qp:[['petals',.432],['quickHeart',.596],['wood',.682]],
     pp:[['highFive',.5],['cork',.552]],kp:[['glove',.547],['crownSlip',.711]],rp:[['timeClock',.459],['inkPop',.605]],
     kb:[['pickleJar',.475],['sealingPing',.545]],kn:[['feltStep',.371],['heave',.508]],
     kr:[['blindRoll',.319],['blindSpring',.631]],
@@ -210,6 +214,7 @@ test('all 60 duets differ and align at contact even at fast speed', () => {
       if (captured === 'k') continue
       const spec = { role, captured, distance: 2, seed: 8, encore }
       const { hits } = scoreMove(spec, 453)
+      const key=role+captured+(encore?'-encore':'')
       if (role === 'n' && captured === 'n' && !encore) {
         const taps = hits.filter(h => h.at > .4 * .453 && h.at < .6 * .453)
         assert.deepEqual(taps.map(h => [h.sound, h.at]), [['glass', .468 * .453], ['glass', .525 * .453]])
@@ -222,8 +227,8 @@ test('all 60 duets differ and align at contact even at fast speed', () => {
         assert.ok(hits.some(h=>h.sound==='payslip'&&h.at===.605*.453))
         assert.ok(hits.some(h=>h.sound==='pebble'&&h.at===.648*.453))
         assert.ok(!hits.some(h=>h.sound==='knock'))
-      } else if(!encore&&physical[role+captured]){
-        for(const [sound,t] of physical[role+captured]){
+      } else if(physical[key]){
+        for(const [sound,t] of physical[key]){
           assert.ok(hits.some(h=>h.sound===sound&&h.at===t*.453),sound)
         }
       } else {

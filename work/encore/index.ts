@@ -1,3 +1,5 @@
+import {twirl} from '../ru-twirl'
+import {riverbank} from '../ru-riverbank'
 import {payroll} from '../ru-payroll'
 import type { Act } from '../choreography/duet'
 import { retire } from '../choreography/duet'
@@ -281,36 +283,7 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     }],
   },
   b: {
-    p: ['Fishing for compliments', ({ p, s, t, offer, meet, reply, victim }) => {
-      const strike = accent(t, .435, .521, .648)
-      if (victim) {
-        facePartner(p, ramp(t, .281, .437))
-        p.pitch += .164 * meet
-        p.stretch += .423 * strike
-        p.lift += .879 * arc(t, .465, .619) + .198 * arc(t, .619, .722)
-        p.roll += s * (1.188 * ramp(t, .494, .571) - 2.176 * ramp(t, .594, .681))
-        p.headRoll -= .423 * s * strike
-        both(p, meet, -.147, .139, .201, -.54, 'open')
-        both(p, ramp(t, .514, .577), -.054, -.021, -.058, -.321)
-        emote(p, 'smile', offer)
-        emote(p, 'oops', meet + strike)
-        retire(p, t, .573, .728, -.421 * s)
-      } else {
-        const cast = beat(t, .218, .32, .436, .524)
-        p.pitch += .168 * cast - .424 * strike
-        p.roll += .276 * s * offer
-        hand(p, s, offer, .039, .416, -.02, -.53)
-        hand(p, s, cast, -.143, -.052, .31, -1.124, 'point')
-        hand(p, s, strike, -.115, .319, .185, -.54)
-        hand(p, opposite(s), meet, -.185, .121, .189, -1.077)
-        p.headPitch += .197 * cast - .336 * strike
-        both(p, reply, .222, .198, .176, -.284, 'open')
-        p.aim *= 1 - reply
-        p.stretch += .149 * reply
-        emote(p, 'shock', strike)
-        emote(p, 'smug', reply)
-      }
-    }],
+    p: riverbank,
     n: ['Count backwards', ({ p, s, t, offer, reply, victim }) => {
       const sway = wave(phase(t, .19, .588), 1)
       if (victim) {
@@ -832,31 +805,7 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
         emote(p, 'smug', reply)
       }
     }],
-    r: ['Wrong way round', ({ p, s, t, offer, meet, reply, victim }) => {
-      if (victim) {
-        const door = ramp(t, .346, .662)
-        p.yaw += s * 1.533 * TAU * door
-        both(p, beat(t, .127, .318, .616, .697), .232, .094, .017, -1.531, 'open')
-        p.side += s * .167 * wave(door)
-        p.headRoll -= s * .292 * door
-        p.stretch += .241 * arc(t, .413, .591)
-        emote(p, 'angry', offer)
-        emote(p, 'shock', meet + door)
-        retire(p, t, .571, .729, -.622 * s)
-      } else {
-        const back = beat(t, .204, .443, .514, .857)
-        hand(p, s, offer, .198, .199, .031, -1.4, 'point')
-        hand(p, opposite(s), meet, .196, .172, .08, -1.322, 'point')
-        p.yaw += s * Math.PI * back
-        p.side += s * .203 * back
-        p.lift += .138 * arc(t, .204, .45)
-        p.headYaw -= 1.183 * s * reply
-        p.roll += .34 * s * reply
-        both(p, reply, .131, .159, .112, -1.325, 'open')
-        emote(p, 'smug', offer + meet)
-        emote(p, 'oops', reply)
-      }
-    }],
+    r: twirl,
     q: ['The royal budget', ({ p, s, t, offer, meet, reply, victim }) => {
       const quote = beat(t, .083, .259, .363, .483)
       const coin = beat(t, .282, .415, .569, .696)

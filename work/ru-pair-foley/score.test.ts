@@ -8,6 +8,8 @@ import {pairSounds} from './props'
 
 type Mark=readonly [Sound,number]
 const marks:Record<string,readonly Mark[]>={
+  'bp-encore':[['air',.244],['latch',.394],['tautLine',.474],['wetFin',.537],['wetFin',.618],['glove',.712],['string',.843]],
+  'kr-encore':[['glove',.292],['fringe',.353],['feltStep',.39],['storey',.459],['storey',.522],['liftChime',.522],['air',.591],['roundDoor',.698],['string',.862]],
   bq:[['micSwitch',.225],['fringe',.332],['glove',.414],['ruleJoint',.45],['micSwitch',.478],['micCover',.575],['wool',.672]],
   rn:[['ruleJoint',.209],['ruleSnap',.278],['glove',.388],['ruleJoint',.435],['ruleSnap',.475],['ruleSnap',.604],['ruleSnap',.706]],
   qr:[['fringe',.265],['silkSnap',.442],['balconyCreak',.474],['silkSnap',.609],['galleryDrop',.686]],
@@ -20,6 +22,10 @@ const marks:Record<string,readonly Mark[]>={
   kp:[['feltStep',.258],['feltStep',.375],['pleats',.487],['glove',.547],['crownSlip',.547],['glove',.638],['crownSlip',.711]],
   rp:[['paper',.232],['fringe',.362],['timeClock',.459],['wetInk',.5],['buckleDown',.569],['inkPop',.605],['feltStep',.664]],
   pp:[['glove',.305],['air',.445],['highFive',.5],['cork',.552],['fright',.638],['glove',.736]],
+  pq:[['fringe',.193],['fringe',.305],['wool',.305],['pleats',.411],['foamHand',.49],['air',.554],['velvetSeat',.621],['air',.69]],
+  bp:[['micSwitch',.234],['micSlide',.354],['pleats',.434],['micSlide',.487],['fright',.548],['micSlide',.584],['wool',.663],['micTile',.699]],
+  qp:[['fringe',.185],['ribbon',.39],['petals',.432],['petals',.522],['quickHeart',.596],['wood',.682],['wood',.71]],
+  nn:[['buckle',.162],['leather',.294],['air',.363],['glass',.468],['glass',.525],['lastSip',.602],['hic',.698]],
   pn:[['leather',.155],['indicator',.245],['indicator',.305],['leather',.415],['cabTurn',.515],['toot',.565],['freewheel',.642]],
   nb:[['glint',.186],['wool',.337],['twirl',.445],['haloClasp',.52],['haloClasp',.558],['glint',.625]],
   bb:[['secret',.312],['earPop',.389],['broadcast',.478],['broadcast',.523],['hornStop',.558],['glove',.664],['glove',.827]],
@@ -36,7 +42,7 @@ const marks:Record<string,readonly Mark[]>={
   kq:[['nib',.377],['nib',.416],['nib',.449],['nib',.485],['cardFlip',.545],['gasp',.597],['air',.74]],
 }
 function spec(key:string,seed:number):MoveSpec{
-  return {role:key[0] as Role,captured:key[1] as Role,distance:key==='pr'?Math.SQRT2:2,seed}
+  return {role:key[0] as Role,captured:key[1] as Role,encore:key.endsWith('-encore'),distance:key==='pr'?Math.SQRT2:2,seed}
 }
 
 function attack(signal:Float32Array){

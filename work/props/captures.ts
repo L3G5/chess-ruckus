@@ -1,3 +1,5 @@
+import {twirlProps} from '../ru-twirl/props'
+import {riverbankProps} from '../ru-riverbank/props'
 import { ExtrudeGeometry, Group, Shape, Vector3 } from 'three'
 import { halfPi, tau, type Clay, type Point } from '../../src/art/sculpt'
 import { accent, arc, beat, opposite, phase, ramp, wave } from '../choreography/motion'
@@ -9,6 +11,8 @@ import {
 import {payrollProps} from '../ru-payroll/props'
 
 export const encores:Record<string,Props>={
+  kr:twirlProps,
+  bp:riverbankProps,
   pp:payrollProps,
   pn:{lead:sugar}, pb:{lead:clockwork}, pq:{lead:camera},
   np:{partner:batons}, nb:{shared:splash},
@@ -16,25 +20,6 @@ export const encores:Record<string,Props>={
   rb:{shared:change}, rr:{lead:bolt}, rq:{shared:carpet},
   qn:{lead:perfume}, qb:{lead:slate},
   kn:{lead:tooth}, kq:{lead:budget},
-}
-
-export function microphone(root:Group):Animate {
-  const mic=make(root,m=>{
-    m.drum(ink,[0,.004,0],.043,.03,.235)
-    m.ring(gold,[0,-.096,0],.031,.006)
-    m.ring(gold,[0,.102,0],.042,.009)
-    m.block(ruby,[0,.11,0],[.13,.078,.115],.016)
-    for(const s of sides)m.block(silk,[0,.111,.057*s],[.037,.037,.006],.002,[0,0,.785])
-    m.ball('#6c7277',[0,.215,0],[.089,.099,.089])
-    for(let i=-3;i<=3;i++)m.ring(i?'#afb1b3':ink,[0,.215+i*.022,0],.09*Math.sqrt(1-(i*.22)**2),i?.004:.01)
-  })
-  return c=>{
-    const {t,s}=c
-    c.grip(mic,s)
-    reveal(mic,beat(t,.094,.204,.637,.701))
-    mic.position.z+=.035
-    mic.rotation.set(.92+.413*ramp(t,.211,.441),0,.157*s)
-  }
 }
 
 function sugar(root:Group):Animate {
