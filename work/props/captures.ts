@@ -1,3 +1,6 @@
+import {clockworkProps} from '../ru-clockwork/props'
+import {sugarProps} from '../ru-sugar/props'
+import {gatekeeperProps} from '../ru-gatekeeper/props'
 import {marshallerProps} from '../ru-marshaller/props'
 import {perfumeProps} from '../ru-perfume/props'
 import {twirlProps} from '../ru-twirl/props'
@@ -16,58 +19,12 @@ export const encores:Record<string,Props>={
   kr:twirlProps,
   bp:riverbankProps,
   pp:payrollProps,
-  pn:{lead:sugar}, pb:{lead:clockwork}, pq:{lead:camera},
+  pn:sugarProps, pb:clockworkProps, pr:gatekeeperProps, pq:{lead:camera},
   np:marshallerProps, nb:{shared:splash},
   bn:{lead:watch}, br:{shared:exhaust},
   rb:{shared:change}, rr:{lead:bolt}, rq:{shared:carpet},
   qn:perfumeProps, qb:{lead:slate},
   kn:{lead:tooth}, kq:{lead:budget},
-}
-
-function sugar(root:Group):Animate {
-  const lump=make(root,m=>{
-    m.block('#f9f4eb',[0,0,0],[.148,.143,.149],.013)
-    // Small facets catch the light along the cut edges of the sugar.
-    for(let i=0;i<34;i++) {
-      const x=.068*wave(i,.37), y=.067*wave(i,.64,.21), z=.068*wave(i,.17,.08)
-      const p:Point=i%3===0?[x,y,.071]:i%3===1?[x,.068,z]:[i%2?.072:-.072,y,z]
-      m.ball(i%2?'#d5d8dc':'#ffffff',p,.007)
-    }
-  },'matte')
-  return c=>{
-    const {s,t}=c
-    reveal(lump,beat(t,.129,.214,.458,.501))
-    lump.position.copy(c.palm(s,.036,.03))
-    lump.position.y+=(c.plush?.133:c.human?.113:.107)*lump.scale.y
-    lump.rotation.set(-.08,-.39*s,-.084*s)
-  }
-}
-
-function clockwork(root:Group):Animate {
-  const key=make(root,m=>{
-    m.drum(bronze,[0,0,.127],.031,.044,.22,face)
-    m.drum(gold,[0,0,.178],.042,.042,.113,face)
-    m.block(bronze,[0,0,.249],[.057,.057,.047],.006)
-    for(const z of [.086,.112,.224]) m.ring(straw,[0,0,z],.044,.008,flat)
-    m.ball(gold,[0,0,.01],[.074,.081,.041])
-    for(const s of sides) {
-      m.ring(gold,[0,s*.116,0],.092,.026,flat)
-      m.ring(straw,[0,s*.116,.018],.095,.006,flat)
-      m.ring(bronze,[0,s*.116,-.014],.087,.007,flat)
-    }
-    m.ball(ruby,[0,0,-.029],[.037,.037,.019])
-  },'metal')
-  return c=>{
-    const {s,t}=c
-    const turn=phase(t,.286,.501)
-    reveal(key,beat(t,.154,.244,.502,.566))
-    key.scale.z*=.84
-    key.rotation.set(.322,-s*.57,-s*turn*tau)
-    // The fist describes the circle of the top loop. Subtract its radius
-    // to locate the shaft rather than swinging the whole key in a circle.
-    key.position.set(0,-.116,.04).multiplyScalar(key.scale.x)
-      .applyQuaternion(key.quaternion).add(c.palm(s,.035,.006))
-  }
 }
 
 function camera(root:Group):Animate {

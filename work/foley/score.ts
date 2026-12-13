@@ -5,7 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
-import {payroll,river,ballroom,ground,perfume} from '../ru-pair-foley/second'
+import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar} from '../ru-pair-foley/second'
 import { duetScore } from '../ru-pair-foley'
 import { doubleToast } from '../ru-toast'
 
@@ -28,6 +28,8 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  sugarBite:[.0133,.0106],mittenPull:[.1865,.1706],soreThumb:[.0076,.0076],
+  windKey:[.151,.151],alarmDome:[.0059,.0058],clapper:[.0052,.0051],jackRise:[.1477,.1477],gaugeThud:[.0052,.0052],
   crossWands:[.0053,.0051],launchPad:[.0055,.0185],atomizer:[.0172,.0167],noseful:[.0842,.0842],
   tautLine:[.0997,.1002],wetFin:[.0229,.0211],storey:[.0052,.0051],
   roundDoor:[.1929,.193],string:[.0067,.0067],
@@ -398,9 +400,9 @@ type Encore = Phrase[] | ((s:Score,side:number)=>void)
 const encores: Record<Role,Record<Victim,Encore>> = {
   p:{
     p:payroll,
-    n:[['reel',.269,.071,1.68],['squeak',.417,.13,.92],['grunt',.583,.115,1.19]],
-    b:[['ratchet',.296,.136],['ratchet',.431,.111,1.18],['spring',.522,.109,1.24]],
-    r:[['knock',.294,.135,1.44],['knock',.392,.128,1.7],['ascend',.445,.069,1.22],['stamp',.594,.219,.75]],
+    n:treat,
+    b:sermon,
+    r:heightBar,
     q:[['aria',.139,.058,1.19],['shutter',.482,.234],['paper',.613,.138,.89]],
   },
   n:{

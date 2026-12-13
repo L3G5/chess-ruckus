@@ -8,6 +8,9 @@ import {pairSounds} from './props'
 
 type Mark=readonly [Sound,number]
 const marks:Record<string,readonly Mark[]>={
+  'pn-encore':[['glove',.188],['noseful',.245],['glint',.335],['sugarBite',.496],['mittenPull',.592],['cork',.618],['soreThumb',.84]],
+  'pb-encore':[['latch',.213],['windKey',.327],['windKey',.462],['alarmDome',.514],['launchPad',.545],['air',.594],['alarmDome',.675],['clapper',.708],['clapper',.779],['micSwitch',.853]],
+  'pr-encore':[['micSlide',.144],['ruleSnap',.218],['velvetSeat',.288],['jackRise',.396],['latch',.451],['jackRise',.514],['gaugeThud',.515],['ruleJoint',.557],['gaugeThud',.594],['ruleSnap',.656],['micSwitch',.853]],
   'np-encore':[['micSwitch',.158],['glove',.291],['crossWands',.404],['wind',.499],['velvetSeat',.541],['launchPad',.561],['launchPad',.646],['knuckle',.847]],
   'qn-encore':[['glass',.171],['atomizer',.317],['noseful',.347],['levelBubble',.389],['atomizer',.439],['noseful',.5],['petals',.535],['feltStep',.58],['feltStep',.655],['petals',.708]],
   'bp-encore':[['air',.244],['latch',.394],['tautLine',.474],['wetFin',.537],['wetFin',.618],['glove',.712],['string',.843]],

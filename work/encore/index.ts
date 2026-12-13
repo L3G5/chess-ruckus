@@ -1,3 +1,6 @@
+import {clockwork} from '../ru-clockwork'
+import {sugar} from '../ru-sugar'
+import {gatekeeper} from '../ru-gatekeeper'
 import {marshaller} from '../ru-marshaller'
 import {perfume} from '../ru-perfume'
 import {twirl} from '../ru-twirl'
@@ -19,95 +22,9 @@ function facePartner(p: Pose, weight: number) {
 export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
   p: {
     p: payroll,
-    n: ['One sugar lump', ({ p, s, t, meet, reply, victim }) => {
-      const beg = beat(t, .146, .362, .423, .51)
-      const sniff = accent(t, .398, .497, .56)
-      facePartner(p, meet)
-      if (victim) {
-        p.pitch -= .54 * beg
-        p.headPitch += .48 * sniff
-        p.stretch += .19 * beg - .29 * sniff
-        p.lift += .183 * arc(t, .199, .486)
-        both(p, beg, -.113, .164, .222, -.78)
-        // Follow the missing lump down, nose first, until only the tail is up.
-        facePartner(p, ramp(t, .436, .539))
-        const dive = ramp(t, .512, .648)
-        p.pitch += 1.11 * dive
-        p.yaw += s * 1.569 * ramp(t, .464, .575)
-        p.headPitch += .4 * dive
-        both(p, dive, .131, .143, -.091, -1.1, 'open')
-        p.lift += .068 * dive
-        emote(p, 'smile', beg)
-        emote(p, 'oops', sniff + dive)
-        retire(p, t, .551, .723, .404 * s)
-      } else {
-        const treat = beat(t, .092, .231, .497, .557)
-        hand(p, s, treat, -.1, .065, .329, -1.29, 'open')
-        p.stretch -= .177 * treat
-        p.headPitch -= .477 * beg
-        p.pitch -= .223 * sniff
-        both(p, reply, .182, .199, .131, -1.41, 'open')
-        p.headRoll -= s * .355 * reply
-        p.yaw += s * .65 * reply
-        emote(p, 'smile', treat)
-        emote(p, 'shock', sniff + reply)
-      }
-    }],
-    b: ['Wind-up sermon', ({ p, s, t, offer, meet, reply, victim }) => {
-      const turn = phase(t, .286, .501)
-      const release = ramp(t, .497, .688)
-      if (victim) {
-        p.stretch -= .377 * turn - .78 * ramp(t, .503, .595)
-        p.yaw += s * (1.18 * turn - 1.41 * TAU * release)
-        p.headYaw -= s * .74 * turn * (1 - release)
-        both(p, meet, -.179, .07, .176, -1.29)
-        both(p, release, .203, .121, .004, -1.42, 'open')
-        p.lift += 1.26 * release
-        emote(p, 'angry', meet)
-        emote(p, 'shock', release)
-        retire(p, t, .565, .723)
-      } else {
-        const grip = beat(t, .137, .28, .512, .603)
-        facePartner(p, grip)
-        hand(p, s, grip, -.096 + .11 * wave(turn), .019 + .084 * wave(turn, 1, .25), .351, -.35)
-        hand(p, opposite(s), grip, .115, .072, -.106, -.9, 'open')
-        p.roll += s * (.289 * offer - .17 * wave(turn))
-        p.stretch += .18 * grip - .317 * reply
-        p.pitch -= .29 * reply
-        p.headPitch -= .543 * reply
-        hand(p, s, reply, -.018, .41, .075, -.19, 'point')
-        emote(p, 'angry', grip)
-        emote(p, 'oops', reply)
-      }
-    }],
-    r: ['You must be this tall', ({ p, s, t, offer, meet, reply, victim }) => {
-      const reach = beat(t, .31, .478, .531, .663)
-      const lower = ramp(t, .492, .602)
-      facePartner(p, meet)
-      if (victim) {
-        // Keep the measuring hand at head height even as the rest gives way.
-        const measure = beat(t, .091, .254, .648, .753)
-        hand(p, s, measure, -.097, .46 + .212 * reach + .24 * lower, .336, -1.498, 'open')
-        p.headPitch += .33 * offer - .369 * reach
-        p.stretch -= .456 * lower
-        p.lift += .024 * lower
-        p.roll += s * (.2 * reach - .78 * lower)
-        p.headRoll += s * .414 * lower
-        hand(p, opposite(s), lower, .05, .32, .068, -.32, 'open')
-        emote(p, 'angry', measure)
-        emote(p, 'shock', lower)
-        retire(p, t, .59, .734, .59 * s)
-      } else {
-        p.stretch += .401 * reach - .234 * offer
-        p.lift += .328 * arc(t, .33, .652)
-        p.headPitch += -.22 * offer + .36 * reach
-        both(p, reach, .079, -.056, -.08, -.33)
-        hand(p, s, reply, -.101, .555, .102, -1.51, 'open')
-        p.headRoll += s * .352 * reply
-        emote(p, 'sad', offer)
-        emote(p, 'smug', reach + reply)
-      }
-    }],
+    n: sugar,
+    b: clockwork,
+    r: gatekeeper,
     q: ['Staff photo', ({ p, s, t, offer, meet, reply, victim }) => {
       const flash = accent(t, .472, .502, .558)
       if (victim) {

@@ -60,3 +60,40 @@ export function perfume(s:Score,side:number){
   s.accent('feltStep',.655,.117,1.53,side)
   s.accent('petals',.708,.074,1.54,side)
 }
+
+export function treat(s:Score,side:number){
+  s.accent('glove',.188,.12,1.34,-side)
+  s.accent('noseful',.245,.119,1.23,side)
+  s.accent('glint',.335,.105,1.32,0)
+  s.accent('sugarBite',.496,.219,1,0)
+  s.accent('mittenPull',.592,.165,1.03,-side)
+  s.accent('cork',.618,.226,1.14,0)
+  s.accent('soreThumb',.84,.174,.94,-side)
+}
+
+export function sermon(s:Score,side:number){
+  s.accent('latch',.213,.182,1.26,-side)
+  s.accent('windKey',.327,.159,.91,-side)
+  s.accent('windKey',.462,.17,1.1,-side)
+  s.accent('alarmDome',.514,.194,1.13,side)
+  s.accent('launchPad',.545,.11,1.36,side)
+  s.accent('air',.594,.089,1.48,0)
+  s.accent('alarmDome',.675,.162,.89,-side)
+  s.accent('clapper',.708,.12,1.38,-side)
+  s.accent('clapper',.779,.085,1.19,-side)
+  s.accent('micSwitch',.853,.113,1.33,-side)
+}
+
+export function heightBar(s:Score,side:number){
+  s.accent('micSlide',.144,.116,1.62,0)
+  s.accent('ruleSnap',.218,.132,.81,0)
+  s.accent('velvetSeat',.288,.121,1.12,-side)
+  s.accent('jackRise',.396,.131,1.13,-side)
+  s.accent('latch',.451,.157,1.54,side)
+  s.accent('jackRise',.514,.158,.91,-side)
+  s.accent('gaugeThud',.515,.235,.97,side)
+  s.accent('ruleJoint',.557,.121,1.44,side)
+  s.accent('gaugeThud',.594,.16,1.26,side)
+  s.accent('ruleSnap',.656,.139,1.19,0)
+  s.accent('micSwitch',.853,.117,1.65,-side)
+}

@@ -117,9 +117,9 @@ export const moveWords:Record<string,string>={
   kxq:'подпись расписывается росчерк перо пером перья чернила чернилами пропуск подписывает выход табличка signature signing flourish quill pen ink exit pass card sign signs',
 
   'pxp-encore':'бумага кулаки катится расчётный листок расчётка квиток квитанция смена часы выплаты платёжка жалованье fists rolls paystub payslip slip receipt paycheck overtime timesheet wages',
-  'pxn-encore':'кубик ныряет cube dive',
-  'pxb-encore':'ключик заводит раскручивается key clockwork',
-  'pxr-encore':'измеряет вытягивается height measure stretch',
+  'pxn-encore':'кубик варежка рукавица укус палец хрустит зубы тянет клянчит кусает пластырь cube glove mitt mitten thumb bite crunch teeth tug begs bandage',
+  'pxb-encore':'ключик заводит раскручивается будильник пружина часы звонок колокольчик key clockwork alarm spring chime bell finger',
+  'pxr-encore':'измеряет вытягивается линейка планка домкрат аттракцион качели height measure stretch ruler gauge bar jack seesaw funfair',
   'pxq-encore':'фотоаппарат вспышка фотографирует camera flash',
   'nxp-encore':'жезлы посадка сигнальщик пружина шарф шлем лётчик пилот взлёт аэропорт самолёт batons landing marshaller spring scarf helmet pilot airport flight takeoff',
   'nxn-encore':'переворот бочка вверх ногами barrel roll upside down',

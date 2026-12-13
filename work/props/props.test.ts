@@ -122,7 +122,7 @@ test('the queen keeps the roses while one petal follows the pawn in the first ta
 
 test('encore props follow both anchors in either order and survive a rewind and a cast change',()=>{
   const cues:Record<string,number>={
-    kr:.522,bp:.474,pp:.565,pn:.362,pb:.414,pq:.502,np:.252,nb:.48,bn:.344,br:.587,rb:.604,
+    kr:.522,bp:.474,pp:.565,pn:.362,pb:.414,pr:.515,pq:.502,np:.252,nb:.48,bn:.344,br:.587,rb:.604,
     rr:.731,rq:.413,qn:.501,qb:.369,kn:.661,kq:.489,
   }
   const original:Record<string,number>={pq:.49,kb:.49,kr:.49,bq:.478,rn:.52,rq:.49,qb:.4,nb:.337,bb:.474,br:.423,qq:.466,rr:.5,pn:.454,nn:.468,bp:.335,rp:.465,qp:.602,kq:.489,nr:.47,np:.44,pb:.448}

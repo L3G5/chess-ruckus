@@ -371,3 +371,7 @@ A joke that needs ‘Выше прыгай’ should actually make the pawn jump
 ### 13 Dec, 11:34 UTC · Земля, как слышно?
 
 The runway has a [pilot and a ground crew](../ru-marshaller/NOTES.md). A knight turns up at [a perfume counter](../ru-perfume/NOTES.md) and the scent follows him all the way off the square. The wands, spring, squeeze and sniff have [separate sounds](../ru-pair-foley/runway.ts). Updated the poster poses, searchable Russian and English props and the [sheet of 16 frames](../../docs/second-takes.jpg). The first word list repeated a word from the translated title. After removing the duplicate, both languages found the right scenes without dialogue.
+
+### 13 Dec, 11:58 UTC · С привкусом пальца
+
+In these [three encores](../../docs/fair.jpg) one answer turns on the timing of the bite, one on the wrong turn of a key and one on the height of the person who sets the rules. Follow the [stretched mitten](../ru-sugar/NOTES.md) after the lump has vanished. The [alarm](../ru-clockwork/NOTES.md) and the [gauge](../ru-gatekeeper/NOTES.md) both give the pawn the last gesture.

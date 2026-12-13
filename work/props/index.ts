@@ -558,7 +558,7 @@ export class StageProps {
     }
     this.root.visible=act.root.visible=true
     const useNear=pair==='bp'&&!spec.interlude||
-      (pair==='np'||pair==='qn')&&spec.encore&&!spec.interlude||
+      (pair==='np'||pair==='qn'||pair==='pn'||pair==='pr'||pair==='pb')&&spec.encore&&!spec.interlude||
       (pair==='pp'?(spec.encore||spec.interlude):pair&&nearProps.has(pair)&&!spec.encore&&!spec.interlude)
     const near=useNear?spec.cameraSide:undefined
     const side=near??spec.propSide??mirror(spec.seed)

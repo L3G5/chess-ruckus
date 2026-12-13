@@ -1,3 +1,4 @@
+import {fairSounds} from './fair'
 import {runwaySounds} from './runway'
 import {balconySounds} from './balcony'
 import {matineeSounds} from './matinee'
@@ -116,4 +117,4 @@ const pagesShut:Instrument=(hz,noise,band)=>{
   }
   return stack
 }
-export const pairSounds={...runwaySounds,...balconySounds,...matineeSounds,...pawnSounds,...inkSounds,...royalSounds,...houseSounds,...radioSounds,...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}
+export const pairSounds={...fairSounds,...runwaySounds,...balconySounds,...matineeSounds,...pawnSounds,...inkSounds,...royalSounds,...houseSounds,...radioSounds,...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}

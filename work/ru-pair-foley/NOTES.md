@@ -56,3 +56,11 @@ Render [the first four scenes](../../docs/matinee.jpg) with `node --import tsx w
 [The queen](../ru-perfume/NOTES.md) squeezes the bulb twice at .317 and .439. The second spray lasts longer. The horse sniffs and runs. Two light steps outrun the cloud but the last five petals catch up.
 
 The [four new instruments](runway.ts) were measured at both pitches before assigning the contacts in the [second takes](second.ts). Across 1,632 mixes, peak .490 and whole-clip RMS .0087 to .0492. The eight recordings produced in each of Chromium, Firefox and WebKit matched the score at 10 ms intervals. See [the four scenes](../../docs/second-takes.jpg).
+
+## The fairground
+
+In [One sugar lump](../ru-sugar/NOTES.md) the first sound is a friendly offer. At .496 one lump becomes a mouthful of crumbs. The mitten unravels up to .592, the knight lets go and the thumb has its own little heartbeat at .84.
+
+The [wind-up sermon](../ru-clockwork/NOTES.md) takes two half turns, one church bell and a second one that follows the pawn home. On the [height gauge](../ru-gatekeeper/NOTES.md) the jack rises in two stages. After the big thump the rook briefly gets back up. A small thump answers.
+
+Eight [new instruments](fair.ts) have two synthesized takes each. The timing checks now exercise 1,776 mixes. Peak .490, whole-clip RMS .0087 to .0492. Chromium, Firefox and WebKit all played six examples at the expected speed and with the same left and right channels as the test score. Search for “варежка пластырь”, “clockwork alarm” or “seesaw gauge”. Try [the checks](../russian-comedy/fair-browser.mjs) or use `node --import tsx work/ru-pair-foley/fair-proof.mjs` to [make the contact sheet](../../docs/fair.jpg).
