@@ -6,6 +6,12 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 ![The carved Ebony set at the start of a game](docs/board.webp)
 
+[Скачать игру одним файлом](https://github.com/L3G5/chess-ruckus/releases/download/mvp-2026-12-13/Chess-Ruckus.html) · [Download the offline game](https://github.com/L3G5/chess-ruckus/releases/download/mvp-2026-12-13/Chess-Ruckus.html) · [13 Dec 2026 · 7.52 MB](https://github.com/L3G5/chess-ruckus/releases/tag/mvp-2026-12-13)
+
+Откройте **Chess-Ruckus.html** на компьютере в браузере с WebGL 2. Все портреты и сценки уже внутри. Для игры с компьютером или за одним экраном подключение к сети не нужно.
+
+Open **Chess-Ruckus.html** in a desktop browser with WebGL 2. The file includes every portrait and sketch. Single-player and shared-screen games work offline.
+
 ## Выбрать язык / Language
 
 Если в браузере выбран русский язык, при первом запуске игра откроется по-русски. Чтобы сменить язык вручную, нажмите **RU** или **EN** на доске или в библиотеке. Можно сменить язык во время игры, сохранив партию и текущий момент сцены. Переведены меню, справка, имена и реплики всех героев. В поиске работают оба языка. Попробуйте «Двойной тост», «ладья берёт ферзя» или RxQ. Настройки крепких выражений и пикантных шуток включаются отдельно.
@@ -300,7 +306,7 @@ npm run build
 npm run preview
 ```
 
-For a single file you can keep on a laptop, run `npm run offline` after `npm ci`. Open `offline/Chess-Ruckus.html` in a WebGL 2 browser. It includes the artwork, chess engines and move library. You can play without a server or network. Copying a scene link uses the public GitHub Pages address and leaves your local folder out of it. Run `node work/qa/portable.mjs` to check the standalone build after installing a Playwright browser.
+To build your own standalone copy, run `npm run offline` after `npm ci`. Open `offline/Chess-Ruckus.html` in a WebGL 2 browser. It includes the artwork, chess engines and move library. You can play without a server or network. Copying a scene link uses the public GitHub Pages address and leaves your local folder out of it. Run `node work/qa/portable.mjs` to check the standalone build after installing a Playwright browser.
 
 The browser suite starts its own loopback server. Set `CHROME_PATH` to use a compatible installed Chromium executable. After a build, `node work/qa/local.mjs` tests the compiled game under its project path. Set `RUCKUS_BROWSER` to `firefox` or `webkit` to use that Playwright browser. The optional `RUCKUS_EXECUTABLE` and `RUCKUS_DRIVER` variables select a local executable and a compatible Playwright module.
 

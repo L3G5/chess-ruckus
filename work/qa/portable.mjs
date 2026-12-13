@@ -99,6 +99,20 @@ try{
   await checkCanvas('#preview')
   await click('Show animation list')
   await p.locator('#reel-list').waitFor()
+  url.search='?lang=ru'
+  await p.goto(url.href,{waitUntil:'domcontentloaded'})
+  await p.waitForFunction(()=>document.querySelector('#turn')?.textContent==='Ваш ход')
+  await p.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'д',code:'KeyL',bubbles:true})))
+  await p.locator('#preview').waitFor()
+  await checkCanvas('#preview')
+  url.search='?clip=t-compartment&set=medieval&take=42&lang=ru'
+  await p.goto(url.href,{waitUntil:'domcontentloaded'})
+  await p.locator('#preview').waitFor()
+  assert.equal(await p.locator('#clip-name').innerText(),'В купе')
+  await p.locator('[data-film=locale]').click()
+  await p.waitForFunction(()=>document.querySelector('#clip-name')?.textContent==='The Train Compartment')
+  await checkCanvas('#preview')
+  console.log('Russian keyboard and bilingual train sketch ready offline.')
   assert.deepEqual(errors,[])
   console.log(label,'file opened offline, copy link targets Pages, Compare works and no network requests.')
 }finally{

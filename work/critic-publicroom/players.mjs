@@ -116,8 +116,14 @@ export async function room({variant='bughouse',lineup='four',side='w',lang='en',
  try {
    // By default each player has an independent profile. The local tabs option
    // isolates one browser from external requests and exercises BroadcastChannel.
-   const h=await open(0)
-   for(let i=1;i<n;i++)await open(i)
+   if(!tabs&&n===4&&engines.length===0){
+     // Four cold visits can outlast a whole match if we wait for each in turn.
+     bs.set('chromium',await launch('chromium'))
+     await Promise.all(Array.from({length:n},(_,i)=>open(i)))
+   }else{
+     for(let i=0;i<n;i++)await open(i)
+   }
+   const h=ps[0]
    await nav(h,'new')
    await field(h,'players','online')
    await field(h,'variant',variant)
