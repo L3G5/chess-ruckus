@@ -5,6 +5,8 @@ const intervals=30
 const smooth=(x:number)=>x*x*(3-2*x)
 const opening=(clock:number)=>1-smooth(Math.min(1,clock/.48))
 const middle=(a:number,b:number)=>(a+b)*.5
+const ease=(clock:number,from:number,to:number)=>smooth(Math.min(1,Math.max(0,(clock-from)/(to-from))))
+const flight=(clock:number)=>ease(clock,.424,.697)*(1-ease(clock,.786,.996))
 
 /** A rehearsal uses the geometry of the two actors and their stage props.
  * Measure in fixed camera axes. Moving the camera parallel to the image plane
@@ -34,7 +36,7 @@ function bounds(stage:Stage,view:Matrix4) {
 /** Calculate once for a take, outside the render loop. No WebGL draw calls or
  * painted frames are required. A seek, reverse step or loop has the same lens. */
 export function rehearse(stage:Stage,pivot:Vector3,angle:number,tilt:number,
-    pose:(clock:number)=>void,follow:boolean,approach:boolean) {
+    pose:(clock:number)=>void,follow:boolean,approach:boolean,launch=false) {
   stage.closeup(pivot,2,tilt,angle)
   const {camera}=stage
   const view=camera.matrixWorldInverse.clone()
@@ -69,6 +71,24 @@ export function rehearse(stage:Stage,pivot:Vector3,angle:number,tilt:number,
     height=Math.max(height,scale*Math.max(y-min.y,max.y-y))
     return Math.max(1.5,scale*Math.max(pan[i]-min.x,max.x-pan[i]))
   })
+  // In the high five both pawns stay low until the hands meet, and
+  // only then does one spring upwards. Frame the hands first. Solve for
+  // the nearest opening shot that still contains each pose on the way up.
+  let startY=y,startHeight=height
+  if(launch){
+    const low=new Box3()
+    for(const box of boxes.slice(0,intervals/2+1))low.union(box)
+    startY=middle(low.min.y,low.max.y)
+    startHeight=Math.max(1.26,.59*height)
+    for(const [i,{min,max}] of boxes.entries()){
+      const r=flight(i/intervals)
+      if(r===1)continue
+      const center=startY+(y-startY)*r
+      const need=2*distance/-max.z*Math.max(center-min.y,max.y-center)
+      startHeight=Math.max(startHeight,(need-r*height)/(1-r))
+    }
+    if(startHeight>=height){startHeight=height;startY=y}
+  }
   // One gentle move in during an approach. Settle before the punchline.
   const end=Math.max(...widths.slice(approach?10:0))
   let extra=0
@@ -78,9 +98,12 @@ export function rehearse(stage:Stage,pivot:Vector3,angle:number,tilt:number,
     const i=Math.min(intervals-1,Math.floor(step))
     const x=pan[i]+(pan[i+1]-pan[i])*(step-i)
     const width=end+extra*opening(clock)
+    const r=launch?flight(clock):1
+    const aim=startY+(y-startY)*r
+    const aperture=startHeight+(height-startHeight)*r
     return {
-      focus:pivot.clone().addScaledVector(right,x).addScaledVector(up,y),
-      height:Math.max(height*1.12,width*1.12/aspect),
+      focus:pivot.clone().addScaledVector(right,x).addScaledVector(up,aim),
+      height:Math.max(aperture*1.12,width*1.12/aspect),
     }
   }
 }

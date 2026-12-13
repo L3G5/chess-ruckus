@@ -103,6 +103,11 @@ export function validated(clip:Clip,{cast,aside}:Billing):Billing{
   return {...(cast&&castNames(clip,cast).length?{cast}:{}),...(aside&&!clip.table&&quoted(aside)?{aside}:{})}
 }
 
+/** A comparison can reuse the performers in the game and still have new lines. */
+export function castCredit(clip:Clip,{lead,partner}:Players,name:(p:Piece)=>string){
+  return validated(clip,{cast:code([name(lead),...(partner&&clip.partner?[name(partner)]:[])])})
+}
+
 /** In a multi-part replay, each line belongs to just one part. */
 export function heardHere(turn:Turn,clip:Clip,opts:Options){
   const {scene}=turn

@@ -59,8 +59,8 @@ export function conversations(turns:Turn[],archive:Remark[],options:Options){
 
 /** A silent prank won't appear in Banter. Offer its actual take alongside
  * the chess notation. A failed proposal has no recorded reaction. */
-export function silentTakes(options:Options){
-  const names=new Map(availableClips(options).filter(c=>c.react).map(c=>[c.id,c.name]))
+export function silentTakes(options:Options,clips=availableClips(options)){
+  const names=new Map(clips.filter(c=>c.react).map(c=>[c.id,c.name]))
   return (turn:Turn)=>{
     if(!turn.reaction||audible(turn.remarks,options).length)return
     const name=names.get(turn.reaction)

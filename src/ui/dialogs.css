@@ -153,6 +153,9 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 .history-list button{justify-content:flex-start;gap:.55em;padding:7px 4px;border-radius:5px}
 .history-list button:hover{background:#e4aa4d1c;color:var(--bright)}
 .history-list button .icon:last-child{opacity:.65}
+.history-list .named-take{display:grid;gap:2px;min-width:0;text-align:left}
+.history-list .named-take small{font-size:.84em;font-weight:500;line-height:1.16;text-wrap:pretty;overflow-wrap:anywhere}
+.history-list .named-take:hover small{color:var(--bright)}
 .history-list>div{padding-block:.18em}
 
 /* Invitation and seat selection */

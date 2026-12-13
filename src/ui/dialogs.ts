@@ -8,6 +8,7 @@ import { $, button, escapeHTML, icon, type Icon } from './icons'
 import { castPanel, comedyPanel, matchPanel, settingsPanel, tips, wardrobes } from './panels'
 import { Crop, loadPhoto, recastPhotos, sample, thumb } from './portraits'
 import { Library, libraryMarkup, type Programme, type ReplayPart } from '../library/library'
+import {availableClips,clipFromTurn} from '../library/catalogue'
 import { curtainFor } from '../game/finale'
 import { variantStory } from '../library/variants'
 import { specialPlays } from '../../work/russian-comedy/variants'
@@ -835,12 +836,16 @@ export class Dialogs {
       const board=this.active==='other'?1:0
       const list=match.moves(board)
       const rows:string[]=[]
-      const silent=silentTakes(options)
+      const clips=availableClips(options)
+      const silent=silentTakes(options,clips)
       list.forEach(({result,before},i)=>{
         const slot=before.fullmove-1
         if(!rows[slot]) rows[slot]='<small>'+before.fullmove+'.</small>'
         const at=match.turns.indexOf(list[i])
-        const replay=`<button data-replay="${at}" aria-label="Replay ${escapeHTML(result.san)}" title="Replay ${roleName[result.piece.role]} to ${squareName(result.move.to)}">${icon(result.piece.role,17)}${escapeHTML(result.san)}${icon('CirclePlay',15)}</button>`
+        const title=result.captured?escapeHTML(t(clipFromTurn(list[i],options,clips).name)):''
+        const caption=title?` class="named-take" aria-description="${title}"`:''
+        const replay=`<button data-replay="${at}"${caption} aria-label="Replay ${escapeHTML(result.san)}" title="Replay ${roleName[result.piece.role]} to ${squareName(result.move.to)}">
+          <span>${icon(result.piece.role,17)}${escapeHTML(result.san)}${icon('CirclePlay',15)}</span>${title?'<small>'+title+'</small>':''}</button>`
         const act=variantStory(match.turns,list[i],options)
         const reaction=silent(list[i])
         const extra=(part:'variant'|'reaction',label:string,title:string)=>{

@@ -65,7 +65,6 @@
   #cinema #after-move button{font-size:.82em}
 }
 /* Give the row of roses a clear strip beneath the two queens. */
-#cinema[data-clip-id=a-curtain-call] #watch{left:auto;right:8px;bottom:7px;transform:none}
 /* Alternate endings stay visible while the audience reads the setup. */
 #cinema #endings{display:flex;align-items:center;justify-content:center;gap:4px;
   font-size:.9em;color:var(--faint);margin-top:6px;min-width:0}

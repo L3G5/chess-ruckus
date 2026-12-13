@@ -10,7 +10,7 @@ import type { Role } from '../../work/chess'
 import { Director } from '../../work/writers-room'
 import { artRevision } from '../art/load'
 import { roleName, type SetStyle } from '../game/options'
-import { castNames, heardHere, quoted, reprise, type Billing } from './reprise'
+import { castCredit, castNames, heardHere, quoted, reprise, validated, type Billing } from './reprise'
 import { recordedStory } from '../game/serial'
 import { endings, type Ending } from '../../work/russian-comedy/serials'
 import { curtainFor, type Curtain } from '../game/finale'
@@ -61,10 +61,12 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
         </header>
         <div class="viewfinder">
           <canvas id="preview" aria-label="3D performance. Drag to orbit. Scroll or pinch to zoom."></canvas>
+          <div class="film-actions">
           ${control('reset','Move3D','Reset preview camera')}
           ${control('enlarge','Maximize','Enlarge preview',false,'aria-keyshortcuts="F" aria-controls="preview" aria-expanded="false"')}
           <button data-film="watch" id="watch" hidden>${icon('Play',16)}Play scene</button>
           <button id="clip-id" data-film="link" aria-label="Copy link to this routine" title="Copy link to this routine"></button>
+          </div>
           ${scriptPanel}
         </div>
         <div class="transport">
@@ -123,6 +125,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
 }
 
 export type ReplayPart='variant'|'exchange'|'serial'|'reaction'|'finale'
+type Recording={turn:Turn,clip:Clip}
 
 export class Library {
   private clips:Clip[]
@@ -131,6 +134,7 @@ export class Library {
   private theatre:Theatre
   readonly curtain?:Curtain
   private turn?:Turn
+  private recording?:Recording
   private style:SetStyle
   private playing=false
   private last=0
@@ -143,7 +147,7 @@ export class Library {
   private matches=new Map<Clip,number>()
   private guests?:ReturnType<typeof otherCasts>
   private suggestion?:GuestReading
-  private comparisons=new Map<Clip,number>()
+  private comparisons=new Map<Clip,{line:number,credits:Billing}>()
   private back:Clip[]=[]
   private query=$<HTMLInputElement>('#query')
   private rate=1
@@ -151,6 +155,7 @@ export class Library {
   private again=0
   private still=0
   private observer:ResizeObserver
+  private resized=false
   private listeners=new AbortController()
   private seed=0
   private lineIndex=0
@@ -183,10 +188,9 @@ export class Library {
     }
     this.front=!!this.clip.spectator
     this.theatre=new Theatre(surface,this.style,game.match.initial,game.photos,this.curtain)
-    this.observer=new ResizeObserver(()=>{
-      this.theatre.resize()
-      this.revealSelection()
-    })
+    // Changing the drawing buffer during a resize notification can trigger a
+    // second layout in WebKit. Coalesce list and screen changes into one frame.
+    this.observer=new ResizeObserver(()=>{this.resized=true})
     this.observer.observe(this.canvas)
     this.observer.observe($('#reel-list'))
     const control=$<HTMLSelectElement>('#try-style')
@@ -198,7 +202,7 @@ export class Library {
       const camera=this.theatre.framing
       const continuing=!!this.theatre.sequence||!!this.theatre.street||this.clip.interlude
         ||this.clip.encore||this.clip.spectator||this.clip.ensemble!==undefined||this.clip.group==='moves'||this.clip.group==='captures'
-      this.load(this.clip,this.turn,this.seed,this.poster,continuing?this.lineIndex:undefined,paused||continuing?at:undefined,this.credits)
+      this.load(this.clip,this.turn,this.seed,this.poster,continuing?this.lineIndex:undefined,paused||continuing?at:undefined,this.credits,this.recording)
       if(continuing){
         this.theatre.matchFraming(camera)
         if(!paused)this.start()
@@ -238,7 +242,8 @@ export class Library {
       if(actor) this.browse(this.clip.group,actor as Role)
       if(clip){
         const row=this.find(clip)
-        if(this.comparisons.has(row)&&row!==this.clip)this.compare(row)
+        if(this.recording&&this.family().includes(row)&&!this.searching)this.compare(row)
+        else if(this.comparisons.has(row)&&row!==this.clip)this.compare(row)
         else this.load(row)
         // A tap on a title at the bottom of a short screen can leave the
         // top row of controls scrolled behind the close button.
@@ -398,9 +403,10 @@ export class Library {
     const paired=group==='solos'&&!!this.clip.personal
     this.load(this.clips.find(c=>c.group===group&&!!c.personal===paired&&(group==='stories'?shelfOf(c)===shelf:group==='specials'||group==='antics'||c.role===role))!)
   }
-  private load(clip:Clip,turn?:Turn,seed=turn?.seed,poster=false,line?:number,pausedAt?:number,credits:Billing={}){
+  private load(clip:Clip,turn?:Turn,seed=turn?.seed,poster=false,line?:number,pausedAt?:number,credits:Billing={},recording?:Recording){
     this.pause()
-    if(turn||seed===undefined||seed!==this.seed)this.endComparison()
+    if(turn&&turn!==this.recording?.turn||seed===undefined||seed!==this.seed)this.endComparison()
+    this.recording=recording??(turn&&(clip.group==='captures'||clip.group==='moves')?{turn,clip}:undefined)
     // One ticket holder changes neighbours through the six scenes. Another
     // take can still recast the pawn by supplying a new seed explicitly.
     seed??=clip.spectator&&this.clip.spectator?this.seed:makeSeed()
@@ -430,7 +436,9 @@ export class Library {
     const saved=clip.serial?recordedStory(turn,this.game.options):undefined
     const sequence=sequenceFor(clip,options,this.lineIndex,saved,seed,play)
     if(saved&&sequence)this.lineIndex=sequence.row
-    this.theatre.load(clip,this.style,seed,turn,sequence,this.credits.cast)
+    // The rehearsal uses the same squares, people and portraits. Only the
+    // recorded routine may play remarks from that turn or claim to be a replay.
+    this.theatre.load(clip,this.style,seed,turn??this.recording?.turn,sequence,this.credits.cast)
     this.linkButton()
     this.cover(poster||!!(sequence||clip.spectator)&&this.game.options.speed==='reduced'&&!this.queue&&pausedAt===undefined)
     this.info()
@@ -539,6 +547,7 @@ export class Library {
     $('#billing').textContent=clip.finale?t(finaleReasons[clip.finale][1])+' · '+t(label):turn?(sketch?either('Inspired by','По мотивам хода')+' ':t('Game replay')+' · ')+turn.result.san+' · '+t(label):
       clip.personal?t(clip.personal)+either(' & ',' и ')+t(clip.friend!)+' · '+t(label):clip.specialPlay?t(clip.specialPlay.startsWith('house-')?'Chess960':'Bughouse')+' · '+t(label):
       t(clip.solo?(lead.color==='w'?'White ':'Black ')+label.toLowerCase()+' · Board '+lead.id[0]:label)
+    if(this.recording&&!turn)$('#billing').textContent=either('Alternate','Другой номер')+' · '+this.recording.turn.result.san+' · '+t(label)
     const compare=$<HTMLButtonElement>('[data-film="compare"]')
     const family=this.family()
     const next=this.nextRoutine(1,family)
@@ -564,6 +573,7 @@ export class Library {
     const steps:string[]=[]
     const watch=(key:string,text:string)=>steps.push('<button data-film="'+key+'">'+
       icon('CirclePlay',17)+escapeHTML(text)+'</button>')
+    if(this.recording&&!turn)watch('recorded',either('Back to','Вернуться к')+' '+this.recording.turn.result.san)
     if(turn){
       if(clip.react||clip.table||clip.personal||clip.serial||sketch)watch(clip.react?'reaction':'original',t('Replay')+' '+turn.result.san)
       if(!sketch){
@@ -637,10 +647,10 @@ export class Library {
     const button=$<HTMLButtonElement>('#clip-id')
     button.disabled=!this.canShare()
     const actionOnly=!button.disabled&&this.turn&&this.ticket().actionOnly
-    const index=actionOnly?either('Action only','Только ход'):this.list.includes(this.clip)?
-      String(this.list.indexOf(this.clip)+1).padStart(2,'0')+' / '+String(this.list.length).padStart(2,'0'):
-      t(button.disabled?'Private preview':'Copy link')
-    button.innerHTML=copied?icon('Check',15)+t('Copied'):index+(button.disabled?'':icon('Copy',14))
+    const index=actionOnly&&!copied?either('Action only','Только ход'):
+      t(button.disabled?'Private preview':copied?'Copied':'Copy link')
+    button.innerHTML=icon(button.disabled?'Eye':copied?'Check':'Copy',16)+'<span>'+index+'</span>'
+    button.dataset.state=button.disabled?'private':copied?'copied':actionOnly?'limited':'copy'
     button.title=actionOnly?either(copied?'Action copied with new dialogue':'Copy action with new dialogue',
       copied?'Ход скопирован с другими репликами':'Скопировать ход с другими репликами'):
       t(button.disabled?'Private preview':copied?'Link copied':'Copy link to this routine')
@@ -718,7 +728,8 @@ export class Library {
     if(count>1){
       button.title=t('Next exchange')+' · '+(this.lineIndex%count+1)+either(' of ',' из ')+count
       button.setAttribute('aria-description',button.title)
-      button.innerHTML=icon('Speech',17)+'<span>'+(this.credits.aside?either('More','Ещё'):(this.lineIndex%count+1)+'/'+count)+'</span>'
+      button.innerHTML=icon('Speech',17)+'<span>'+(this.credits.aside?either('More','Ещё'):
+        '<small>'+either('Lines','Реплики')+'</small>'+(this.lineIndex%count+1)+'/'+count)+'</span>'
       if(this.credits.aside)button.setAttribute('aria-description',button.title=t('Next exchange'))
     }
   }
@@ -737,11 +748,11 @@ export class Library {
     for(const key of ['loop','queue'])$('[data-film="'+key+'"]').setAttribute('aria-pressed',String(mode===key))
   }
   private family(){
-    if(this.turn)return []
+    if(this.turn&&!this.recording)return []
     return this.clip.spectator?this.clips.filter(c=>c.spectator):alternatives(this.clip,this.clips)
   }
   private nextRoutine(step=1,options=this.family()){
-    if(this.turn)return
+    if(this.turn&&!this.recording)return
     const visit=nextVisit(this.clip.table)??previousVisit(this.clip.table)
     if(visit)return this.find('bit-'+visit)
     if(options.length>1)return options[(options.indexOf(this.clip)+options.length+step)%options.length]
@@ -757,14 +768,20 @@ export class Library {
     const visit=nextVisit(this.clip.table)??previousVisit(this.clip.table)
     // A comparison uses one cast and take. Remember a different reading
     // for each routine, even on the way back through a filtered list.
-    this.comparisons.set(this.clip,this.lineIndex)
+    this.comparisons.set(this.clip,{line:this.lineIndex,credits:this.credits})
     if(!returning){
       const at=this.back.indexOf(next)
       if(at<0)this.back.push(this.clip)
       else this.back.length=at
     }
-    const line=visit?this.lineIndex:this.comparisons.get(next)
-    this.load(next,undefined,this.seed,this.poster,line,hold?(visit?0:this.position):undefined)
+    const seen=this.comparisons.get(next)
+    const line=visit?this.lineIndex:seen?.line
+    const recording=this.recording
+    const original=next===recording?.clip?recording.turn:undefined
+    const credits=recording?castCredit(next,this.theatre.cast,p=>this.game.director.actor(p).name):
+      seen?.credits??validated(next,{cast:this.credits.cast})
+    this.load(next,original,original?.seed??this.seed,this.poster,line,hold?(visit?0:this.position):undefined,
+      original?{}:credits,recording)
     this.theatre.matchFraming(camera)
   }
   private command(command:string) {
@@ -846,6 +863,10 @@ export class Library {
       if(last)this.load(clipFromTurn(last,this.game.options,this.clips),last)
     }
     if(command==='curtain'&&this.curtain)this.load(this.find('f-'+this.curtain.id),undefined,this.curtain.seed)
+    if(command==='recorded'&&this.recording){
+      this.compare(this.recording.clip)
+      this.focusPlayback()
+    }
     if(command==='original'&&this.turn)this.load(clipFromTurn(this.turn,this.game.options,this.clips),this.turn)
     if(command==='variant'&&this.turn){
       const clip=this.variantClip(this.turn)
@@ -880,10 +901,11 @@ export class Library {
       let seed=makeSeed()
       if(count>1&&firstReading(this.clip,options,seed)%count===this.lineIndex%count) seed=(seed+1)>>>0
       this.endComparison()
-      this.load(this.clip,undefined,seed,false,firstReading(this.clip,options,seed))
+      const credits=this.recording?castCredit(this.clip,this.theatre.cast,p=>this.game.director.actor(p).name):{}
+      this.load(this.clip,undefined,seed,false,firstReading(this.clip,options,seed),undefined,credits,this.recording)
     }
     if(command==='reset'){
-      this.theatre.load(this.clip,this.style,this.seed,this.turn,this.theatre.sequence,this.credits.cast)
+      this.theatre.load(this.clip,this.style,this.seed,this.turn??this.recording?.turn,this.theatre.sequence,this.credits.cast)
       this.exchange()
       this.theatre.draw(this.position)
     }
@@ -947,6 +969,11 @@ export class Library {
     this.game.sound.stopPreview()
   }
   private frame=(now:number)=>{
+    if(this.resized){
+      this.resized=false
+      this.theatre.resize()
+      this.revealSelection()
+    }
     if(this.playing){
       const delta=this.last?Math.min(240,now-this.last):0
       this.last=now

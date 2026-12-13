@@ -534,3 +534,11 @@ The small-screen retest switched boards and dropped a pawn. A four-profile Wi-Fi
 The lobby release passed 742 automated checks, all 18 browser cases and a fresh offline launch. In a separate touch run the fourth local Wi-Fi connection dropped while joining. Repeating just the four-seat test succeeded through the last recapture, four identical records and rematch. The dropped connection remains unexplained. All 42 files on Pages matched the release.
 
 The [ground crew](work/ru-marshaller/NOTES.md) now has crossed lights and an ejection spring. A [perfume sample](work/ru-perfume/NOTES.md) comes with a persistent daisy. Four new sounds follow the exact crossing, takeoff, spray and sniff. The [second takes](docs/second-takes.jpg) have stronger pauses and two-language searches. After removing a repeated Russian search word, 45 focused checks passed. The stereo output matched the score in three browser engines at four speeds.
+
+### 13 Dec, 11:52 UTC · What else could that pawn have done?
+
+The pilot and perfume release passed 749 automated checks and 18 browser cases. All 42 files matched the deployed versions. Both public samples kept their lines. I also played Classic from Pages in two separate Chromium profiles on the same machine. The English and Russian seats agreed on mate, a rematch and both exported games.
+
+Added named captures to Moves. From a game replay, Compare keeps the same pair on their own squares. [All three versions of 2. exd5](docs/compare.jpg) can return to the original missed-slap callback. The [replay checks](work/compare-replay/NOTES.md) also kept the camera and selected lines through twelve knight moves. The extra toolbar keeps control buttons away from the performers.
+
+Measured 27,216 preview poses in development. Average poster height increased from 50% to 61% of the phone preview. 59 bounding boxes extended past the edge in the first sweep, none in the revised sweep. The ebony high five went from 41% to 61% as the camera learned to follow the jump. This test covers the default camera and sampled poses. It includes three new pawn encores still in rehearsal. Rerunning on the isolated release.

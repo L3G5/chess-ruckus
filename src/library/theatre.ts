@@ -67,6 +67,7 @@ export class Theatre {
   private padding=1.45
   private lens:ReturnType<typeof rehearse>
   private large=false
+  private get fitted(){return this.large||this.clip.group==='captures'||this.clip.group==='moves'}
 
   constructor(target:HTMLCanvasElement|Stage,style:SetStyle,private initial:Position[],private photos:Photos,private curtain?:Curtain) {
     this.shared=target instanceof Stage
@@ -315,10 +316,10 @@ export class Theatre {
       this.stories.draw(this.sequence,this.seed,clock)
       return
     }
-    if(this.large&&!this.lens){
+    if(this.fitted&&!this.lens){
       const approach=!!this.spec.captured&&!this.spec.special
       this.lens=rehearse(this.stage,this.pivot,this.facing,this.stage.poseView!.elevation,
-        time=>this.pose(time,true),this.span>1.25&&!this.clip.react,approach)
+        time=>this.pose(time,true),this.span>1.25&&!this.clip.react,approach,this.clip.id==='pxp')
     }
     this.pose(clock,false)
   }
@@ -328,7 +329,7 @@ export class Theatre {
     const {spec,from,to,other,otherTo}=this.places
     if(this.company&&clip.ensemble!==undefined){
       if(!measuring){
-        const shot=this.large&&this.lens?.(clock,stage.width/stage.height)
+        const shot=this.fitted&&this.lens?.(clock,stage.width/stage.height)
         const height=shot?shot.height:Math.max(this.height,(this.span+this.padding)*stage.height/stage.width)
         stage.closeup(shot?shot.focus:this.pivot,height/this.scale,this.tilt,this.angle)
       }
@@ -354,7 +355,7 @@ export class Theatre {
     // Follow the approach, then stay on the meeting point so the audience
     // can read the response without the camera chasing the victim's exit.
     let span=this.span
-    if(!measuring&&!this.large&&spec.captured&&spec.special!=='enPassant'){
+    if(!measuring&&!this.fitted&&spec.captured&&spec.special!=='enPassant'){
       const approach=sampleMove(spec,Math.min(t,.47)).advance
       const at=center(from).lerp(center(to),approach)
       const target=center(other)
@@ -363,14 +364,14 @@ export class Theatre {
       focus.x=at.x
       focus.z=at.z
       span=Math.min(3,span)
-    }else if(!measuring&&!this.large&&span>3&&!clip.special?.startsWith('castle')){
+    }else if(!measuring&&!this.fitted&&span>3&&!clip.special?.startsWith('castle')){
       const factor=Math.min(1,3/span)
       focus.x=hero.at.x*(1-factor)+focus.x*factor
       focus.z=hero.at.z*(1-factor)+focus.z*factor
       span=3
     }
     if(!measuring){
-      const shot=this.large&&this.lens?.(clock,stage.width/stage.height)
+      const shot=this.fitted&&this.lens?.(clock,stage.width/stage.height)
       const height=shot?shot.height:Math.max(this.height,(span+this.padding)*stage.height/stage.width)
       stage.closeup(shot?shot.focus:focus,height/this.scale,this.tilt,this.angle)
     }
