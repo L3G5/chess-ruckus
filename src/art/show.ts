@@ -30,14 +30,15 @@ import { sideView, sightline, spectator, type Angle, type Audience } from './fra
 import { spectatorPose } from '../../work/ru-spectators'
 import { mopSide, rap } from '../../work/ru-mop'
 import { headY } from './costumes'
-import { Stage, center, shortest, type Frame, type Photos } from './stage'
+import { jumpRoom,jumpWeight } from './jump'
+import { Stage, center, shortest, playAngle, type Frame, type Photos } from './stage'
 
 type Prank = {
   story:StreetScene,stunt:Stunt,seed:number,start:number,duration:number,side:1|-1,
   stop?:()=>void
 }
 type Solo = { chapter:Chapter,start:number,end:number }
-type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, audience?:Audience, dialogue:boolean }
+type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, audience?:Audience, dialogue:boolean, room?:number|false }
 type Direction = { ensemble?:number, toward?:string, variant?:Variation, name?:string, stretch?:number }
 type LinePart = { act:Performance['act'], seed:number, part:0|1, line:0|1|2, side:1|-1 }
 type Bit = Direction & { kind:Reaction, start:number, end:number, exchange?:LinePart }
@@ -139,15 +140,19 @@ export class Show {
   }
   manual(){
     this.cutaway=undefined
-    if(this.motion) this.motion.zoom=false
+    if(this.motion) {
+      this.motion.zoom=false
+      this.motion.room=false
+    }
     this.stage.wide()
     this.canvas.classList.remove('closeup')
   }
   resize(){
     this.stage.resize()
+    if(this.motion&&this.motion.room!==false)this.motion.room=undefined
     this.invalidate()
   }
-  clear(pos:Position,options:Options,photos:Photos) {
+  private reset() {
     this.manual()
     this.stopPrank()
     this.dismissCompany()
@@ -157,6 +162,17 @@ export class Show {
     this.drag=undefined
     this.bits.clear()
     this.until=0
+  }
+  park() {
+    this.reset()
+    this.captionBand=0
+    this.onLand=undefined
+    this.photos=new Map()
+    this.stage.markers.paint({})
+    this.stage.park()
+  }
+  clear(pos:Position,options:Options,photos:Photos) {
+    this.reset()
     this.photos=photos
     this.options=options
     this.stage.reduced=options.speed==='reduced'
@@ -424,6 +440,19 @@ export class Show {
       return path(samplePartner(spec,t),move.rookFrom!,move.rookTo!,view,show)
     }
   }
+  private spaceForJump(clip:Motion) {
+    const {spec,turn:{result:{piece,move}}}=clip
+    const {stage}=this
+    if(this.mini||spec.captured||spec.special||spec.role!=='n'||move.from===null||
+        this.options.speed!=='normal'||stage.view.zoom!==1||
+        Math.abs(stage.view.elevation-playAngle(stage.style))>1e-6)return 0
+    if(Math.min(stage.where(move.from,3.9).y,stage.where(move.to,3.9).y)>stage.height*.08)return 0
+    const actor=stage.actors.get(piece.id)?.model
+    if(!actor)return 0
+    const room=jumpRoom(stage,actor,spec,t=>this.moving(actor,clip.start+t*clip.duration,clip)!,this.options.antics)
+    stage.afterRehearsal()
+    return room
+  }
   /** On the wide board the balloon stays still. Reserve the part of the
    * move that the actors spend in conversation, including a knight's arc. */
   speakingPath(){
@@ -556,6 +585,10 @@ export class Show {
       const t=actionTime(clock,clip.spec.slow)
       const {move,position}=clip.turn.result
       if(clip.zoom&&clock<1) this.track(clip,clock,t)
+      else if(t<1) {
+        clip.room??=this.spaceForJump(clip)
+        if(clip.room)this.stage.widen(clip.room*jumpWeight(t))
+      }
       if(t>=1) this.finish(now,clip)
       else if(!clip.changed&&move.promotion&&t>=promotionAt) {
         this.stage.put(position.board[move.to]!,move.to,this.photos)

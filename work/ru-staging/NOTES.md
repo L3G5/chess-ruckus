@@ -12,3 +12,9 @@ The bishop starts with a story the size of a fly. The teller's hands wind up so 
 - `node work/ru-staging/stills.mjs pnbrqk,festival,34,90,43` renders local contact sheets. The dev tools build on the previous take's check and stills scripts. The screenshots capture a work in progress. The props have a separate review.
 
 An early sweep found low exits for the seed shell, swept rook and tape measure, plus possible head overlaps during turns, the mushroom, the antenna routine and the bunk. I raised the last few frames, turned partners toward each other earlier and adjusted the lean. The final sweep found no overlaps for the sampled board and head checks at both elevations across all four rigs. The narrowest measured head gap was .0057 square on Festival. The probe measures the two figures in isolation. It does not certify prop placement, uploaded photos, intervening figures, every costume or arbitrary camera angles.
+
+## Did the high five land?
+
+The ordinary pawn capture used to leave daylight between the two human hands. Aim the two torsos at each other briefly, counterturn the heads and [split the reach](highFive.ts) between the two players. This keeps the original run-up, false start and bounce, with slightly different lengths for each cast. Special captures, extra stories and reduced motion keep their own cues.
+
+Run `node work/critic-cuts/meet.mjs` to check the actual hand meshes from either seat and again on replay. Chromium, Firefox and WebKit each agreed on the 288 pairs of poses, including 48 points of contact on the four sets.

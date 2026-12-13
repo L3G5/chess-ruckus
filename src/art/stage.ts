@@ -15,6 +15,7 @@ import { appearanceKey } from '../../work/writers-room/cast'
 import { type Pose, type MoveSpec, restPose } from '../../work/choreography/model'
 import { StageProps } from '../../work/props'
 import { presentInstrument } from '../../work/ru-staging/knights'
+import { highFive,presentHighFive } from '../../work/ru-staging/highFive'
 import { doubleToast, presentToast } from '../../work/ru-toast'
 import { sampleIdle } from '../../work/choreography/reactions'
 import { Table, boardY, footShadow } from './table'
@@ -162,6 +163,18 @@ export class Stage {
     camera.updateProjectionMatrix()
   }
 
+  /** Hold the near edge still while a far-rank jumper needs headroom. */
+  widen(amount:number) {
+    const {camera,width,height}=this
+    this.closing=true
+    camera.setViewOffset(width,height,-width*amount*.5,this.shift-height*amount,
+      width*(1+amount),height*(1+amount))
+  }
+
+  // A rehearsal can touch both the moving model and its stage props.
+  // The previous pose is no longer a safe guide for partial redraws.
+  afterRehearsal(){this.paint.reset()}
+
   wide(){
     if(!this.closing) return
     this.closing=false
@@ -280,13 +293,13 @@ export class Stage {
     const lookUp=Math.min((this.poseView?.elevation??this.shotAngle)*.63,.9)
     const facing=this.poseView?.yaw??this.heading
     const acting=new Map<string,Frame>()
-    const toast=business && doubleToast(business.spec)
+    const meet=business&&(doubleToast(business.spec)?presentToast:highFive(business.spec)?presentHighFive:undefined)
     for(const {model,square} of this.actors.values()){
       const sample=frame?.(model,square)
       if(!sample) continue
-      if(toast && (business.lead===model.piece.id||business.victim===model.piece.id)){
+      if(meet && business && (business.lead===model.piece.id||business.victim===model.piece.id)){
         const victim=business.victim===model.piece.id
-        const pose=presentToast(sample.pose,business.t,sample.bearing??0,business.spec.seed,victim,this.style)
+        const pose=meet(sample.pose,business.t,sample.bearing??0,business.spec.seed,victim,this.style)
         acting.set(model.piece.id,{...sample,pose})
         continue
       }
@@ -326,6 +339,19 @@ export class Stage {
     this.street.update(id,t,[a,b],[first,second],this.style,this.poseView?.yaw??this.heading,side)
   }
 
+  /** Keep one renderer per canvas. The cached geometries and materials
+   * retain a renderer’s disposal listeners until the assets themselves go. */
+  park() {
+    this.sync({board:[]},new Map())
+    this.props.clear()
+    this.street.clear()
+    this.ensemble.clear()
+    this.poseView=undefined
+    this.paint.reset()
+    this.renderer.renderLists.dispose()
+    this.renderer.setDrawingBufferSize(1,1,1)
+  }
+
   dispose() {
     for(const {model} of this.actors.values()) model.dispose()
     this.actors.clear()
@@ -334,7 +360,6 @@ export class Stage {
     this.props.dispose()
     this.street.dispose()
     this.ensemble.dispose()
-    // A later Bughouse game can reuse this canvas and its pixel unpack flags.
     this.renderer.resetState()
     this.renderer.dispose()
   }

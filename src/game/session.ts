@@ -33,6 +33,7 @@ export class Session {
   readonly sound=new Foley(()=>this.time/1000)
   readonly main=new Show($('#board'),this.sound)
   partner?:Show
+  private parkedPartner?:Show
   readonly voice=new Bubbles(this.main,this.sound)
   readonly menu=new Dialogs(this)
   readonly input:BoardInput
@@ -302,17 +303,20 @@ export class Session {
     if(orient||handoff&&options.turnBoard)this.main.stage.orient(seatView(this.bottom==='b'),playAngle(this.options.style),1)
     if(handoff)this.input.startAs(this.match.movable)
     if(this.match.bughouse) {
-      this.partner??=new Show($('#other'),this.sound,true)
+      this.partner??=this.parkedPartner??new Show($('#other'),this.sound,true)
+      this.parkedPartner=undefined
       this.partner.onLand=(turn,scene)=>this.landed(turn,scene)
       this.partner.clear(this.match.positions[this.match.away],this.options,this.photos)
       this.partner.stage.orient(seatView(this.match.side(this.match.away)==='b'))
     } else if(this.partner) {
-      this.partner.dispose()
+      this.partner.park()
+      this.parkedPartner=this.partner
       this.partner=undefined
     }
     this.repaint()
     this.resize()
     if(!orient) {
+      this.input.refreshCursor()
       this.plan(this.match.view,420)
       if(!this.match.canRedo) this.plan(this.match.away,1600)
     }
@@ -762,5 +766,6 @@ export class Session {
     this.bots.forEach(b=>b.dispose())
     this.main.dispose()
     this.partner?.dispose()
+    this.parkedPartner?.dispose()
   }
 }

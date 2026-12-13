@@ -2,6 +2,7 @@ import { Box2, Matrix4, Mesh, Vector2, Vector3, type DirectionalLight, type Obje
 import type { Stage, Frame } from './stage'
 import { artRevision } from './load'
 import { boardY } from './table'
+import { clipFrame,clipHints } from './scissors'
 
 const point=new Vector3(),shadow=new Vector3(),xy=new Vector2()
 const screen=new Box2(new Vector2(-1,-1),new Vector2(1,1))
@@ -149,9 +150,16 @@ export class Repaint {
         }
       }
     }
+    let frame:(()=>void)|undefined, hints:(()=>void)|undefined
     try{
+      if(!partial){
+        frame=clipFrame(r,stage.table.frame,camera)
+        hints=clipHints(r,markers,camera)
+      }
       r.render(scene,camera)
     }finally{
+      hints?.()
+      frame?.()
       if(partial)r.setScissorTest(false)
       for(const obj of hidden)obj.visible=true
     }

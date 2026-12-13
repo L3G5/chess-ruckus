@@ -134,6 +134,7 @@ function letters(str:string,court:boolean) {
 
 export class Table {
   readonly root=new Group()
+  readonly frame:Mesh
   readonly labels=new Group()
   private strips:Mesh[]=[]
   private flipped=false
@@ -144,11 +145,13 @@ export class Table {
     this.court=style!=='festival'
     if(this.court) {
       const {board,frame,inlay}=courtTable()
+      this.frame=frame
       this.root.add(frame,inlay)
       this.lid=board
     } else {
       this.lid=new Mesh(new PlaneGeometry(8,8),new MeshPhongMaterial({map:tilePaint(),shininess:18,specular:0x13101b}))
-      this.root.add(part(cast('table',boardFrame),undefined,false))
+      this.frame=part(cast('table',boardFrame),undefined,false)
+      this.root.add(this.frame)
     }
     this.lid.rotation.x=-halfPi
     this.lid.position.y=boardY-.001

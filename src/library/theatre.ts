@@ -365,15 +365,7 @@ export class Theatre {
   dispose(){
     this.stories.dispose()
     if(this.shared){
-      // Leave the surface ready for another show, with no people, uploaded
-      // faces, references from the last draw or full-size color buffer.
-      this.stage.sync({board:[]},new Map())
-      this.stage.props.clear()
-      this.stage.street.clear()
-      this.stage.ensemble.clear()
-      const output=this.stage.renderer
-      output.renderLists.dispose()
-      output.setSize(1,1,false)
+      this.stage.park()
     }else{
       this.stage.dispose()
       this.stage.renderer.forceContextLoss()

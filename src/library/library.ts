@@ -924,5 +924,8 @@ export class Library {
     const c=this.canvas
     c.onpointerdown=c.onpointermove=c.onlostpointercapture=c.onwheel=null
     this.theatre.dispose()
+    // Keep only the canvas. Its former parent has listeners whose closures
+    // could otherwise retain the entire previous cast and their photos.
+    c.remove()
   }
 }

@@ -261,3 +261,9 @@ In «Ударная смена» the wind-up leaves the pawn's eyes visible. «�
 A knight would like you to think he can catch a cork. Let him notice the pop a little late. Keep the [sound with the cork](../ru-resume-audio/NOTES.md) as the take changes, even at a quarter of the usual speed. The other knight hiccups twice and tries to blink it away. In the bishop’s «Ни слова никому» the hand closes a little zipper. The rook’s «Грузовой лифт» waits for a bell.
 
 The missed slap needed more work. The glove could make its noise well before it came near the other pawn. If you joined mid-swing, you could miss it entirely. I aligned the loudest part of the whoosh with the passing glove. The two slaps passed the measurement at four speeds, both from the start and after a seek. All 1,428 two-line capture scores in the listening review now use their full action clock.
+
+### 13 December, 03:25 UTC · Дай пять
+
+The first pawn stuck a hand out, the other pawn stuck a hand out, and they waved at a half-empty square. [Two short turns](../ru-staging/highFive.ts) put the hands together. Their faces are still visible when the palms meet. The camera can keep the jump and the false start. The [mesh checks](../critic-cuts/meet.mjs) follow the actual fingers and palms through a move and its replay.
+
+The tipsy knight has an audience on both sides of the board. In the wide view from the other end he used to go out of frame in the middle of the waltz. [Rehearse the arc](../../src/art/jump.ts) once, allow room for the head and the bottle, then land with the board back in its usual place.
