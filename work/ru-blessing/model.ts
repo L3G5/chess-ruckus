@@ -93,7 +93,7 @@ export function clearance(hoop:Mesh,actor:Figure) {
     const local=matrix.clone().multiply(m.matrixWorld)
     let min=Infinity
     for(let i=0;i<source.count;i++){
-      const {x,y,z}=point.fromBufferAttribute(source,i).applyMatrix4(local)
+      const {x,y,z}=m.getVertexPosition(i,point).applyMatrix4(local)
       if(Math.abs(y)>.8)continue
       const tubeGap=Math.sqrt((Math.sqrt(x*x+z*z)-radius)**2+(y-.004)**2)-.052
       const ruby=.065*(Math.sqrt((x/.111)**2+(y/.084)**2+((z-radius-.025)/.069)**2)-1)
@@ -116,7 +116,7 @@ export function reachInside({knight,props}:Setup){
     const source=m.geometry.attributes.position
     const local=frame.clone().multiply(m.matrixWorld)
     for(let i=0;i<source.count;i++){
-      const {x,y,z}=point.fromBufferAttribute(source,i).applyMatrix4(local)
+      const {x,y,z}=m.getVertexPosition(i,point).applyMatrix4(local)
       if(x*x+z*z<(radius-.054)**2)peak=Math.max(peak,y)
     }
   })

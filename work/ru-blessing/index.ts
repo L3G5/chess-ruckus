@@ -85,7 +85,7 @@ export const blessing:Act=['Bless the round', ({p,t,s,spec,victim})=>{
   const extra=accent(t,.772+.061*flourish,.858,.934)
   // The last few centimetres put the helmet inside the hoop. Keep
   // the broad muzzle clear of the near thumb as the knight pulls out.
-  const reach=(plush?.272:spec.style==='modern'?.23:.089)*beat(t,.291,.333,.357,.396)
+  const reach=(plush?.272:spec.style==='modern'?.23:human?.146:.089)*beat(t,.291,.333,.357,.396)
   const gap=(plush?1.89:1.631)+.185*withdraw-.684*step-reach
   const advance=clamp(1-gap/Math.max(1,spec.distance))
   p.advance=advance*start*(1-arrive)+arrive

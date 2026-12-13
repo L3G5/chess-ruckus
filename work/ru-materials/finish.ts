@@ -96,7 +96,7 @@ class Tailoring extends Clay {
       if(this.layer==='torso') {
         const collar=shadow(x/.153)*shadow((y-shoulder-.128)/.121)*shadow((z-.07)/.196)
         const joint=shadow((x-reach)/.084)*shadow((y-shoulder+.022)/.115)*shadow(z/.113)
-        shade=1-.77*collar-.48*joint-.35*shadow((y-.17)/.047)
+        shade=1-.61*collar-.34*joint-.35*shadow((y-.17)/.047)
       } else if(this.layer==='upper') {
         shade=1-.30*shadow((y-.222)/.056)-.2*shadow((y+.045)/.04)
       } else if(this.layer==='lower') {

@@ -504,3 +504,11 @@ A separate art review identified a stiff collar, hovering lapels, oversized head
 The 120 new second-take exchanges are live. All 42 files matched the build. The opening script was slow enough to time out on one visit here. Two subsequent browser runs opened all four sample links with the correct scripts. The red-carpet checks now cover both the first flying-carpet joke and the original, explicitly numbered entrance.
 
 The [first-night playtest](work/critic-first-night/NOTES.md) uncovered a real sharing bug. The castle lost a line and its pawn neighbour lost the whole point of an earlier slap. A [reproduction](work/copy-voice/NOTES.md) now keeps the original speakers and lines on a studio board. Checked 4,868 readings, then opened the two reported clips in fresh Chromium, Firefox and WebKit profiles. Black actors use the far rank when leading a studio pawn move or castle. Porting the scene still leaves photos and room details behind.
+
+### 13 Dec, 10:52 UTC · The fitting room
+
+Sharing the original cast and lines passed 716 automated checks and 18 browser cases. All 42 published files matched the build. Both examples played in both languages from Pages.
+
+The [gallery review](work/critic-gallery/NOTES.md) led to new [costumes](docs/costumes.jpg) for all twelve roles in Medieval and 21st century. Heads sit lower. Coats lift separately at each shoulder, elbows fold with the hand, and a guard’s tabard ends inside the breastplate. The [fitting tests](work/atelier-fit/NOTES.md) followed over 220,000 points around the moving sleeves and 168,960 around the neck. The office set regained the hidden brow samples on phone boards. Re-rendered the full menu pictures, the eight built-in set previews and all 192 miniature portraits.
+
+The first clean run exposed a short knock, a floating stethoscope and a shallow bow into the halo. Recalibrated each against the new surfaces. With the moving fabric included in the measurement the stethoscope now stays within .0012 of a square through the jump. All three browser engines kept the miniature portraits visible with full sheets blocked and loaded all 16 pictures in a normal run.

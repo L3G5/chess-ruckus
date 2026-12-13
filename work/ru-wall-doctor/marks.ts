@@ -8,8 +8,8 @@ export const press=.298, first=.342, second=.423, jump=.492, release=.573, thud=
 const fitting={
   court:    {gap:.940,  radius:.193, y:.37,  angle:.801},
   festival: {gap:1.132, radius:.232, y:.339, angle:.769},
-  modern:   {gap:1.003, radius:.210, y:.39,  angle:.794},
-  medieval: {gap:1.003, radius:.210, y:.393, angle:.793},
+  modern:   {gap:1.003, radius:.1882,y:.330, angle:.770},
+  medieval: {gap:1.003, radius:.189, y:.393, angle:.793},
 }
 
 export function exam(t:number,style:SetStyle='court'){

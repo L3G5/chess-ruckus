@@ -18,6 +18,9 @@ import { glyphs } from '../ui/icons'
 
 const share=new Map<string, MeshBasicMaterial|MeshPhongMaterial>()
 const medalDisc=new CircleGeometry(.135,36)
+// A shared datum for the face, photo mount, headwear and head-borne props.
+// The neck's base stretches with the torso. The skull stays rigid.
+const headScale=.91,neckSet=.017,chinForward=.008
 const scale:Record<Role,number>={p:.87,r:1,b:1,n:1,q:1.027,k:1.07}
 
 function insignia(role:Role,color:Color,close:boolean) {
@@ -83,7 +86,8 @@ export class Player implements Figure {
     this.turn=((this.seed%137)/137-.5)*.24
     this.face=portrait(person)
     this.dress=wardrobe(person,this.face.skin)
-    this.head.position.set(0,humanEyeY[role],.023)
+    this.head.position.set(0,humanEyeY[role]-neckSet,.023+chinForward)
+    this.head.scale.setScalar(headScale)
     this.head.add(this.face.root,this.dress.hat)
     const plinth=cast('pedestal'+color,m=>{
       const c=ivory[color]
@@ -147,8 +151,9 @@ export class Player implements Figure {
     const sink=Math.min(0,.18-.142*scaleY)
     this.dress.body.position.y=sink
     const tuck=Math.max(0,1-scaleY)
-    this.head.position.set(0,humanEyeY[this.piece.role]*scaleY+sink-tuck*.085,.023*width)
-    this.head.scale.setScalar(Math.min(1,scaleY/.6))
+    const eyes=humanEyeY[this.piece.role]*scaleY+sink-tuck*.085-neckSet*Math.min(1,scaleY)
+    this.head.position.set(0,eyes,.023*width+chinForward)
+    this.head.scale.setScalar(headScale*Math.min(1,scaleY/.6))
     this.shell.rotation.set(p.pitch,p.yaw,p.roll,'YXZ')
     const angle=tilt(lookUp,this.piece.role==='p',!!this.photo,this.close)
     this.head.rotation.set(-angle+p.headPitch*.78,this.turn+p.headYaw,p.headRoll*.84,'YXZ')

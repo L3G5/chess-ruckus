@@ -1,6 +1,8 @@
+import type { shoulders } from '../atelier-fit/shoulder'
 import { fingers, type HandPose } from '../ru-palms/fingers'
+import { seam, cuts } from '../atelier-fit/flex'
 import { crease } from '../ru-tailoring/fit'
-import { type BufferGeometry, Group, MathUtils, Mesh, Quaternion, Vector3 } from 'three'
+import { type BufferGeometry, Group, MathUtils, Quaternion, Vector3 } from 'three'
 import { cast, type Clay, part, type Point } from '../../src/art/sculpt'
 import { complexion, garment } from '../ru-materials/finish'
 import type { Glove, Role, Side } from '../choreography/model'
@@ -9,7 +11,6 @@ import { type Fit, shape } from './cut'
 const down = new Vector3(0,-1,0)
 const up = new Vector3(0,1,0)
 const forward = new Vector3(0,0,1)
-const span = .23
 
 function sleeve(m:Clay, f:Fit) {
   const { c, modern, role, guard, feminine }=f
@@ -17,14 +18,14 @@ function sleeve(m:Clay, f:Fit) {
   const puff=!modern && role==='q'
   const tone=guard? c.steel : !modern && role==='k'?c.velvet : c.coat
   const radius=narrow?.068:.084
-  const elbow=narrow?.055:.065
+  const elbow=narrow?.055:.064
   // Local +Y follows the humerus from shoulder to elbow.
   shape(m,tone,[
-    [-.058,.002],[-.053,radius*.49],[-.037,radius*.82],[-.007,radius],
-    [.041,radius*1.04],[.106,radius*.94],[.139,radius*.97],
-    [.151,radius*.94],[.168,radius*.83],[.178,radius*.88],
-    [.208,elbow],[.236,elbow*.97],[.262,elbow*.72],[.275,elbow*.4],[.279,.001],
-  ],11,...crease(f,false))
+    [-.063,.002],[-.052,radius*.54],[-.031,radius*.854],[-.002,radius*.979],
+    [.041,radius*1.004],[.101,radius*.94],[.128,radius*.966],
+    [.143,radius*.927],[.155,radius*.857],[.169,radius*.885],
+    [.182,elbow*1.024],[.195,elbow*1.018],[.216,elbow*1.013],[.23,elbow],
+  ],cuts,...crease(f,false))
   if(guard) {
     const r=role==='r'?.112:.098
     const plate=(y:number,s:number)=>shape(m,c.armor,[
@@ -44,15 +45,20 @@ function sleeve(m:Clay, f:Fit) {
     })
     shape(m,c.gold,[[.09,.063],[.094,.074],[.105,.072],[.11,.063]],12)
   } else if(role==='q') {
-    shape(m,c.silk,[[-.083,.025],[-.072,.083],[-.053,.096],[-.052,.096],[.033,.077],[.047,.067]],12)
-    shape(m,c.gold,[[-.062,.09],[-.051,.098],[-.041,.096]],12)
+    // A returned edge hides the underlying sleeve from the side. The
+    // gold is a continuous rolled welt pressed around the top of the cap.
+    shape(m,c.silk,[[-.08,.014],[-.073,.063],[-.056,.089],[-.045,.093],[-.01,.09],
+      [.036,.083],[.051,.079],[.055,.076],[.055,.058]],cuts)
+    shape(m,c.gold,[[-.064,.072],[-.058,.09],[-.055,.093],[-.043,.096],[-.041,.093],[-.042,.09]],cuts)
+    shape(m,c.gold,[[.039,.081],[.041,.084],[.046,.083],[.048,.078]],cuts)
   } else if(role==='n'||(modern&&role==='r')) {
     const trim=modern?c.color:c.gold
     const start=modern?.055:.018
-    shape(m,trim,[[start,radius],[start+.002,radius*1.08],
-      [start+.029,radius*1.07],[start+.031,radius*.98]],11,([x,y,z])=>[x,y,z*1.06])
-    shape(m,modern?c.silk:c.shine,[[start+.035,radius*1.07],[start+.041,radius*1.06]],
-      14,([x,y,z])=>[x,y,z*1.06])
+    const stripe=([x,y,z]:Point):Point=>[x,y,z*1.042]
+    shape(m,trim,[[start,radius*.925],[start+.002,radius*1.055],
+      [start+.028,radius*1.047],[start+.03,radius*.91]],cuts,stripe)
+    shape(m,modern?c.silk:c.shine,[[start+.033,radius*.91],[start+.034,radius*1.033],
+      [start+.04,radius*1.028],[start+.041,radius*.91]],cuts,stripe)
   }
 }
 
@@ -60,9 +66,9 @@ function forearm(m:Clay, f:Fit) {
   const { c, modern, role, guard, feminine }=f
   const r=feminine && role!=='r'?.055:.064
   const tone=guard?c.steel: !modern && role==='k'?c.velvet:c.coat
-  shape(m,tone,[[-.047,.003],[-.04,.033],[-.019,r*.93],[.001,r],
-    [.045,r*1.05],[.08,r],[.113,r*.9],[.125,r*.957],[.137,r*.902],
-    [.144,r*.935],[.155,r*.86],[.204,r*.73],[.212,.012]],11,
+  shape(m,tone,[[0,r],[.019,r*1.007],[.04,r*1.052],[.067,r*1.032],
+    [.084,r],[.103,r*.974],[.114,r*.922],[.125,r*.957],[.137,r*.905],
+    [.148,r*.931],[.159,r*.86],[.204,r*.73],[.212,.012]],cuts,
     ...crease(f,true))
   const trim=role==='k' || role==='b' ? c.silk : c.gold
   const cuff=guard?c.belt : modern ? (role==='p'? c.silk : c.coat) : trim
@@ -102,7 +108,7 @@ function stance(role:Role, lead:boolean, variation:number):Rest {
   }
 }
 
-export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed:number) {
+export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed:number, rise:ReturnType<typeof shoulders>) {
   const { shoulder, reach, role, modern } = f
   const origin=new Vector3(side*reach,shoulder,0)
   const upper=garment(f,key+'upper','upper',m=>sleeve(m,f))
@@ -125,12 +131,7 @@ export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed
   const pole=new Vector3(), dir=new Vector3(), bend=new Quaternion()
   const upperLength=shoulder-.197, foreLength=upperLength*.845+.058
   const scale=(f.feminine?.89:role==='r'?1.1:1)*(modern?1:1.015)
-  const stretch=(mesh:Mesh,a:Vector3,b:Vector3)=>{
-    mesh.position.copy(a)
-    dir.subVectors(b,a)
-    mesh.scale.y=Math.max(.3,dir.length()/span)
-    mesh.quaternion.setFromUnitVectors(up,dir.normalize())
-  }
+  const fit=seam(upper,lower)
   const poseHand=(pose:Glove)=>{
     const {gesture,roll,humanOffset}=pose
     const y=pose.y+(humanOffset?.y??0), z=pose.z+(humanOffset?.z??0)
@@ -180,8 +181,8 @@ export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed
     if(pose.grasp)hand.quaternion.slerp(overhand,pose.grasp)
     if(pose.cup)hand.rotateY(side*pose.cup)
     wrist.copy(up).applyQuaternion(hand.quaternion).multiplyScalar(-.045*size).add(palm)
-    stretch(upper,origin,elbow)
-    stretch(lower,elbow,wrist)
+    // Solve to the original hand and elbow marks before moving the deltoid.
+    fit(rise(side,palm,relax),elbow,wrist)
     hand.position.copy(palm)
     hand.scale.setScalar(size)
     hand.geometry=handGeometry((pose.grasp??0)>.57?'handle':relax>.48&&gesture==='fist'?'relaxed':gesture)

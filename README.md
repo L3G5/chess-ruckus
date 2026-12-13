@@ -26,6 +26,8 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 Хотите отправить шутку другу? Скопируйте ссылку в левом верхнем углу повтора. Посмотрите, как [Лен попал со второй попытки](https://l3g5.github.io/chess-ruckus/?clip=pxp&set=court&take=1638678810&cast=1219&aside=305a9b0c.12&lang=ru) и [куда Рита прячет короля](https://l3g5.github.io/chess-ruckus/?clip=castle&set=court&take=1797752358&line=1&cast=0407&lang=ru). В ссылке сохраняются имена персонажей и их слова. Фотографии, история партии и код комнаты остаются у вас.
 
+[Сравните костюмы до и после примерки](docs/costumes.jpg). Посмотрите, как сидят доспехи [у средневековой стражи](https://l3g5.github.io/chess-ruckus/?clip=who-nell&set=medieval&take=42&lang=ru) и как шепчутся [слоны из XXI века](https://l3g5.github.io/chess-ruckus/?clip=bxb&set=modern&take=42&lang=ru).
+
 В **Ходы → Реплики** нажмите на любую строку диалога, чтобы увидеть сцену из своей партии. Номер хода подскажет, с чего начался разговор. Немую сценку можно открыть по названию прямо под ходом. В **Шалостях** выберите **Первый ряд**, чтобы посмотреть, [почему король больше не сдаёт корону в гардероб](https://l3g5.github.io/chess-ruckus/?clip=front-k&set=medieval&take=42&lang=ru).
 
 Звук на доске и в Библиотеке включается одной кнопкой с динамиком или клавишей **M** (русская **Ь**). Посмотрите [«В погоню за пробкой»](https://l3g5.github.io/chess-ruckus/?clip=n10&set=medieval&take=42&lang=ru) и послушайте, как конь её ловит. Если открыть историю ходов посреди взятия, а потом вернуться к доске, движение и звук продолжатся с той же секунды.
@@ -158,6 +160,8 @@ Open **Move library** or press **L** to watch the cast perform in close-up witho
 - Tap the latest move beside the play icon or press **V** for an instant replay. **Moves** or **H** opens the record. Select a move to replay the original action and any recorded reaction. **Banter** keeps the exchanges, including replies you missed. Tap either line to replay the scene with the pieces from your match. Each card shows the title and original move, plus the board letter in Bughouse. Silent pranks appear by title under the corresponding move. On a story, the play icon shows the parts heard so far. Back returns to the same line. On some moves, the replay offers a related sketch, such as a king sleeping through castling on g1 in Chess960. These are staged performances that you can choose to watch. You can save the moves as PGN or a two-board BPGN record.
 
 ## Set the mood
+
+[Compare the costumes](docs/costumes.jpg) in the same poses, or see how they move on [a medieval guard](https://l3g5.github.io/chess-ruckus/?clip=who-nell&set=medieval&take=42&lang=en) and [a modern monarch on stage](https://l3g5.github.io/chess-ruckus/?clip=a-curtain-call&set=modern&take=42&lang=en).
 
 Choose from **Ebony**, **Medieval**, **21st century** and **Fantasy**. Open **Cast & photos** to read a piece’s bio or put a photo on its starting square. You can crop and zoom the photo. **Watch sketch** previews it before you apply your choices. Photos follow each named character through Chess960 shuffles, promotion, capture and transfer. Photos stay in this tab. A reload clears the photos. Online rooms can restore the game in the same tab.
 

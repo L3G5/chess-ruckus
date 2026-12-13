@@ -6,8 +6,8 @@ import { accent, arc, beat, blink, emote, glove, hand, opposite, phase, ramp, ra
 const marks = {
   court:    { ear: .072, tapY: -.136, tapZ: .233, press: .006, knockY: -.115, knockZ: .161 },
   festival: { ear: .104, tapY: -.051, tapZ: .193, press: .012, knockY: -.065, knockZ: .129 },
-  medieval: { ear: -.01, tapY: -.034, tapZ: .289, press: .031, knockY:  .059, knockZ: .220 },
-  modern:   { ear:-.057, tapY: -.034, tapZ: .289, press: .031, knockY:  .059, knockZ: .193 },
+  medieval: { ear: -.01, tapY: -.034, tapZ: .289, press: .031, knockY:  .059, knockZ: .237 },
+  modern:   { ear:-.057, tapY: -.034, tapZ: .289, press: .031, knockY:  .059, knockZ: .208 },
 }
 
 export const anybodyHome:Act = ['Is anybody in?', ({ p, s, t, spec, victim }) => {

@@ -59,9 +59,9 @@ export function seal({rook,props}:ReturnType<typeof cast>){
     const p=m.geometry.attributes.position,index=m.geometry.index
     const count=index?.count??p.count
     for(let i=0;i<count;i+=3) {
-      tri.a.fromBufferAttribute(p,index?index.getX(i):i).applyMatrix4(m.matrixWorld)
-      tri.b.fromBufferAttribute(p,index?index.getX(i+1):i+1).applyMatrix4(m.matrixWorld)
-      tri.c.fromBufferAttribute(p,index?index.getX(i+2):i+2).applyMatrix4(m.matrixWorld)
+      m.getVertexPosition(index?index.getX(i):i,tri.a).applyMatrix4(m.matrixWorld)
+      m.getVertexPosition(index?index.getX(i+1):i+1,tri.b).applyMatrix4(m.matrixWorld)
+      m.getVertexPosition(index?index.getX(i+2):i+2,tri.c).applyMatrix4(m.matrixWorld)
       tri.closestPointToPoint(target,point)
       if(dist>target.distanceToSquared(point))dist=target.distanceToSquared(point)
     }

@@ -61,7 +61,7 @@ function raster(mesh:Mesh,id:number,flipped:boolean) {
   const depth=flipped?back:front, tag=flipped?backID:frontID, sign=flipped?-1:1
   if(points.length<source.count*3)points=new Float32Array(source.count*3)
   for(let i=0;i<source.count;i++) {
-    xy.fromBufferAttribute(source,i).applyMatrix4(mesh.matrixWorld)
+    mesh.getVertexPosition(i,xy).applyMatrix4(mesh.matrixWorld)
     points[i*3]=xy.x/step+size/2
     points[i*3+1]=xy.y/step
     points[i*3+2]=xy.z*sign
