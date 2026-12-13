@@ -41,7 +41,7 @@ const reasons={
 function giveUpTitle(game:Session) {
   const m=game.match
   if(m.bothSides||m.local&&m.bughouse)return 'Resign as '+sideName[m.movable]+(m.bughouse?' on board '+(m.view?'B':'A'):'')+'?'
-  return 'Resign game?'
+  return m.bughouse?'Resign for the team?':'Resign game?'
 }
 
 const message=(text:string)=>'<p class="empty">'+text+'</p>'
@@ -68,6 +68,7 @@ export class Dialogs {
   private io=0
   private joining=false
   private invite=''
+  private positionText?:string
 
   constructor(private game:Session) {
     const d=this.dialog
@@ -110,6 +111,7 @@ export class Dialogs {
         if(!this.valid()) return
         this.active=tab
         this.render()
+        this.dialog.querySelector<HTMLButtonElement>('button[data-tab="'+tab+'"]')?.focus({preventScroll:true})
         return
       }
       if(seat) {this.seat=Number(seat);this.refreshCast();return}
@@ -137,9 +139,12 @@ export class Dialogs {
     d.addEventListener('input',e=>{
       const input=e.target as HTMLInputElement
       if(input.id==='join-code'){this.invite=input.value;input.setCustomValidity('');$('#join-error').textContent=''}
-      if(input.id==='scharnagl'&&input.checkValidity()&&input.value!=='') {
-        this.draft.index=input.valueAsNumber
-        this.recast()
+      if(input.id==='scharnagl'){
+        this.positionText=input.value
+        if(this.checkPosition(input)){
+          this.draft.index=input.valueAsNumber
+          this.recast()
+        }
       }
       if(input.name==='volume') {
         this.draft.volume=Number(input.value)
@@ -159,11 +164,24 @@ export class Dialogs {
     this.game.sound.unlock()
     if(test) this.game.sound.cue('select')
   }
-  private valid() {
+  private checkPosition(field:HTMLInputElement){
+    // The browser locale can differ from the language chosen for the game.
+    const n=field.valueAsNumber
+    const valid=Number.isInteger(n)&&n>=0&&n<=959
+    const text=valid?'':t('Enter a whole number from 0 to 959.')
+    field.setCustomValidity(text)
+    field.setAttribute('aria-invalid',String(!valid))
+    const warning=$('#position-warning')
+    warning.hidden=valid
+    if(warning.textContent!==text)warning.textContent=text
+    return valid
+  }
+
+  private valid(){
     const field=this.dialog.querySelector<HTMLInputElement>('#scharnagl')
-    if(!field) return true
-    field.required=true
-    return field.reportValidity()
+    if(!field||this.checkPosition(field))return true
+    field.focus()
+    return false
   }
 
   private cancel() {
@@ -184,7 +202,12 @@ export class Dialogs {
       else this.click('leave')
       return
     }
-    if(this.crop) {this.crop=undefined;this.render();return}
+    if(this.crop){
+      this.crop=undefined
+      this.render()
+      this.dialog.querySelector<HTMLButtonElement>('[data-do=upload]')?.focus({preventScroll:true})
+      return
+    }
     const o=this.game.options
     this.game.sound.configure(o.sound,o.volume,o)
     this.close()
@@ -304,6 +327,7 @@ export class Dialogs {
     this.mode=mode
     this.joining=false
     this.invite=''
+    this.positionText=undefined
     this.active=mode==='new'?'match':mode==='moves'&&this.game.match.view===1?'other':mode
     this.board=mode==='new'?0:this.game.match.view
     this.side=this.game.options.side
@@ -358,11 +382,18 @@ export class Dialogs {
       const online=isNew&&this.draft.players==='online'
       const label=online?(this.joining?'Join room':'Create room'):isNew?'Start game':'Apply'
       this.frame(title,body,info+cancel+mainButton(label,'apply',online?'Users':isNew?'Play':'Check'),tabs)
+      const field=this.dialog.querySelector<HTMLInputElement>('#scharnagl')
+      if(field&&this.positionText!==undefined){
+        field.value=this.positionText
+        this.checkPosition(field)
+      }
       return
     }
     if(this.mode==='moves') {this.history();return}
     if(this.mode==='resign') {
-      this.frame(giveUpTitle(this.game),message('This gives the win to your opponent.'),cancel+mainButton('Resign','giveup','Flag',danger))
+      const warning=this.game.match.bughouse?
+        'Both boards will stop. The other team wins.':'This gives the win to your opponent.'
+      this.frame(giveUpTitle(this.game),message(warning),cancel+mainButton('Resign','giveup','Flag',danger))
       return
     }
     if(this.mode==='help') this.frame('How to play',russian()?guideRu:tips,mainButton('Back to game','cancel','ArrowLeft'))
@@ -416,6 +447,7 @@ export class Dialogs {
         <p>Drag to position the face.</p><label>Zoom <input type="range" name="zoom" min="1" max="4" value="1" step=".01"></label></div>`,
       cancel+mainButton('Use photo','crop'))
       this.crop=new Crop(image,$('.crop canvas'))
+      $('.crop canvas').focus({preventScroll:true})
     } catch(err) {
       if(this.open&&this.active==='cast'&&this.io===token&&this.dialog.querySelector('#photo-note')) {
         $('#photo-note').textContent=t(err instanceof Error?err.message:'The photo could not be loaded.')
@@ -520,9 +552,11 @@ export class Dialogs {
       g.sound.cue('place')
     }
     if(action==='shuffle') {
+      this.positionText=undefined
       this.draft.index=shuffledIndex(this.draft.index)
       this.recast()
       this.render()
+      this.dialog.querySelector<HTMLButtonElement>('[data-do=shuffle]')?.focus({preventScroll:true})
     }
     if(action==='upload') $('#photo').click()
     if(action==='crop') {
@@ -530,6 +564,7 @@ export class Dialogs {
       this.photos.set(piece.id,this.crop!.save())
       this.crop=undefined
       this.render()
+      this.dialog.querySelector<HTMLButtonElement>('[data-do=upload]')?.focus({preventScroll:true})
     }
     if(action==='remove'||action==='clear') {
       if(action==='clear') this.photos.clear()

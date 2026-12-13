@@ -216,3 +216,6 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 @media(max-width:520px){
   .room-pair{font-size:clamp(12px,3.45vw,14px);margin-top:7px}
 }
+
+#scharnagl[aria-invalid=true]{border-color:#ed997c}
+#position-warning{margin-top:6px;color:#ffb79e}

@@ -260,3 +260,9 @@ The [new drop repertoire](work/ru-couriers/index.ts) adds 104 short scenes to th
 The [rules rehearsal](work/critic-crossing/NOTES.md) compared 2,544 board snapshots with an independent implementation. A three-drop return can cross two different kings, so [the casting code](src/game/couriers.ts) follows the actual piece, role, board, king and script. An interrupted attempt can try again. In the same 40 games, appearances by the original generic delivery fell from 110 to 12. [Acting, feedback and results](work/russian-comedy/NOTES.md) include the timing of the 38 continuations.
 
 The library has 535 entries by default and four more with the extra gestures on. In Sketches, Bughouse has its own shelf. Return visit and First visit connect the matching rows. In the scoresheet the same buttons only connect real entries from this match. Cyrillic О-О-О and Л:Ф both work in search.
+
+### 13 Dec, 00:24 UTC · Play in Russian with the keyboard
+
+A [Russian-language playtest](work/critic-russianplay/REPORT.md) found a silent correction of invalid Chess960 numbers after a switch of color. Keep the text, explain the range in the selected language and take the player back to the field. Give each room seat a distinct spoken label, restore focus when changing tabs or editing a photo, match the phone’s «Сцены» button, and explain that a Bughouse resignation stops both boards. Describe the wordless voices and the library sections affected by the chatter switch. A private clip outside a new filter still identifies itself as private.
+
+[Regression checks](work/critic-russianplay/review.mjs) passed in Chromium, Firefox and WebKit. The language in a direct link comes first, then the saved player preference. A fresh profile whose browser language is Russian now starts in Russian. On a Russian keyboard Б and Ю step through a film and the key marked with a period opens search.

@@ -28,7 +28,11 @@ function writeLang(lang:Locale){
 export function initLocale(){
   const lang=new URL(location.href).searchParams.get('lang')
   if(lang==='ru'||lang==='en'){writeLang(lang);return}
-  try{if(localStorage.getItem(preference)==='ru')writeLang('ru')}catch{ /* play without persistence */ }
+  try{
+    const saved=localStorage.getItem(preference)
+    if(saved==='en'||saved==='ru'){writeLang(saved);return}
+  }catch{ /* Private browsing can disable storage. */ }
+  writeLang(/^ru(?:-|$)/i.test(navigator.language)?'ru':'en')
 }
 export function changeLocale(lang:Locale){
   writeLang(lang)
@@ -86,7 +90,7 @@ export function labelRu(value:string):string{
   m=/^Replay (\w+) to ([a-h][1-8])$/.exec(value)
   if(m)return 'Повторить ход — '+ru(m[1]).toLowerCase()+' на '+m[2]
   if(value.startsWith('Replay '))return 'Повторить '+value.slice(7)
-  if(value.startsWith('Chess960 #'))return 'Шахматы 960 '+value.slice(9)
+  if(value.startsWith('Chess960 #'))return 'Шахматы 960 № '+value.slice(10)
   return value
 }
 export const label=(value:string)=>russian()?labelRu(value):value

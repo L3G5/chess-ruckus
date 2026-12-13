@@ -90,8 +90,15 @@ export class Hud {
     this.chrome=bindText(root)
     this.language()
   }
+  libraryLabel(){
+    const short=matchMedia('(max-aspect-ratio:6/5)').matches||
+      this.root.classList.contains('tandem')&&matchMedia('(min-height:571px) and (max-height:720px)').matches
+    const title=short?either('Move library','Сцены · Библиотека'):t('Move library')
+    $('nav [data-do=library]').setAttribute('aria-label',title)
+  }
   language(){
     this.chrome()
+    this.libraryLabel()
     const button=$('#locale')
     button.textContent=localeCode()
     button.setAttribute('aria-label',button.title=localeTitle())
@@ -114,7 +121,7 @@ export class Hud {
     $('#partner').dataset.ally=opposite(options.side)
     $('#partner b').title=either('Your ally plays '+sideName[opposite(options.side)],
       'Напарник играет '+(options.side==='w'?'чёрными':'белыми'))
-    $('#format').innerHTML=t(variantName[options.variant])+(options.variant==='chess960'?' #'+options.index:'')+icon('ChevronDown',15)
+    $('#format').innerHTML=label(variantName[options.variant]+(options.variant==='chess960'?' #'+options.index:''))+icon('ChevronDown',15)
     this.sound(options.sound)
   }
 

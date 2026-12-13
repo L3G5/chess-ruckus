@@ -91,7 +91,7 @@ export function roomPanel(r:Room){
       return `<div class="room-seat ${mine?'self':''}" data-chair="${s}" data-team="${s==='Aw'||s==='Bb'?1:2}">
         ${icon('k',24)}
         <div><strong>${seatName(s,two)}</strong><small>${label}${tag}</small></div>
-        ${control?'<button data-do="'+control+'" class="simple" '+(r.pending?'disabled':'')+'>'+step+'</button>':
+        ${control?'<button data-do="'+control+'" aria-label="'+step+' · '+seatName(s,two)+'" class="simple" '+(r.pending?'disabled':'')+'>'+step+'</button>':
           step?'<b>'+step+'</b>':occupied?icon('Check',18):''}
       </div>`
     }).join('')+'</div>')

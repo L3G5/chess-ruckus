@@ -337,6 +337,7 @@ export class Session {
   }
 
   private resize() {
+    this.hud.libraryLabel()
     this.main.resize()
     this.partner?.resize()
   }

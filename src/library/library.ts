@@ -561,9 +561,10 @@ export class Library {
   private linkButton(copied=false){
     clearTimeout(this.linkTimer)
     const button=$<HTMLButtonElement>('#clip-id')
-    const index=this.list.includes(this.clip)?
-      String(this.list.indexOf(this.clip)+1).padStart(2,'0')+' / '+String(this.list.length).padStart(2,'0'):t('Copy link')
     button.disabled=!this.canShare()
+    const index=this.list.includes(this.clip)?
+      String(this.list.indexOf(this.clip)+1).padStart(2,'0')+' / '+String(this.list.length).padStart(2,'0'):
+      t(button.disabled?'Private preview':'Copy link')
     button.innerHTML=copied?icon('Check',15)+t('Copied'):index+(button.disabled?'':icon('Copy',14))
     button.title=t(button.disabled?'Private preview':copied?'Link copied':'Copy link to this routine')
     button.setAttribute('aria-label',button.title)
