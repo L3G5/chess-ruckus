@@ -30,6 +30,7 @@ export function serialPose(id:string,moment:Moment,t:number,seed:number):Pose {
   story.routine.act(p,f)
   const w=f.presence
   p.aim=w
+  if(story.role==='n')p.faceFront=w
   p.stretch=1+(p.stretch-1+.012*wave(t,1.372,random(seed,1)))*w
   p.pitch*=w
   p.roll*=w

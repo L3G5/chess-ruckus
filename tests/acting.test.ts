@@ -3,7 +3,7 @@ import test from 'node:test'
 import {createPosition,fromFen,play} from '../work/chess'
 import {companyFor} from '../work/writers-room/cast'
 import {Director} from '../work/writers-room'
-import {restPose} from '../work/choreography'
+import {restPose,variantCount} from '../work/choreography'
 import {productionFor} from '../work/eras'
 import {defaults} from '../src/game/options'
 import type { Turn } from '../src/game/match'
@@ -76,7 +76,7 @@ test('Compare preserves both cast members and keeps adult material behind its co
     const group=alternatives(clip,clips)
     if(!group.length)continue
     const expected=castFor(clip,initial,4379)
-    assert.equal(group.length,clip.group==='moves'?12:clip.react==='draw'?4:clip.ensemble!==undefined?5:clip.group==='antics'?10:3)
+    assert.equal(group.length,clip.group==='moves'?variantCount(clip.role):clip.react==='draw'?4:clip.ensemble!==undefined?5:clip.group==='antics'?10:3)
     for(const c of group){
       assert.deepEqual(castFor(c,initial,4379),expected)
       assert.equal(!!c.flirt,false)

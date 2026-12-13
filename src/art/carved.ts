@@ -146,7 +146,11 @@ export class Carved implements Figure {
     this.head.rotation.set(p.headPitch*.72,p.headYaw,p.headRoll*.65,'YXZ')
     // A rook has a projecting battlement all the way around its head.
     const tilt=this.photo ? Math.min(role==='r' ? .213 : .495,lookUp) : lookUp*1.29
-    this.mask.rotation.set(-tilt,-this.turn,0,'YXZ')
+    // A knight at rest is carved in profile. During a front-facing
+    // performance the portrait can follow the turn back over the chest.
+    const posePhoto=!!this.photo&&role==='n'&&p.faceFront!==undefined
+    const front=posePhoto?p.faceFront!:0
+    this.mask.rotation.set(-tilt,-this.turn*(1-front)-p.headYaw*.553*front,0,'YXZ')
     this.mask.visible=!!this.photo||reveal>.02
     if(this.mask.visible) {
       this.expression.visible=!this.photo&&role!=='n'
@@ -163,20 +167,25 @@ export class Carved implements Figure {
       if(this.photo&&(role==='r'||role==='q'))this.mask.position.y-=.097
       this.mask.scale.setScalar(this.photo?1:reveal)
     }
-    this.hand(0,p.left,reveal)
-    this.hand(1,p.right,reveal)
-    this.arms[0].pose(this.hands[0],reveal)
-    this.arms[1].pose(this.hands[1],reveal)
+    // On the way in the old profile still occupies one wrist socket.
+    // Let the sleeve appear after the plaque has passed it.
+    const hands=posePhoto?Math.min(reveal,Math.max(0,(front-.38)*2.54)):reveal
+    const space=posePhoto ? .432 : 0
+    this.hand(0,p.left,hands,space)
+    this.hand(1,p.right,hands,space)
+    this.arms[0].pose(this.hands[0],hands)
+    this.arms[1].pose(this.hands[1],hands)
   }
 
   handAnchor(side:-1|1){ return this.hands[side===-1?0:1] }
 
-  private hand(i:number,p:Glove,power:number) {
+  private hand(i:number,p:Glove,power:number,space:number) {
     const side=i===0?-1:1,mesh=this.hands[i]
     mesh.visible=power>.01
-    if(!mesh.visible) return
+    if(!mesh.visible&&!space) return
     mesh.geometry=glove(this.piece.color,side,p.gesture)
     mesh.position.set((radiusOf(this.piece.role)-.028)*side+p.x,.37+p.y,.1+p.z)
+    if(space)mesh.position.x=side*Math.max(space,side*mesh.position.x)
     mesh.rotation.set(0,0,p.roll)
     if(p.cup)mesh.rotateY(side*p.cup)
     mesh.scale.setScalar(p.scale*power)

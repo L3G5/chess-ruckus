@@ -47,6 +47,8 @@ export interface Pose {
   stretch: number
   /** Multiply by the shortest angle from rest to travel/partner, then add yaw. */
   aim: number
+  /** A carved knight faces front for this portion of the turn. */
+  faceFront?:number
   /** Local angles in radians. Euler YXZ. Positive pitch tips toward +Z. */
   yaw: number
   pitch: number

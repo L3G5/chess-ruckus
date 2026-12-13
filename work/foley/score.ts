@@ -28,6 +28,7 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  dialRun:[.024,.0466],iceCrack:[.0153,.0168],cordAir:[.1038,.1044],cordTwist:[.0053,.0054],
   sugarBite:[.0133,.0106],mittenPull:[.1865,.1706],soreThumb:[.0076,.0076],
   windKey:[.151,.151],alarmDome:[.0059,.0058],clapper:[.0052,.0051],jackRise:[.1477,.1477],gaugeThud:[.0052,.0052],
   bellows:[.0232,.046],
@@ -224,7 +225,25 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       break
     case 'n':
       s.add('knock', .08, .183, .91)
-      if (v === 1 && antics) {
+      if(v===12){
+        prop('dialRun',.206,.129,1.12)
+        prop('glass',.435,.111,1.206)
+        prop('glove',.536,.091,1.16)
+        prop('dialRun',.705,.15,.87)
+        prop('ratchet',.819,.093,1.23)
+      }else if(v===13){
+        prop('knock',.192,.126,1.54)
+        prop('iceCrack',.288,.129,1.11)
+        prop('air',.481,.118,1.38)
+        prop('glove',.681,.134,1.09)
+        prop('iceCrack',.704,.084,1.47)
+      }else if(v===14){
+        prop('cordTwist',.201,.119,1.04)
+        prop('cordAir',.376,.156,.94)
+        prop('spring',.43,.081,1.19)
+        prop('cordAir',.596,.129,1.47)
+        prop('cordTwist',.748,.153,1.22)
+      }else if (v === 1 && antics) {
         prop('ski',.302,.159,1)
         prop('tips',.451,.153,1.13)
         prop('binding',.602,.083,.93)

@@ -391,3 +391,7 @@ The [pawn photographer](../ru-staff-photo/NOTES.md) takes the queen more literal
 ### 13 Dec, 13:45 UTC · Другой левой
 
 «Другой левой». «А у меня обе кончились». “Your other left.” “I’ve used both.” A [horse learning to park](../ru-parking/NOTES.md) has the right number of legs to make that complaint. His turn signal starts a waltz. In the [drill](../ru-roll-call/NOTES.md), «Подбородок!» comes a little late, as if the coach had a better chance of reaching the pupil’s chin while he was airborne. In [the sneeze](../ru-allergy/NOTES.md), the funniest reaction belongs to the flower. [Watch the beats](../../docs/reeds.jpg).
+
+### 13 Dec, 14:07 UTC · По шею! МНЕ по шею!
+
+For the knight on f3, let the third visit start with the return of the skipping rope. “How high?” needs the audience to see what went under the horse last time. He now clears the rope before asking for it at neck height. The [three knight moves](../ru-story-moves/NOTES.md) have their own twelve new Russian and English readings for the library. In a match, a returning character sticks to the actual chapter.

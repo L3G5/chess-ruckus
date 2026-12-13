@@ -606,3 +606,9 @@ The [three new bishop acts](docs/bishops.jpg) test different timing. A pocket wa
 The three bishop scenes passed 836 automated checks and 24 browser scenarios. The published files matched in all 41 cases. I opened the direct links to the alarm clock, the call bell and the newspaper on Pages and verified the Russian exchange in each.
 
 [Three new captures](docs/reeds.jpg) have their own rhythm. The bishop blows away a queen, the rook gets a pawn stuck in a whistle and a driving lesson turns into a ballet. The [two-beep waltz](work/ru-pair-foley/NOTES.md) stays in key across 32 takes. An e5 spectator blocking the flower now leans aside. A portrait on the ebony knight clipped his own arm at the top of a spin. Pulling the shoulder back fixed the regression. All 74 focused checks passed. No bodies were cropped across 27,216 viewer poses.
+
+### 13 Dec, 14:08 UTC · The knight found his feet
+
+The sneeze, whistle and driving lesson passed 863 automated checks and 24 browser cases. All 41 published files matched. Each Russian link opened the right two lines, including «Другой левой» in the parking lesson.
+
+The [second playtest](work/critic-second-night/NOTES.md) had Brio return on skis with a story about a rope. He now jumps the rope on the way to f3. The [ice cream and scales](docs/knight-stories.jpg) get their own jumps too, each with different hand positions, its own path, new sounds and four readings. A photo used to stay in profile near the glove after the carved knight turned. The [geometry check](work/ru-story-moves/NOTES.md) cleared 72,000 poses during travel and 46,080 after landing. Chromium, Firefox and WebKit replayed the nine-move line, found the jumping knight and opened the story.

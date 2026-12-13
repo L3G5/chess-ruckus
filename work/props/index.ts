@@ -1,3 +1,4 @@
+import {storyProps} from '../ru-story-moves/props'
 import {royalWaveProps} from '../ru-royal-wave/props'
 import { ExtrudeGeometry, Group, Mesh, Shape, Vector3 } from 'three'
 import type { Figure } from '../../src/art/carved'
@@ -456,6 +457,7 @@ function disguise(root:Group):Animate {
 }
 
 const acts:Record<string,Builder> = {
+  ...storyProps,
   'Filing a grievance':grievance, 'Lunch break':lunch,
   'Acting manager':manager, 'Borrowed swagger':swagger,
   'Union rep':unionRep, 'Heavyweight tryouts':heavyweight,

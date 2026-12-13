@@ -1,6 +1,7 @@
 // Frames from the live viewer at phone size with the buttons hidden.
 import {withReel} from '../russian-comedy/preview.mjs'
 import {clockTime} from '../choreography/index.ts'
+import {gestureCue} from '../choreography/motion.ts'
 import {availableClips,firstReading,linesFor} from '../../src/library/catalogue.ts'
 import {defaults} from '../../src/game/options.ts'
 import {ru} from '../../src/i18n/index.ts'
@@ -33,7 +34,7 @@ export async function proof(stem,shots,titles=false){
       width=4*Math.ceil(box.width)+3*6
       const frames=[]
       for(const phase of beats){
-        await seek(clockTime(phase,true))
+        await seek(clip.group==='moves'?gestureCue(seed,phase):clockTime(phase,true))
         await p.waitForTimeout(150)
         const data=await el('#preview').screenshot({type:'png'})
         frames.push(data.toString('base64'))

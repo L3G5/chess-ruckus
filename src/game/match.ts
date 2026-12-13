@@ -8,7 +8,7 @@ import type { Remark } from './remarks'
 import type { PlayedReaction } from './reactions'
 import { chooseTie,type Tie } from '../../work/russian-comedy/ties'
 import { ensembleTakes } from '../../work/ru-ensemble'
-import { moveVariant, variantCount } from '../../work/choreography/routines'
+import { moveVariant, rotationSize } from '../../work/choreography/routines'
 
 export type BoardId = 0 | 1
 export const otherBoard = (board:BoardId):BoardId => board===0?1:0
@@ -46,8 +46,8 @@ export function nextEnsemble(turns:readonly Turn[],board:BoardId,result:Played,s
 function nextRoutine(turns:Turn[],board:BoardId,result:Played,seed:number) {
   const {piece:{role},move,captured}=result
   if(captured||move.castle||move.promotion||move.drop) return
-  const count=variantCount(role)
-  const history=turns.filter(t=>t.board===board&&t.routine!==undefined&&t.result.piece.role===role)
+  const count=rotationSize(role)
+  const history=turns.filter(t=>t.board===board&&t.routine!==undefined&&t.routine<count&&t.result.piece.role===role)
   const used=history.length%count
   const excluded=new Set(history.slice(-Math.max(used,1)).map(t=>t.routine))
   const drawn=moveVariant({role,seed,distance:1})

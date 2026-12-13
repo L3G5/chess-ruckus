@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fromFen } from '../work/chess'
 import { Director } from '../work/writers-room'
-import { variantCount } from '../work/choreography'
+import { rotationSize } from '../work/choreography'
 import { Match } from '../src/game/match'
 import { audible, record } from '../src/game/remarks'
 import { defaults } from '../src/game/options'
@@ -18,7 +18,7 @@ test('quiet moves show every routine before repeating, even with identical seed 
     m.push(0,{from:white,to:white+8},1024)
     m.push(0,{from:black,to:black-8},1024)
   }
-  const count=variantCount('p')
+  const count=rotationSize('p')
   const chosen=m.turns.map(t=>t.routine)
   assert.equal(new Set(chosen.slice(0,count)).size,count)
   assert.equal(new Set(chosen.slice(count)).size,count)

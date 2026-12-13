@@ -31,6 +31,9 @@ export const moveWords:Record<string,string>={
   n8:'салютует отдаёт честь барабан барабаном барабанит барабанная дробь палочки палочками гусар гусарский drum roll snare drummer drumsticks hussar',
   n9:'показывает пальцами флюгер флюгером петух петухом петушок птица кукарекает ветер направление pointing fingers weather vane weathervane weathercock rooster cockerel crow wind',
   n10:'пробка пробку бутылка бутылкой шампанское шампанским шампанского пена ловит bottle champagne foam pop',
+  n12:'весы взвешивание стрелка циферблат scales pointer dial needle gravity',
+  n13:'мороженое подбрасывает палочка шоколад прыжок пломбир лотерея toss chocolate stick prize popsicle',
+  n14:'прыгает скакалка верёвка шнурок резиночки skipping jump cord handles',
   n11:'бутылка бутылкой шампанское переворот barrel roll champagne balance',
 
   b0:'шёпот шепчет секрет whisper secret',

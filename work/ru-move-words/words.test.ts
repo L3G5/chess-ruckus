@@ -13,7 +13,7 @@ const ids=(query:string)=>findClips(clips,query,silent).map(result=>result.clip.
 test('visual cues belong to real clips and add to the printed words in either language',()=>{
   const all=catalogue(true)
   const expected=all.filter(c=>c.group==='moves'||(c.group==='captures'&&!c.flirt))
-  assert.equal(expected.length,72+3*30)
+  assert.equal(expected.length,75+3*30)
   for(const c of expected)assert.ok(moveWords[c.id],c.id)
 
   const fold=(text:string)=>text.toLowerCase().replace(/ё/g,'е')

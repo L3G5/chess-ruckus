@@ -1,3 +1,4 @@
+import {storyVariant} from '../../work/choreography/routines'
 import { kingSquare, type Piece } from '../../work/chess'
 import { serials } from '../../work/ru-serials'
 import { dialogue, ended, latest, series, type Chapter, type Moment, type SerialId } from '../../work/russian-comedy/serials'
@@ -13,6 +14,15 @@ export function performed(turn:Turn){
   if(!part)return
   const line=turn.remarks?.[0]
   if(line?.piece.id===part.actor.id&&line.text===dialogue(part.id,latest(part).moment)?.[1])return part
+}
+
+/** A bystander can tell the middle chapter, but should never put the
+ * prop in the hands of the piece whose turn it happens to be. */
+export function stageStoryMove(turn:Turn){
+  const chapter=turn.scene?.serial
+  if(turn.routine===undefined||!chapter||turn.result.piece.id!==chapter.actor.id)return
+  const variant=storyVariant(chapter.actor.role,chapter.id)
+  if(variant!==undefined)turn.routine=variant
 }
 
 export function recordedStory(turn:Turn|undefined,settings:BanterSettings){

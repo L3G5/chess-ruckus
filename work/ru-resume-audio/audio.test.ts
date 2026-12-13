@@ -122,7 +122,7 @@ test('Long exchanges use the entire live action clock',()=>{
   }
 })
 
-test('All 72 moves sound distinct in the same take and every gesture mark follows its seed',()=>{
+test('All 75 moves sound distinct in the same take and every gesture mark follows its seed',()=>{
   const roles:Role[]=['p','n','b','r','q','k']
   for(const seed of [0,1,42,43,134,255]){
     const library=new Map<string,string>()
@@ -143,6 +143,6 @@ test('All 72 moves sound distinct in the same take and every gesture mark follow
         assert.ok(peak>.01&&peak<.7,id)
       }
     }
-    assert.equal(library.size,72)
+    assert.equal(library.size,75)
   }
 })

@@ -1,3 +1,5 @@
+import {storyMoves} from '../ru-story-moves'
+import type {SerialId} from '../russian-comedy/serials'
 import { addressMeeting, liftWeights } from '../ru-pawn-weight/acting'
 import { rehearsal, elevator } from '../ru-pawn-rush/acting'
 import { inspectLift, layBricks } from '../ru-rook-lift/acting'
@@ -28,7 +30,7 @@ interface Score {
   land: number
   recover: number
 }
-type Routine = [name: string, ms: number, perform: (score: Score) => void]
+export type Routine = [name: string, ms: number, perform: (score: Score) => void]
 
 /** Speed up in the middle of each short step, brake on contact. */
 function steps(u: number, count: number) {
@@ -765,16 +767,27 @@ const king: Routine[] = [
 
 const routines: Record<Role, Routine[]> = { p: pawn, n: knight, b: bishop, r: rook, q: queen, k: king }
 
-export const variantCount = (role: Role) => routines[role].length
+// Keep ordinary moves in their own rotation. A story only gets its prop
+// when the director pairs this move with a chapter about that prop.
+export const rotationSize=(role:Role)=>routines[role].length
+export const variantCount=(role:Role)=>rotationSize(role)+storyMoves[role].length
+
+export function storyVariant(role:Role,id:SerialId){
+  const index=storyMoves[role].findIndex(entry=>entry[0]===id)
+  if(index>=0)return rotationSize(role)+index
+}
 
 export function moveVariant(spec: MoveSpec) {
   const count = variantCount(spec.role)
   return Number.isFinite(spec.variant)
     ? ((Math.trunc(spec.variant!) % count) + count) % count
-    : Math.floor(random(spec.seed, 7) * count)
+    : Math.floor(random(spec.seed, 7)*rotationSize(spec.role))
 }
 
-const lookup = (spec: MoveSpec) => routines[spec.role][moveVariant(spec)]
+function lookup(spec:MoveSpec){
+  const i=moveVariant(spec)
+  return routines[spec.role][i]??storyMoves[spec.role][i-rotationSize(spec.role)][1]
+}
 export const moveName = (spec: MoveSpec) => lookup(spec)[0]
 export const quietDuration = (spec: MoveSpec) => lookup(spec)[1]
 

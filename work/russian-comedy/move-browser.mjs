@@ -46,8 +46,8 @@ export function testMoves(title,list,queries){
       await el('#watch').waitFor()
       if(lang==='ru')assert.match(ru(clip.name),/[А-Яа-яЁё]/)
       assert.equal(await el('#clip-name').innerText(),lang==='ru'?ru(clip.name):clip.name)
-      if(spec.captured){
-        assert.equal(lines.length,2)
+      if(spec.captured||clip.group==='moves'){
+        assert.equal(lines.length,spec.captured?2:1)
         const labels=await el('#exchange p').allTextContents()
         for(const [i,line] of lines.entries())assert.ok(labels[i].includes(lang==='ru'?ru(line.text):line.text),line.text)
       }

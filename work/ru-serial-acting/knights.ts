@@ -1,8 +1,9 @@
 import { Vector3 } from 'three'
+import {braid} from '../ru-story-moves/cord'
 import { tau } from '../../src/art/sculpt'
 import { accent, arc, beat, blink, phase, ramp, wave } from '../choreography/motion'
 import { face, flat, gold, make, reveal, sides } from '../props/frame'
-import { amber, assembly, cherry, coal, ivory, shaft, sky, teal } from '../ru-props/helpers'
+import { amber, assembly, cherry, coal, ivory, sky, teal } from '../ru-props/helpers'
 import { jump } from '../ru-acting/business'
 import { arm, type Routine, type Section } from './stage'
 
@@ -14,10 +15,10 @@ const scales:Routine={
     const hide=move?beat(t,.413,.577,.718,.869):0
     const cake=middle?ramp(t,.413,.625):0
     const eat=take?accent(t,.265,.497,.731):0
-    p.headPitch+=.169*fly+.179*down-.131*count-.414*cake
+    p.headPitch+=.164*fly+.077*down-.131*count-.414*cake
     p.headYaw=-.434*cake+.289*hide+.42*eat
     p.roll=.091*fly*(move?1:-1)
-    p.stretch+=.103*fly-.165*down+.092*cake
+    p.stretch+=.103*fly-.14*down+.092*cake
     p.face=setup?'smug':middle?'smile':move?'scared':take?'oops':last?'smug':'sad'
     arm(p,-1,-.247-.063*fly-.086*cake,.431+.149*fly-.039*cake,.219,-.562)
     arm(p,1,.258-.135*hide,.377+.194*fly+.122*count-.184*hide+.073*eat,.162+.101*hide,
@@ -80,13 +81,13 @@ const ice:Routine={
     const mine=last?beat(t,.13,.416,.656,.86):0
     const present=move?ramp(t,.479,.683):0
     p.headPitch+=-.487*sky+.247*read+.319*see-.148*mine
-    p.headYaw=(middle?.58*wave(t-.327,1.442)*sky:.175)-.474*see+.239*read
+    p.headYaw=(middle?.461*wave(t-.327,1.442)*sky:.175)-.474*see+.239*read
     p.headRoll=.136*flight+.272*read-.165*sky
     p.stretch+=.101*read+.085*see+.081*present-.082*mine
     p.face=setup?(t<.423?'smug':'shock'):middle?'oops':move?'smile':take?'shock':'angry'
-    arm(p,1,.352+.026*read,.478+.072*flight+.175*present+.09*mine,.138+.099*mine,-.216,'fist')
+    arm(p,1,.408+.026*read,.478+.072*flight+.175*present+.09*mine,.138+.099*mine,-.216,'fist')
     if(setup)arm(p,-1,-.341,.364+.194*flight,.135,.779)
-    if(middle)arm(p,-1,-.19,.413+.304*sky,.168+.119*sky,-.682)
+    if(middle)arm(p,-1,-.417,.414+.286*sky,.098+.012*sky,-.54)
     if(move)arm(p,-1,-.24,.443+.193*present,.156,1.07,'point')
     if(take)arm(p,-1,-.248,.511-.125*see,.26,1.64,'point')
     if(last)arm(p,-1,-.226,.374+.141*mine,.202+.116*mine,-.711)
@@ -122,12 +123,12 @@ const ice:Routine={
       if(setup){
         const off=phase(t,.364,.652)
         choc.position.y+=.662*off+.182*arc(off)
-        choc.position.x-=.124*off
+        choc.position.x-=.055*off
         choc.rotation.set(-.108,0,-.819*off)
         reveal(choc,visible*(1-ramp(t,.57,.651)))
       }else{
         const fall=phase(t,.117,.674)
-        choc.position.set(-.417,1.431-.899*fall*fall,.189)
+        choc.position.set(-.491,1.431-.899*fall*fall,.277)
         choc.rotation.set(.16,.35,.532-1.421*fall)
         reveal(choc,take?visible*(1-ramp(t,.593,.744)):0)
       }
@@ -150,40 +151,42 @@ const elastic:Routine={
     p.stretch+=.188*raise-.136*teeth+.107*catchFoot
     p.face=setup?'oops':middle?'shock':move?'smug':take?'angry':'scared'
     for(const s of sides){
-      arm(p,s,s*(.331+.042*ask-.061*teeth),
+      arm(p,s,s*(.349+.05*ask+.006*teeth),
         .308+.259*raise+.231*teeth+.051*ask*s+.106*hop-.067*catchFoot,.237,-s*.319,'fist')
     }
     blink(p,accent(t,.4,.463,.529))
   },
   build(root){
-    const bands=Array.from({length:4},(_,i)=>make(root,m=>m.drum(i<2?'#f61c6a':amber,[0,0,0],.015,.015,1)))
+    // Keep the red-and-gold braid seen on the way to this square. In the
+    // second chapter, the lower strand springs up between his two jumps.
+    const lower=braid(root,'Skipping rope')
+    const upper=braid(root,'Elastic return',4)
     const bows=sides.map(s=>make(root,m=>{
-      m.ball(cherry,[0,0,0],.023)
-      for(const k of sides)m.ring('#ff6d8f',[.034*k,.013*k,.017],.028,.008,flat)
-      m.tube(cherry,[[0,0,0],[s*.025,-.05,.006],[s*.026,-.097,-.011]],.01)
+      m.ball(cherry,[0,0,0],.035)
+      for(const k of sides)m.ring('#ff7197',[.045*k,.019*k,.017],.036,.012,flat)
+      m.tube(cherry,[[0,0,0],[s*.034,-.052,.006],[s*.046,-.113,-.011]],.014)
+      m.ball(gold,[s*.046,-.113,-.011],.019)
     }))
-    const l=new Vector3(),r=new Vector3(),center=new Vector3(),dir=new Vector3()
+    const l=new Vector3(),r=new Vector3(),center=new Vector3(),reach=new Vector3()
     return (a,{t,visible,take,last,middle,move})=>{
       const twang=beat(t,.189,.321,.651,.798)*wave(t,4.37)
-      const sag=take?-.129*accent(t,.296,.487,.661):last?.08*ramp(t,.361,.511):0
-      for(const i of [0,1]){
-        l.copy(a.left);r.copy(a.right)
-        l.z+=.03;r.z+=.03
-        const lift=.069*i
-        l.y+=lift;r.y+=lift
-        center.copy(l).lerp(r,.5)
-        center.y+=sag+.019*twang
-        center.z+=.111+(middle?.064:move?.121:.011)
-        shaft(bands[2*i],l,center,dir,visible)
-        shaft(bands[2*i+1],r,center,dir,visible)
-        for(const j of [0,1])bands[2*i+j].position.lerp(center,1-visible)
-        if(i===0){
-          bows[0].position.copy(l).lerp(center,1-visible)
-          bows[1].position.copy(r).lerp(center,1-visible)
-          for(const o of bows)reveal(o,visible)
-        }
+      const lift=move?ramp(t,.244,.584):last?ramp(t,.219,.546):0
+      const trapped=take?accent(t,.296,.487,.661):0
+      const flip=middle?accent(t,.178,.357,.484):0
+      center.copy(a.left).lerp(a.right,.5)
+      center.z+=.188
+      l.copy(a.left)
+      r.copy(a.right)
+      for(const [i,v] of [l,r].entries()){
+        v.z+=.064
+        v.lerp(center,1-visible)
+        bows[i].position.copy(v)
+        reveal(bows[i],visible)
       }
-      for(const band of bands)band.scale.y*=visible
+      const width=.026*visible
+      const bottom=-.181+.114*lift-.031*trapped-.143*flip+.043*twang
+      lower(l,r,reach.set(0,bottom,.195+.073*lift).multiplyScalar(visible),width)
+      upper(l,r,reach.set(0,-.036+.047*lift+.019*twang,.163+.122*lift).multiplyScalar(visible),width*.81)
     }
   },
 }

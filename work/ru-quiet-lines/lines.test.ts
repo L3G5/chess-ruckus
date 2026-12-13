@@ -22,7 +22,7 @@ const moves=all.filter(c=>c.group==='moves')
 const normalized=(text:string)=>text.toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}0-9]/gu,'')
 
 test('every walk has a visual joke and one line for each of three companies',()=>{
-  assert.equal(moves.length,72)
+  assert.equal(moves.length,75)
   const seen=new Set<string>()
   for(const clip of moves){
     const lines=styles.map(style=>moveAsides(clip.role,clip.variant,style))
@@ -45,8 +45,8 @@ test('every walk has a visual joke and one line for each of three companies',()=
       }
     }
   }
-  assert.equal(Object.keys(moveTranslations).length,288)
-  assert.equal(seen.size,576)
+  assert.equal(Object.keys(moveTranslations).length,300)
+  assert.equal(seen.size,600)
 })
 
 test('the selected label survives a translation, a cast change and a clean link from either language setting',()=>{

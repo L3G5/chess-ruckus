@@ -65,7 +65,7 @@ test('each cast-specific ordinary move joke has a direct alternative and a clean
       n++
     }
   }
-  assert.equal(n,432)
+  assert.equal(n,75*3*2)
 })
 
 test('suggestions respect both opt-ins and never index another set’s private material while muted',()=>{

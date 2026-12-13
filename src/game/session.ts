@@ -6,7 +6,7 @@ import { movement, Show } from '../art/show'
 import { liveTake, type TakeTiming } from './capture'
 import { proposeDelivery } from './couriers'
 import { proposePersonal } from './personal'
-import { proposeChapter } from './serial'
+import { proposeChapter,stageStoryMove } from './serial'
 import { latest } from '../../work/russian-comedy/serials'
 import { nextGag } from './reactions'
 import { playAngle, shortest, type Photos } from '../art/stage'
@@ -536,6 +536,7 @@ export class Session {
         actedCapture:acted&&!!turn.result.captured,
       })
       turn.scene=scene
+      if(acted)stageStoryMove(turn)
       const offer=turn.result.captured&&liveTake(turn,movement(turn,this.options,scene,true),scene,this.options)
       if(offer){
         // This is the only offer for the take. A declined setup must not

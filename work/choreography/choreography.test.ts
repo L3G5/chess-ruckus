@@ -3,7 +3,7 @@ import test from 'node:test'
 import {
   captureName, contactAt, dropAt, moveDuration, moveName, moveVariant,
   promotionAt, reactionDuration, restPose, sampleIdle, sampleMove, samplePartner,
-  sampleReaction, sampleVictim, variantCount,
+  sampleReaction, sampleVictim, variantCount, rotationSize,
 } from './index'
 import type { MoveSpec, Pose, Reaction, Role } from './index'
 
@@ -41,14 +41,15 @@ function safe(p: Pose, permission: 'kiss' | 'rude' | 'clean' = 'clean') {
   if (permission !== 'kiss') assert.notEqual(p.face, 'kiss')
 }
 
-test('every role has twelve distinct, reachable routines with within-routine variation', () => {
+test('each role has twelve regular moves and can replay all story moves with variation', () => {
   const names = new Set(specs.map(moveName))
-  assert.equal(names.size, 72)
+  assert.equal(names.size, 75)
   for (const role of roles) {
-    assert.equal(variantCount(role), 12)
+    assert.equal(rotationSize(role),12)
+    assert.equal(variantCount(role),role==='n'?15:12)
     const choices = Array.from({ length: 256 }, (_, seed) =>
       moveVariant({ role, distance: distance[role], seed }))
-    assert.equal(new Set(choices).size, variantCount(role))
+    assert.equal(new Set(choices).size, rotationSize(role))
     const paths = new Set(specs.filter(s => s.role === role).map(spec =>
       JSON.stringify([.17, .34, .54, .78].map(t => sampleMove(spec, t)))))
     assert.equal(paths.size, variantCount(role))
