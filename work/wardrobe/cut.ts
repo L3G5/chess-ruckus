@@ -1,36 +1,6 @@
-import { BoxGeometry, BufferGeometry, Color, Float32BufferAttribute, MeshPhongMaterial, Vector3 } from 'three'
+import { BoxGeometry, BufferGeometry, Color, Float32BufferAttribute, Vector3 } from 'three'
 import { type Clay, type Paint, type Point, tau } from '../../src/art/sculpt'
 import { type Casting, humanEyeY } from '../../src/art/humans'
-
-const wool = new MeshPhongMaterial({ vertexColors:true, specular:0x16121b, shininess:18 })
-const polished = new MeshPhongMaterial({ vertexColors:true, specular:0x8c806a, shininess:54 })
-const satin = new MeshPhongMaterial({ vertexColors:true, specular:0x443e42, shininess:37 })
-// A broad warm reflection and a cool strip of light help read the contours
-// at board size. Wool keeps a soft rim. Bronze and steel reflect the room.
-function finish(material:MeshPhongMaterial,shine:number) {
-  material.customProgramCacheKey=()=> 'wardrobe'+shine
-  material.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
-      vec3 eye = normalize(vViewPosition);
-      vec3 refl = reflect(-eye,normal);
-      float edge = pow(1. - clamp(dot(normal,eye),0.,1.), 3.);
-      float gold = step(1.33*diffuseColor.g,diffuseColor.r)
-        * step(1.94*diffuseColor.b,diffuseColor.g) * step(.036,diffuseColor.g);
-      float metallic = max(${shine.toFixed(2)},gold*.77);
-      float sky = smoothstep(.35,.88,refl.y);
-      float leftLight = smoothstep(.82,.99,dot(refl,normalize(vec3(-.6,.61,.57))));
-      float rightLight = smoothstep(.87,.99,dot(refl,normalize(vec3(.77,.32,-.32))));
-      outgoingLight *= (1.-.36*edge)*(1.-metallic*.16);
-      vec3 gleam = (.2 + diffuseColor.rgb*.8)*metallic;
-      outgoingLight += gleam*(.12*sky + vec3(.8,.92,1.)*rightLight*.46 +
-                              vec3(1.,.84,.53)*leftLight*.69);
-      outgoingLight += edge*(.04+.08*metallic)*vec3(.95,.91,1.)*max(.15,normal.y);
-      #include <opaque_fragment>
-    `)
-  }
-  return material
-}
-export const cloth = { wool:finish(wool,0), polished:finish(polished,.69), satin:finish(satin,.2) }
 
 const cube=new BoxGeometry()
 export function strip(m:Clay,c:Paint,at:Point,size:Point,angle?:Point) {

@@ -1,7 +1,8 @@
 import { type BufferGeometry, Group, MathUtils, Mesh, Quaternion, Vector3 } from 'three'
-import { cast, type Clay, details, part, type Point } from '../../src/art/sculpt'
+import { cast, type Clay, part, type Point } from '../../src/art/sculpt'
+import { complexion, garment } from '../ru-materials/finish'
 import type { Gesture, Glove, Role, Side } from '../choreography/model'
-import { cloth, cord, type Fit, shape, tint } from './cut'
+import { cord, type Fit, shape, tint } from './cut'
 
 const down = new Vector3(0,-1,0)
 const up = new Vector3(0,1,0)
@@ -180,14 +181,13 @@ function stance(role:Role, lead:boolean, variation:number):Rest {
 }
 
 export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed:number) {
-  const { shoulder, reach, role, guard, modern } = f
+  const { shoulder, reach, role, modern } = f
   const origin=new Vector3(side*reach,shoulder,0)
-  const material=guard?cloth.polished:role==='q'||role==='n'?cloth.satin:cloth.wool
-  const upper=part(cast(key+'upper',m=>sleeve(m,f)),material)
-  const lower=part(cast(key+'lower',m=>forearm(m,f)),material)
+  const upper=garment(f,key+'upper','upper',m=>sleeve(m,f))
+  const lower=garment(f,key+'lower','lower',m=>forearm(m,f))
   const poses:Partial<Record<HandPose,BufferGeometry>>={}
   const handGeometry=(pose:HandPose)=>poses[pose]??=cast('hand:'+skin+side+pose,m=>fingers(m,skin,side,pose))
-  const hand=part(handGeometry('relaxed'),details,false)
+  const hand=part(handGeometry('relaxed'),modern?complexion.modern:complexion.medieval,false)
   const lead=(seed%2===0)===(side===1)
   const [target,joint,aim,twistRest]=stance(role,lead,(seed%13)/12)
   const mirror=([x,y,z]:Point)=>new Vector3(x*side,y,z)

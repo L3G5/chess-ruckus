@@ -38,12 +38,11 @@ const plugin={
         replace(source,"new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })",'new Worker(chessURL)')
     }
     if(id===resolve('src/ui/portraits.ts')){
-      const sheets=['court','medieval','medieval-b','modern','modern-b','festival']
+      const sheets=['court','medieval','medieval-b','modern','modern-b','festival','players','rivals']
       const data=Object.fromEntries(sheets.map(key=>[key,art(key+'.webp').split(',')[1]]))
       return 'const sheets=Object.fromEntries(Object.entries('+JSON.stringify(data)+').map(([key,value])=>'+
         '[key,URL.createObjectURL(new Blob([Uint8Array.from(atob(value),ch=>ch.charCodeAt(0))],{type:"image/webp"}))]))\n'+
-        replace(source,"import.meta.env.BASE_URL+\n    'art/'+style+(partner?'-b':'')+'.webp);",
-          "sheets[style+(partner?'-b':'')]+');")
+        replace(source,"import.meta.env.BASE_URL+'art/'+key+'.webp'","sheets[key]")
     }
     if(id===resolve('src/art/finish.ts'))return replace(source,"import.meta.env.BASE_URL+'art/woods.webp'",JSON.stringify(art('woods.webp')))
     if(id===resolve('src/ui/hud.ts'))return replace(source,'./art/wordmark.webp',art('wordmark.webp'))

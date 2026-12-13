@@ -76,7 +76,7 @@ function creases(model:Surface,h:Likeness) {
     model.patch(12,2,(u,v)=>{
       const x=(u-.5)*(y0===51?136:114)
       const y=y0+4*sin(u*PI)+v*2.8+sin(x/11)
-      return [x,y,h.faceZ(x,y)+.6,h.flesh,1-sin(u*PI)*.29*depth*(1-1.5*v)]
+      return [x,y,h.faceZ(x,y)+.6,h.tint(x,y),1-sin(u*PI)*.29*depth*(1-1.5*v)]
     })
   }
 }

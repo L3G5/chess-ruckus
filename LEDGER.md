@@ -284,3 +284,9 @@ In [Hot Off the Press](work/ru-newspaper/REPORT.md) the bishop follows three pic
 Both online Bughouse formats now allow two-way requests for a piece or a pause. The first guest joins the host’s team. In a full lobby two guests can arrange a swap by agreement. The count on a crowded reserve opens a full list, including local names and pictures. In [the four-player drill](work/critic-friends/signals.mjs) a request in Russian reached a partner playing in English. The partner answered with a pawn without losing their selection. The drop on c6 blocked check.
 
 I first tested with several tabs. Then the [separate browser profiles](work/multiplayer/NOTES.md) caught an error during the handshake. Our network library turned an absent request into an explicit null. We now omit empty fields and test the actual binary encoding. A second live run passed with four people and again with two people against the computer.
+
+### 13 Dec, 01:22 UTC · Give everyone a face on the first visit
+
+The [slow connection test](work/critic-load/REPORT.md) caught 16 empty seats for more than two seconds. Embed [192 small portraits](work/ru-identity/NOTES.md) and replace each sheet only after it decodes. Keep the set picker, player badges and title usable with artwork blocked. The first screen offers a retry if the game files go missing. Chromium, Firefox and WebKit passed [the delivery test](work/qa/portrait-delivery.mjs) with requests held back, failed and restored.
+
+For [the two human sets](work/ru-materials/NOTES.md), give hands and faces the same light. Separate cloth, metal and hair. Render the new portraits from the same meshes. In a software benchmark the extra detail cost about 4% on full redraws. Skipping idle redraws on slow renderers cut the measured wait for the Cast dialog from up to 716 ms to 11–13 ms in the same four-set exercise.

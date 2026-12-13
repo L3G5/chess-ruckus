@@ -58,3 +58,9 @@ This transparent strip has one row of eight 192px square cells. The underlying c
 The render produced 54,320 bytes at quality 0.93. Comparison against the public full sheets gave a perfect match on every alpha byte. Mean absolute differences in foreground RGB channels were at most 2.087 on the 0–255 scale. See the comparison screenshot in screens/sets-comparison.png and per-tile checks in sets.log.
 
 Run `node work/ru-identity/verify-sets.mjs` to preview both methods in the Russian chooser at phone and desktop widths. This previews the CSS locally in the browser. The inline URI adds 72,451 bytes before compression, 54,406 after gzip when measured alone. Using that URI in the chooser avoids waiting for the four large sheets. The full sheets remain useful in the cast and dialogue panels.
+
+## First images in the cast dialog
+
+Run `node work/art/atlas.mjs`, then `node work/ru-identity/sets.mjs` and `node work/ru-identity/mini.mjs` in sequence after changing the live models. This regenerates the full sheets, chooser strip and six small sheets from the current 3D pieces. A and B have separate human casts. The two carved styles use the same faces on either board.
+
+The 192 transparent WebP tiles are 40 pixels square and add 97,866 bytes before embedding. The preview and full-size sheets share the same CSS grid and face position. Keep the small sheet until the browser can display every row. In tests with network delay a partially received WebP could otherwise show only a few heads. Check with `node work/qa/portrait-delivery.mjs` after a build.

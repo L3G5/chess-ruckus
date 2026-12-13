@@ -272,6 +272,7 @@ export class Stage {
     this.paint.render(actors,tracking)
   }
 
+  get skipIdle(){return this.paint.skipIdle}
   sharpen(){this.paint.sharpen()}
 
   // With no time, pose the actors for measurement without advancing the frame.

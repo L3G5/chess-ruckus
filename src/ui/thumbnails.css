@@ -1,0 +1,8 @@
+/* The full sheet is on the element for both live and offline builds. Show
+   the matching embedded sheet until every row of the large one is ready. */
+html:not(.art-court) .figure[data-head=court]{background-image:url('../../work/ru-identity/mini/court.webp?inline')!important}
+html:not(.art-medieval) .figure[data-head=medieval]{background-image:url('../../work/ru-identity/mini/medieval.webp?inline')!important}
+html:not(.art-medieval-b) .figure[data-head=medieval-b]{background-image:url('../../work/ru-identity/mini/medieval-b.webp?inline')!important}
+html:not(.art-modern) .figure[data-head=modern]{background-image:url('../../work/ru-identity/mini/modern.webp?inline')!important}
+html:not(.art-modern-b) .figure[data-head=modern-b]{background-image:url('../../work/ru-identity/mini/modern-b.webp?inline')!important}
+html:not(.art-festival) .figure[data-head=festival]{background-image:url('../../work/ru-identity/mini/festival.webp?inline')!important}

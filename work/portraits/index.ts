@@ -1,5 +1,6 @@
-import { Float32BufferAttribute, Group, Mesh, MeshPhongMaterial, type BufferGeometry } from 'three'
+import { Float32BufferAttribute, Group, Mesh, type BufferGeometry } from 'three'
 import type { Casting, Portrait } from '../../src/art/humans'
+import { complexion } from '../ru-materials/finish'
 import type { Face } from '../choreography/model'
 import { expression, jawAmount } from './expression'
 import { likeness } from './likeness'
@@ -7,7 +8,6 @@ import { sculpt } from './sculpt'
 import { ease, Surface } from './surface'
 import { hairstyle } from './hair'
 
-const finish=new MeshPhongMaterial({ vertexColors:true, specular:0x281d1a, shininess:24 })
 const molds=new Map<string,BufferGeometry>()
 
 function articulateJaw(g:BufferGeometry) {
@@ -36,6 +36,7 @@ export function portrait(person:Casting):Portrait {
     articulateJaw(shape)
     molds.set(key,shape)
   }
+  const finish=complexion[person.era]
   const features=new Surface()
   let lastFace:Face='neutral', lastBlink=0
   const face=new Mesh(expression(features,h,lastFace,lastBlink),finish)

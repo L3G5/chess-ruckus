@@ -11,6 +11,25 @@ export function portraitIndex(piece:Piece) {
   return classicFile(piece.role,file>=4)+(piece.color==='w'?0:24)
 }
 
+// Decode once per sheet, then swap every visible tile together. A late
+// response for A cannot replace B's faces. Keep the embedded portraits if
+// the image fails, and allow a later visit to the cast to try again.
+const loading=new Map<string,HTMLImageElement>()
+export function preparePortraits(key:string){
+  const url=import.meta.env.BASE_URL+'art/'+key+'.webp'
+  if(!loading.has(key)){
+    const img=new Image()
+    loading.set(key,img)
+    img.src=url
+    img.decode().then(()=>{
+      const root=document.documentElement
+      if(key==='players'||key==='rivals')root.style.setProperty('--art-'+key,'url("'+img.src+'")')
+      root.classList.add('art-'+key)
+    },()=>loading.delete(key))
+  }
+  return url
+}
+
 export function imageOf(piece:Piece,style:SetStyle) {
   const human=style==='modern'||style==='medieval'
   // A promoted speaker's headshot is still their own. The role tile would
@@ -19,8 +38,9 @@ export function imageOf(piece:Piece,style:SetStyle) {
   const partner=human&&piece.id.startsWith('B:')
   // Resolve the sheet at the document URL. A relative URL in a CSS variable
   // was resolved by the consuming stylesheet under assets/ in the Pages build.
-  return '<i aria-hidden="true" class="figure" style="background-image:url('+import.meta.env.BASE_URL+
-    'art/'+style+(partner?'-b':'')+'.webp);--x:'+(n%8)*100/7+'%;--y:'+Math.floor(n/8)*100/3+'%"></i>'
+  const key=style+(partner?'-b':'')
+  return '<i aria-hidden="true" class="figure" data-head="'+key+'" style="background-image:url('+
+    preparePortraits(key)+');--x:'+(n%8)*100/7+'%;--y:'+Math.floor(n/8)*100/3+'%"></i>'
 }
 export function sample(role:Role,style:SetStyle,color:Color='w') {
   return imageOf({id:'A:e2',role,color},style)

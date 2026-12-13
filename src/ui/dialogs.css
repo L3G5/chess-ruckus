@@ -65,7 +65,8 @@
 .set:hover,.seat:hover{border-color:#cfaa6f}
 .set[aria-pressed=true],.seat[aria-pressed=true]{border-color:#efc97c;box-shadow:0 0 0 1px #e9bc6d80,inset 0 0 14px #90704630;background-color:#73563752;color:var(--bright)}
 .pair{height:clamp(74px,11dvh,105px);display:flex;align-items:flex-end;justify-content:center;width:100%;position:relative}
-.pair .figure{background-image:url('../../work/ru-identity/sets.webp?inline');background-size:800% 100%;
+:root{--set-pairs:url('../../work/ru-identity/sets.webp?inline')}
+.pair .figure{background-image:var(--set-pairs);background-size:800% 100%;
   width:min(72%,11dvh);max-height:100%;position:absolute;right:0;bottom:0;z-index:1}
 .pair .figure:first-child{left:0;right:auto;z-index:0}
 .set b{font-size:.94em;font-weight:650}

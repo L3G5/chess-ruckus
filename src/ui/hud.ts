@@ -5,6 +5,7 @@ import { levelName, roleName, sideName, variantName, type Options } from '../gam
 import { $, button, escapeHTML, glyphs, icon } from './icons'
 import type { Signals } from '../online/signals'
 import { partnerBrief, signalControl } from './team'
+import { preparePortraits } from './portraits'
 import type { Photos } from '../art/stage'
 
 const people = (player:boolean) => `
@@ -20,7 +21,7 @@ const people = (player:boolean) => `
 export const room = `
   <header class="masthead">
     <div id="lettering"><i></i><h1>Chess Ruckus</h1><i></i></div>
-    <img id="wordmark" src="./art/wordmark.webp" alt="Chess Ruckus" draggable="false">
+    <img id="wordmark" alt="Chess Ruckus" draggable="false">
   </header>
   <nav class="utility" aria-label="Game settings">
     <button class="icon-btn" id="locale" type="button" data-do="locale"></button>
@@ -121,6 +122,13 @@ export class Hud {
     $('#reserve-live').textContent=''
     this.photos=photos
     document.body.dataset.style=options.style
+    preparePortraits(options.style==='modern'?'rivals':'players')
+    const logo=$<HTMLImageElement>('#wordmark')
+    if(options.style==='festival'&&!logo.hasAttribute('src')){
+      logo.src='./art/wordmark.webp'
+      logo.decode().then(()=>document.documentElement.classList.add('art-logo'),
+        ()=>logo.removeAttribute('src'))
+    }
     const bug=options.variant==='bughouse'
     this.root.classList.toggle('tandem',bug)
     this.root.classList.toggle('local',options.players==='local')

@@ -8,9 +8,9 @@ body[data-style=festival]{
   background:#75c4da var(--kingdom) center/cover no-repeat;
 }
 body[data-style=festival] #game::before{background:radial-gradient(ellipse at 50% 45%, transparent 45%,#09062724)}
-body[data-style=festival] #lettering{display:none}
-body[data-style=festival] #wordmark{display:block;width:100%}
-body[data-style=festival] .masthead{top:2%;left:1.45%;width:min(16vw,23dvh);height:auto;transform:none}
+.art-logo body[data-style=festival] #lettering{display:none}
+.art-logo body[data-style=festival] #wordmark{display:block;width:100%}
+.art-logo body[data-style=festival] .masthead{top:2%;left:1.45%;width:min(16vw,23dvh);height:auto;transform:none}
 body[data-style=festival] .person h2{font-weight:500;letter-spacing:.018em}
 body[data-style=festival] .person p{color:white}
 body[data-style=festival] .player-data{background:#211934e3;box-shadow:0 3px 6px #10103699;
@@ -176,7 +176,7 @@ body[data-style=festival] .hint{color:#fff3cc}
   #game .masthead{height:var(--header);left:var(--pad);transform:none}
   #game #lettering h1{font-size:clamp(19px,min(5.65vw,4dvh),41px);letter-spacing:.025em}
   #game #lettering i{display:none}
-  body[data-style=festival] #game .masthead{width:min(33vw,14dvh);height:auto;top:1.4dvh}
+  .art-logo body[data-style=festival] #game .masthead{width:min(33vw,14dvh);height:auto;top:1.4dvh}
   .utility{top:calc((var(--header) - var(--control)) / 2);gap:6px}
   #game #players{display:contents}
   .versus{display:none}
@@ -185,6 +185,8 @@ body[data-style=festival] .hint{color:#fff3cc}
   #player{top:var(--baseY)}
   #game .medallion{width:clamp(42px,min(14.8vw,8.55dvh),80px);padding:2px}
   #game .person h2{font-size:clamp(19px,3.12dvh,30px)}
+  #game:not(.tandem) #opponent h2{font-size:clamp(15px,min(5.35vw,3.12dvh),30px)}
+  #game:not(.tandem) #opponent{gap:min(14px,2.6vw)}
   #game .person p{font-size:clamp(13px,1.92dvh,18px);margin-top:0}
   #game .person .takes{position:absolute;left:100%;top:calc(50% - 14px);width:max-content;margin-left:18px}
   #news,.tandem #news{position:absolute;left:auto;right:var(--pad);top:var(--baseY);bottom:auto;
@@ -208,6 +210,8 @@ body[data-style=festival] .hint{color:#fff3cc}
   #bubble strong{font-size:.71em}
   #notice{bottom:calc(var(--bottom) + 5px)}
   body[data-style=festival] .player-data{padding:5px 10px}
+  body[data-style=festival] #game:not(.tandem) #opponent .player-data{padding-inline:6px}
+  #game:not(.tandem) #opponent p{font-size:clamp(12px,min(4vw,1.92dvh),18px)}
   #game.tandem{--boardH:min(83vw,(100dvh - var(--header) - var(--bottom)) * .57);--board-mid:50vw}
   .tandem .hint,.tandem .view-tools{display:none}
   .tandem #opponent{top:calc(var(--topY) - 2.8dvh)}

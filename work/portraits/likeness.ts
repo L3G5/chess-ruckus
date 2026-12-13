@@ -100,17 +100,19 @@ export function likeness(person:Casting) {
   function tint(rawX:number,y:number,back=false) {
     const x=abs(rawX)
     if(back) return flesh.clone().multiplyScalar(.67+.27*ease((y+100)/130))
-    const orbit=spot((x-eyeX+1)/35,(y-3)/22)
+    const orbit=spot((x-eyeX+1)/35,(y-4)/24)
     const cheekTint=spot((x-70)/34,(y+41)/28)
-    const rouge=cheekTint*(f?.36:.27)+spot(x/25,(y+49)/28)*.28
+    const rouge=cheekTint*(f?.29:.2)+spot(x/25,(y+49)/28)*.28
     const beardTint=ease((-y-74+30*bell((x-100)/27))/49)*ease((x-9-y*.27)/34)
     const nasolabial=spot((x-46+.45*(y+89))/10,(y+86)/26)
-    const jawOcclusion=.36*ease((-y-140)/29)
+    const jawOcclusion=.47*ease((-y-135)/34)
+    const browShade=(hat || crown ? .62 : .39)*ease((y-8)/(hat || crown ? 70 : 103))
+    const tearTrough=.13*spot((x-eyeX+6)/32,(y+17)/13)
     const temple=ease((x-90)/39)
-    return flesh.clone().lerp(ruddy,rouge).lerp(eyeFold,orbit*.74)
+    return flesh.clone().lerp(ruddy,rouge).lerp(eyeFold,orbit*.59)
       .lerp(beardShade,beardTint*(beard?.73:stubble?.29:0))
-      .multiplyScalar(1-jawOcclusion-.14*temple-(.07+age*.13)*nasolabial-
-        .21*spot(x/28,(y+71)/10)-.19*spot(x/32,(y+122)/11))
+      .multiplyScalar((1-browShade)*(1-jawOcclusion-.23*temple-tearTrough-(.07+age*.13)*nasolabial-
+        .31*spot(x/29,(y+71)/12)-.21*spot(x/32,(y+122)/11)))
   }
   return { f,crown,king,period,role,hat,age,type,skin,flesh,brow,hair,lip,lash,iris,beard,moustache,
     beardLength,stubble,width,jaw,nose,bridge,length,eyeX,eyeW,eyeH,tilt,cheek,mouthW,lipH,

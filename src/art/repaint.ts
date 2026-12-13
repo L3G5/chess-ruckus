@@ -48,6 +48,7 @@ export class Repaint {
   private markers=-1
   private squares=new Set<number>()
   private slow=false
+  get skipIdle(){return this.slow}
   private last=0
   private misses=0
   constructor(private stage:Stage,private key:DirectionalLight) {

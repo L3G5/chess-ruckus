@@ -540,8 +540,10 @@ export class Show {
       this.invalidate()
     }
     const animate=!!this.company||!!this.motion||!!this.solo||!!this.prank||this.bits.size>0
-    const idle=this.stage.reduced||this.mini||this.stage.style==='court'
-    if(!animate&&!this.dirty&&this.revision===artRevision()&&(idle||now-this.lastFrame<1000/24)) return
+    // Software renderers can take hundreds of milliseconds for one full
+    // board. Reserve that work for gestures, moves, camera and material changes.
+    const still=this.stage.reduced||this.mini||this.stage.skipIdle||this.stage.style==='court'
+    if(!animate&&!this.dirty&&this.revision===artRevision()&&(still||now-this.lastFrame<1000/24)) return
     const business=clip&&this.motion&&this.options.antics&&!this.mini?{
       spec:clip.spec,t:actionTime(normal((now-clip.start)/clip.duration),clip.spec.slow),
       lead:clip.turn.result.piece.id,victim:clip.turn.result.captured?.id,

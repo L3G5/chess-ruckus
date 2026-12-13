@@ -48,6 +48,14 @@ try{
  assert.ok(sprites.every(s=>s.size==='800% 100%'))
  assert.deepEqual(issues,[])
  await page.keyboard.press('Escape')
+ await page.waitForFunction(()=>document.documentElement.classList.contains('art-players'))
+ const badges=await page.locator('.person .portrait').evaluateAll(els=>els.map(el=>{
+   const s=getComputedStyle(el)
+   return {uri:s.backgroundImage.slice(5,-2),size:s.backgroundSize,pos:s.backgroundPosition}
+ }))
+ assert.equal(badges.length,2)
+ assert.notEqual(badges[0].pos,badges[1].pos)
+ assert.ok(badges.every(a=>a.uri===root+'art/players.webp'&&a.size==='200% 100%'),JSON.stringify(badges))
  const decoded=await page.evaluate(async files=>Promise.all(files.map(async f=>{
    const img=new Image()
    img.src=new URL('art/'+f,document.baseURI)

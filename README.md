@@ -133,6 +133,8 @@ For a single file you can keep on a laptop, run `npm run offline` after `npm ci`
 
 The browser suite starts its own loopback server. Set `CHROME_PATH` to use a compatible installed Chromium executable. After a build, `node work/qa/local.mjs` tests the compiled game under its project path. Set `RUCKUS_BROWSER` to `firefox` or `webkit` to use that Playwright browser. The optional `RUCKUS_EXECUTABLE` and `RUCKUS_DRIVER` variables select a local executable and a compatible Playwright module.
 
+All artwork ships with the game. The set picker and small cast portraits are embedded in its styles. Each larger portrait sheet replaces its preview once the whole image is ready. After building, `node work/qa/portrait-delivery.mjs` tests a first visit, retries and all 192 cast thumbnails with delayed or missing images.
+
 The production build in `dist/` uses relative URLs so it can live under a GitHub Pages project path. The published site uses the root of the `gh-pages` branch. [Release verification](work/qa/release.mjs) compares the local files with the commit GitHub actually built and checks that build in a browser.
 
 ## How the game works
@@ -147,6 +149,6 @@ The browser renders articulated 3D meshes with Three.js. A shared action clock d
 | Legal moves, variants, CPU and reference tests | [work/chess](work/chess/) |
 | Motion, capture choreography and props | [Choreography](work/choreography/) · [Second takes](work/encore/) · [Rivals](work/double-acts/) · [Physical comedy](work/pratfalls/) · [Props](work/props/) |
 | Casting, dialogue and sound | [Writers’ room](work/writers-room/) · [Eras](work/eras/) · [Additional scenes](work/encore-writing/) · [Foley](work/foley/) |
-| Character construction | [Portraits](work/portraits/) · [Wardrobe](work/wardrobe/) |
+| Character construction | [Portraits](work/portraits/) · [Wardrobe](work/wardrobe/) · [Materials](work/ru-materials/) |
 
 The implementation uses runtime modules in both `src/` and `work/`. Keep both in the checkout. The [work ledger](LEDGER.md) records the main decisions and playtests. [Art notes](work/art/NOTES.md) document the generated scenery, portraits, materials and lettering. [Third-party notices](public/THIRD_PARTY.txt) cover the engine library, icons and fonts.

@@ -3,6 +3,7 @@ import './ui/dialogs.css'
 import './ui/responsive.css'
 import './ui/language.css'
 import './ui/team.css'
+import './ui/thumbnails.css'
 import {initLocale,russian,localize} from './i18n'
 import { Session } from './game/session'
 import { defaults } from './game/options'
@@ -11,6 +12,19 @@ import { readScreening } from './library/links'
 import { readCode } from './online/invite'
 
 async function start() {
+  // The standalone build embeds its styles. The site starts with a
+  // nonblocking sheet, and switches to it before measuring fonts or the board.
+  const sheets=document.querySelectorAll<HTMLLinkElement>('link[data-board-style]')
+  await Promise.all([...sheets].map(async sheet=>{
+    if(!sheet.sheet&&!document.documentElement.classList.contains('load-error')){
+      await new Promise<void>(done=>{
+        sheet.addEventListener('load',()=>done(),{once:true})
+        sheet.addEventListener('error',()=>done(),{once:true})
+      })
+    }
+    sheet.media='all'
+  }))
+  if(document.documentElement.classList.contains('load-error'))return
   initLocale()
   // Board labels are drawn once on a canvas. Prime Latin coordinates along
   // with the UI, requesting one alphabet per call. WebKit can keep a mixed

@@ -212,7 +212,7 @@ function reporter(m:Clay,f:Fit) {
   for(const edge of [0,2]) m.tube(c.gold,Array.from({length:25},(_,j)=>at(edge,j)),.006,5,20,false)
   for(const side of sides) {
     m.drum(c.dark,[.159*side,.001,-.007],.078,.078,.04,[0,0,halfPi],20)
-    m.drum(c.armor,[.185*side,.001,-.007],.071,.071,.036,[0,0,halfPi],20)
+    m.drum(c.trim,[.185*side,.001,-.007],.071,.071,.036,[0,0,halfPi],20)
     m.drum(c.color,[.201*side,.001,-.007],.056,.056,.017,[0,0,halfPi],20)
     m.block(c.gold,[side*.212,.001,-.007],[.009,.089,.015],.002,[.59,0,0])
   }

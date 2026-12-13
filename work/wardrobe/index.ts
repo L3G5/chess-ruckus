@@ -1,8 +1,8 @@
 import { Group } from 'three'
 import type { Casting, Wardrobe } from '../../src/art/humans'
-import { cast, part } from '../../src/art/sculpt'
+import { garment } from '../ru-materials/finish'
 import { restPose } from '../choreography/model'
-import { cloth, fitting } from './cut'
+import { fitting } from './cut'
 import { limb } from './limbs'
 import { headwear } from './millinery'
 import { tailor } from './tailor'
@@ -12,11 +12,9 @@ export function wardrobe(person:Casting, skin:string):Wardrobe {
   const f=fitting(person)
   const key='dress:'+person.era+person.piece.color+f.role
   const cut=key+Number(person.feminine)
-  const polished=f.guard||f.role==='n'||f.role==='q'||f.role==='k'
-  const material=f.guard?cloth.polished:polished?cloth.satin:cloth.wool
-  body.add(part(cast(cut+skin,m=>tailor(m,f,skin)),material))
+  body.add(garment(f,cut+skin,'torso',m=>tailor(m,f,skin)))
   if(!f.modern || f.role!=='p') {
-    hat.add(part(cast(key+'hat',m=>headwear(m,f)),polished?cloth.polished:cloth.satin))
+    hat.add(garment(f,key+'hat','hat',m=>headwear(m,f)))
   }
   const left=limb(body,f,cut,skin,-1,person.seed), right=limb(body,f,cut,skin,1,person.seed)
   const result:Wardrobe={
