@@ -77,6 +77,21 @@ try{
     assert.equal(await hit.getAttribute('aria-pressed'),'true')
     assert.ok((await p.locator('#billing').innerText()).includes(notation))
     await shot(to+'-result')
+    // A promotion with a recorded dialogue opens on that performance.
+    // Return to its actual board before comparing promotion choices.
+    const original=p.locator('[data-film=original]')
+    if(await original.count())await original.tap()
+    assert.equal(await p.locator('#cinema').getAttribute('data-clip-id'),cast)
+    const head=p.locator('#playhead')
+    await head.evaluate(e=>{e.value='924';e.dispatchEvent(new Event('input',{bubbles:true}))})
+    await p.locator('[data-film=compare]').tap()
+    assert.equal(await head.inputValue(),'924')
+    const alt=role==='n'?'bxa8=Q':'bxc1=N'
+    assert.ok((await p.locator('#billing').innerText()).includes(alt))
+    await shot(to+'-alternate')
+    await p.locator('[data-film=recorded]').tap()
+    assert.ok((await p.locator('#billing').innerText()).includes(notation))
+    assert.equal(await hit.getAttribute('aria-pressed'),'true')
     await p.keyboard.press('Escape')
     await modal.waitFor({state:'hidden'})
     console.log(engine,mode||'dev','promoted, found and replayed',notation)

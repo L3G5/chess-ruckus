@@ -952,8 +952,40 @@ test('silent moves can be replayed on either Bughouse board without inventing a 
   await expect(selected).toContainText('B · 1… P@e5')
   await expect(hits).toHaveAttribute('aria-pressed','true')
   await expect(page.locator('#exchange p')).toHaveCount(0)
+  await page.locator('[data-film=journey-prev]').click()
+  await expect(selected).toContainText('A · 2. exd5')
+  await expect(hits).toHaveAttribute('aria-pressed','false')
+  await page.locator('[data-film=journey-next]').click()
+  await expect(hits).toHaveAttribute('aria-pressed','true')
+  await page.setViewportSize({width:320,height:568})
+  await page.locator('[data-film=clear]').click()
+  await page.locator('[data-film=vary]').click()
+  await expect(selected).toContainText('B · P@e5')
+  await page.locator('[data-film=recorded]').click()
+  await expect(selected).toContainText('B · 1… P@e5')
   await page.keyboard.press('Escape')
   expect(await page.evaluate(()=>game.match.turns.length)).toBe(5)
+})
+
+test('comparing promotion choices keeps the actual pawn, captured rook and paused time',async({page})=>{
+  const {moves}=promotions[0]
+  await silentRecord(page,moves+' b7a8n')
+  const hits=await findMove(page,'=N')
+  await hits.click()
+  const head=page.locator('#playhead')
+  await head.evaluate(e=>{e.value='924';e.dispatchEvent(new Event('input',{bubbles:true}))})
+  for(const role of ['q','r','b','n']){
+    await page.locator('[data-film=compare]').click()
+    await expect(head).toHaveValue('924')
+    await expect(page.locator('#billing')).toContainText('bxa8='+role.toUpperCase())
+    expect(await page.evaluate(()=>{
+      const v=game.menu.library.theatre
+      return [v.cast.lead.id,v.cast.partner.id,v.stage.actors.get(v.cast.lead.id).model.piece.role,v.places.to]
+    })).toEqual(['A:b2','A:a8',role,56])
+  }
+  await expect(hits).toHaveAttribute('aria-pressed','true')
+  await page.keyboard.press('Escape')
+  expect(await page.evaluate(()=>game.match.last(0).result.san)).toBe('bxa8=N')
 })
 
 test('a remembered line in either language opens the game, even with an unrelated preview set',async ({page})=>{

@@ -700,3 +700,11 @@ The search release passed 1,021 checks and 28 browser scenarios. On Pages both p
 The [far-rank test](work/jump-clearance/NOTES.md) found a real clipping problem in 96 of 108 wide shots. In one Bughouse drop, only the knight's base remained visible. The board now makes room for a vault or a drop and gives a promotion its own later window. In the first pass a knight still clipped on the smaller partner board. Holding the frame through the second half of the costume change helped. The 108 browser cases and 2,880 model checks on both boards now keep the actors inside the top edge.
 
 The [move viewer](work/high-arc/REVIEW.md) faced the opposite problem. The whole jump fit, but the knight shrank to a speck. Following part of the flight with a fixed field of view gave the solo knights 47% more height in the median poster and drops 63%. One horn unrolls by changing its shape. Measuring its actual vertices let the enlarged portrait view pull back enough to show the whole prop.
+
+The camera release passed 1,026 checks and 28 browser scenarios. All 41 files matched the deployment. The public pawn drop, the hiccup and the drummer opened with WebGL and the expected lines.
+
+### 13 Dec, 17:37 UTC · Джем снова в пути
+
+[An alternate take](work/critic-special-table/REPORT.md) changed the black pawn to a white one and forgot its photo. The viewer now uses the original cast and squares for every special move. [Compare all four promotions](docs/promotion.jpg) at the same point in time, even when a capture slows the action. Returning restores the real move.
+
+The [Bughouse replay](work/bughouse-trail/NOTES.md) follows the piece from capture to drop and back. The first 320-pixel test had an overlap that made Another take unreachable. Reserving space for playback and fitting the controls onto one row gave the smallest screen room for the current sketch too. Three browsers followed a d-pawn on three trips, switched languages and found the same marker at every stop. Further tests distinguished two pawns in one pocket and tracked all four promoted pieces on their return as pawns.

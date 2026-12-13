@@ -170,6 +170,7 @@ export function availableClips(options:Options) {
 
 /** Keep both actors on the same marks when comparing different performances. */
 export function alternatives(clip:Clip,clips:Clip[]):Clip[]{
+  if(clip.promotion)return clips.filter(c=>c.promotion)
   if(clip.group==='moves')return clips.filter(c=>c.group==='moves'&&c.role===clip.role)
   if(clip.group==='captures')return clips.filter(c=>c.group==='captures'&&c.role===clip.role&&c.partner===clip.partner)
   if(clip.ensemble!==undefined)return clips.filter(c=>c.ensemble!==undefined&&c.react===clip.react)

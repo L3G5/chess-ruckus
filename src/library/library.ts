@@ -29,6 +29,7 @@ import { Theatre } from './theatre'
 import {bindText,either,ru,label as translatedLabel,localeCode,localeTitle,russian,shortcutKey,t} from '../i18n'
 import { interval, posterPose } from './pace'
 import { nextVisit, previousVisit } from '../../work/russian-comedy/deliveries'
+import {journey,journeyRow} from '../../work/bughouse-trail'
 import { linkedVisit } from '../game/couriers'
 import { audition } from './rivals'
 import { billing, cleanLine, findClips, otherCasts, type GuestReading } from './find'
@@ -455,7 +456,7 @@ export class Library {
     this.pause()
     this.notice()
     if(turn&&turn!==this.recording?.turn||seed===undefined||seed!==this.seed)this.endComparison()
-    this.recording=recording??(turn&&(clip.group==='captures'||clip.group==='moves')?{turn,clip}:undefined)
+    this.recording=recording??(turn&&(clip.group==='captures'||clip.group==='moves'||clip.special)?{turn,clip}:undefined)
     // One ticket holder changes neighbours through the six scenes. Another
     // take can still recast the pawn by supplying a new seed explicitly.
     seed??=clip.spectator&&this.clip.spectator?this.seed:makeSeed()
@@ -620,7 +621,7 @@ export class Library {
   private currentIndex(){
     if(this.savedMode)return this.savedIndex
     const hit=this.turn?this.gameHits.findIndex((h,i)=>h.turn===this.turn&&this.list[i]===this.clip):-1
-    return hit>=0?hit:this.list.indexOf(this.clip,this.gameHits.length)
+    return this.searching&&this.turn?hit:this.list.indexOf(this.clip,this.gameHits.length)
   }
   private selectEntry(index:number){
     if(this.savedMode){this.openBookmark(index);return}
@@ -709,7 +710,7 @@ export class Library {
     const index=this.currentIndex()
     const quoted=index>=0&&index<this.gameHits.length
     selected('quote',quoted?String(index):'')
-    selected('clip',quoted?'':this.clip.id)
+    selected('clip',this.searching&&this.turn?'':this.clip.id)
     if(follow){
       const row=list.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')
       if(row)row.focus({preventScroll:true})
@@ -755,7 +756,14 @@ export class Library {
     $('#billing').textContent=clip.finale?t(finaleReasons[clip.finale][1])+' · '+t(label):turn?(sketch?either('Inspired by','По мотивам хода')+' ':t('Game replay')+' · ')+moveLabel(turn,this.game.match.bughouse)+' · '+t(label):
       clip.personal?t(clip.personal)+either(' & ',' и ')+t(clip.friend!)+' · '+t(label):clip.specialPlay?t(clip.specialPlay.startsWith('house-')?'Chess960':'Bughouse')+' · '+t(label):
       t(clip.solo?(lead.color==='w'?'White ':'Black ')+label.toLowerCase()+' · Board '+lead.id[0]:label)
-    if(this.recording&&!turn)$('#billing').textContent=either('Alternate','Другой номер')+' · '+notation(this.recording.turn)+' · '+t(label)
+    if(this.recording&&!turn){
+      const played=notation(this.recording.turn)
+      // A different promotion may change check or mate. This is a preview
+      // of the choice, so leave those suffixes on the actual game only.
+      const choice=clip.promotion&&clip!==this.recording.clip?
+        played.replace(/=[QRBN][+#]?$/,'='+clip.promotion.toUpperCase()):played
+      $('#billing').textContent=either('Alternate','Другой номер')+' · '+choice+' · '+t(label)
+    }
     const compare=$<HTMLButtonElement>('[data-film="compare"]')
     const family=this.family()
     const next=this.nextRoutine(1,family)
@@ -797,6 +805,10 @@ export class Library {
         if(variant)watch('variant',either('Sketch','Сценка')+' · '+t(variant.name))
         if(play)watch('sketch',either('Sketch','Сценка')+' · '+t(play.name))
       }
+    }
+    if(turn&&this.recording){
+      const trip=journey(this.game.match.turns,turn)
+      if(trip)steps.push(journeyRow(trip,this.style,p=>this.game.director.actor(p).name,this.game.photos.get(trip.piece.id)))
     }
     if(turn&&clip.serial&&theatre.sequence?.serial){
       if(studioEnding(theatre.sequence.serial))watch('studio',either('Studio version','Студийная версия'))
@@ -1157,6 +1169,16 @@ export class Library {
       this.playMode()
       this.load(this.clip,this.studioTurn)
       this.focusPlayback()
+    }
+    if((command==='journey-prev'||command==='journey-next')&&this.turn){
+      const trip=journey(this.game.match.turns,this.turn)
+      const target=command==='journey-prev'?trip?.prev:trip?.next
+      if(target){
+        this.playMode()
+        this.goToMove(target)
+        this.focusPlayback()
+      }
+      return
     }
     if(command==='previous-story'){
       const story=this.previousStory()

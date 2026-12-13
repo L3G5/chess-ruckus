@@ -121,3 +121,16 @@
   #parts{padding:3px 7px}
   #parts button{min-height:28px;font-size:.84em}
 }
+
+/* Only actual Bughouse moves have neighbours on a piece's journey. */
+#after-move .journey{display:flex;align-items:center;justify-content:center;flex:1 0 100%;
+  gap:clamp(4px,.6vw,12px);min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+#after-move .traveller{display:flex;align-items:center;min-width:0;gap:2px;color:var(--bright);font-size:.86em}
+#after-move .traveller b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#after-move .traveller .sample{width:31px}
+#cinema #after-move .journey button{flex:none;white-space:nowrap;color:var(--gold);
+  padding:3px 6px;min-height:30px;border:1px solid #c9974d52;background:#c9974d0d;border-radius:7px}
+#cinema #after-move .journey button:is(:hover,:focus-visible){background:#c9974d29;color:var(--bright)}
+@media(max-width:380px){
+  #cinema #after-move .journey button{font-size:.75em;padding-inline:4px}
+}

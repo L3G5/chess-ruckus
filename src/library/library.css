@@ -194,13 +194,13 @@
   .library .viewfinder{height:clamp(119px,39dvh,202px)}
   #cinema .programme{border-top:0;border-right:var(--rule)}
 }
-/* Keep the film controls still and give the list the remaining height.
-   A long story title should cost a row, not force two levels of scrolling. */
+/* Keep the playback controls together above the list. A wrapped title,
+   dialogue or a Bughouse journey can add another row of controls. */
 @media (max-width:740px) and (max-aspect-ratio:6/5) {
   .library:not(.enlarged) .contents,.library:not(.enlarged) #cinema{display:flex;flex-direction:column}
   .library:not(.enlarged) #cinema,.library:not(.enlarged) .screening{min-height:0}
   .library:not(.enlarged) .reels{flex:none}
-  .library:not(.enlarged) .screening{grid-template-rows:auto minmax(140px,1fr)}
+  .library:not(.enlarged) .screening{grid-template-rows:max-content minmax(clamp(108px,19dvh,140px),1fr)}
   .library:not(.enlarged) #reel-list{min-height:68px}
 }
 @media (max-height:815px) and (max-width:740px) and (max-aspect-ratio:6/5) {
@@ -302,4 +302,18 @@
   .modal.library .modal-head.live-news{min-height:34px;padding-block:1px}
   .library .live-return{min-height:32px;font-size:14px}
   .modal.library.enlarged .live-news+.contents .film-heading{padding-inline:2px}
+}
+
+/* A short portrait display still needs room for the current take and
+   one full row of results. A single transport row leaves the list clear. */
+@media(max-height:660px) and (max-width:740px) and (max-aspect-ratio:6/5) {
+  .modal.library:not(.enlarged){max-height:calc(100dvh - 6px)}
+  .library:not(.enlarged) .shell{max-height:calc(100dvh - 8px)}
+  .library:not(.enlarged) .viewfinder{height:clamp(110px,calc(100dvh - 458px),25dvh)}
+  .library:not(.enlarged) .transport{flex-wrap:nowrap;gap:1px}
+  .library:not(.enlarged) .transport .control{min-width:30px;min-height:31px;padding:3px}
+  .library:not(.enlarged) #playhead{order:0;flex:1}
+  .library:not(.enlarged) #cinema .patter{margin:3px 0;padding:3px 6px}
+  .library:not(.enlarged) #cinema .patter.spoken{min-height:3em}
+  .library:not(.enlarged) #cinema .takes-bar{margin-top:2px}
 }
