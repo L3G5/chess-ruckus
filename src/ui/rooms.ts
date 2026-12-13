@@ -26,7 +26,7 @@ export function joinPrompt(value:string){
     tip:reply?'This is a reply. The host can paste it in the Wi-Fi room.':
       offer?'This is a private Wi-Fi invitation. Create a reply, then send it to the host.':
       wifi&&!restore?'You’ll need a new Wi-Fi invitation to get back to your seat.':
-      restore?'This tab saved the room. Resume as host to restore the moves and seats.':
+      restore?'Resume as host to restore the moves and seats. Repeat team requests and rematch votes.':
       returning?'This tab remembers the room. Try to return to your seat, even if the room is full.':
       'The host chooses the game and the teams. You can pick an open seat in the room.',
     resume:restore,
@@ -167,7 +167,9 @@ export function roomPanel(r:Room){
           icon('ArrowLeftRight',16)+place(to)+'</strong><div>'+cancel+reply+'</div></div>')
       }else if(!r.complete&&r.host){
         const team=f.online.includes(partner(rules.host))
-        const tip=f.online.length===1?'The first guest joins the host’s team. Invite your teammate first.':
+        const tip=f.held.length+f.online.length===occupants.length?'All seats are taken. Disconnected guests can return in their original tab.':
+          f.held.includes(partner(rules.host))?'Your teammate’s seat is saved. Invite the other team.':
+          f.online.length===1&&!f.held.length?'The first guest joins the host’s team. Invite your teammate first.':
           team?'Your teammate is here. Invite the other team.':'The next guest will take the open seat on your team.'
         body.splice(2,0,'<p class="tip">'+tip+'</p>')
       }

@@ -32,7 +32,13 @@
   width:min(94vw,356px);max-height:92dvh;padding:14px 16px 18px;
   font:600 16px/1.25 var(--body);overscroll-behavior:contain;
 }
-.board-pop::backdrop{background:#0f0b0770}
+.board-pop::backdrop{background:#0f0b0770;pointer-events:none}
+/* Keep native light dismiss. Its pointer gesture must land on an inert
+   surface instead of reaching the board, Undo or the partner controls. */
+#pop-shield {display:none}
+#game:has(.board-pop:popover-open) #pop-shield {
+  display:block;position:fixed;inset:0;z-index:100;pointer-events:auto;touch-action:none
+}
 .board-pop header{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .board-pop h3 {color:var(--bright);font:700 23px/1.15 var(--display)}
 .board-pop button {

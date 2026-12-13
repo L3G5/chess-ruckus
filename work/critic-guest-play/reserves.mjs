@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import {phones,setup,tap,wait,shot,read,move,turn,settled,lang} from './phone.mjs'
+await phones(async open=>{
+  const p=await open()
+  await lang(p,'ru')
+  await setup(p,'local')
+  await move(p,'e2','e4')
+  await move(p,'d7','d5')
+  await move(p,'e4','d5')
+  await move(p,'e7','e6')
+  await move(p,'d5','e6')
+  await settled(p)
+  await tap(p,'#other')
+  await wait(p,()=>game.match.view===1)
+  await move(p,'b1','c3')
+  await turn(p)
+  await tap(p,'.playable [data-drop="0"]')
+  await tap(p,'#tray-open')
+  await p.locator('#reserve-card:popover-open').waitFor()
+
+  const pt=await p.evaluate(()=>{
+    const {canvas,stage}=game.main
+    const xy=stage.where(16,0),r=canvas.getBoundingClientRect(),x=xy.x+r.x,y=xy.y+r.y
+    return {x,y,element:document.elementFromPoint(x,y)?.id}
+  })
+  console.log('Dimmed a3',pt)
+  await p.touchscreen.tap(pt.x,pt.y)
+  await p.waitForTimeout(500)
+  await settled(p)
+
+  const after=await read(p,'#last')
+  console.log('After tapping backdrop',after)
+  assert.equal(after,'1. Nc3')
+  // Dismissing over Undo must leave the position intact, too.
+  await tap(p,'#tray-open')
+  const undo=await p.locator('nav [data-do=undo]').boundingBox()
+  await p.touchscreen.tap(undo.x+undo.width/2,undo.y+undo.height/2)
+  await p.locator('#reserve-card:popover-open').waitFor({state:'hidden'})
+  await p.waitForTimeout(400)
+  await settled(p)
+  console.log('Last move still visible',await p.locator('#last').isVisible())
+  assert.ok(await p.locator('#last').isVisible(),'Dismissal triggered Undo')
+  assert.equal(await read(p,'#last'),'1. Nc3')
+  await move(p,'b8','c6')
+  await move(p,'c3','b5')
+  await move(p,'d7','d5')
+  await move(p,'b5','d6')
+  await turn(p)
+  console.log('Knight check',await read(p,'#turn'))
+  const button=p.locator('.playable [data-drop="0"]')
+  if(await button.isEnabled()){
+    await button.tap()
+    assert.equal(await button.getAttribute('aria-pressed'),'false')
+    assert.equal(await p.evaluate(()=>game.activeMoves.size),0)
+    assert.equal(await read(p,'#notice'),'Этой фигурой от шаха не закрыться.')
+    await shot(p,'no-legal-block')
+  }
+  await move(p,'e7','d6')
+  await turn(p)
+  await tap(p,'#other')
+  await wait(p,()=>game.match.view===0)
+  console.log('A after N captured',await read(p,'#turn'))
+  await move(p,'f7','e6')
+  await move(p,'@0','f6')
+  await settled(p)
+  console.log('Dropped knight check',await read(p,'#turn'))
+  assert.equal(await read(p,'#last'),'4. N@f6+')
+})

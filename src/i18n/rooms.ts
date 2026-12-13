@@ -1,6 +1,10 @@
 export const roomRu:Record<string,string>={
   'Guest 1':'Гость 1','Guest 2':'Гость 2','Guest 3':'Гость 3',
   'To castle, select the king, then its rook.':'Для рокировки выберите короля, затем нужную ладью.',
+  'All seats are taken. Disconnected guests can return in their original tab.':'Все места заняты. Кто потерял связь, может вернуться из прежней вкладки.',
+  'Your teammate’s seat is saved. Invite the other team.':'Место напарника сохранено. Пригласите соперников.',
+  'Use board A for Classic and Chess960. In Bughouse you can add photos to both boards.':
+    'Для классики и шахмат 960 выберите доску A. В шведках можно добавить фото на обе доски.',
   'Your teammate is here. Invite the other team.':'Напарник уже здесь. Пригласите соперников.',
   'The next guest will take the open seat on your team.':'Следующий гость станет вашим напарником.',
   'Send a fresh invitation to each missing guest. Ask them to paste it in their original tab, then paste their reply here.':
@@ -81,13 +85,16 @@ export const roomRu:Record<string,string>={
   'This tab remembers the room. Try to return to your seat, even if the room is full.':
     'Вкладка запомнила комнату. Попробуйте вернуться на своё место, даже если все места заняты.',
   'Resume as host':'Вернуться ведущим',
-  'This tab saved the room. Resume as host to restore the moves and seats.':
-    'Комната сохранена в этой вкладке. Вернитесь ведущим, чтобы восстановить ходы и места игроков.',
+  'Resume as host to restore the moves and seats. Repeat team requests and rematch votes.':
+    'Вернитесь ведущим, чтобы восстановить ходы и места. Просьбы напарнику и голоса за реванш нужно повторить.',
   'Join as a guest':'Войти как гость',
   'Invite people you trust. Online play uses PeerJS to connect browsers. Keep this tab open. Photos and comedy preferences stay on your device.':
     'Приглашайте тех, кому доверяете. Браузеры соединяются через PeerJS. Не закрывайте вкладку. Фото и настройки юмора остаются на вашем устройстве.',
   'Paused. Waiting for a player.':'Пауза. Ждём возвращения игрока.',
+  'This piece can’t block the check.':'Этой фигурой от шаха не закрыться.',
+  'No legal drop for this piece.':'Эту фигуру сейчас поставить некуда.',
   'Room closed':'Комната закрыта',
+  'Reconnect in Room':'Откройте «Комнату», чтобы вернуться',
   'The host ended the room.':'Ведущий закрыл комнату.',
   'This game is read-only. You can still replay the moves or save the record.':'Игру можно только просматривать. Доступны повторы и сохранение записи партии.',
   'All seats are taken. Ask the host to open a seat.':'Все места заняты. Попросите ведущего освободить место.',

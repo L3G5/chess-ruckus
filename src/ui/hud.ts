@@ -78,6 +78,7 @@ export const room = `
   ${button('How to play','CircleHelp','help','hint icon-btn')}
   <output id="notice" hidden></output>
   <output id="live" class="screen-reader" aria-live="polite"></output>
+  <div id="pop-shield" aria-hidden="true"></div>
   <dialog id="modal"></dialog>
 `
 
@@ -99,6 +100,15 @@ export class Hud {
   private chrome:()=>void
   constructor(private root:HTMLElement) {
     root.innerHTML=room
+    // Touch browsers can dispatch a synthetic click to the control exposed
+    // when light dismiss hides this surface on pointerup.
+    const shield=$('#pop-shield')
+    shield.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})
+    shield.addEventListener('pointerdown',e=>shield.setPointerCapture(e.pointerId))
+    // Some browsers withhold light dismiss after a swipe.
+    const dismiss=()=>this.rootPopover?.hidePopover()
+    shield.addEventListener('pointerup',dismiss)
+    shield.addEventListener('click',dismiss)
     this.chrome=bindText(root)
     this.language()
   }
@@ -175,7 +185,7 @@ export class Hud {
     control.innerHTML=icon(on?'Minimize':'ZoomIn',18)
     control.setAttribute('aria-expanded',String(on))
     control.setAttribute('aria-label',t(on?'Shrink partner board':'Enlarge partner board'))
-    for(const el of this.root.querySelectorAll<HTMLElement>(':scope > :not(#partner, #backdrop, dialog)')) el.inert=on
+    for(const el of this.root.querySelectorAll<HTMLElement>(':scope > :not(#partner, #backdrop, #pop-shield, dialog)')) el.inert=on
     if(focus) control.focus({preventScroll:true})
   }
 

@@ -648,3 +648,11 @@ The first live checks also caught a crown behind a caption on Qxd8+ and a turn t
 ### 13 Dec, 15:38 UTC · On the diagonal
 
 The king and queen release passed 952 automated checks and 25 browser scenarios. I added [three new ways to cross a diagonal](docs/bishop-stories.jpg) and twelve spoken asides in each language. The spirit level, cup and moustache all return in their own stories. Chromium, Firefox and WebKit played through all three chapters for each story and matched the sound at four playback rates. The [photo review](work/ru-story-moves/NOTES.md) found several collisions in the earlier stationary dialogue. The revised version cleared 138,240 sampled poses. The new [portrait tests](work/ru-story-moves/portraits.test.ts) check the gestures on both sides of each line.
+
+### 13 Dec, 15:56 UTC · A tap to close the menu
+
+The bishop release passed 959 checks and 25 browser scenarios. All 41 files matched GitHub Pages. I opened each new link against the live game.
+
+A [guest playtest](work/critic-guest-play/REPORT.md) found a Bughouse drop and a capture reaching other players through dimmed menus. The first fix protected the board, but a synthetic click could still hit Undo. A separate [touch regression](work/room-guards/NOTES.md) now passes in Chromium, Firefox and WebKit. The live room tests on local tabs also kept the enlarged partner board open. Guests retain their selected team after refreshing a four-person lobby. A host can explicitly open a held seat. The invitation hints account for disconnected guests.
+
+The same playtest led to team requests inside the move list, visible rematch votes during reconnects, a translated warning about impossible drops and both boards in guest setup. In the four-tab check, a cropped thumbnail on B e7 stayed on one guest’s screen through launch. Team requests and rematch votes reset after host recovery. A new reminder explains that to the host.

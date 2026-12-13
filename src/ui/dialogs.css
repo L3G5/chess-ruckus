@@ -87,6 +87,7 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 .volume .toggle{padding-top:0}
 .switches{margin-top:.78em}
 
+.guest-boards{margin:0 0 .75em;line-height:1.27}
 .cast-select{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-bottom:.92em}
 .cast-select>span{font-size:.93em;color:var(--faint)}
 .cast-select .segmented button{padding-inline:1.34em}
@@ -149,6 +150,10 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 .fatal p{margin:1em}
 .record-news{font-size:.88em;line-height:1.35;color:var(--gold);text-align:center;padding:.54em .9em;
   background:#f0ac4512;border-block:1px solid #bb8d5033;overflow-wrap:anywhere}
+.record-signal{flex:none;gap:.55em;min-height:38px;padding:.35em .6em;background:#efbc6e18;
+  font-weight:650;color:var(--gold);font-size:.93em}
+.record-signal.requested,.record-signal:hover{background:var(--golden);color:var(--ink)}
+.record-signal .icon{flex:none}
 .history-list .incoming{padding:7px 4px;color:var(--gold);gap:.55em}
 .history-list button{justify-content:flex-start;gap:.55em;padding:7px 4px;border-radius:5px}
 .history-list button:hover{background:#e4aa4d1c;color:var(--bright)}
@@ -244,6 +249,8 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
   .ending .finale{margin:0 auto;padding-block:5px}
 }
 
+.result footer:has(#rematch-status.waiting){flex-wrap:wrap;row-gap:.25em}
+#rematch-status.waiting{order:-1;flex-basis:100%;white-space:normal;text-align:center;font-size:.91em}
 #rematch-status{color:var(--gold);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .history-list .double-bill{display:grid;gap:1px;min-width:0}

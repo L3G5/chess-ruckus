@@ -1,3 +1,4 @@
+import {checkDismissal} from '../work/room-guards/interact.mjs'
 import {stage as stageHistory} from '../work/move-trail/play.mjs'
 import { missedSlap } from '../work/compare-replay/fixture.mjs'
 import { readFile } from 'node:fs/promises'
@@ -571,6 +572,10 @@ test.describe('Portrait phone', () => {
     await expect(live).toContainText('White Pawn captures on d5')
     await page.keyboard.press('u')
     await expect(live).toHaveText('Board A. Black Pawn to d5. White to move.')
+  })
+
+  test('dismissing a reserve chooser never plays a move through the dimmed board',async({page})=>{
+    await checkDismissal(page)
   })
 
   test('Bughouse accepts taps and records moves on both boards', async ({ page }) => {

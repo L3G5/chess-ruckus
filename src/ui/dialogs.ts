@@ -14,6 +14,7 @@ import { storyLabels } from '../library/timeline'
 import { variantStory } from '../library/variants'
 import { specialPlays } from '../../work/russian-comedy/variants'
 import { curtains } from '../../work/russian-comedy/finales'
+import {recordSignal} from './team'
 import {currentRecord,refreshRecord} from './record'
 import {showProgress} from '../../work/room-seats/progress'
 import {refreshReplay} from '../../work/room-replay'
@@ -385,11 +386,17 @@ export class Dialogs {
     if(!vote||!ready)return
     const f=r.frame
     const chosen=f?.votes.includes(f.you)
-    vote.hidden=!r.complete||!!chosen
+    const paused=!r.complete
+    vote.hidden=paused||!!chosen
     vote.disabled=r.blocked||!!chosen
-    const tally=f?.votes.length?f.votes.length+'/'+humans(f.rules).length:''
-    ready.hidden=!chosen
-    ready.textContent=chosen?t('Ready')+' · '+tally:''
+    const tally=f&&(f.votes.length||paused)?f.votes.length+'/'+humans(f.rules).length:''
+    ready.hidden=!chosen&&!paused
+    ready.classList.toggle('waiting',paused)
+    // A departure withdraws that vote. Keep the other votes and the
+    // reason the last player cannot start a rematch visible together.
+    const status=r.problem==='closed'?t('Room closed'):!r.connected?t('Reconnect in Room'):
+      [t(chosen?'Ready':'Rematch'),tally,paused&&t('Waiting for players…')].filter(Boolean).join(' · ')
+    if(ready.textContent!==status)ready.textContent=status
     const name=t('Rematch')+(!chosen&&tally?' · '+tally:'')
     vote.setAttribute('aria-label',name)
     const text=vote.querySelector('span')
@@ -407,6 +414,7 @@ export class Dialogs {
     this.show('new')
     this.draft.players='online'
     this.joining=true
+    this.recast()
     this.invite=direct||pretty(code)
     if(direct&&!joinPrompt(direct).code)this.invite=''
     this.render()
@@ -461,9 +469,12 @@ export class Dialogs {
       refreshReplay(this.dialog,match,room.record,room.frame?.signals)
   }
 
+  // A room code contains no game rules. Guests can cast either board
+  // before joining, even if their last local game was Classic.
+  private get guestCast(){return this.mode==='new'&&this.draft.players==='online'&&this.joining}
   private recast(){
     const previous=this.positions[0]
-    this.positions=this.mode==='new'?startingBoards(this.draft):this.game.match.initial
+    this.positions=this.mode==='new'?startingBoards(this.draft,this.guestCast):this.game.match.initial
     this.director=new Director(this.positions,undefined,this.draft.style)
     if(this.mode==='new'&&this.photos.size) this.photos=recastPhotos(this.photos,previous,this.positions[0])
     if(!this.positions[this.board]) this.board=0
@@ -510,7 +521,8 @@ export class Dialogs {
   }
 
   private castBody() {
-    return castPanel(this.draft,this.photos,this.positions,this.director,this.board,this.side,this.seat)
+    const hint=this.guestCast?'<p class="footnote guest-boards">Use board A for Classic and Chess960. In Bughouse you can add photos to both boards.</p>':''
+    return hint+castPanel(this.draft,this.photos,this.positions,this.director,this.board,this.side,this.seat)
   }
 
   private refreshCast(){
@@ -590,6 +602,13 @@ export class Dialogs {
 
   private click(action:string){
     const g=this.game
+    if(action==='record-signal'&&this.mode==='moves'&&g.room?.complete){
+      this.returnToGame()
+      const ask=$<HTMLButtonElement>('#ask-team')
+      ask.focus({preventScroll:true})
+      ask.click()
+      return
+    }
     if(action==='live-return'&&this.library){
       const room=this.dialog.querySelector<HTMLElement>('.live-return')?.dataset.target==='room'
       const o=g.options
@@ -811,6 +830,7 @@ export class Dialogs {
     const o=latest.outcome
     const reason=o?.reason==='resign'?(o.winner==='w'?'Black resigned':'White resigned'):o?reasons[o.reason]:''
     refreshRecord(this.dialog,this.active,match,latest,reason?t(reason)+' · '+t(latest.resultTitle()):'')
+    recordSignal(this.dialog,room?.complete&&!latest.outcome?room.frame?.signals:undefined)
   }
 
   private download() {

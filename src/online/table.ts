@@ -107,7 +107,9 @@ export class Table {
     this.online.delete(s)
     this.swap=undefined
     this.votes.delete(s)
-    if(leaving||!this.round){
+    // Four-seat guests may have switched boards or teams in the lobby.
+    // Save that choice across a refresh until the host opens the seat.
+    if(leaving||(!this.round&&this.people.length!==4)){
       const member=this.members.get(s)
       if(member)this.labels.forget(member)
       this.members.delete(s)

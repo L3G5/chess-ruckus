@@ -71,7 +71,7 @@ export class Session {
     this.input=new BoardInput(this.main.canvas,this.main.stage,{
       match:()=>this.match,
       selection:()=>this.selection,
-      blocked:()=>this.paused||this.main.busy||!!this.tween||this.hud.expanded,
+      blocked:()=>this.paused||this.main.busy||!!this.tween||this.hud.expanded||!!this.hud.rootPopover,
       wait:()=>this.hud.wait(),
       destination:s=>this.activeMoves.has(s),
       select:s=>this.select(s<0?null:{square:s}),
@@ -459,6 +459,11 @@ export class Session {
     if(s&&(!m.playersTurn||this.main.busy)) return
     if(this.main.watchingAntics)this.main.manual()
     if(s)this.handoff=false // no camera turn during a drag
+    this.activeMoves=targets(fromSelection(m.legal,s))
+    if(s&&'reserve' in s&&!this.activeMoves.size){
+      this.hud.notice(m.status(m.view).check?'This piece can’t block the check.':'No legal drop for this piece.')
+      s=null
+    }
     this.selection=s
     if(s) {
       const piece='square' in s?m.home.board[s.square]:s.reserve
@@ -467,7 +472,6 @@ export class Session {
         if(this.options.antics) this.main.gesture(piece,'select',this.time)
       }
     }
-    this.activeMoves=targets(fromSelection(m.legal,s))
     const keepClear=[...this.activeMoves.keys()]
     if(s&&'square' in s)keepClear.push(s.square)
     this.voice.selecting(keepClear)

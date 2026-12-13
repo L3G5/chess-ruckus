@@ -55,6 +55,37 @@ export function readSignal(button:HTMLButtonElement,round:number):SignalAction|u
   if(requests.includes(code as Need))return {type:'team',round,ask:code as Need}
 }
 
+/** Keep a request or reply visible while reading the game record.
+ * Go through the usual team panel to reply to the current message. */
+export function recordSignal(dialog:HTMLDialogElement,active?:Signals){
+  let button=dialog.querySelector<HTMLButtonElement>('.record-signal')
+  const partner=active?.partner,mine=active?.mine
+  const incoming=partner&&!partner.answer
+  const note=incoming?partner:mine?.answer?mine:partner
+  if(!note||typeof dialog.showPopover!=='function'){
+    if(button){
+      if(document.activeElement===button)
+        dialog.querySelector<HTMLButtonElement>('.close')?.focus({preventScroll:true})
+      button.remove()
+    }
+    return
+  }
+  if(!button){
+    button=document.createElement('button')
+    button.type='button'
+    button.className='record-signal'
+    button.dataset.do='record-signal'
+    button.setAttribute('aria-haspopup','dialog')
+    button.innerHTML=icon('Speech',18)+'<span role="status"></span>'+icon('ArrowRight',17)
+    dialog.querySelector('.contents')!.before(button)
+  }
+  const span=button.querySelector('span')!
+  const text=meaning(note,note===mine)
+  if(span.textContent!==text)span.textContent=text
+  button.classList.toggle('requested',!!incoming)
+  button.title=either('Open team signals','Связь с напарником')
+}
+
 function updateDesk(active:Signals|undefined,paused:boolean){
   const control=$<HTMLButtonElement>('#ask-team')
   if(typeof control.showPopover!=='function'){control.hidden=true;return}

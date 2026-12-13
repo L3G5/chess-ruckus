@@ -70,9 +70,9 @@ function nextCapture(turns:Turn[],board:BoardId,{piece,captured,move}:Played,see
   return {encore:choice===1,interlude:choice===2}
 }
 
-export function startingBoards(options:GameOptions) {
+export function startingBoards(options:GameOptions,includePartner=false) {
   const first=createPosition(options.variant,options.index)
-  if(options.variant!=='bughouse') return [first]
+  if(options.variant!=='bughouse'&&!includePartner) return [first]
   return [first,createPosition('bughouse',518,'B')]
 }
 

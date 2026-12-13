@@ -121,3 +121,43 @@ test('the room shows each board’s last move, the right turn, check and then th
   assert.equal(roomProgress(duel.match)[0].san,'')
   assert.equal(roomProgress(duel.match)[0].caption,'You win!')
 })
+
+test('a four-player guest keeps the chosen lobby team and number until explicitly leaving or being released',()=>{
+  for(const restore of [false,true]){
+    let table=new Table(rulesFor({...defaults(),variant:'bughouse',lineup:'four',side:'w'}))
+    assert.equal(table.arrive(keys[0]),'Bb')
+    assert.equal(table.act('Bb',{type:'seat',seat:'Bw'}),'ok')
+    table.depart('Bw')
+    if(restore)table=Table.restore(table.save())
+    assert.deepEqual(table.snapshot('Aw').held,['Bw'])
+    assert.deepEqual(table.snapshot('Aw').guests,{Bw:1})
+    assert.equal(table.arrive(keys[1]),'Bb')
+    assert.equal(table.act('Bb',{type:'seat',seat:'Bw'}),'unavailable')
+    assert.equal(table.act('Bb',{type:'release',seat:'Bw'}),'unavailable')
+    assert.equal(table.arrive(keys[2]),'Ab')
+    assert.equal(table.arrive(keys[3]),undefined)
+    assert.equal(table.act('Aw',{type:'start'}),'unavailable')
+    assert.equal(table.arrive(keys[0]),'Bw')
+    assert.deepEqual(table.snapshot('Bw').guests,{Bw:1,Bb:2,Ab:3})
+    assert.equal(table.act('Aw',{type:'release',seat:'Bw'}),'unavailable')
+    table.depart('Bw')
+    assert.equal(table.act('Aw',{type:'release',seat:'Bw'}),'ok')
+    assert.equal(table.arrive(keys[3]),'Bw')
+    assert.equal(table.arrive(keys[0]),undefined)
+    table.depart('Bw',true)
+    assert.deepEqual(table.snapshot('Aw').held,[])
+    assert.equal(table.arrive(keys[0]),'Bw')
+    assert.equal(table.act('Aw',{type:'start'}),'ok')
+  }
+})
+
+test('two-seat rooms still let the next guest take the sole empty chair before the first game',()=>{
+  for(const variant of ['standard','chess960','bughouse'] as const){
+    const table=new Table(rulesFor({...defaults(),variant,lineup:'team',side:'w'}))
+    const guest=table.arrive(keys[0])!
+    table.depart(guest)
+    assert.deepEqual(table.snapshot('Aw').held,[])
+    assert.equal(table.arrive(keys[1]),guest)
+    assert.equal(table.arrive(keys[0]),undefined)
+  }
+})
