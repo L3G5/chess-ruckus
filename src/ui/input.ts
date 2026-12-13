@@ -35,6 +35,12 @@ export class BoardInput {
     canvas.addEventListener('pointerdown',e=>this.down(e))
     canvas.addEventListener('pointermove',e=>this.move(e))
     canvas.addEventListener('pointerup',e=>this.up(e))
+    // The destination tap can open a promotion dialog on pointerup.
+    // Do not let the same touch generate a click on the newly exposed
+    // backdrop or choose whichever piece is now under the player's finger.
+    canvas.addEventListener('touchend',e=>{
+      if(e.cancelable&&this.action.blocked())e.preventDefault()
+    },{passive:false})
     canvas.addEventListener('pointercancel',()=>this.reset())
     canvas.addEventListener('lostpointercapture',e=>{if(this.points.has(e.pointerId)) this.reset()})
     canvas.addEventListener('contextmenu',e=>e.preventDefault())

@@ -495,7 +495,7 @@ export class Library {
     this.info()
     if(pausedAt!==undefined)this.seek(pausedAt)
     else if(poster||this.game.options.speed==='reduced'&&!this.queue) {
-      this.seek(sequence?storyPoster(sequence):posterPose(clip))
+      this.seek(sequence?storyPoster(sequence):posterPose(clip,this.theatre.spec.slow))
     }else{
       this.seek(0)
       this.start()
@@ -1295,7 +1295,7 @@ export class Library {
     else if(this.still&&now>=this.still){
       this.still=0
       this.cover(true)
-      this.seek(posterPose(this.clip))
+      this.seek(posterPose(this.clip,this.theatre.spec.slow))
     }
     else if(this.revision!==artRevision())this.seek(this.position)
     else if(!this.again)this.theatre.settle(now)

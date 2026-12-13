@@ -1,3 +1,4 @@
+import {clockTime} from '../../work/choreography/timing'
 import {streetPoster,streetScene} from '../../work/russian-comedy/street'
 import type { Role } from '../../work/chess'
 import type { Clip } from './catalogue'
@@ -44,7 +45,7 @@ const captureStills:Record<string,number>={
   kxp:.604,kxn:.465,kxb:.5,kxr:.423,kxq:.408,
 }
 
-export function posterPose(clip:Clip) {
+export function posterPose(clip:Clip,slow=false) {
   if(clip.spectator)return .607
   if(typeof clip.ensemble==='string')return {
     stalemate:.462,threefold:.643,'fifty-move':.32,insufficient:.48,
@@ -59,7 +60,9 @@ export function posterPose(clip:Clip) {
   if(story)return streetPoster[story.id]
   if(clip.react==='slap')return .42
   if(clip.react==='mock'||clip.react==='rude')return .34
-  if(clip.special==='promotion')return .755
+  // The pawn disappears at .78. Let the chosen figure unfold before
+  // freezing the poster, including at phone size.
+  if(clip.special==='promotion')return clockTime(.88,slow)
   return .48
 }
 

@@ -668,3 +668,11 @@ The Bughouse build passed 961 checks and 26 browser scenarios. Four isolated bro
 The royal encores passed 980 checks and 26 browser scenarios. All 41 files matched Pages. In separate Chromium profiles on one machine, both Bughouse lineups played on the public site using the direct connection. Four people exchanged requests and completed a rematch vote. Two teammates requested a queen, passed it, dropped it on e6 with check and kept their seats after the result. Both runs produced identical records across seats.
 
 A [replay of a phone playtest](work/phone-comedy/NOTES.md) exposed two nearly invisible pranks before the computer's reply. Framing them without adding extra reading time, allowing Skip while the bot waits and holding the final capture caption steady all passed in three browser engines. The same session also led to a larger sketch list on small phones and a fix for the scrolled move headings.
+
+### 13 Dec, 16:53 UTC · One tap, one choice
+
+The phone release passed 980 checks and 26 browser scenarios. All 41 files matched Pages, and the full library search and selection test passed on the live site in both languages at portrait sizes from 320 × 568 to 412 × 915.
+
+A [special-move playtest](work/promotion-touch/NOTES.md) caught a second click after a tap. It could close the promotion chooser or promote a black pawn to a rook without asking. Cancelling that extra click at the board kept the chooser open in all 21 trials. The new browser test covers both ranks and cancellation. Two complete openings in Chromium led to a chosen knight and bishop and a correct replay. Moving the poster to 88% also made the promoted piece visible in all four library previews.
+
+The wider test run also caught a race between an early reach for the g1 knight and a close-up after 1…e5. I forced that reply and the same two-pawn scene to reproduce the failure. Keeping the camera wide for one landing let the next drag play 2.Nf3. A second poster test now checks the slower capture clock too.

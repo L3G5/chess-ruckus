@@ -73,7 +73,10 @@ export class Session {
       match:()=>this.match,
       selection:()=>this.selection,
       blocked:()=>this.paused||this.main.busy||!!this.tween||this.hud.expanded||!!this.hud.rootPopover,
-      wait:()=>this.hud.wait(),
+      wait:()=>{
+        this.main.keepBoardInView()
+        this.hud.wait()
+      },
       destination:s=>this.activeMoves.has(s),
       select:s=>this.select(s<0?null:{square:s}),
       touch:s=>this.touch(s),

@@ -1,3 +1,4 @@
+import {beforePromotion,locationOnBoard,promotions} from '../work/promotion-touch/fixture.mjs'
 import {checkDismissal} from '../work/room-guards/interact.mjs'
 import {stage as stageHistory} from '../work/move-trail/play.mjs'
 import { missedSlap } from '../work/compare-replay/fixture.mjs'
@@ -454,8 +455,14 @@ test.describe('A touch started during a reply',()=>{
     await expect(page.locator('#turn')).toHaveText('Ваш ход')
     // Hold the first frame of Black's reply so even a slow test machine
     // can dispatch real touch events on both sides of the landing.
-    await page.evaluate(()=>{
+    await page.evaluate(async()=>{
       const game=window.game
+      const {legalMoves}=await import('/work/chess/index.ts')
+      // Make the reply a real 1…e5 and choose a two-pawn prank. It used to
+      // put g1 off screen just when the player was reaching for the knight.
+      game.bots[0].choose=async pos=>legalMoves(pos).find(m=>m.from===52&&m.to===36)
+      game.director.afterMove=(_,{piece,position})=>piece.color==='b'?
+        {lines:[],stunt:{actor:piece,target:position.board[28],kind:'slap',variant:6}}:null
       const show=game.main,tick=show.tick
       show.tick=function(now){
         if(this.busy&&game.match.playersTurn)return
@@ -482,6 +489,8 @@ test.describe('A touch started during a reply',()=>{
     await expect(page.locator('#turn')).toHaveText('Ваш ход')
     await expect(page.locator('#player')).toHaveClass(/active/)
     await finger('touchEnd')
+    expect(await page.evaluate(()=>[game.match.last(0).reaction,game.main.watchingAntics,game.options.zoomAntics]))
+      .toEqual(['slap-rocker',false,true])
     await expect(page.locator('.picked')).toHaveCount(0)
     await expect(page.locator('#last')).toHaveText(/^1… /)
     expect(await camera()).toEqual(original)
@@ -500,6 +509,30 @@ test.describe('A touch started during a reply',()=>{
 
 test.describe('Portrait phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+
+  test('a promotion tap never cancels the chooser or picks a piece',async({page})=>{
+    const board=page.locator('#board')
+    const dialog=page.locator('dialog.promote')
+    for(const {moves,from,to,height,role,notation} of promotions){
+      await beforePromotion(page,moves)
+      const dest=await locationOnBoard(page,to,height)
+      const count=moves.split(' ').length
+      await board.tap({position:await square(page,from)})
+      await board.tap({position:dest})
+      await expect(dialog).toBeVisible()
+      await expect(dialog.locator('.promotions button')).toHaveCount(4)
+      expect(await page.evaluate(()=>game.match.turns.length)).toBe(count)
+      // A new press on the backdrop still dismisses the dialog.
+      await page.touchscreen.tap(8,98)
+      await expect(dialog).toBeHidden()
+      await board.tap({position:dest})
+      await expect(dialog).toBeVisible()
+      await dialog.locator('[data-do=promote-'+role+']').tap()
+      await expect(dialog).toBeHidden()
+      expect(await page.evaluate(()=>game.match.last(0).result.san)).toBe(notation)
+      expect(await page.evaluate(()=>game.match.turns.length)).toBe(count+1)
+    }
+  })
 
   test('a room link keeps its code across language changes, and a finale leaves the result available', async ({ page }) => {
     const dialog = page.getByRole('dialog')

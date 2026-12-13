@@ -140,6 +140,7 @@ export class Show {
   private lastFrame=-Infinity
   private drag?:{id:string,at:Vector3}
   private until=0
+  private earlyReach=false
   /** Signed pixels of subtitle space. Positive above, negative below. */
   captionBand=0
   onLand?:(turn:Turn,scene:Scene|null)=>void
@@ -196,6 +197,12 @@ export class Show {
   }
   get tracking(){return !!this.motion?.zoom&&!this.motion.waiting||!!this.cutaway}
   get watchingAntics(){return !!this.cutaway}
+  /** A player already tried to pick up their next piece. Let the actors
+   * finish in the wide shot so that square stays under their finger. */
+  keepBoardInView(){this.earlyReach=true}
+  private get followAntics(){
+    return !this.earlyReach&&!this.mini&&this.options.zoomAntics&&this.options.speed==='normal'
+  }
   get ends(){return this.until}
   get playing(){return this.motion?.turn}
   get finalTime(){return this.motion?this.motion.start+this.motion.duration:0}
@@ -228,6 +235,7 @@ export class Show {
     this.props?.clear()
     this.drag=undefined
     this.bits.clear()
+    this.earlyReach=false
     this.until=0
   }
   park() {
@@ -307,7 +315,7 @@ export class Show {
     const pan=(left+right)/2
     this.sound.line(excerpt(score,beat.start,beat.duration,Math.max(-1,Math.min(1,(right-left)*.95))),pan)
     if(stage.reduced)return
-    if(!line&&paired&&this.options.zoomAntics&&this.options.speed==='normal'&&
+    if(!line&&paired&&this.followAntics&&
         (act.key==='mock'||act.key==='rude'||act.key==='near'||act.key==='castle'||act.key==='shuffle')){
       const start=center(from),end=center(to)
       const angle=sightline(stage,[start,end],[from,to],sideView(stage,start,end,1.06))
@@ -338,7 +346,7 @@ export class Show {
     this.solo={chapter,start:now,end:now+duration,stop}
     // A departing piece speaks just before a slow capture. Its close-up
     // follows the capture directly, so spare the audience a second zoom.
-    if(moment!=='taken'&&this.options.speed==='normal'&&this.options.zoomAntics){
+    if(moment!=='taken'&&this.followAntics){
       const at=center(square)
       const angle=sightline(this.stage,[at],[square],this.stage.yaw,.73)
       this.cutaway={angle,from:square,to:square,start:now,duration}
@@ -358,7 +366,7 @@ export class Show {
     if(!this.options.antics||this.stage.reduced||(kind==='rude'&&!this.options.cheeky)) return
     const from=this.stage.actors.get(actor.id)?.square,to=this.stage.actors.get(target.id)?.square
     if(from===undefined||to===undefined)return
-    const zoom=!this.mini&&this.options.zoomAntics&&this.options.speed==='normal'
+    const zoom=this.followAntics
     const stretch=zoom?1.38:1
     const story=streetScene(kind,variant)
     const duration=story?(this.options.speed==='fast'?1640:streetQuiet):
@@ -437,6 +445,7 @@ export class Show {
     // If the general cooldown stopped the exchange, the pair can still do
     // their wordless trick. Never put two different takes on top of each other.
     if(scene?.stunt&&scene.exchange&&!turn.remarks?.length)this.stunt(scene.stunt,now)
+    this.earlyReach=false
     this.invalidate()
   }
   /** A drop has priority over the ending of its own capture on the other
