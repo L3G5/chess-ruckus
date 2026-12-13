@@ -26,7 +26,7 @@ export function invitation(href:string,code:string,lang?:string) {
   return url.href
 }
 
-export function roomMemory(code:string,kind:'host'|'guest',value?:string|null){
+export function roomMemory(code:string,kind:'host'|'guest'|'wifiHost'|'wifiGuest',value?:string|null){
   const key='ruckus:'+kind+':'+code
   try {
     if(value===null)sessionStorage.removeItem(key)

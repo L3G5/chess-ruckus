@@ -161,14 +161,39 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 .link-mode .segmented button{min-height:31px;padding:.38em}
 .join-box{display:flex;flex-direction:column;align-items:stretch;margin-top:var(--gap);gap:6px}
 .join-box label,.room-title h3,.invite small{color:var(--gold);font-weight:650}
-.join-box input,#manual-link{width:100%;border:1px solid #bf95589c;border-radius:7px;padding:.65em .9em;
+.join-box input,#manual-link,.pairing input{width:100%;border:1px solid #bf95589c;border-radius:7px;padding:.65em .9em;
   font:600 1em/1.4 var(--body);letter-spacing:.03em;color:var(--bright);background:#170f0b99}
+.join-row{display:flex;align-items:center}
+.join-row input{min-width:0}
+.join-row input[readonly]{border-color:#eac38277;color:var(--gold)}
+#replace-code button{min-width:39px;min-height:40px}
+#replace-code .icon{display:block}
 .join-box input::placeholder{opacity:.7}
 #join-error{color:#ffad89}
 .join-box button{padding:.7em}
 .network-note{display:flex;align-items:flex-start;gap:8px;line-height:1.24;color:var(--faint);font-size:.86em;
   padding:10px 13px;border-radius:7px;background:#d1bd8110;margin-top:var(--gap)}
 .network-note svg{flex:none}
+.link-mode .segmented button{min-width:0;white-space:normal;line-height:1.08;text-wrap:balance}
+.pairing{display:flex;flex-direction:column;align-items:flex-start;gap:.7em}
+.pairing h3,.invite h3{font-size:1.14em;font-weight:650;color:var(--gold)}
+.pairing h3{display:flex;align-items:center;gap:.63em;line-height:1.18}
+.pairing h3:not(:first-child){margin-top:.77em}
+.pairing h3 b{width:1.65em;height:1.65em;display:grid;place-items:center;flex:none;font-size:.88em;
+  color:var(--bright);border:1px solid #d9b55f8c;border-radius:50%;background:#d9b55f13}
+.pairing input{min-width:0}
+.pairing [hidden]{display:none}
+.pairing .room-status,.pairing .tip{margin:0}
+.pairing .room-status{width:100%}
+.pairing .action{padding:.62em 1.12em;font-size:1em}
+.pairing .pair-error{color:#ffb091}
+.wifi-choice{display:flex;justify-content:flex-end;margin:.3em 0}
+.wifi-choice button{font-size:.94em;color:var(--gold)}
+@media(max-width:475px){
+  .pairing .action{width:100%}
+  .link-mode .segmented button{font-size:.88em}
+  .pairing input,.join-box input{font-size:16px}
+}
 .invite,.room-title,.room-seat{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .invite strong{display:block;font-weight:650;font-size:clamp(16px,3.8vw,24px);letter-spacing:.04em;line-height:1.25}
 .invite small,.room-title h3{letter-spacing:.055em;text-transform:uppercase;font-size:.83em}

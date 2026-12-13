@@ -1,3 +1,5 @@
+import {DIRECT_LIMIT,readDirect} from '../../work/room-direct'
+import {pairingPanel} from './nearby'
 import {button,escapeHTML,icon} from './icons'
 import {levelName,sideName,variantName} from '../game/options'
 import {invitation,pretty,readCode,roomMemory} from '../online/invite'
@@ -10,24 +12,32 @@ export function inviteLink(code:string){
 }
 
 export function joinPrompt(value:string){
-  const code=readCode(value)
-  const restore=!!code&&!!roomMemory(code,'host')
+  const packet=readDirect(value)
+  const offer=packet?.kind==='offer'
+  const reply=packet?.kind==='answer'
+  const code=packet?.code??readCode(value)
+  const restore=!packet&&!!code&&!!roomMemory(code,'host')
+  const wifi=!!packet||!!code&&!!roomMemory(code,restore?'wifiHost':'wifiGuest')
   // Guest memory can predate the first successful connection.
   const returning=code&&!restore&&roomMemory(code,'guest')
   return {
-    value,
-    label:restore?'Resume as host':returning?'Rejoin room':'Join room',
-    tip:restore?'This tab saved the room. Resume as host to restore the moves and seats.':
+    value,code,wifi,offer,reply,
+    label:offer?'Reply to host':restore?'Resume as host':returning?'Rejoin room':'Join room',
+    tip:reply?'This is a reply. The host can paste it in the Wi-Fi room.':
+      offer?'This is a private Wi-Fi invitation. Create a reply, then send it to the host.':
+      wifi&&!restore?'You’ll need a new Wi-Fi invitation to get back to your seat.':
+      restore?'This tab saved the room. Resume as host to restore the moves and seats.':
       returning?'This tab remembers the room. Try to return to your seat, even if the room is full.':
       'The host chooses the game and the teams. You can pick an open seat in the room.',
     resume:restore,
   }
 }
 
-export function joinPanel({value,tip,resume}:ReturnType<typeof joinPrompt>){
+export function joinPanel({value,tip,resume,offer,code}:ReturnType<typeof joinPrompt>){
   return `<div class="join-box">
     <label for="join-code">Room code or invitation link</label>
-    <input id="join-code" aria-describedby="join-tip" value="${escapeHTML(value)}" placeholder="XXXXX-XXXXX-XXXXX" type="text" maxlength="1024" autocapitalize="characters" spellcheck="false" autocomplete="off">
+    <div class="join-row"><input id="join-code" aria-describedby="join-tip" value="${offer?pretty(code!):escapeHTML(value)}" ${offer?'readonly':''} placeholder="XXXXX-XXXXX-XXXXX" type="text" maxlength="${DIRECT_LIMIT}" autocapitalize="off" enterkeyhint="go" spellcheck="false" autocomplete="off">
+    <div id="replace-code"${offer?'':' hidden'}>${button('Change invitation','X','replace-code','simple')}</div></div>
     <small id="join-error" role="status"></small>
     <p class="tip" id="join-tip" role="status">${tip}</p>
     <div class="guest-option"${resume?'':' hidden'}>${button('Join as a guest','Users','guest','simple',true)}</div>
@@ -61,6 +71,7 @@ export function roomMessage(r:Room){
     if(r.signal==='unreachable')return 'The connection service is unavailable. You can still use another tab in this browser.'
     if(r.signal==='connecting')return r.host?'Opening the room…':'Connecting to the host…'
   }
+  if(!r.host&&r.wifiOnly&&!r.connected)return 'Ask the host for a new Wi-Fi invitation.'
   if(!r.frame)return 'Connecting to the host…'
   if(r.record?.outcome)return 'Game over. A rematch starts when everybody agrees.'
   if(r.host&&r.frame.swap)return 'Starting now cancels the seat swap request.'
@@ -80,14 +91,25 @@ export function roomPanel(r:Room){
       actions:button('Leave room','X','leave','simple',true)+(r.playing?action('Back to game','cancel'):''),
     }
   }
+  if(r.nearby?.active)return pairingPanel(r.nearby)
+  const pair=r.signal!=='inuse'&&!r.complete&&!r.retrying&&(r.host?r.signal!=='connecting':
+    !r.connected&&(r.wifiOnly||r.problemLost||['route','unreachable','missing','download'].includes(r.signal)))
   const copy=button('Copy invite','Copy','invite','action',true)
   const body:string[]=[]
-  body.push('<div class="invite"><div><small>Room code</small><strong>'+pretty(r.code)+'</strong></div>'+copy+'</div>')
+  if(r.wifiOnly){
+    body.push('<div class="invite"><h3>Same Wi-Fi</h3>'+
+      (pair?button(r.host?'Invite via Wi-Fi':'Paste invitation','Users','pair','action gold',true):'')+'</div>')
+  }else{
+    body.push('<div class="invite"><div><small>Room code</small><strong>'+pretty(r.code)+'</strong></div>'+copy+'</div>')
+  }
   body.push('<p class="room-status" role="status">'+roomMessage(r)+'</p>')
-  if(!r.complete&&!r.retrying&&(r.problemLost||['unreachable','download','missing','webRTC','inuse','route'].includes(r.signal))){
+  if((!r.wifiOnly||r.signal==='inuse')&&!r.complete&&!r.retrying&&(r.problemLost||['unreachable','download','missing','webRTC','inuse','route'].includes(r.signal))){
     body.push('<div class="repair">'+button('Reconnect','RefreshCw','retry','action',true)+
       (r.problem==='duplicate'?button('Join another seat','Users','fresh','simple',true):'')+'</div>')
   }
+  if(r.wifiOnly&&r.problem==='duplicate')body.push('<div class="repair">'+button('Join another seat','Users','fresh','simple',true)+'</div>')
+  if(pair&&!r.wifiOnly)body.push('<div class="wifi-choice">'+button(r.host?'Invite via Wi-Fi':'Use a Wi-Fi invitation','Users','pair','simple',true)+'</div>')
+  if(pair&&r.wifiOnly&&r.host)body.push('<p class="tip">Send each guest a separate invitation. Paste their reply here to connect.</p>')
   // A guest can still read the last confirmed game while disconnected.
   // Occupancy and seat offers require a live link to the host.
   if(f&&r.connected){
@@ -133,8 +155,11 @@ export function roomPanel(r:Room){
       '<span><b>You</b><span>'+seatName(f.you,true)+'</span></span>'+
       '<span><b>Teammate</b><span>'+seatName(partner(f.you),true)+'</span></span></div>')
   }
-  body.push('<input id="manual-link" type="text" readonly aria-label="Invitation link" hidden value="'+escapeHTML(inviteLink(r.code))+'">')
-  if(!r.host&&r.signal==='route'&&!r.retrying&&!r.connected){
+  if(!r.wifiOnly)body.push('<input id="manual-link" type="text" readonly aria-label="Invitation link" hidden value="'+escapeHTML(inviteLink(r.code))+'">')
+  if(r.wifiOnly&&r.mayRestore){
+    body.push('<p class="tip">Keep this tab open. After a reload, use a fresh invitation for each disconnected guest.</p>')
+    if(r.host&&f?.held.length)body.push('<p class="tip">If a player changes browsers, choose Open seat before sending another invitation.</p>')
+  }else if(!r.host&&r.signal==='route'&&!r.retrying&&!r.connected){
     body.push('<p class="tip">Ask the host to reload their original tab and choose Resume as host. Then choose Reconnect here.</p>')
     body.push('<p class="tip">Switching browsers mid-game? Leave the room and ask the host to open your seat. Then use the same invitation.</p>')
   }else if(r.host&&f?.held.length){

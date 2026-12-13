@@ -4,6 +4,7 @@ import { type Options, type SetStyle, levelName, roleName, sideName, variantName
 import type { Photos } from '../art/stage'
 import { button, escapeHTML, icon, type Icon } from './icons'
 import { thumb } from './portraits'
+import {guestNote,localNote} from './nearby'
 import { joinPanel, type joinPrompt, roomNote } from './rooms'
 import {pieceName} from '../i18n'
 
@@ -42,7 +43,7 @@ export function wardrobes(o:Options) {
   ).join('')+'</div>')
 }
 
-export function matchPanel(o:Options,randomSide:boolean,join?:ReturnType<typeof joinPrompt>) {
+export function matchPanel(o:Options,randomSide:boolean,join?:ReturnType<typeof joinPrompt>,wifi=false) {
   const friends=o.players==='local'||o.players==='online'
   const same=o.players==='local'
   const twoBoards=o.variant==='bughouse'
@@ -53,8 +54,8 @@ export function matchPanel(o:Options,randomSide:boolean,join?:ReturnType<typeof 
     (same?' Tap the smaller board or press B to switch.':''):
     (same?'Take turns on this board.':'Invite someone to play against you.')
   const choose=field('Players',segmented('players',{cpu:'Computer',local:'Same device',online:'Online'},o.players??'cpu'))+
-    (o.players==='online'?'<div class="link-mode">'+segmented('access',{host:'Host a game',join:'Join a room'},join?'join':'host')+'</div>':'')
-  if(o.players==='online'&&join)return choose+joinPanel(join)+roomNote+wardrobes(o)
+    (o.players==='online'?'<div class="link-mode">'+segmented('access',{host:'Host a game',wifi:'Host on Wi-Fi',join:'Join a room'},join?'join':wifi?'wifi':'host')+'</div>':'')
+  if(o.players==='online'&&join)return choose+joinPanel(join)+(join.wifi?guestNote:roomNote)+wardrobes(o)
   return choose+
     (friends&&twoBoards?field('Bughouse seats',segmented('lineup',{team:'2 vs bots',four:'4 players'},o.lineup??'team')):'')+
     field('Game type',segmented('variant',variantName,o.variant,variants)+
@@ -64,7 +65,7 @@ export function matchPanel(o:Options,randomSide:boolean,join?:ReturnType<typeof 
     (shared?'<div class="switches">'+toggle('turnBoard',!!o.turnBoard,'Turn board after moves','Face the player whose turn it is.')+'</div>':
     '<div class="'+(bots?'choice-pair':'')+'">'+field(friends&&twoBoards?'Board A color':'Play as',segmented('side',{w:'White',b:'Black',random:'Random'},randomSide?'random':o.side))+
     (bots?field('Difficulty',segmented('level',levelName,o.level)):'')+'</div>')+
-    (o.players==='online'?roomNote:'')+wardrobes(o)
+    (o.players==='online'?wifi?localNote:roomNote:'')+wardrobes(o)
 }
 
 function cameraSettings(o:Options) {
@@ -133,6 +134,7 @@ export const tips=`
     <section><h3>Chess960</h3><p>Both armies share a shuffled back rank. Select the king, then its rook, to castle. The king finishes on c or g even if it started there.</p></section>
     <section><h3>Online</h3><p>Choose Online in New game, host a room and copy the invite. Friends can open it or enter the code. In Bughouse choose 4 players or 2 vs bots. The room shows your board, color and teammate. In a room for four, invite your teammate first. Guests can agree to swap seats before play. Start when every seat is filled. Keep the host tab open. Tap Room to see the players or to leave. All players must agree to a rematch. Only the host can reopen a disconnected seat. To keep the same seats if a guest can’t reconnect, the host can reload the original tab and choose Resume as host. Guests then choose Reconnect. A reload clears local photos.</p></section>
     <section><h3>Same device</h3><p>In New game select Same device to play both colors. Choose whether to turn the board automatically. In Bughouse play on two boards with a teammate against two bots, or fill all four seats. Tap the mini board or press B to switch. White on A plays with Black on B. Black on A plays with White on B. With four players, the active reserve can be above or below the board.</p></section>
+    <section><h3>Same Wi-Fi</h3><p>At the same table? Choose Online, then Host on Wi-Fi. You can also choose Invite via Wi-Fi in an ordinary room. Copy one private invitation per guest. They open the link or paste the text in Join a room and send back their reply. Paste it promptly and choose Connect. Both tabs must stay open. Use a fresh invitation to reconnect a guest in the original tab.</p><p>This option skips the room service. It works best with Chrome on both devices. Some networks block direct connections. Two copies of Firefox or Safari may also struggle to connect.</p></section>
     <section><h3>Bughouse</h3><p>Teammates play opposite colors on two boards. A captured piece joins your partner’s reserve, keeping its color. Select your reserve piece and an empty square to drop it as your move. Pawns can’t drop on the first or last rank. Captured promotions return as pawns. First checkmate wins the match. Stalemate draws it.</p><p>Tap the count in your reserve to see everyone by name. A red frame on the smaller board means check. Online, tap the speech button on that board to ask your teammate for a piece or a brief wait. They can reply or send their own request. Wait clears when either teammate moves. The host relays signals between partners.</p></section>
     <section><h3>Draws &amp; takebacks</h3><p>Classic and Chess960 accept repetition and fifty-move draws automatically. Undo returns to just before your last move, rewinding both boards in bughouse. Find Redo in Moves.</p></section>
     <section><h3>Keyboard</h3><p>Tab to the board, navigate with the arrow keys and choose with Enter or Space. Escape cancels a selection.</p><p><b>U</b> undo · <b>Y</b> redo · <b>F</b> flip · <b>R</b> reset view · <b>M</b> mute · <b>N</b> new game · <b>C</b> cast · <b>H</b> moves · <b>L</b> library · <b>V</b> instant replay · <b>?</b> help</p></section>

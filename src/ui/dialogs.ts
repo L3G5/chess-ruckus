@@ -19,9 +19,10 @@ import type { Turn } from '../game/match'
 import {bindText,languages,localize,localeCode,localeTitle,otherLocale,russian,t} from '../i18n'
 import {guideRu} from '../i18n/guide'
 import { Room } from '../online/room'
-import { readCode,pretty } from '../online/invite'
+import { pretty } from '../online/invite'
 import { humans,type Seat,seats } from '../online/table'
-import { roomPanel, inviteLink, joinPrompt } from './rooms'
+import {guestNote,outgoing} from './nearby'
+import { roomPanel, inviteLink, joinPrompt, roomNote } from './rooms'
 
 type Tab = [string,string,Icon]
 const castTab:Tab=['cast','Cast & photos','Drama']
@@ -67,6 +68,7 @@ export class Dialogs {
   private bookmark?:{tab:string,scroll:number,turn:number,part?:ReplayPart}
   private io=0
   private joining=false
+  private wifi=false
   private invite=''
   private positionText?:string
 
@@ -78,6 +80,10 @@ export class Dialogs {
       if(e.key==='Escape'&&!e.isComposing&&this.library&&(e.repeat||this.library.restoreList())){
         e.preventDefault()
         return
+      }
+      if(e.key==='Enter'&&!e.isComposing&&(e.target as HTMLElement).id==='pair-input'){
+        e.preventDefault()
+        this.click('pair-submit')
       }
       if(e.key==='Enter'&&!e.isComposing&&(e.target as HTMLElement).id==='join-code'){
         e.preventDefault()
@@ -138,11 +144,20 @@ export class Dialogs {
     })
     d.addEventListener('input',e=>{
       const input=e.target as HTMLInputElement
+      if(input.id==='pair-input'&&this.game.room)this.game.room.nearby.input=input.value
       if(input.id==='join-code'){
+        const before=joinPrompt(this.invite).wifi
         this.invite=input.value
         input.setCustomValidity('')
         $('#join-error',d).textContent=''
         const prompt=joinPrompt(this.invite)
+        if(prompt.offer)input.value=pretty(prompt.code!)
+        input.readOnly=prompt.offer
+        $('#replace-code',d).hidden=!prompt.offer
+        if(before!==prompt.wifi){
+          $('.network-note',d).outerHTML=prompt.wifi?guestNote:roomNote
+          localize($('.network-note',d))
+        }
         const tip=$('#join-tip',d)
         if(tip.textContent!==t(prompt.tip))tip.textContent=t(prompt.tip)
         $('.guest-option',d).hidden=!prompt.resume
@@ -211,7 +226,8 @@ export class Dialogs {
     if(this.library?.curtain&&this.game.match.outcome){this.click('result');return}
     if(this.mode==='leaving'){this.showRoom();return}
     if(this.mode==='room'&&this.game.room){
-      if(this.game.room.playing)this.returnToGame()
+      if(this.game.room.nearby.active)this.game.room.stopPairing()
+      else if(this.game.room.playing)this.returnToGame()
       else this.click('leave')
       return
     }
@@ -240,6 +256,7 @@ export class Dialogs {
     this.library=undefined
   }
   private close(){
+    this.invite=''
     this.releasePreview()
     this.bookmark=undefined
     this.casting=undefined
@@ -307,16 +324,27 @@ export class Dialogs {
       return
     }
     if(this.mode!=='room')return
+    const pairing=this.dialog.querySelector<HTMLElement>('.pairing')
+    const key=r.nearby.step+'-'+(r.nearby.message??'')+'-'+document.documentElement.lang
+    // A room service retry or a guest joining must not erase a manual reply.
+    if(pairing&&pairing.dataset.key===key&&
+      (this.dialog.querySelector<HTMLInputElement>('#pair-input')?.value??'')===r.nearby.input)return
+    const typing=document.activeElement?.id==='pair-input'
     const focus=this.dialog.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.do:undefined
     const previous=this.dialog.querySelector<HTMLElement>('.seat-change [data-do]')?.dataset.do
     const {body,actions}=roomPanel(r)
-    this.frame(r.host?'Your room':'Online room',body,actions)
+    this.frame(r.nearby.active?'Same Wi-Fi':r.host?'Your room':'Online room',body,actions)
+    const next=this.dialog.querySelector<HTMLElement>('.pairing')
+    if(next)next.dataset.key=key
+    if(pairing?.dataset.step!==next?.dataset.step)$('.contents',this.dialog).scrollTop=0
+    if(typing||next?.querySelector('.pair-error'))this.dialog.querySelector<HTMLInputElement>('#pair-input')?.focus()
+    else if(next&&!focus)next.querySelector<HTMLElement>('[data-do=pair-copy],#pair-input')?.focus({preventScroll:true})
     const response=this.dialog.querySelector<HTMLButtonElement>('.seat-change [data-do]')
     if(response&&response.dataset.do!==previous){
       response.closest('.seat-change')!.scrollIntoView({block:'nearest'})
       if(focus?.startsWith('swap-'))response.focus({preventScroll:true})
     }
-    if(focus)this.dialog.querySelector<HTMLButtonElement>('[data-do="'+focus+'"]')?.focus({preventScroll:true})
+    if(focus&&!next?.querySelector('.pair-error'))this.dialog.querySelector<HTMLButtonElement>('[data-do="'+focus+'"]')?.focus({preventScroll:true})
   }
 
   private refreshRematch(r:Room){
@@ -343,13 +371,15 @@ export class Dialogs {
     this.close()
   }
 
-  invitation(code:string){
+  invitation(code:string,direct=''){
     this.show('new')
     this.draft.players='online'
     this.joining=true
-    this.invite=pretty(code)
+    this.invite=direct||pretty(code)
+    if(direct&&!joinPrompt(direct).code)this.invite=''
     this.render()
     this.dialog.querySelector<HTMLButtonElement>('footer [data-do="resume"],footer [data-do="apply"]')?.focus({preventScroll:true})
+    if(direct&&!this.invite)$('#join-error',this.dialog).textContent=t('That text looks incomplete. Copy it again, all the way to the end.')
     $('#join-code',this.dialog).scrollIntoView({block:'nearest'})
   }
 
@@ -358,6 +388,7 @@ export class Dialogs {
     if(mode==='resign'&&this.game.match.outcome) {this.result();return}
     this.mode=mode
     this.joining=false
+    this.wifi=false
     this.invite=''
     this.positionText=undefined
     this.active=mode==='new'?'match':mode==='moves'&&this.game.match.view===1?'other':mode
@@ -408,7 +439,7 @@ export class Dialogs {
       const tabs:Tab[]=isNew?newTabs:isSettings?settingsTabs:[castTab,['sets','Pieces','n'],comedyTab]
       const online=isNew&&this.draft.players==='online'
       const join=online&&this.joining?joinPrompt(this.invite):undefined
-      const body=this.active==='match'?matchPanel(this.draft,this.randomSide,join):
+      const body=this.active==='match'?matchPanel(this.draft,this.randomSide,join,this.wifi):
         this.active==='sets'?wardrobes(this.draft):
         this.active==='settings'?settingsPanel(this.draft):
         this.active==='comedy'?comedyPanel(this.draft):this.castBody()
@@ -457,7 +488,10 @@ export class Dialogs {
       this.refreshCast()
       return
     }
-    if(field==='access')this.joining=value==='join'
+    if(field==='access'){
+      this.joining=value==='join'
+      this.wifi=value==='wifi'
+    }
     else if(field==='side') {
       this.randomSide=value==='random'
       if(!this.randomSide) {
@@ -489,8 +523,8 @@ export class Dialogs {
     }
   }
 
-  private async copyInvite(b:HTMLElement,code:string){
-    const link=inviteLink(code)
+  private async copyInvite(b:HTMLElement,link:string,fallback='#manual-link'){
+    if(!link)return
     try {
       await navigator.clipboard.writeText(link)
       if(!b.isConnected)return
@@ -499,15 +533,25 @@ export class Dialogs {
       label.textContent=t('Copied')
       setTimeout(()=>{label.textContent=previous},2200)
     } catch {
-      const input=this.dialog.querySelector<HTMLInputElement>('#manual-link')
-      if(!input)return
+      const input=this.dialog.querySelector<HTMLInputElement>(fallback)
+      if(!input||!b.isConnected)return
+      input.value=link
       input.hidden=false
+      input.focus()
       input.select()
+      input.scrollIntoView({block:'nearest'})
     }
   }
 
   private click(action:string){
     const g=this.game
+    if(action==='replace-code'){
+      const field=$<HTMLInputElement>('#join-code',this.dialog)
+      field.value=''
+      field.dispatchEvent(new Event('input',{bubbles:true}))
+      field.focus()
+      return
+    }
     if(action==='locale'){
       this.game.language()
       if(this.cropLabels)this.cropLabels()
@@ -543,7 +587,10 @@ export class Dialogs {
       return
     }
     if(r&&this.mode==='room'){
-      if(action==='invite')void this.copyInvite($('[data-do=invite]',this.dialog),r.code)
+      if(action==='invite')void this.copyInvite($('[data-do=invite]',this.dialog),inviteLink(r.code))
+      if(action==='pair')r.pair()
+      if(action==='pair-copy')void this.copyInvite($('[data-do=pair-copy]',this.dialog),outgoing(r.nearby),'#pair-output')
+      if(action==='pair-submit')void r.nearby.submit(r.nearby.input)
       if(action==='retry'||action==='fresh')r.reconnect(action==='fresh')
       if(action==='launch')r.act({type:'start'})
       if(action==='rematch'&&r.frame)r.act({type:'again',round:r.frame.round})
@@ -574,19 +621,21 @@ export class Dialogs {
       if(this.randomSide) this.draft.side=Math.random()<.5?'w':'b'
       const draft=this.draft,photos=new Map(this.photos)
       if(this.mode==='new'&&draft.players==='online'){
-        const code=this.joining?readCode(this.invite):undefined
+        const prompt=joinPrompt(this.invite)
+        const {code}=prompt
         let room:Room|undefined
-        if(!this.joining)room=Room.host(draft)
-        else if(code)room=action==='resume'?Room.restore(code):Room.join(code)
+        if(!this.joining)room=Room.host(draft,this.wifi)
+        else if(code&&!prompt.reply)room=action==='resume'?Room.restore(code):Room.join(code,prompt.wifi)
         if(!room){
           this.active='match'
           this.render()
-          $('#join-error').textContent=t('Enter a valid room code or invitation link.')
+          $('#join-error').textContent=t(prompt.reply?prompt.tip:'Enter a valid room code or invitation link.')
           $('#join-code').focus()
           return
         }
         this.close()
         g.join(room,draft,photos)
+        if(!room.host&&room.wifiOnly)room.pair(prompt.offer?prompt.value:'')
         return
       }
       this.close()

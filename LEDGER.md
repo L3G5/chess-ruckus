@@ -440,3 +440,9 @@ The partner board's team control was sitting on the corner rook in short landsca
 The red passenger handle, carousel, royal wave, hiccup and folding speech give [five first captures](docs/five-captures.jpg) their own silhouettes and [sound cues](work/ru-pair-foley/NOTES.md). [Eleven pairings](work/ru-pair-lines/NOTES.md) gained 66 Russian exchanges with English adaptations. A replay and translation check on each new performance passed in all three browser engines.
 
 A promotion test caught a missing crease. The pawn now finishes the speech and takes its existing photo into the new role. The [corner review](work/ru-labels/NOTES.md) found a camera turn could crop the hat or photo before the board returned. The camera pans toward corners a little earlier. Both wide and close views cleared 1,152 promotion cases each. The caption width change removed all 765 split names from the Chromium sample, including «Портвейн».
+
+### 13 Dec, 08:05 UTC · Same Wi-Fi, one guest at a time
+
+The public rematch took several retries while the connection service returned HTTP 522. Added [direct play](work/room-direct/NOTES.md) for friends on the same network. Create a room without reaching the service or invite a nearby guest into an existing room. The host sends each person a private link, then pastes their reply. The original host still owns the moves and seats.
+
+The in-browser checks passed both Bughouse lineups, Classic and a Chess960 swap castle with the service blocked. The four-player test survived a guest reload and a host reload with fresh invitations. The same computer ran independent profiles. Two copies of Firefox or two copies of WebKit failed in the initial transport trials, so the help recommends Chrome on both ends. The ordinary invite stays the default.

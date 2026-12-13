@@ -23,9 +23,10 @@ export const theirs=p=>wait(p,'#turn',/Their move|Ход соперника/)
 export const stepDone=(p,san)=>wait(p,'#last:not([hidden]) span',new RegExp(' '+san.replace(/[+#]/g,'\\$&')+'$'))
 export async function snap(p,file) {
  const x=players.get(p)
- const sensitive=p.locator('.invite strong:visible,#manual-link:visible,#join-code:visible')
+ const sensitive=p.locator('.invite strong:visible,#manual-link:visible,#join-code:visible,#pair-input:visible,#pair-output:visible')
  if(await sensitive.count()&&p.context().browser().browserType().name()!=='chromium')return
- await p.screenshot({path:screens+x.test+'-'+file+'.png',mask:[sensitive]})
+ await p.screenshot({path:screens+x.test+'-'+file+'.png',mask:[sensitive],
+   style:'.invite strong,#manual-link,#join-code,#pair-input,#pair-output{visibility:hidden!important}'})
 }
 const allSeats=ps=>all(ps,seat)
 async function swap(ps) {
@@ -79,6 +80,10 @@ async function end(p) {
 }
 export async function room({variant='bughouse',lineup='four',side='w',lang='en',test,engines=[],sizes=[],trade=false,replace=false},run) {
  await mkdir(screens,{recursive:true})
+ if(process.env.LOCAL_ROOM==='wifi'){
+   const {direct}=await import('../room-direct/rooms.mjs')
+   return direct({variant,lineup,side,lang,test,engines,sizes,trade},run,{players,launch,field,active,swap,allSeats,end})
+ }
  const n=variant==='bughouse'&&lineup==='four'?4:2
  const errors=[],ps=[],bs=new Map()
  const open=async(i,engine=engines[i]||'chromium')=>{

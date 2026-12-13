@@ -1,4 +1,54 @@
 export const roomRu:Record<string,string>={
+  'Change invitation':'Другое приглашение',
+  'Keep this tab open and use the host’s Wi-Fi. Send your reply only to the person who invited you. Photos and comedy preferences stay on your device.':
+    'Не закрывайте вкладку и подключитесь к той же сети Wi-Fi, что и ведущий. Отправьте ответ только ему. Фото и настройки юмора остаются у вас.',
+  'Same Wi-Fi':'Одна сеть Wi-Fi',
+  'Host on Wi-Fi':'По Wi-Fi','Invite via Wi-Fi':'Пригласить по Wi-Fi','Use a Wi-Fi invitation':'Войти по Wi-Fi',
+  'On the same Wi-Fi? Send each guest a private invitation and paste their reply. This uses a direct connection without a room service. Keep both tabs open.':
+    'Играете в одной сети Wi-Fi? Отправьте каждому гостю личное приглашение и вставьте его ответ. Браузеры соединятся напрямую, без сервера. Оставьте обе вкладки открытыми.',
+  'Paste invitation':'Вставить приглашение',
+  'Ask the host for a new Wi-Fi invitation.':'Попросите у ведущего новое приглашение по Wi-Fi.',
+  'Send each guest a separate invitation. Paste their reply here to connect.':'Для каждого гостя нужно отдельное приглашение. Чтобы подключить гостя, вставьте сюда его ответ.',
+  'Keep this tab open. After a reload, use a fresh invitation for each disconnected guest.':
+    'Не закрывайте вкладку. После перезагрузки каждому отключившемуся гостю понадобится новое приглашение.',
+  'If a player changes browsers, choose Open seat before sending another invitation.':
+    'Если игрок сменил браузер, освободите его место, прежде чем приглашать снова.',
+  'Reply to host':'Ответить ведущему',
+  'This is a reply. The host can paste it in the Wi-Fi room.':'Это ответ. Его нужно вставить в комнате ведущего.',
+  'This is a private Wi-Fi invitation. Create a reply, then send it to the host.':
+    'Это личное приглашение по Wi-Fi. Создайте ответ и отправьте его ведущему.',
+  'You’ll need a new Wi-Fi invitation to get back to your seat.':'Чтобы вернуться на своё место, понадобится новое приглашение по Wi-Fi.',
+  'That text looks incomplete. Copy it again, all the way to the end.':'Похоже, часть текста потерялась. Скопируйте его целиком.',
+  'Check who sent the message. The guest needs the invitation and the host needs the reply.':
+    'Проверьте, кто отправил сообщение. Гостю нужно приглашение, а ведущему — ответ.',
+  'This is for a different invitation. Ask for the reply to the latest one.':
+    'Этот ответ к другому приглашению. Попросите ответить на последнее.',
+  'A connection is already in progress.':'Соединение уже устанавливается.',
+  'This invitation has already been used.':'Этим приглашением уже воспользовались.',
+  'Connection cancelled.':'Подключение отменено.',
+  'Direct play needs WebRTC. Try Chrome on both devices.':'Для прямого соединения нужен WebRTC. Попробуйте Chrome на обоих устройствах.',
+  'This browser could not open the invitation. Try Chrome on both devices.':
+    'Браузер не смог открыть приглашение. Попробуйте Chrome на обоих устройствах.',
+  'That invitation expired. Start again with a new invitation.':'Срок действия приглашения истёк. Создайте новое.',
+  'The devices couldn’t connect directly. Check the Wi-Fi, then try a new invitation in Chrome on both devices.':
+    'Устройства не смогли соединиться напрямую. Проверьте сеть Wi-Fi и попробуйте новое приглашение в Chrome на обоих устройствах.',
+  'Try again':'Ещё раз',
+  'Preparing a direct connection…':'Готовим прямое соединение…',
+  'Connecting the two devices…':'Соединяем устройства…',
+  'Invite one guest':'Пригласите одного гостя',
+  'Send your reply to the host':'Отправьте ответ ведущему',
+  'Share privately with one person on the same Wi-Fi. Stay in this tab.':
+    'Отправьте приглашение в личном сообщении одному игроку в своей сети Wi-Fi. Оставьте эту вкладку открытой.',
+  'Send this reply right away. The host needs it to finish connecting.':
+    'Отправьте ответ сразу. Он понадобится ведущему, чтобы подключить вас к игре.',
+  'Copy invitation':'Скопировать приглашение',
+  'Copy reply':'Скопировать ответ','Copy this text':'Скопируйте этот текст',
+  'Waiting for the host to paste your reply…':'Ждём, когда ведущий вставит ваш ответ…',
+  'Paste their reply':'Вставьте ответ гостя',
+  'Paste a fresh Wi-Fi invitation from the host':'Вставьте новое приглашение по Wi-Fi от ведущего',
+  'Each guest needs a separate invitation.':'Каждому гостю нужно отдельное приглашение.',
+  'Use the original tab to return to your seat.':'Чтобы вернуться на своё место, используйте прежнюю вкладку.',
+  'Connect':'Подключить','Create reply':'Создать ответ',
   'The first guest joins the host’s team. Invite your teammate first.':'Первый гость играет в паре с ведущим. Сначала пригласите напарника.',
   'Another guest must accept before your seats change.':'Чтобы поменяться местами, дождитесь согласия второго игрока.',
   'Swap seats':'Обмен','Swap seats with this player?':'Поменяться местами с этим игроком?',

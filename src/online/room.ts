@@ -6,6 +6,7 @@ import {Table,optionsFor,rulesFor,validRules,humans,where,color,validEntry,type 
   type Seat,type Decision,type Action,type Save} from './table'
 import { validSignals } from './signals'
 import {Transport,type Signal,type Link} from './transport'
+import {Nearby} from './nearby'
 
 type Participant={link:Link,key:string,round:number,sent:number,last:number}
 type Packet=
@@ -27,7 +28,9 @@ export class Room {
   private uplink?:Link
   private key=''
   private pipe:Transport
+  readonly nearby:Nearby
   private closed=false
+  private switching=false
   private timer=0
   private reconnectAt=0
   private serial=0
@@ -42,13 +45,20 @@ export class Room {
   record?:Match
   changed:Hook=()=>{}
 
-  private constructor(readonly code:string,table?:Table){
+  private constructor(readonly code:string,table?:Table,public wifiOnly=false){
     this.table=table
+    this.nearby=new Nearby(code,!!table,link=>table?this.accept(link):this.identify(link),()=>{
+      if(!this.closed)this.changed()
+    })
     if(!table){
       this.key=roomMemory(code,'guest')||token()
       roomMemory(code,'guest',this.key)
     }
-    this.pipe=new Transport(code,!!table,{
+    this.pipe=this.transport()
+  }
+  private transport(){
+    const table=this.table
+    return new Transport(this.code,!!table,{
       linked:link=>table?this.accept(link):this.identify(link),
       status:s=>{
         if(this.closed)return
@@ -71,16 +81,42 @@ export class Room {
       },
     })
   }
-  static host(options:GameOptions){return new Room(newCode(),new Table(rulesFor(options)))}
-  static join(code:string){return new Room(code)}
+  static host(options:GameOptions,wifi=false){return new Room(newCode(),new Table(rulesFor(options)),wifi)}
+  static join(code:string,wifi=false){return new Room(code,undefined,wifi)}
   static restore(code:string){
     const data=roomMemory(code,'host')
-    if(data)try{return new Room(code,Table.restore(JSON.parse(data) as Save))}catch{roomMemory(code,'host',null)}
+    if(data)try{return new Room(code,Table.restore(JSON.parse(data) as Save),!!roomMemory(code,'wifiHost'))}catch{roomMemory(code,'host',null)}
   }
   start(){
     if(this.table)this.broadcast()
     this.timer=window.setInterval(()=>this.pulse(),6500)
-    this.pipe.start()
+    roomMemory(this.code,this.host?'wifiHost':'wifiGuest',this.wifiOnly?'1':null)
+    this.pipe.start(this.wifiOnly)
+  }
+  pair(invitation=''){
+    if(this.closed||this.complete||this.signal==='inuse'||this.problem==='closed'||this.host&&this.signal==='connecting')return
+    if(!this.host){
+      if(this.connected||this.uplink)return
+      if(!this.wifiOnly){
+        window.clearTimeout(this.reconnectAt)
+        this.reconnectAt=0
+        this.pipe.close()
+        this.switching=true
+        this.wifiOnly=true
+        this.signal='wifi'
+      }
+      this.problem=undefined
+    }
+    this.nearby.open(invitation)
+  }
+  stopPairing(){
+    this.nearby.reset()
+    if(this.switching){
+      this.wifiOnly=this.switching=false
+      this.pipe=this.transport()
+      this.pipe.start()
+    }
+    this.changed()
   }
   get host(){return !!this.table}
   get retrying(){return !!this.reconnectAt}
@@ -149,6 +185,10 @@ export class Room {
   private identify(link:Link){
     if(this.closed||this.uplink){link.close();return}
     this.uplink=link
+    if(this.switching){
+      this.switching=false
+      roomMemory(this.code,'wifiGuest','1')
+    }
     window.clearTimeout(this.reconnectAt)
     this.reconnectAt=0
     this.last=Date.now()
@@ -226,6 +266,7 @@ export class Room {
     if(this.closed)return
     this.record=t.match
     this.frame=t.snapshot(t.rules.host,t.match.turns.length)
+    if(this.complete&&this.nearby.active)this.nearby.reset()
     for(const p of this.guests.values()){
       const who=t.find(p.key)
       if(!who)continue
@@ -299,7 +340,7 @@ export class Room {
     if(this.uplink&&(now-this.last>95000||this.pending&&now-this.sentAt>18000))this.uplink.close()
   }
   private autoRetry(limit=3){
-    if(this.host||this.reconnectAt||this.retry>=limit)return
+    if(this.host||this.wifiOnly||this.reconnectAt||this.retry>=limit)return
     this.reconnectAt=window.setTimeout(()=>this.reconnect(),1500*++this.retry)
   }
   reconnect(fresh=false){
@@ -315,7 +356,8 @@ export class Room {
     link?.close()
     this.pending=0
     this.problem=undefined
-    this.pipe.reconnect()
+    if(this.wifiOnly&&!this.host)this.pair()
+    else this.pipe.reconnect()
   }
   close(forget=true){
     if(this.closed)return
@@ -328,7 +370,11 @@ export class Room {
       for(const p of this.guests.values())p.link.send({kind:'denied',reason:'closed'})
       this.uplink?.send({kind:'leave'})
       roomMemory(this.code,this.host?'host':'guest',null)
-      window.setTimeout(()=>this.pipe.close(),180)
-    }else this.pipe.close()
+      roomMemory(this.code,this.host?'wifiHost':'wifiGuest',null)
+      window.setTimeout(()=>{this.pipe.close();this.nearby.close()},180)
+    }else {
+      this.pipe.close()
+      this.nearby.close()
+    }
   }
 }

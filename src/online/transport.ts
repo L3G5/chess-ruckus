@@ -8,7 +8,7 @@ export interface Link {
   receive:(data:unknown)=>void
   ended:()=>void
 }
-export type Signal='connecting'|'loading'|'download'|'service'|'cloud'|'tab'|'unreachable'|'missing'|'inuse'|'webRTC'|'route'
+export type Signal='wifi'|'connecting'|'loading'|'download'|'service'|'cloud'|'tab'|'unreachable'|'missing'|'inuse'|'webRTC'|'route'
 type Hooks={linked:(link:Link)=>void,status:(s:Signal)=>void}
 type ChannelPacket={from:string,to?:string,type:'ping'|'available'|'hello'|'send'|'bye',data?:unknown,locked?:boolean}
 const noop=()=>{}
@@ -20,6 +20,7 @@ export class Transport {
   private locks?:LockManager
   private release?:()=>void
   private inUse=false
+  private localOnly=false
   private bus?:BroadcastChannel
   private local=new Map<string,Link>()
   private remote=new Set<Link>()
@@ -35,7 +36,8 @@ export class Transport {
   constructor(private code:string,private host:boolean,private hooks:Hooks){}
 
   private presence(id:string){return 'chess-ruckus-2-'+this.code+'-'+id}
-  start(){
+  start(localOnly=false){
+    this.localOnly=localOnly
     try{
       this.bus=new BroadcastChannel('chess-ruckus-2-'+this.code)
     }catch{this.bus=undefined}
@@ -67,6 +69,9 @@ export class Transport {
     }catch{if(!this.closed&&!this.release)this.open()}
   }
   private open(){
+    // Keep the host lock even in direct mode. A copied tab must never
+    // start an independent room with the same saved seats.
+    if(this.localOnly){this.hooks.status('wifi');return}
     if(this.bus)this.bus.onmessage=event=>this.handle(event.data)
     if(this.host&&this.bus)this.send('available')
     if(this.host||!this.bus)void this.connect()
@@ -242,6 +247,7 @@ export class Transport {
   reconnect(){
     if(this.closed)return
     if(this.inUse){void this.claim();return}
+    if(this.localOnly)return
     if(this.bus&&!this.bus.onmessage)return
     if(this.host&&this.peer&&!this.peer.destroyed){
       // Existing data channels can survive a signaling outage.

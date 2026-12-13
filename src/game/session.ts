@@ -18,6 +18,8 @@ import { Dialogs } from '../ui/dialogs'
 import { Room } from '../online/room'
 import { color,optionsFor,where } from '../online/table'
 import { invitation, readCode } from '../online/invite'
+import {takeInvitation} from '../online/nearby'
+import {readDirect} from '../../work/room-direct'
 import { recastPhotos } from '../ui/portraits'
 import { issues } from '../ui/rooms'
 import {changeLocale,otherLocale,shortcutKey,t} from '../i18n'
@@ -124,18 +126,26 @@ export class Session {
     },{signal})
     // Following a same-page invitation can change just the URL fragment.
     // Keep an unfinished setup or photo editor intact until it is closed.
-    let pendingInvite=false
+    let pendingInvite=false,pendingDirect=''
     const present=()=>{
-      const code=readCode(location.hash)
-      pendingInvite=!!code&&this.menu.open&&!this.room
+      const direct=takeInvitation()||pendingDirect
+      const code=direct?readDirect(direct)?.code:readCode(location.hash)
+      pendingInvite=!!(code||direct)&&this.menu.open&&!this.room
+      pendingDirect=pendingInvite?direct:''
       if(this.room){
         this.roomAddress(this.room.code)
         if(code&&code!==this.room.code)this.hud.notice('Leave the current room to join another one.')
-      }else if(code&&!pendingInvite)this.menu.invitation(code)
+        else if(code&&direct&&!this.room.connected&&this.room.problem!=='closed'){
+          this.room.pair()
+          this.room.nearby.input=direct
+          this.menu.showRoom()
+        }
+      }else if((code||direct)&&!pendingInvite)this.menu.invitation(code??'',direct)
     }
     window.addEventListener('hashchange',present,{signal})
     $('#modal').addEventListener('close',()=>{
-      if(this.menu.open||this.room)return
+      if(this.room){pendingDirect='';pendingInvite=false;return}
+      if(this.menu.open)return
       if(pendingInvite)present()
       else if(readCode(location.hash)){
         // Declining an invitation leaves the same URL ready for another try.

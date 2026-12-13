@@ -10,8 +10,10 @@ import { defaults } from './game/options'
 import { $ } from './ui/icons'
 import { readScreening } from './library/links'
 import { readCode } from './online/invite'
+import {takeInvitation} from './online/nearby'
 
 async function start() {
+  const direct=takeInvitation()
   // The standalone build embeds its styles. The site starts with a
   // nonblocking sheet, and switches to it before measuring fonts or the board.
   const sheets=document.querySelectorAll<HTMLLinkElement>('link[data-board-style]')
@@ -46,7 +48,8 @@ async function start() {
   const game=new Session(options)
   const screening=readScreening(location.href)
   const code=readCode(location.hash)
-  if(code)game.menu.invitation(code)
+  if(direct)game.menu.invitation('',direct)
+  else if(code)game.menu.invitation(code)
   else if(screening){
     // A viewer pauses the match. Draw the opening position behind it first.
     game.main.tick(game.time)

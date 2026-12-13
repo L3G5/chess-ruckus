@@ -16,6 +16,8 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 После перезагрузки в той же вкладке нажмите **Вернуться**. Если не получается вернуться в партию, попросите ведущего обновить вкладку с игрой и нажать **Вернуться ведущим**. После этого нажмите **Подключиться снова**. Ходы и места сохранятся. Загруженные фотографии придётся выбрать заново.
 
+Если вы в одной сети, выберите **Новая игра → Онлайн → По Wi-Fi**. В обычной комнате есть кнопка **Пригласить по Wi-Fi**. Отправьте каждому гостю отдельное приглашение в личном сообщении. Гость открывает ссылку или вставляет текст в разделе **Войти по коду**, нажимает **Ответить ведущему** и сразу присылает ответ. Вставьте его в прежней вкладке и нажмите **Подключить**. Если связь прервётся, повторите обмен с новым приглашением. Лучше всего использовать Chrome на обоих устройствах. В гостевой сети прямое соединение иногда заблокировано.
+
 В игре по сети можно оставить **Ходы** открытыми. Новые ходы выделяются золотым, результат сразу попадает в PGN или BPGN. Вернитесь к доске, чтобы увидеть, как всё произошло. Для игры рядом выберите **Новая игра → На одном устройстве**.
 
 В **Ходы → Реплики** нажмите на любую строку диалога, чтобы увидеть сцену из своей партии. Номер хода подскажет, с чего начался разговор. Немую сценку можно открыть по названию прямо под ходом. В **Шалостях** выберите **Первый ряд**, чтобы посмотреть, [почему король больше не сдаёт корону в гардероб](https://l3g5.github.io/chess-ruckus/?clip=front-k&set=medieval&take=42&lang=ru).
@@ -70,7 +72,15 @@ Invite your teammate first. Once all four seats fill, guests can agree to swap s
 
 Leave **Moves** open to follow the live record. New moves appear in gold while the board waits for you to come back. The PGN or BPGN includes the moves and result received from the host, even if the pieces have yet to perform them.
 
-Keep the host tab open. **Room** shows the seats and reconnect controls. A returning guest can [reconnect independently](work/critic-return/NOTES.md) while the others stay in the room. Reload in the same tab to recover a match. If a guest still cannot connect, have the host refresh the original tab and choose **Resume as host** first. On a saved host tab, this is the default button. Enter in the code field does the same. Guests then choose **Reconnect** or **Rejoin room** in their original tabs. A new tab can use **Join room** for an open seat. This [worked for all four seats](work/critic-publicroom/NOTES.md) in a mixed-browser test. Refreshing the tab clears local photos. To switch browsers, have the host choose **Open seat** before using the invitation in the new browser. Everyone has to agree to a rematch. Each browser keeps its own photos and comedy settings. Invite people you trust. The game uses [PeerJS](https://peerjs.com/client/getting-started) for online connections. See [connection and recovery notes](work/multiplayer/NOTES.md) for network limitations.
+Keep the host tab open. **Room** shows the seats and reconnect controls. A returning guest can [reconnect independently](work/critic-return/NOTES.md) while the others stay in the room. Reload in the same tab to recover a match. If a guest still cannot connect, have the host refresh the original tab and choose **Resume as host** first. On a saved host tab, this is the default button. Enter in the code field does the same. Guests then choose **Reconnect** or **Rejoin room** in their original tabs. A new tab can use **Join room** for an open seat. This [worked for all four seats](work/critic-publicroom/NOTES.md) in a mixed-browser test. Refreshing the tab clears local photos. To switch browsers, have the host choose **Open seat** before using the invitation in the new browser. Everyone has to agree to a rematch. Each browser keeps its own photos and comedy settings. Invite people you trust. The standard room service uses [PeerJS](https://peerjs.com/client/getting-started) for online connections. See [connection and recovery notes](work/multiplayer/NOTES.md) for network limitations.
+
+**New game → Online → Host on Wi-Fi** connects browsers directly on the same network. This also works with the standalone file. In a regular room, **Invite via Wi-Fi** lets the next player connect even if the service is down.
+
+1. Send one private invitation to one guest. Leave the room open.
+2. The guest opens the link or pastes the text into **Join a room**, chooses **Reply to host**, then sends back the reply right away.
+3. Paste their reply and choose **Connect**. Repeat with a fresh invitation for each additional guest or returning player.
+
+Use this with people you trust. The invitation and reply contain direct connection details. The room saves only the game and seat information for recovery in the same tab. Chrome on both devices worked best in [browser tests](work/room-direct/NOTES.md). Some routers isolate guests. Firefox-to-Firefox and WebKit-to-WebKit direct connections failed in the test environment.
 
 | Game | How to play |
 | --- | --- |
