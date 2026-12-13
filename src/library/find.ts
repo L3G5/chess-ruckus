@@ -1,3 +1,4 @@
+import type {Role} from '../../work/chess'
 import { roleName, type Options } from '../game/options'
 import { ru } from '../i18n'
 import { partFor, personalTitle } from '../../work/russian-comedy/personal'
@@ -20,18 +21,26 @@ export function billing(clip:Clip){
 const fold=(s:string)=>s.toLowerCase().normalize('NFC').replace(/ё/g,'е').replace(/[’']/g,'')
   .replace(/×/g,'x').replace(/[^a-zа-я0-9]+/g,' ').trim()
 const both=(s:string)=>s+' '+ru(s)
-const familiar:Record<string,'n'|'q'>={лошадь:'n',лошадка:'n',horse:'n',королева:'q'}
-const pieceKey:Record<string,string>={
-  ...familiar,
-  п:'p',пешка:'p',пешку:'p',к:'n',конь:'n',коня:'n',с:'b',слон:'b',слона:'b',
-  л:'r',ладья:'r',ладью:'r',ф:'q',ферзь:'q',ферзя:'q',королеву:'q',кр:'k',король:'k',
+// People remember “two rooks” and “the whispering bishops” as
+// readily as R×R. A number asks for partners of the same role.
+const plurals:Record<string,Role>={
+  пешки:'p',пешек:'p',pawns:'p',кони:'n',коней:'n',лошади:'n',knights:'n',horses:'n',
+  слоны:'b',слонов:'b',bishops:'b',ладьи:'r',ладей:'r',rooks:'r',
+  ферзи:'q',ферзей:'q',королевы:'q',королев:'q',queens:'q',короли:'k',королей:'k',kings:'k',
 }
+const afterNumber:Record<string,Role>={...plurals,коня:'n',слона:'b',ферзя:'q',короля:'k'}
+const familiar:Record<string,Role>={
+  ...plurals,лошадь:'n',лошадка:'n',horse:'n',королева:'q',королеву:'q',
+  пешка:'p',пешку:'p',конь:'n',коня:'n',слон:'b',слона:'b',
+  ладья:'r',ладью:'r',ферзь:'q',ферзя:'q',король:'k',короля:'k',
+}
+const pieceKey:Record<string,string>={...familiar,п:'p',к:'n',с:'b',л:'r',ф:'q',кр:'k'}
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
 // Include visible props and gestures even with dialogue off. Keep short
 // words exact so e.g. мат (mate) can't also match матрас (mattress).
 const cues=new Map(Object.entries(moveWords).map(([id,list])=>[id,terms(list)]))
-const connectors=new Set(['with','and','the','a','an','in','on','с','со','и','в','во','на'])
+const connectors=new Set(['with','and','the','a','an','in','on','at','of','с','со','и','в','во','на','за','у'])
 // The rest of the search accepts fragments. These short rule names also
 // occur inside common unrelated words (шахматы, material, teammate).
 const ruleWords:Record<string,RegExp>={
@@ -152,6 +161,12 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   const pair=/^([a-zа-я]+?) *(?:x|х|takes|берет|бьет) *([a-zа-я]+)$/.exec(notation)
   const a=pair&&(pieceKey[pair[1]]??pair[1]),b=pair&&(pieceKey[pair[2]]??pair[2])
   const known=(s:string|null)=>s&&/^(?:[pnbrqk]|pawn|knight|bishop|rook|queen|king)$/.test(s)
+  const counted=/^(?:2|two|both|два|две|оба|обе) /.test(normalized)
+  const roleIndex=counted?words.findIndex((word,i)=>i>0&&i<=3&&Object.hasOwn(afterNumber,word)):-1
+  const same=roleIndex>0?afterNumber[words[roleIndex]]:undefined
+  const many=Object.hasOwn(plurals,words[0])?plurals[words[0]]:undefined
+  const pairs:Result[]=[]
+  const required=same?words.filter((_,i)=>i>0&&i!==roleIndex):words
   const exact:Result[]=[],quotes:Result[]=[],names:Result[]=[],headings:Result[]=[],actions:Result[]=[],results:Result[]=[]
   for(const clip of clips){
     if(a&&b&&known(a)&&known(b)){
@@ -177,6 +192,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
       quotes.push({clip,line})
       continue
     }
+    if(same&&[clip.role,clip.partner,clip.third].filter(role=>role===same).length<2)continue
     const personal=clip.personal?personalTitle(clip.personal,options.style).join(' ')+' '+both(clip.friend!)+' ':''
     const title=fold(personal+both(clip.name)+' '+both(groups[clip.group])+' '+both(billing(clip))+' '+tags(clip))
     if(clip.personal&&words.length>1&&words.every(w=>fold(both(clip.name)+' '+both(clip.friend!)).split(' ').includes(w))){
@@ -187,10 +203,11 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
       names.push({clip})
       continue
     }
-    const remaining=words.filter(word=>!has(title,word)&&
+    const remaining=required.filter(word=>!has(title,word)&&
       !(familiar[word]&&[clip.role,clip.partner,clip.third].includes(familiar[word])))
     const hints=remaining.filter(w=>!connectors.has(w))
-    if(!remaining.length) headings.push({clip})
+    if(many&&clip.role===many&&clip.partner===many&&(!hints.length||remembered(clip,hints)))pairs.push({clip})
+    else if(!remaining.length) headings.push({clip})
     else if((!hints.length&&content.length>=2)||remembered(clip,hints)) actions.push({clip})
     else if(options.frequency!=='off') {
       if(clip.personal){
@@ -226,7 +243,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   // reader has typed or pasted the precise title from the programme.
   const spelled=(c:Clip)=>Number([c.name,ru(c.name)].includes(query.trim()))
   exact.sort((a,b)=>spelled(b.clip)-spelled(a.clip)||Number(!!b.clip.sketch)-Number(!!a.clip.sketch))
-  return [...exact,...names,...quotes,...headings,...actions,...results]
+  return [...exact,...names,...quotes,...pairs,...headings,...actions,...results]
 }
 
 /** A shared URL may select a clean line even though another cast has a

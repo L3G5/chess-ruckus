@@ -46,7 +46,7 @@ test('A declined take cannot lengthen a fast move, another scene or an online Bu
   assert.equal(takeTiming({...spec,special:'promotion'},scene.lines),undefined)
   assert.equal(takeTiming({...spec,reduced:true},scene.lines),undefined)
   assert.equal(takeTiming({...spec,slow:false},scene.lines),undefined)
-  for(const status of [{check:true},{over:true}]){
+  for(const status of [{over:true},{check:true,over:true}]){
     const other={...turn,result:{...turn.result,status:{...turn.result.status,...status}}}
     assert.equal(liveTake(other,spec,scene,o),undefined)
   }
@@ -77,5 +77,22 @@ test('A late hand covers the hiccup before the camera releases the last actor',(
     assert.equal(weight(.5),1)
     assert.equal(weight(1),0)
     for(let tick=51;tick<=100;tick++)assert.ok(weight(tick/100)<=weight((tick-1)/100))
+  }
+})
+
+test('on a nonterminal checking capture the joke belongs to the piece and victim before the chorus',()=>{
+  for(const c of takes)for(const sceneName of ['first','interlude'] as const){
+    const {turn,match}=exercise(c.role,c.partner!,sceneName,true)
+    const label=c.id+' '+sceneName+' '+turn.result.san
+    assert.ok(turn.result.status.check&&!turn.result.status.over,label)
+    const d=new Director(match.initial,()=>0)
+    const scene=d.afterMove(turn.before,turn.result,1,o,{actedCapture:true,interlude:turn.interlude})
+    assert.ok(scene,label)
+    if(sceneName==='interlude'||scene.lines.length===2){
+      const duet=liveTake(turn,movement(turn,o,scene),scene,o)
+      assert.ok(duet,label)
+      assert.equal(duet.opening,Math.round(duet.duration/2))
+      assert.ok(duet.opening+duet.reply>duet.duration,label)
+    }
   }
 })

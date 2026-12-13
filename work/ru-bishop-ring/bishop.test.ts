@@ -38,7 +38,7 @@ function exercise(variant:number,inspect:(at:ReturnType<typeof rehearse>,s:numbe
       const spec:MoveSpec={variant,seed,role:'b',distance:Math.sqrt(18)}
       const at=rehearse(props,actor,spec)
       inspect(at,mirror(seed))
-      for(const override of [{reduced:true},{special:'drop'},{captured:'r'}] as const)
+      for(const override of [{reduced:true},{special:'drop'},{captured:'n'}] as const)
         assert.deepEqual(at(.651,override).data,[])
       assert.deepEqual(at(1).data,[])
     }

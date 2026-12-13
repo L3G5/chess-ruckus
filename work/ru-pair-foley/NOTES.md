@@ -15,3 +15,9 @@ The dance starts on a bass pluck. The bellows answer twice. The heel turns and t
 The [score](index.ts) follows the tightening strap and broken clasp, a turnstile that clicks faster, the queen's wave and stop, the two hiccups, and a speech with two distinct paper claps. The second hiccup uses the same sample and pitch from the other side of the picture. The last ribbon flick happens at .6535 when the pawn promotes and .69 otherwise.
 
 The full score check measures 384 stereo mixes. Peak amplitude was .485 and typical level ranged from .0087 to .0492 RMS. Controls for comedy, audio, reduced animation and speed use the same score as the live board. The five new examples played in Chromium, WebKit and Firefox at speeds from a quarter to one and a half times normal. The captured sample buffers matched the computed score.
+
+### Six new scores
+
+A double turn signal, a stubborn bulb horn, the noise of a heartbeat in a brick wall, a lamp cutting out, an amplified whisper and the bubble in a level give the second character a timing cue. The golden ring makes two different sounds as the fit changes. The [new instruments](radio.ts) are generated in the browser from the take seed. `node --import tsx work/ru-pair-foley/attacks.mjs` finds each instrument's loudest 10 ms window to line it up with the movement.
+
+The sweep across 672 stereo mixes reached a peak of 0.485. The [six library readings](../russian-comedy/radio-browser.mjs) compare both rendered channels with the computed score at four playback speeds. Chromium matched to within one part in a million in all six.

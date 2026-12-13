@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["radio.ts", "radio.test.ts"]
+}

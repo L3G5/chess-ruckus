@@ -38,8 +38,11 @@ test('each role has distinct prop beats and prop-free moves, sampled determinist
       assert.deepEqual(draw(props,actor,spec,1),[])
       assert.deepEqual(draw(props,actor,{...spec,reduced:true},.391),[])
       assert.deepEqual(draw(props,actor,{...spec,special:'drop'},.391),[])
-      // A capture without props must hide every quiet routine's prop.
-      assert.deepEqual(draw(props,actor,{...spec,captured:'r'},.391),[])
+      // A capture must never retain objects from the previous quiet move.
+      const fresh=new StageProps()
+      const taking:MoveSpec={...spec,captured:'r'}
+      assert.deepEqual(draw(props,actor,taking,.391),draw(fresh,actor,taking,.391))
+      fresh.dispose()
     }
     assert.ok(arrangements.size>=2 && arrangements.size<count)
     actor.dispose()
@@ -122,7 +125,7 @@ test('encore props follow both anchors in either order and survive a rewind and 
     pn:.362,pb:.414,pq:.502,np:.252,nb:.48,bn:.344,br:.587,rb:.604,
     rr:.731,rq:.413,qn:.501,qb:.369,kn:.661,kq:.489,
   }
-  const original:Record<string,number>={pn:.454,nn:.468,bp:.335,rp:.465,qp:.602,kq:.489,nr:.47,np:.44,pb:.448}
+  const original:Record<string,number>={nb:.337,bb:.474,br:.423,qq:.466,rr:.5,pn:.454,nn:.468,bp:.335,rp:.465,qp:.602,kq:.489,nr:.47,np:.44,pb:.448}
   const props=new StageProps()
   for(const Model of [Puppet,Carved])for(const [encore,cases] of [[true,cues],[false,original]] as const) {
     for(const [pair,t] of Object.entries(cases)) {
@@ -141,7 +144,7 @@ test('encore props follow both anchors in either order and survive a rewind and 
         assert.deepEqual(render(spec,.975),[])
         assert.deepEqual(render(spec,t,true),first,pair)
         assert.deepEqual(render({...spec,reduced:true},t),[])
-        assert.deepEqual(render({...spec,special:'promotion'},t,true),pair==='pb'?render({...spec,encore:false},t):[])
+        assert.deepEqual(render({...spec,special:'promotion'},t,true),pair==='pb'||pair==='pn'?render({...spec,encore:false},t):[])
         if(!encore)assert.deepEqual(render({...spec,encore:undefined},t),first)
         if(encore&&!original[pair])assert.deepEqual(render({...spec,encore:false},t),[])
       }

@@ -13,8 +13,8 @@ export const transport={
   nr:[
     [1,'Бар закрыт!','The bar’s closed!','А карусель до скольких?','What time does the carousel close?'],
     [1,'Всё! Последний заказ!','Last orders, please!','Мне ещё кружок!','Another round for me!'],
-    [1,'Я же вас только что выпустил!','I just let you out!','Я к вам с другой стороны.','I’ve come round the other side.'],
-    [1,'У вас голова не кружится?','Is your head spinning?','Нет, она здесь осталась.','No, I left it here.'],
+    [1,'Так вы же только что вышли!','You only just went out!','Я к вам с другой стороны.','I’ve come round the other side.'],
+    [1,'У вас голова не кружится?','Head spinning?','Кружится. Туловище отстаёт.','Yes. The rest of me’s a lap behind.'],
     [1,'С вас медяк за каждый круг.','One copper for each turn.','Вас уже двое. Делите.','I see two of you now. Split it.'],
     [1,'Приложите карту ещё раз.','Please tap your card again.','Сейчас до вас доеду!','When I get back round to you!'],
   ],
@@ -28,7 +28,7 @@ export const transport={
   ],
   bn:[
     [0,'Икота прошла?','Hiccups gone?','К вам перешла.','You’ve got them now.'],
-    [0,'Вас кто-то вспоминает.','Somebody’s thinking of you.','А я теперь о вас.','And now I’m thinking of you.'],
+    [0,'Вас кто-то вспоминает.','Quick, hold your breath!','А я теперь о вас.','Too late. Hold yours.'],
     [0,'И давно это у вас?','How long have you had it?','У меня было до встречи с вами.','I had it right up until we met.'],
     [1,'У вас тут эхо?','Is there an echo in here?','Теперь оно во мне.','It’s in me now.'],
     [1,'А как же обет молчания?','What about your vow of silence?','Там про икоту ни слова.','It never mentioned hiccups.'],
@@ -36,10 +36,10 @@ export const transport={
   ],
   pb:[
     [1,'Я буквально два слова!','Just a quick word!','И оба с оглавлением?','With a table of contents?'],
-    [1,'На чём я остановился?','Where was I?','На моей ноге.','On my foot.'],
+    [1,'Так, на чём мы остановились?','Now, where were we?','На моей ноге.','On my foot.'],
     [0,'Это речь или простыня?','Is that a speech or a bedsheet?','А вы прилягте. Я почитаю.','Lie down. I’ll read it to you.'],
     [1,'А где аплодисменты?','Where’s my applause?','Сейчас. Голову уберите.','Coming up. Mind your head.'],
     [1,'Оглашать весь свиток?','Shall I read the whole scroll?','Оставьте место для себя.','Leave room for yourself.'],
-    [0,'Я же просила в двух словах!','I asked for a short version!','Это имя файла.','That’s the file name.'],
+    [0,'Договаривались в двух словах!','You promised the short version!','Это имя файла.','That’s the file name.'],
   ],
 } as const satisfies Record<string,Page>

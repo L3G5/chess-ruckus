@@ -21,7 +21,7 @@ export const libraryRu: Record<string, string> = {
   "Borrowed swagger": "Чужая походка",
   "Hold the elevator": "Придержите лифт!",
   "The secret handshake": "Тайное рукопожатие",
-  "Designated driver": "Трезвый водитель",
+  "Driving lesson": "Урок вождения",
   "Gag order": "Рот на замок",
   "Is anybody in?": "Есть кто дома?",
   "The understudy": "Дублёрша",

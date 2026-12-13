@@ -1,3 +1,4 @@
+import {radio} from '../ru-radio-six/radio'
 import {six} from '../ru-six-voices/six'
 import {transport} from './transport'
 import type { Exchange } from '../russian-comedy/pairs'
@@ -7,7 +8,7 @@ import type { Exchange } from '../russian-comedy/pairs'
 export type Page = readonly [Exchange,Exchange,Exchange,Exchange,Exchange,Exchange]
 
 export const first = {
-  ...six,...transport,
+  ...six,...transport,...radio,
   pr:[
     [1,'Кто там?','Who’s out there?','Теперь вы.','You are now.'],
     [0,'У вас звонок работает?','Does your doorbell work?','В обоих ушах звенит.','Both my ears are ringing.'],
@@ -26,7 +27,7 @@ export const first = {
   ],
   kq:[
     [1,'На чьё имя?','Who shall I make it out to?','На ваше. Это пропуск на выход.','Yourself. It’s your exit pass.'],
-    [0,'И дату, пожалуйста.','And the date, please.','А почему вчерашнюю?','Why yesterday’s?'],
+    [0,'И дату, пожалуйста.','And the date, please.','Вчерашнюю?! А за сегодня кто заплатит?','Yesterday?! Who’s paying me for today?'],
     [1,'Кому посвятить?','Who gets the dedication?','Тишине. Мы так скучали.','To silence. We’ve missed her.'],
     [0,'Это для моей коллекции.','It’s for my collection.','Собираете отречения?','You collect abdications?'],
     [1,'А где печать?','Where’s the wax seal?','На двери. С той стороны.','On the door. On the outside.'],

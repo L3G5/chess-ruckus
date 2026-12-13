@@ -1,6 +1,6 @@
 import { ExtrudeGeometry, Group, Shape, Vector3 } from 'three'
 import { halfPi, tau, type Clay, type Point } from '../../src/art/sculpt'
-import { accent, arc, beat, clamp, opposite, phase, ramp, wave } from '../choreography/motion'
+import { accent, arc, beat, opposite, phase, ramp, wave } from '../choreography/motion'
 import {
   across, bronze, face, flat, gold, ink, make, reveal, ruby, sides, silk, straw,
   type Animate, type PropFrame, type Props,
@@ -13,31 +13,6 @@ export const encores:Record<string,Props>={
   rb:{shared:change}, rr:{lead:bolt}, rq:{shared:carpet},
   qn:{lead:perfume}, qb:{lead:slate},
   kn:{lead:tooth}, kq:{lead:budget},
-}
-
-export function wheel(root:Group):Animate {
-  const rim=make(root,m=>{
-    m.ring('#2b2030',[0,0,0],.19,.028,flat,32)
-    m.ring('#843c22',[0,0,0],.191,.023,flat,32)
-    m.ring('#d78947',[0,0,.014],.183,.01,flat,32)
-    for(let i=0;i<3;i++) {
-      const theta=tau*i/3
-      m.block('#eee1c8',[Math.sin(theta)*.101,-Math.cos(theta)*.101,0],[.033,.16,.013],.006,[0,0,theta])
-      m.ball(ink,[Math.sin(theta)*.146,-Math.cos(theta)*.146,.005],.009)
-    }
-    m.drum(ink,[0,0,0],.069,.058,.04,face)
-    m.ring(gold,[0,0,.022],.058,.007,flat)
-    m.ball(ruby,[0,0,.024],[.047,.047,.02])
-  })
-  const right=new Vector3()
-  return c=>{
-    const {t}=c
-    const span=right.copy(c.palm(1)).sub(c.palm(-1))
-    rim.position.copy(c.between(0,0))
-    rim.position.z+=c.human?.017:.04
-    rim.rotation.set(-.32,0,Math.atan2(span.y,span.x))
-    reveal(rim,clamp(span.length()/.38,.85,1.08)*beat(t,.262,.404,.539,.631))
-  }
 }
 
 export function microphone(root:Group):Animate {

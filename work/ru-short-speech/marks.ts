@@ -7,11 +7,7 @@ export const width = .478
 export const leaf = .245
 const folded = .014
 
-// Keep the duet in time until he is inside. On promotion the pawn
-// tucks the packet and reaches the back rank in double time.
-export function speechPromotionTime(t:number) {
-  return t<=.617?t:Math.min(1,.617+2*(t-.617))
-}
+export {promotionGesture as speechPromotionTime} from '../choreography/timing'
 
 export function speech(t:number) {
   const show=beat(t,.104,.174,.69,.753)

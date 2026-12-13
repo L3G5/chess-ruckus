@@ -10,11 +10,17 @@ import {
 } from './frame'
 import {lastOrdersProps} from '../ru-last-orders/props'
 import {allAboardProps} from '../ru-handhold/props'
-import {speechPromotionTime} from '../ru-short-speech/marks'
+import {promotionGesture} from '../choreography/timing'
 import {gagOrderProps} from '../ru-short-speech/props'
+import {blessingProps} from '../ru-blessing/props'
+import {gossipProps} from '../ru-ear-trumpet/props'
+import {houseCallProps} from '../ru-wall-doctor/props'
+import {duellingProps} from '../ru-duelling/props'
+import {boundaryProps} from '../ru-level/props'
+import {steeringProps} from '../ru-instructor/props'
 import {autographProps} from '../ru-autograph/props'
 import { interludeProps } from '../ru-props'
-import { encores, microphone, stamp, wheel } from './captures'
+import { encores, microphone, stamp } from './captures'
 import { tutu, liftDoors } from '../ru-pawn-rush/props'
 import { unionRep, heavyweight } from '../ru-pawn-weight/props'
 import { freightLift, brickByBrick } from '../ru-rook-lift/props'
@@ -505,8 +511,13 @@ const captures:Record<string,Props>={
   nr:lastOrdersProps,
   np:allAboardProps,
   pb:gagOrderProps,
+  nb:blessingProps,
+  bb:gossipProps,
+  br:houseCallProps,
+  qq:duellingProps,
+  rr:boundaryProps,
+  pn:steeringProps,
   kq:autographProps,
-  pn:{lead:wheel},
   bp:{lead:microphone},
   rp:{lead:stamp},
   qp:{lead:bouquet,shared:fallingPetal},
@@ -540,9 +551,9 @@ export class StageProps {
 
   update(spec:MoveSpec,t:number,actor:Figure,pose:Pose,style:SetStyle,victim=false,facing?:number) {
     const pair=spec.captured && spec.role+spec.captured
-    const folding=spec.special==='promotion'&&pair==='pb'
-    if(spec.reduced||spec.special&&!folding||t<=0||t>=1) return this.clear()
-    if(folding&&(spec.encore||spec.interlude))spec={...spec,encore:false,interlude:false}
+    const quick=spec.special==='promotion'&&(pair==='pb'||pair==='pn')
+    if(spec.reduced||spec.special&&!quick||t<=0||t>=1) return this.clear()
+    if(quick&&(spec.encore||spec.interlude))spec={...spec,encore:false,interlude:false}
     const name=pair?(spec.interlude?'interlude:'+pair:spec.encore?'encore:'+pair:pair==='nn'?'Double toast':'capture:'+pair):moveName(spec)
     let act=this.cache.get(name)
     if(!act){
@@ -565,9 +576,9 @@ export class StageProps {
       return
     }
     this.root.visible=act.root.visible=true
-    const near=(pair==='kq'||pair==='pb'||pair==='np'||pair==='nr')&&!spec.encore&&!spec.interlude?spec.cameraSide:undefined
+    const near=(pair==='kq'||pair==='pn'||pair==='rr'||pair==='qq'||pair==='br'||pair==='bb'||pair==='nb'||pair==='pb'||pair==='np'||pair==='nr')&&!spec.encore&&!spec.interlude?spec.cameraSide:undefined
     const side=near??spec.propSide??mirror(spec.seed)
-    const clock=folding?speechPromotionTime(t):pair?t:gestureTime(spec.seed,t)
+    const clock=quick?promotionGesture(t):pair?t:gestureTime(spec.seed,t)
     slot.cue.set(actor,pose,style,clock,victim?opposite(side):side,facing)
     slot.play?.(slot.cue,actor)
     if(act.play && act.mover?.cue.root.visible && act.victim?.cue.root.visible) {

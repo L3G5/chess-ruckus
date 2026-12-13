@@ -13,7 +13,7 @@ export async function withReel(folder,run){
   const prefix=dir+'/'+engine+'-'+(mode||'dev')+'-'+folder+'-'
   const server=mode==='pages'||mode==='file'?null:mode?await preview({base:'/chess-ruckus/',build:{outDir:resolve(mode)},
     preview:{host:'127.0.0.1',port:5850},logLevel:'error'}):
-    await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
+    await createServer({server:{host:'127.0.0.1',port:0,hmr:false,watch:null},logLevel:'error'})
   if(!mode)await server.listen()
   const url=mode==='pages'?'https://l3g5.github.io/chess-ruckus/':
     mode==='file'?'file://'+resolve('offline/Chess-Ruckus.html'):server.resolvedUrls.local[0]

@@ -81,7 +81,7 @@ test('Both mittens cover the fists. The plinth extends twice. Seeking restores b
       assert.ok(full['First storey']&&full['Second storey'])
       assert.deepEqual(draw(8,.529),ear)
       assert.deepEqual(draw(11,.309),small)
-      for(const extra of [{special:'drop'},{captured:'b'},{reduced:true}] as const){
+      for(const extra of [{special:'drop'},{captured:'n'},{reduced:true}] as const){
         const spec={...take(seed,11),...extra},pose=sampleMove(spec,.5)
         assert.equal(presentProp(spec,.5,pose,bearing),undefined)
         props.update(spec,.5,actor,pose,'court')

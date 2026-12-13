@@ -54,9 +54,12 @@ export function sightline(stage:Stage,targets:Vector3[],ignore:number[],preferre
 /** One foreground spectator may make room. Evaluate in the chosen camera's
  * horizontal coordinates. Tall pieces have to be farther forward to clear
  * the same line of sight. Leave distant spectators at their ordinary idle. */
-export function spectator(stage:Stage,lead:Vector3,victim:Vector3,ignore:number[],angle:Angle):Audience|undefined {
+export function spectator(stage:Stage,lead:Vector3,victim:Vector3,ignore:number[],angle:Angle,propAt?:number):Audience|undefined {
   const x=Math.sin(angle.yaw),z=Math.cos(angle.yaw),slope=Math.tan(angle.elevation)
   const targets=[lead,victim]
+  // Between two clear faces a spectator can still hide the wheel or
+  // the end of a speaking tube. Use one more mark on that line.
+  if(propAt!==undefined)targets.push(lead.clone().lerp(victim,propAt))
   const cast=[...stage.actors.values()].filter(a=>!ignore.includes(a.square))
   let limit=.063,choice:Audience|undefined
   for(const {model:{piece},square} of cast){

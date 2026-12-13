@@ -1,9 +1,64 @@
+import {promotionCue} from '../choreography/timing'
 import type { Score } from '../foley/score'
 import type { MoveSpec } from '../choreography'
 
 type Action=(s:Score,side:number,spec:MoveSpec)=>void
 
 const plays:Record<string,Action>={
+  pn(s,side,{special}){
+    s.accent('leather',.155,.127,.88,-side)
+    s.accent('indicator',.245,.148,1.19,-side)
+    s.accent('indicator',.305,.123,.87,side)
+    s.accent('leather',.415,.105,1.21,-side)
+    s.accent('cabTurn',.515,.153,1.28,side)
+    s.accent('toot',.565,.141,1.02,0)
+    s.accent('freewheel',special?promotionCue(.642):.642,.153,.98,-side)
+  },
+  nb(s,side){
+    s.accent('glint',.186,.134,1.38,side)
+    s.accent('wool',.337,.114,1.21,0)
+    s.accent('twirl',.445,.138,1.29,0)
+    s.accent('haloClasp',.52,.295,.91,side)
+    s.accent('haloClasp',.558,.075,1.18,side)
+    s.accent('glint',.625,.064,1.15,-side)
+  },
+  bb(s,side){
+    s.accent('secret',.312,.153,1.03,side)
+    s.accent('earPop',.389,.092,.82,0)
+    s.accent('broadcast',.478,.142,1.03,-side)
+    s.accent('broadcast',.523,.133,1.26,0)
+    s.accent('hornStop',.558,.284,1.18,0)
+    s.accent('glove',.664,.083,1.45,-side)
+    s.accent('glove',.827,.097,1.38,-side)
+  },
+  br(s,side){
+    s.accent('glove',.298,.145,1.18,0)
+    s.accent('tenant',.342,.213,.94,side)
+    s.accent('tenant',.423,.224,1.08,side)
+    s.accent('gasp',.492,.165,1.29,side)
+    s.accent('stethoPop',.573,.205,.94,0)
+    s.add('wood',.667,.18,.86,side)
+    s.accent('polish',.705,.087,1.29,-side)
+    s.accent('polish',.759,.072,1.52,-side)
+  },
+  qq(s,side){
+    s.accent('footlight',.134,.143,.91,side)
+    s.accent('glove',.316,.113,1.12,-side)
+    s.accent('fringe',.417,.14,.85,0)
+    s.accent('glint',.497,.145,1.07,-side)
+    s.accent('footlight',.557,.181,1.19,side)
+    s.accent('exitChime',.562,.139,1.11,side)
+    s.accent('silkSnap',.646,.082,1.14,side)
+    s.accent('fringe',.713,.127,1.27,side)
+  },
+  rr(s,side){
+    s.accent('brassReply',.275,.172,1.08,0)
+    s.accent('bolt',.373,.137,1.34,side)
+    s.accent('levelBubble',.407,.091,1.21,-side)
+    s.accent('floorFalls',.5,.245,.83,side)
+    s.accent('levelBubble',.556,.157,.96,side)
+    s.accent('floorFalls',.663,.176,1.24,side)
+  },
   pb(s,side,{special}){
     for(const [i,t] of [.215,.26,.302].entries()){
       s.accent('crease',t,.135+i*.017,1.49-i*.23,(1-i)*side)
@@ -11,7 +66,7 @@ const plays:Record<string,Action>={
     s.accent('pagesShut',.414,.226,1.29,0)
     s.accent('crease',.5,.207,.81,side)
     s.accent('pagesShut',.617,.319,.89,-side)
-    s.accent('ribbon',special?.6535:.69,.09,1.46,-side)
+    s.accent('ribbon',special?promotionCue(.69):.69,.09,1.46,-side)
   },
   np(s,side){
     s.add('wood',.065,.101,1.22,-side)
@@ -81,7 +136,7 @@ const plays:Record<string,Action>={
 
 export function duetScore(spec:MoveSpec){
   if(spec.cheeky)return
-  // Both the door and the last fold happen before the costume change.
-  if(spec.special?spec.special!=='promotion'||(spec.captured!=='r'&&spec.captured!=='b'):spec.interlude||spec.encore)return
+  // The door, last fold and wheel turn happen before the costume change.
+  if(spec.special?spec.special!=='promotion'||!['r','b','n'].includes(spec.captured??''):spec.interlude||spec.encore)return
   return plays[spec.role+(spec.captured??'')]
 }

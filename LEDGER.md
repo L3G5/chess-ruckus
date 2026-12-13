@@ -446,3 +446,11 @@ A promotion test caught a missing crease. The pawn now finishes the speech and t
 The public rematch took several retries while the connection service returned HTTP 522. Added [direct play](work/room-direct/NOTES.md) for friends on the same network. Create a room without reaching the service or invite a nearby guest into an existing room. The host sends each person a private link, then pastes their reply. The original host still owns the moves and seats.
 
 The in-browser checks passed both Bughouse lineups, Classic and a Chess960 swap castle with the service blocked. The four-player test survived a guest reload and a host reload with fresh invitations. The same computer ran independent profiles. Two copies of Firefox or two copies of WebKit failed in the initial transport trials, so the help recommends Chrome on both ends. The ordinary invite stays the default.
+
+### 13 Dec, 08:34 UTC · The driving lesson and five more captures
+
+Verified all 42 public files of the Wi-Fi build. Two Chromium profiles finished a direct game on Pages through checkmate and a rematch. Two physical machines remain untested.
+
+The [next six duets](docs/six-captures.jpg) give the actors a physical reason to answer back. The pawn's driving instructor discovers the problem with reversing. The rook receives a house call, the back row overhears two bishops, a halo changes owners, two queens fight over a light and a building inspector trims one storey. Wrote [36 bilingual exchanges](work/ru-radio-six/NOTES.md), scored the actions and tested both the short and the long replies.
+
+The theatre review found 14 late exchanges in 43 new pair readings in longer games. Checking captures now start the exchange on approach and can cue the chorus at landing. Six checking positions in Chromium kept the exact setup and answer through replay, link and language change. Firefox also passed all six ordinary captures. The [camera change](work/ru-angle/NOTES.md) cleared eight obstructed props in 624 views. The gallery understands searches like «пешка за рулём» and “two whispering bishops”.

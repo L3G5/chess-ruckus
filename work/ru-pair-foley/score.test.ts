@@ -8,6 +8,12 @@ import {pairSounds} from './props'
 
 type Mark=readonly [Sound,number]
 const marks:Record<string,readonly Mark[]>={
+  pn:[['leather',.155],['indicator',.245],['indicator',.305],['leather',.415],['cabTurn',.515],['toot',.565],['freewheel',.642]],
+  nb:[['glint',.186],['wool',.337],['twirl',.445],['haloClasp',.52],['haloClasp',.558],['glint',.625]],
+  bb:[['secret',.312],['earPop',.389],['broadcast',.478],['broadcast',.523],['hornStop',.558],['glove',.664],['glove',.827]],
+  br:[['glove',.298],['tenant',.342],['tenant',.423],['gasp',.492],['stethoPop',.573],['polish',.705],['polish',.759]],
+  qq:[['footlight',.134],['glove',.316],['fringe',.417],['glint',.497],['footlight',.557],['exitChime',.562],['silkSnap',.646]],
+  rr:[['brassReply',.275],['bolt',.373],['levelBubble',.407],['floorFalls',.5],['levelBubble',.556],['floorFalls',.663]],
   pb:[['crease',.215],['crease',.26],['crease',.302],['pagesShut',.414],['crease',.5],['pagesShut',.617],['ribbon',.69]],
   np:[['buckle',.236],['glove',.337],['leather',.365],['leather',.472],['buckle',.512]],
   nr:[['latch',.279],['carousel',.412],['carousel',.461],['carousel',.5],['latch',.545],['latch',.644]],
@@ -72,6 +78,9 @@ test('a deep fall has one extra landing, and no wooden impact interrupts a signa
   assert.equal(rapid.hits.filter(h=>h.sound==='pagesShut').length,2)
   assert.ok(rapid.hits.find(h=>h.sound==='ribbon')!.at < rapid.seconds*.69)
   assert.ok(rapid.hits.some(h=>h.sound==='string'&&h.at>=rapid.seconds*.78))
+  const driver=scoreMove({...spec('pn',42),special:'promotion',promotion:'n'},1000)
+  assert.ok(driver.hits.some(h=>h.sound==='toot'&&h.at===.565))
+  assert.ok(driver.hits.some(h=>h.sound==='freewheel'&&Math.abs(h.at-.6295)<1e-5))
   for(const kind of Object.keys(pairSounds) as Sound[]){
     const a=sample(kind,0),b=sample(kind,1)
     assert.notDeepEqual(a,b)

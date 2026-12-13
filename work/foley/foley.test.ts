@@ -207,6 +207,15 @@ test('all 60 duets differ and align at contact even at fast speed', () => {
         assert.ok(hits.some(h=>h.sound==='cardFlip'&&h.at===.545*.453))
       } else if(!encore&&role==='n'&&captured==='p'){
         assert.ok(hits.some(h=>h.sound==='buckle'&&h.at===.512*.453))
+      } else if(!encore&&['pn','nb','bb','br','rr','qq'].includes(role+captured)){
+        const cues:Record<string,[string,number][]>={
+          pn:[['cabTurn',.515],['toot',.565]],nb:[['haloClasp',.52],['haloClasp',.558]],
+          bb:[['broadcast',.478],['hornStop',.558]],br:[['gasp',.492],['stethoPop',.573]],
+          rr:[['floorFalls',.5],['levelBubble',.556]],qq:[['glint',.497],['footlight',.557]],
+        }
+        for(const [sound,t] of cues[role+captured]){
+          assert.ok(hits.some(h=>h.sound===sound&&h.at===t*.453),sound)
+        }
       } else {
         const marks:Record<string,string>={pb:'crease',qn:'heel',nr:'carousel',nq:'cabTurn',bn:'fright'}
         const contact=encore?'knock':marks[role+captured]??'knock'

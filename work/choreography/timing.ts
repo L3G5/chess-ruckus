@@ -28,3 +28,14 @@ export function captureWeight(clock:number,story=false,late?:'slow'|'normal') {
   const t=Math.min(1,Math.max(0,Math.min(clock/(story?.26:.32),(1-clock)/release)))
   return t*t*(3-2*t)
 }
+
+// The wheel and folded speech have their last shared beat at .617.
+// Keep every earlier gesture in sync, then let the pawn reach the last
+// rank in double time to leave space for the new costume.
+export function promotionGesture(t:number){
+  return t<=.617?t:Math.min(1,.617+2*(t-.617))
+}
+
+export function promotionCue(t:number){
+  return t<=.617?t:.617+(t-.617)*.5
+}

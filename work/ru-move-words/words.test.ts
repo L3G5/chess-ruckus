@@ -33,7 +33,7 @@ test('visual cues belong to real clips and add to the printed words in either la
 
 test('a remembered pawn prop or action finds its own move without dialogue',()=>{
   const searches={
-    p4:['рупор','пешка с мегафоном','кричит себе в ухо','pawn with a megaphone','bullhorn'],
+    p4:['пешка с мегафоном','кричит себе в ухо','pawn with a megaphone','bullhorn'],
     p5:['пешка в балетной пачке','бант на голове','пешка танцует','pawn in a tutu','dancing pawn'],
     p8:['гиря','две гири','пешка с гирями','kettlebell','pawn with kettlebells'],
     p11:['створки','двери лифта','пешка с дверями','elevator doors','pawn with arrows'],
@@ -47,7 +47,7 @@ test('search separates similar takes, pairs, and the two actors wearing sunglass
   for(const [query,id] of [
     ['пешка в очках','p10'],['king sunglasses','k4'],['конь с бокалом','n0'],
     ['knight cork foam','n10'],['bottle barrel roll','n11'],['слон с флажками','b9'],
-    ['ладья с уровнем','r10'],['queen with flowers bow','q2'],['пешка даёт пять','pxp'],
+    ['ладья с уровнем ходы','r10'],['queen with flowers bow','q2'],['пешка даёт пять','pxp'],
     ['knight clink','nxn'],['слон с микрофоном','bxp'],['queen petal swoon','qxp'],
     ['слон гипноз','bxn-encore'],['queen clapperboard','qxb-encore'],['ложки','nxn-story'],
     ['rook with a baby','rxq-story'],['маска вратаря','slap-keeper'],['sock puppet','mock-puppet'],
@@ -69,8 +69,8 @@ test('look up an actor by the object and what happened to it',()=>{
     ['n6','конь с дудкой','конь с язычком','knight with a party blower'],
     ['n8','конь с барабаном','конь барабанная дробь','snare drum'],
     ['n9','конь с флюгером','лошадь с петухом','knight with a rooster','horse with a weather vane'],
-    ['b2','слон с трубой','слон со слуховой трубкой','bishop with an ear trumpet'],
-    ['b3','крутит нимб на пальце','нимб','bishop spinning a halo'],
+    ['b2','слон с трубой','слон трубка пол','bishop trumpet floor'],
+    ['b3','крутит нимб на пальце','bishop spinning a halo'],
     ['b8','слон с варежками','слон в варежках','bishop in mittens'],
     ['b11','слон с памятником','памятник себе','bishop with a gold statue'],
     ['r0','подъемник','ладья на домкрате','rook on a scissor jack'],
@@ -86,4 +86,30 @@ test('look up an actor by the object and what happened to it',()=>{
     ['k10','король с зонтом','выворачивает зонт наизнанку','king with an umbrella'],
     ['q11','ферзь на балалайке','королева с балалайкой','queen with strings'],
   ])for(const query of queries)assert.deepEqual(ids(query),[id],query)
+})
+
+test('a prop shared by a solo and a capture has both results, and the action distinguishes them',()=>{
+  for(const [q,expected] of [
+    ['рупор',['p4','bxb']],['слон со слуховой трубкой',['b2','bxb']],
+    ['bishop with an ear trumpet',['b2','bxb']],['нимб',['b3','nxb']],
+    ['ладья с уровнем',['r10','rxr']],['слон с нимбом',['nxb','b3']],
+    ['конь с нимбом',['nxb']],['инспектор уровень',['rxr']],['слон с фонендоскопом',['bxr']],
+    ['ферзь в прожекторе',['qxq']],['driving lesson',['pxn']],['ear trumpet gossip',['bxb']],
+  ] as const)assert.deepEqual(ids(q),expected,q)
+})
+
+test('describe either actor or two of a kind in either language, in every cast',()=>{
+  for(const style of ['court','festival','medieval','modern'] as const)
+    for(const opts of [defaults(),silent]){
+      const options={...opts,style}
+      const all=availableClips(options)
+      for(const [query,id] of [
+        ['пешка за рулём','pxn'],['урок вождения','pxn'],['трезвый водитель','pxn'],['конь на карусели','nxr'],
+        ['слоны шепчутся','bxb'],['две королевы','qxq'],['две ладьи','rxr'],['конь с шампанским','n10'],
+        ['pawn knocks on door','pxr'],['two knights','nxn'],['два коня','nxn'],['два ферзя','qxq'],
+        ['два слона','bxb'],['две королевы делят прожектор','qxq'],['two whispering bishops','bxb'],
+        ['пешка висит','nxp'],['ферзь и конь танцуют','qxn'],
+      ])assert.equal(findClips(all,query,options)[0]?.clip.id,id,style+' '+options.frequency+' '+query)
+    }
+  for(const q of ['два короля','two kings'])assert.ok(!ids(q).some(id=>/^[pnbrqk]x/.test(id)),q)
 })

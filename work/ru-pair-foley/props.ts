@@ -1,3 +1,4 @@
+import {radioSounds} from './radio'
 import {rideSounds} from './rides'
 import {air,clang,tau,windowed,type Instrument} from '../ru-move-foley/sound'
 
@@ -108,4 +109,4 @@ const pagesShut:Instrument=(hz,noise,band)=>{
   }
   return stack
 }
-export const pairSounds={...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}
+export const pairSounds={...radioSounds,...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}

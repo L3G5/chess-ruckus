@@ -44,3 +44,9 @@ TAKES=story,first,encore node work/ru-angle/measure.mjs heads
 SEASON=5 TRIALS=unassisted,current node work/ru-angle/measure.mjs live-games
 node work/ru-angle/frequency.mjs
 ```
+
+### A clear view of the instrument
+
+The two actors can be in full view while their neighbour hides a steering wheel. For the first driving lesson, shared ear trumpet, stethoscope and autograph, project one extra mark between the actors when deciding whether a neighbour should lean aside. `camera.test.ts` covers the b8 spectator on a corner house call and the d1 spectator in the bishops’ conversation.
+
+In 624 matching board views, the number with over 25% of a prop hidden went from 8 to 0. Extra spectators went from 89 to 106. Frames with over half a hand blocked went from 17 to 13. The 390 × 844 run also had zero blocked props above threshold, 14 hands above threshold and no clipping above 1%. The next priority is the queen's conducting arm in Q×R. A separate promotion sweep of 1,152 wide and 1,152 close views found zero crops.

@@ -31,6 +31,12 @@ export function posterPose(clip:Clip) {
   }[clip.ensemble]
   if(clip.ensemble!==undefined)return [.46,.39,.53,.74,.54][clip.ensemble]
   if(clip.interlude)return still[clip.role+clip.partner]
+  if(clip.id==='nxb')return .55
+  if(clip.id==='bxb')return .436
+  if(clip.id==='bxr')return .608
+  if(clip.id==='qxq')return .67
+  if(clip.id==='rxr')return .594
+  if(clip.id==='pxn')return .50
   if(clip.id==='pxr')return .345
   if(clip.id==='pxb')return .239
   if(clip.id==='nxp')return .475

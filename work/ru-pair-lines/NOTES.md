@@ -21,3 +21,11 @@ The [first-capture review](../critic-full-cast/REPORT.md) found the passenger's 
 [Five new performances](../../docs/five-captures.jpg) have 30 Russian exchanges and 30 English versions. The [other six pairings](../ru-six-voices/NOTES.md) bring 36 more. For the featured opening, use take 42. Take 43 adds the period reading. Switching language preserves the moment and speaker order. Saved links keep the original line numbers. No extra interruptions were added to the live board.
 
 Run `node --import tsx work/ru-pair-lines/rides.mjs` to render the comparison, `node --import tsx work/russian-comedy/duets-live.mjs rides` for live play, replay, sharing and translation, and `node --import tsx work/russian-comedy/rides-browser.mjs` for the viewer and audio.
+
+### A prop, a reply and the check signal
+
+The [next six pairs](../ru-radio-six/NOTES.md) bring this collection to 20 pairs and 120 exchanges. Each cast has four options per pair. The two carved productions share a page. The riders' carousel head now spins a full lap ahead of the body. The date request gets a bill for the extra performance. A language review found three assumptions about gender after exchanging roles, so those replies now work for every actor.
+
+The review of 90 longer games found 14 of the 43 newly written capture exchanges beginning after check. A nonterminal checking capture can now accept a two-part conversation on approach and hand over to the group reaction on landing. The gate still needs the two actual participants, normal speed and slowed captures. Mate and terminal draws keep their own voices. Online Bughouse still releases its parcel promptly.
+
+Run `node --import tsx work/russian-comedy/duets-live.mjs check` for six legal examples. Both lines, their speech boxes and the check signal survive a visit to the replay, the public clip address and a language switch. The [contact test](../russian-comedy/cinema.test.ts) also covers the thirty pairings with check including a king revealing a rook. Run `node --import tsx work/ru-pair-lines/radio.mjs` for the [six phone sequences](../../docs/six-captures.jpg).

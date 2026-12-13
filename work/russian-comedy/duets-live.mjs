@@ -8,13 +8,15 @@ import {pairReadings} from './pairs.ts'
 
 const selection=process.argv[2]||'first'
 const groups={
+ radio:[['nb','court',0],['bb','modern',1],['br','medieval',0],['qq','festival',0],['rr','court',0],['pn','modern',0]],
  rides:[['np','court',0],['nr','modern',1],['nq','medieval',0],['bn','modern',0],['pb','festival',0]],
  six:[['pp','court',0],['nn','medieval',1],['bp','modern',1],['rp','festival',0],['pq','court',2],['qp','modern',0]],
  first:[
   ['pr','court',0],['qn','medieval',2],['kq','modern',1],['pr','festival',3],
  ],
 }
-const tests=groups[selection]
+const checking=selection==='check'
+const tests=groups[checking?'radio':selection]
 assert.ok(tests?.length,selection)
 process.argv.length=2
 await withReel('couples',async({p,url,el,film,view,snap,engine})=>{
@@ -33,13 +35,13 @@ await withReel('couples',async({p,url,el,film,view,snap,engine})=>{
     await view(style==='court'?1216:390,802)
     await p.goto(url+'?lang=ru')
     await p.waitForFunction(()=>!!window.game)
-    const details=await p.evaluate(async({key,style,row})=>{
+    const details=await p.evaluate(async({key,style,row,checking})=>{
       const {exercise}=await import('/work/russian-comedy/capture-positions.ts')
       const {productionFor}=await import('/work/eras/index.ts')
       const g=window.game
       if(g.menu.open)g.menu.close()
       Object.defineProperty(g,'paused',{configurable:true,get(){return true}})
-      const {match,turn}=exercise(key[0],key[1],'first')
+      const {match,turn}=exercise(key[0],key[1],'first',checking)
       g.begin({...g.options,players:'local',turnBoard:false,style,
         frequency:'normal',slowCaptures:true,antics:true,speed:'normal'},new Map(),match.initial)
       const d=g.director
@@ -56,9 +58,10 @@ await withReel('couples',async({p,url,el,film,view,snap,engine})=>{
         const rect=box.getBoundingClientRect()
         return {text:box.innerText,shown:!box.hidden,inside:rect.x>=-1&&rect.y>=-1&&rect.right<=innerWidth+1&&rect.bottom<=innerHeight+1}
       }
-      return {take:turn.seed,remarks:g.match.last(0).remarks?.map(r=>r.text)??[],
+      return {take:turn.seed,check:turn.result.status.check,remarks:g.match.last(0).remarks?.map(r=>r.text)??[],
         time:shot.duration,setup:g.voice.current?.capture?.opening}
-    },{key,style,row})
+    },{key,style,row,checking})
+    assert.equal(details.check,checking)
     assert.deepEqual(details.remarks,lines)
     assert.equal(details.setup,Math.round(details.time/2))
     for(const [i,phase] of [.44,.54].entries()){
@@ -66,7 +69,13 @@ await withReel('couples',async({p,url,el,film,view,snap,engine})=>{
       assert.ok(point.shown&&point.inside&&point.text.includes(words[i]),JSON.stringify(point))
       await snap(id+'-'+style+'-'+i)
     }
-    await p.evaluate(()=>{readAt(1.02);game.command('replay')})
+    const reaction=await p.evaluate(()=>{
+      readAt(1.02)
+      const delivered=game.match.last(0).reaction
+      game.command('replay')
+      return delivered
+    })
+    if(checking)assert.ok(reaction)
     const check=async text=>{
       await el('#exchange p').first().waitFor()
       assert.equal(await el('#cinema').getAttribute('data-clip-id'),id)

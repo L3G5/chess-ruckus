@@ -325,3 +325,9 @@ The [first-take review](../critic-full-cast/REPORT.md) followed 120 games and fo
 [Eleven pairs](../ru-pair-lines/NOTES.md) have 66 more original Russian exchanges with English readings, including the [six remaining writers' pages](../ru-six-voices/NOTES.md) from this group. Each period keeps its own fourth option. The writing reuses the existing opportunities for the actors to talk. [Foley](../ru-pair-foley/NOTES.md) carries the same timing into the original, replay and viewer.
 
 In three browser engines, legal captures carried all five scripts from the game into replay and shared links. The sounds matched at different rates and both languages found the props. The costume change on the last rank needed [a second pass](../ru-labels/NOTES.md) to protect a photograph and the last fold.
+
+### 13 December, 08:34 UTC · А вы точно учили пешек?!
+
+The writers started at 18:17 UTC on 12 December. Over fourteen hours in, there are [six more full-length encounters](../../docs/six-captures.jpg) with 36 Russian exchanges and English adaptations. A pawn cannot reverse. Two bishops play to the back row. The rook has a murmur. Tenants. The queen finds a green spotlight marked Exit. The other props are a spirit level and a halo the knight can try on for size. Each instrument, pause and caption follows the movement.
+
+A second reading found the late replies to checking captures, recurring lines across successive games and three gender assumptions. The [timing and text changes](../ru-pair-lines/NOTES.md) landed first. The [search tests](../ru-move-words/words.test.ts) now include actions with inflected object names, actors in the plural, and two of a kind. The next test is variety over multiple games in a tab.

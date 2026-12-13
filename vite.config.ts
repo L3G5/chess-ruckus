@@ -2,6 +2,9 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   base: './',
+  // Generated rehearsal frames and test caches change constantly. Only
+  // source files need to wake a live game during development.
+  server: {watch:{ignored:['**/work/*/.cache/**','**/work/*/screens/**','**/work/*/vite-*/**']}},
   // The welcome screen is self-contained. Download all the styles and
   // thumbnails in parallel without holding up the first paint.
   plugins: [{

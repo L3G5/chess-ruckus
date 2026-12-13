@@ -23,7 +23,9 @@ export function takeTiming(spec:MoveSpec,lines:readonly {text:string}[]):TakeTim
 
 export function liveTake(turn:Turn,spec:MoveSpec,scene:Scene|null,options:Options){
   const {captured,piece,status}=turn.result
-  if(!captured||!scene||status.over||status.check||scene.serial||scene.exchange||scene.stunt||
+  // A checking capture still gets its two voices before the group
+  // reaction on landing. Keep terminal lines for the curtain call.
+  if(!captured||!scene||status.over||scene.serial||scene.exchange||scene.stunt||
     !options.antics||options.frequency==='off'||options.speed!=='normal'||!options.slowCaptures||
     options.variant==='bughouse'&&options.players==='online')return
   const actors=new Set(scene.lines.map(l=>l.speaker.id))

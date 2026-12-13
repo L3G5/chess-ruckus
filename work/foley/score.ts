@@ -27,6 +27,10 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  indicator:[.005,.005],toot:[.0225,.0228],freewheel:[.0213,.0051],
+  haloClasp:[.0053,.0053],secret:[.0465,.0488],broadcast:[.0128,.0153],hornStop:[.0053,.0053],
+  tenant:[.0051,.005],stethoPop:[.0088,.0088],footlight:[.031,.031],exitChime:[.0061,.0061],
+  levelBubble:[.0066,.0066],floorFalls:[.0053,.0053],
   crease:[.058,.055],pagesShut:[.042,.042],
   latch:[.024,.024],carousel:[.012,.011],cabHorn:[.066,.067],cabTurn:[.040,.039],
   buckle:[.006,.006],leather:[.080,.101],fright:[.053,.052],lipTap:[.005,.005],

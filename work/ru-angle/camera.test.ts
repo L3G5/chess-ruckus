@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {parseSquare} from '../chess'
 import {Match} from '../../src/game/match'
 import {defaults,type Options} from '../../src/game/options'
 import {shortest} from '../../src/art/stage'
@@ -60,4 +61,14 @@ test('busy captures and en passant stay on the player’s side below 55 degrees'
       assert.notEqual(turn.result.captured?.id,audience.id)
     }
   }
+})
+
+test('a neighbour can lean out of the way of a prop even when the actors are clear',()=>{
+  const festival={...options,style:'festival'} as const
+  const doctor=camera(festival,{...corner,interlude:false},Math.PI)
+  assert.deepEqual(doctor.audience,{id:'A:b8',square:57,side:1})
+  const moves='b1a3 b7b5 a3b5 e7e5 g1f3 d8h4 a2a4 f8a3 b5c7 e8f8 c7a8 h4f2 e1f2 a3b4 f2e3 b4d2 c1d2'
+  const bishops=line(moves.split(' ').map(m=>[parseSquare(m.slice(0,2)),parseSquare(m.slice(2))]))
+  const gossip=camera(festival,{...bishops,interlude:false,encore:false},0)
+  assert.deepEqual(gossip.audience,{id:'A:d1',square:3,side:-1})
 })

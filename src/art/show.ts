@@ -35,6 +35,10 @@ import { headY } from './costumes'
 import { jumpRoom,jumpWeight } from './jump'
 import { Stage, center, shortest, playAngle, type Frame, type Photos } from './stage'
 
+// Fraction of the gap between actors occupied by a low prop. Tall
+// props (crowns, lights, the halo) already clear the front row.
+const propAt:Record<string,number>={pn:.4,bb:.4,kq:.4,br:.25}
+
 type Prank = {
   story:StreetScene,stunt:Stunt,seed:number,start:number,duration:number,side:1|-1,
   stop?:()=>void
@@ -526,7 +530,9 @@ export class Show {
       const ignore=[from,move.capture!]
       const angle=sightline(stage,[victim,lead,contact,entrance],ignore,yaw,.60,'capture')
       if(this.options.antics){
-        const extra=spectator(stage,lead,victim,ignore,angle)
+        const {spec}=clip
+        const mark=!spec.interlude&&!spec.encore&&spec.captured?propAt[spec.role+spec.captured]:undefined
+        const extra=spectator(stage,lead,victim,ignore,angle,mark)
         if(extra&&!this.bits.has(extra.id)&&this.solo?.chapter.actor.id!==extra.id)clip.audience=extra
       }
       return angle
@@ -571,10 +577,10 @@ export class Show {
     const flying=spec.encore&&['br','bp','pb','qr','kp'].includes(spec.role+spec.captured)
     const frame=spec.interlude?storyBox[spec.role+spec.captured]:undefined
     focus.y+=frame?frame[0]:knight?1.14:flying?.96:.61
-    // The bishop catches a hiccup after landing. The knight checks his
-    // empty hand or points for one more spin. Keep those beats readable.
+    // Let the audience see the last reply after landing. The bishop
+    // might catch the hiccup or acknowledge a request from the gallery.
     const late=this.options.antics&&!spec.encore&&!spec.interlude&&!spec.cheeky&&!spec.special&&
-      (spec.role==='b'&&spec.captured==='n'||spec.role==='n'&&(spec.captured==='q'||spec.captured==='r'))
+      ['bb','bn','nq','nr'].includes(spec.role+spec.captured)
     const weight=captureWeight(clock,spec.interlude&&spec.slow,late?(spec.slow?'slow':'normal'):undefined)
     const height=Math.max(frame?Math.max(2.57,frame[1]+.4):knight?3.82:flying?3.54:3.12,
       (span+(frame?Math.max(1.95,frame[2]+.22):1.9))*Math.max(.75,stage.height/stage.width))
