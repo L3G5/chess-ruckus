@@ -14,7 +14,7 @@ import type { Piece, Position } from '../../work/chess/types'
 import { appearanceKey } from '../../work/writers-room/cast'
 import { type Pose, type MoveSpec, restPose } from '../../work/choreography/model'
 import { StageProps } from '../../work/props'
-import { presentInstrument } from '../../work/ru-staging/knights'
+import { presentProp } from '../../work/ru-staging/props'
 import { highFive,presentHighFive } from '../../work/ru-staging/highFive'
 import { doubleToast, presentToast } from '../../work/ru-toast'
 import { sampleIdle } from '../../work/choreography/reactions'
@@ -306,7 +306,7 @@ export class Stage {
         continue
       }
       const presentation=business?.lead===model.piece.id
-        ?presentInstrument(business.spec,business.t,sample.pose,sample.bearing??0):undefined
+        ?presentProp(business.spec,business.t,sample.pose,sample.bearing??0):undefined
       acting.set(model.piece.id,presentation?{...sample,...presentation}:sample)
     }
     const idle=seconds===undefined?0:this.paint.time(seconds,acting)

@@ -1,5 +1,9 @@
 import { addressMeeting, liftWeights } from '../ru-pawn-weight/acting'
 import { rehearsal, elevator } from '../ru-pawn-rush/acting'
+import { inspectLift, layBricks } from '../ru-rook-lift/acting'
+import { rollRoad, approve } from '../ru-rook-bureau/acting'
+import { balconyWave, strum } from '../ru-queen-strings/acting'
+import { premiere, ovation } from '../ru-queen-theatre/acting'
 import type { MoveSpec, Pose, Role, Side } from './model'
 import {
   TAU, accent, arc, beat, blink, both, clamp, ease, emote, gestureTime,
@@ -502,12 +506,12 @@ const bishop: Routine[] = [
 ]
 
 const rook: Routine[] = [
-  ['Freight lift', 790, ({ p, u, hold, land }) => {
+  ['Freight lift', 790, ({ p, s, t, u, hold, land }) => {
     p.lift = .409 * beat(u, 0, .224, .797, 1)
     p.advance = ramp(u, .213, .807)
     p.stretch -= .173 * land
     p.headPitch += .183 * land
-    both(p, hold, -.058, -.083, .067)
+    inspectLift(p,s,t,hold,land)
   }],
   ['Stop right there', 655, ({ p, s, u, hold, land }) => {
     p.advance = ease(1 - (1 - u) ** 2.36)
@@ -516,13 +520,12 @@ const rook: Routine[] = [
     p.pitch -= .225 * land + .264 * accent(u, .269, .541, .852)
     emote(p, 'angry', hold)
   }],
-  ['Brick by brick', 769, ({ p, s, u, hold }) => {
+  ['Brick by brick', 769, ({ p, s, t, u, hold }) => {
     p.advance = steps(u, 3)
     p.lift = .178 * skips(u, 3)
     p.stretch -= .153 * hold * (1 - skips(u, 3))
     p.roll = .137 * s * wave(u, 1.5)
-    pump(p, .788 * s * wave(u, 1.5))
-    p.headPitch += .084 * hold
+    layBricks(p,s,t,u,hold)
   }],
   ['Site survey', 733, ({ p, s, u, hold }) => {
     const scan = wave(u) * s
@@ -558,16 +561,9 @@ const rook: Routine[] = [
     emote(p, 'shock', Math.abs(slip))
     emote(p, 'smug', Math.abs(fix))
   }],
-  ['Road roller', 687, ({ p, u, hold }) => {
+  ['Road roller', 687, ({ p, s, t, u, hold }) => {
     p.advance = coast(u)
-    p.pitch += .19 * hold
-    p.stretch -= .173 * hold
-    both(p, hold, -.168, -.043, .243, -.59)
-    const crank = wave(u, 2.15) * hold
-    hand(p, 1, crank, 0, .101, .041)
-    hand(p, -1, -crank, 0, .101, .041)
-    p.headPitch += .09 * crank
-    emote(p, 'angry', hold)
+    rollRoad(p,s,t,hold)
   }],
   ['Priority delivery', 647, ({ p, u, prep, air, land, recover }) => {
     p.advance = ramp(u, .38, .976)
@@ -578,16 +574,10 @@ const rook: Routine[] = [
     p.headPitch += .234 * prep
     emote(p, 'shock', land)
   }],
-  ['Approved', 672, ({ p, s, t, u, air, land }) => {
-    const stamp = accent(t, .531, .71, .836)
+  ['Approved', 672, ({ p, s, t, u, air }) => {
     p.advance = ramp(u, .028, .782)
     p.lift = .346 * arc(u, .093, .858)
-    p.roll = s * (.202 * air - .216 * stamp)
-    p.stretch -= .123 * stamp
-    hand(p, s, air, .041, .349, .098, -.121, 'fist', .295)
-    hand(p, s, stamp, .014, -.354, .106, .467, 'fist', .269)
-    p.headPitch += .253 * stamp
-    emote(p, 'smug', land)
+    approve(p,s,t,air)
   }],
   ['Turnstile', 858, ({ p, s, u, hold }) => {
     p.advance = steps(u, 4)
@@ -619,27 +609,16 @@ const rook: Routine[] = [
 ]
 
 const queen: Routine[] = [
-  ['Opening night', 819, ({ p, s, u, air, hold }) => {
+  ['Opening night', 819, ({ p, s, t, u, air }) => {
     p.advance = ramp(u, .22, .802)
     p.lift += .199 * beat(u, 0, .235, .764, 1)
-    p.pitch -= .205 * air
-    p.stretch += .142 * air
-    p.headPitch -= .293 * air
-    hand(p, s, hold, .153, .395, .078, -.572, 'open')
-    hand(p, opposite(s), hold, -.21, .166, .221, -.68, 'open')
-    blink(p, air ** 2)
-    emote(p, 'shock', hold)
+    premiere(p,s,t,air)
   }],
-  ['From the balcony', 750, ({ p, s, u, hold }) => {
+  ['From the balcony', 750, ({ p, s, t, u }) => {
     const waveTo = s * wave(u)
     p.advance = .573 * ramp(u, 0, .358) + .427 * ramp(u, .626, 1)
     p.side = -.163 * waveTo
-    p.yaw = .756 * waveTo
-    p.roll = -.153 * waveTo
-    p.headRoll = .108 * s * hold
-    p.headYaw = .364 * s * hold
-    hand(p, s, hold, .071, .364, .076, -.43 + .477 * wave(u, 2.62), 'open', .136)
-    emote(p, 'smile', hold)
+    balconyWave(p,s,t,u)
   }],
   ['Curtain call', 805, ({ p, t, u, hold }) => {
     const bow = accent(t, .558, .787, .99)
@@ -661,14 +640,10 @@ const queen: Routine[] = [
     p.headRoll = -.142 * s * hold
     emote(p, 'smile', hold)
   }],
-  ['Full house', 732, ({ p, s, u, air, hold, land }) => {
+  ['Full house', 732, ({ p, s, t, u }) => {
     p.advance = ease(1 - (1 - u) ** 1.49)
     p.lift += .34 * arc(u, 0, .78)
-    p.roll = -.236 * s * air
-    p.headRoll = .229 * s * hold
-    both(p, air, .174, .327, -.021, -.849, 'open', .175)
-    palms(p, land)
-    emote(p, 'smile', hold)
+    ovation(p,s,t)
   }],
   ['Dress circle', 815, ({ p, s, u, air, hold }) => {
     p.advance = ease(u)
@@ -733,15 +708,13 @@ const queen: Routine[] = [
     hand(p, s, air, .116, .247, -.042, -.916, 'open')
     emote(p, 'smug', hold)
   }],
-  ['Arpeggio', 791, ({ p, s, u, hold }) => {
+  ['Arpeggio', 791, ({ p, s, t, u }) => {
     const notes = skips(u, 3)
     const third = 1 / 3
     p.advance = .188 * ramp(u, 0, third) + .31 * ramp(u, third, 2 * third) + .502 * ramp(u, 2 * third, 1)
     p.lift += (.083 + .259 * u) * notes
-    p.headPitch -= .188 * notes
     p.side = -.085 * s * wave(u, 1.5)
-    hand(p, s, hold, .107, .125 + .242 * notes, .087, -.559, 'open')
-    emote(p, 'smile', hold)
+    strum(p,s,t,u)
   }],
 ]
 

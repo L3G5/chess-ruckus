@@ -122,16 +122,21 @@ test('The moving glove clears the photo and its rim in each set, including the r
   }
 }))
 
-test('The wrist adjustment is confined to the bishop’s sealing hand',()=>{
+test('Human wrist adjustments stay with the sealing hand, clipboard and balalaika',()=>{
   for(const role of ['p','n','b','r','q','k'] as const)for(const seed of [42,43]){
     const side=mirror(seed)
     for(let variant=0;variant<variantCount(role);variant++){
       const spec={role,variant,distance:2,seed}
       const p=sampleMove(spec,.39)
-      assert.equal(glove(p,side).humanOffset!==undefined,role==='b'&&variant===1)
-      assert.equal(glove(p,opposite(side)).humanOffset,undefined)
-      for(const special of [{reduced:true},{captured:'p'}] as const)
-        assert.equal(glove(sampleMove({...spec,...special},.39),side).humanOffset,undefined)
+      const id=role+variant
+      for(const wrist of [side,opposite(side)]){
+        const offset=glove(p,wrist).humanOffset
+        const expected=id==='r8'||(wrist===side&&(id==='b1'||id==='q11'))
+        assert.equal(offset!==undefined,expected,id+' hand '+wrist)
+        if(offset)assert.ok(Math.hypot(offset.y,offset.z)<.2,id)
+        for(const special of [{reduced:true},{captured:'p'}] as const)
+          assert.equal(glove(sampleMove({...spec,...special},.39),wrist).humanOffset,undefined)
+      }
     }
   }
 })

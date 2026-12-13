@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five moves that blend together</title>
+<style>
+  body{color:#faf0e4;background:#241e29;font:16px/1.4 system-ui;margin:0 auto;padding:1rem;max-width:78rem}
+  section{margin-bottom:2rem}
+  h1,h2{color:#f3ce97}
+  p{max-width:70ch}
+  figure{margin:0 0 .65rem}
+  figcaption{margin:.25rem 0;font-size:.875rem}
+  .row{display:flex;align-items:center}
+  .strip{overflow:auto}
+  b{width:3.2rem;text-align:center;flex-shrink:0}
+  a{color:#fcce98}
+  .frame{flex:none}
+  #filters{display:flex;gap:.85rem;flex-wrap:wrap;align-items:center}
+  select{font:inherit;padding:.3rem}
+</style>
+<h1>Can you tell what the piece did?</h1>
+<p>Each pair follows the same route. The crops follow the actor. Phone and desktop crops preserve the original CSS pixel size. The enlarged library cells show the central square of the player at half scale. Scroll each row group sideways to see the full sequence.</p>
+<aside hidden id="setup">
+  <p>The full comparison uses local recordings. Follow the <a href="REPORT.md">rehearsal steps</a> from the project root, then reload this viewer. The saved comparison below includes eight of the revised moves.</p>
+  <img data-src="quiet-moves.jpg" alt="Eight queen and rook routines at 390 pixels" style="max-width:100%">
+</aside>
+<div id="filters">
+  <label for="view">View</label>
+  <select id="view">
+    <option value="phone-court-ROLE-w-43">Phone · Court · White seat</option>
+    <option value="phone-court-ROLE-b-42">Phone · Court · Black seat</option>
+    <option value="phone-modern-ROLE-b-42">Phone · Modern · Black seat</option>
+    <option value="wide-court-ROLE-w-43">Desktop · Court</option>
+    <option value="theatre-court-ROLE-w-43">Enlarged library · Court</option>
+    <option value="phone-court-ROLE-w-43-live">Elapsed time · Phone · Court</option>
+  </select>
+  <span id="legend"></span>
+</div>
+<main></main>
+<script>
+const groups=[
+  ['q','Queen · Qe2',[8,11,0,7,3,2]],
+  ['r','Rook · Ra3',[0,2,8,6,4,10]],
+  ['k','King · Kf1',[2,10,7,5,8,9]],
+  ['b','Bishop · Bc4',[2,8,3,1,11,9]],
+  ['n','Knight · Nf3',[6,9,8,2,3,11]],
+]
+function render(){
+  const mode=document.querySelector('select').value
+  const size=mode.startsWith('phone')?92:mode.startsWith('wide')?144:194
+  const live=mode.endsWith('live')
+  document.querySelector('#legend').textContent=live?'Milliseconds on each cell':'11%, 23%, 34%, 45%, 56%, 67%, 78%, 88%'
+  document.querySelector('main').innerHTML=groups.map(([role,title,ids])=>{
+    const path='screens/'+mode.replace('ROLE',role)+'.png'
+    return '<section><h2>'+title+'</h2><div class="strip">'+ids.map(id=>
+      '<div class="row"><b>'+role+id+'</b><div class="frame" style="width:'+(size*(live?6:8))+'px;height:'+size+'px;background:url('+path+') -55px -'+(20+size*id)+'px"></div></div>'
+    ).join('')+'</div><a href="'+path+'">All twelve routines and durations</a></section>'
+  }).join('')
+}
+const first=new Image()
+first.onload=render
+first.onerror=()=>{
+  const panel=document.getElementById('setup')
+  const img=panel.querySelector('img')
+  document.getElementById('filters').hidden=true
+  document.getElementById('filters').style.display='none'
+  img.src='../../docs/'+img.dataset.src
+  panel.hidden=false
+}
+document.querySelector('select').onchange=render
+first.src='screens/phone-court-q-w-43.png'
+</script>
+</html>

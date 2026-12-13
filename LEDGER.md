@@ -362,3 +362,13 @@ In the player, [give the queen’s curls](work/ru-hair/NOTES.md) different conto
 The [timing critic](work/critic-fps/NOTES.md) saw the partner board repaint the entire cast while only its first pawn moved. On Chromium with SwiftShader, reusing its still areas brought simultaneous Modern moves from about 6 to 20 animation callbacks per second. Keep the idle pose steady while the pointer changes squares too. The partner board needs a preserved color buffer. Tracked captures still rely on full redraws.
 
 [Looking for stale marks](work/ru-tiles/NOTES.md) uncovered a separate trail left by the ice cream and stork. Include every serial prop in the bounds. All 2,880 story frames now match a full draw in the Chromium check. The Firefox comparison found occasional first-frame pixel differences. The same variation also appeared between repeated full draws with the optimization bypassed. Keep the smoothing and document the control.
+
+### 13 Dec, 04:57 UTC · The lift goes down without him
+
+The [move critic](work/critic-wide-moves/REPORT.md) found the queen's two musical gestures just 1.9 pixels apart at phone size after subtracting the base movement. Keep the travel and change what the performers are trying to do. The [before and after comparison](docs/quiet-moves.jpg) uses the same legal game, seed, clock and view for each row.
+
+Give the rook [a lift and a load of bricks](work/ru-rook-lift/NOTES.md), then [a roller and a form to approve](work/ru-rook-bureau/NOTES.md). The queen's [scarf and balalaika](work/ru-queen-strings/NOTES.md) need room to swing and her [masks and popcorn](work/ru-queen-theatre/NOTES.md) need an audience. Turn her shoulders for a crowded diagonal. Some crowns can still hide a hand for a moment. The popcorn is easiest to see in the player.
+
+The [rook](work/ru-rook-foley/NOTES.md) and [queen](work/ru-queen-foley/NOTES.md) have 19 new instrument sounds between them. Check the loudest 10 ms of each accent against the hand motion at five speeds. All four sets passed the camera checks with seven seeds. The extended sleeve test limits hand offsets to the performers who use them.
+
+After publishing the two-board changes, [two profiles on Pages](work/critic-publicroom/team.mjs) traded requests and dropped a pawn on each board against the computer. One player used Russian and the other English. The BPGNs agreed both before and after a rematch. This check used local profiles on one machine.

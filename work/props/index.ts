@@ -12,6 +12,10 @@ import { interludeProps } from '../ru-props'
 import { encores, microphone, stamp, wheel } from './captures'
 import { tutu, liftDoors } from '../ru-pawn-rush/props'
 import { unionRep, heavyweight } from '../ru-pawn-weight/props'
+import { freightLift, brickByBrick } from '../ru-rook-lift/props'
+import { roadRoller, application } from '../ru-rook-bureau/props'
+import { balalaika, danceScarf } from '../ru-queen-strings/props'
+import { masks, popcorn } from '../ru-queen-theatre/props'
 import { eyewear, manager, swagger } from './pawns'
 
 function toast(root:Group):Animate {
@@ -469,7 +473,11 @@ const acts:Record<string,Builder> = {
   'Union rep':unionRep, 'Heavyweight tryouts':heavyweight,
   'Dress rehearsal':tutu, 'Hold the elevator':liftDoors,
   'Collection plate':collection, 'Breaking news':semaphore,
+  'Freight lift':freightLift, 'Brick by brick':brickByBrick,
   'Stop right there':halt, 'Level check':level,
+  'Road roller':roadRoller, 'Approved':application,
+  'From the balcony':danceScarf, 'Arpeggio':balalaika,
+  'Opening night':masks, 'Full house':popcorn,
   'Curtain call':flowers, 'Behind the fan':fan,
   'By royal decree':decree, 'Travelling incognito':disguise,
   'To your health':toast, 'Chasing the cork':bottle, 'Bottle service':bottle,

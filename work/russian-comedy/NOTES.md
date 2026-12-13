@@ -287,3 +287,7 @@ The joke in the weightlifter’s take finally starts before the weight moves. [H
 ### 13 December, 04:39 UTC · Эскимо на воле
 
 The knight in *Эскимо* can wave the ice cream outside the silhouette of his hands. [The prop now travels with its own redraw area](../ru-tiles/NOTES.md), as does every object in the 18 three-part stories. The [live rehearsal](chapter-browser.mjs) allows each intervening actor to complete a reply before starting the next move.
+
+### 13 December, 04:57 UTC · Куда прикажете?
+
+In [the rook's four walks](../ru-rook-foley/NOTES.md), a manager trusts the equipment a bit too much. He orders the lift to go down and it goes down without him. The road roller obediently rolls up an entire road. The comedy of the [queen's four walks](../ru-queen-foley/NOTES.md) comes from her determination to have a good time. She turns a frown upside down, applauds with two full tubs, waves a kerchief until it waves her and plays a balalaika so hard the queen herself starts vibrating. A [single set of frames](../../docs/quiet-moves.jpg) compares each with the previous performance.

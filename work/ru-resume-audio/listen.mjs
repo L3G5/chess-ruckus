@@ -8,7 +8,7 @@ import {Hz} from '../foley/instruments.ts'
 import {scoreMove} from '../foley/score.ts'
 import {stereo} from '../ru-finale-foley/mix.ts'
 import assert from 'node:assert/strict'
-const dir='work/ru-resume-audio/.cache/'
+const dir=(process.env.LISTEN_DIR||'work/ru-resume-audio/.cache')+'/'
 mkdirSync(dir,{recursive:true})
 const seed=Number(process.env.TAKE||42)
 const names=process.argv.slice(2)

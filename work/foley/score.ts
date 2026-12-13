@@ -28,6 +28,11 @@ const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
   yap:[.070,.066], squawk:[.047,.046], pleats:[.086,.088], ribbon:[.005,.005],
   teaBell:[.006,.006], ironDrop:[.006,.005], doorTrack:[.107,.125], liftChime:[.009,.009],
+  comedy:[.028,.028], tragedy:[.051,.052], carton:[.005,.005], kernel:[.005,.005],
+  lowCourse:[.024,.024], middleCourse:[.021,.018], highCourse:[.019,.02], pearl:[.005,.005],
+  fringe:[.045,.042], silkSnap:[.083,.083], gasp:[.034,.038],
+  jack:[.07,.074], bolt:[.019,.019], fold:[.031,.031], terracotta:[.005,.005], helmet:[.005,.005],
+  tarmac:[.13,.128], deny:[.068,.068], agree:[.067,.067], clipboard:[.066,.067],
   glove:[.128,.113], hic:[.0455,.0454], paper:[.087,.067], whisper:[.061,.069], shutter:[.012,.013],
 }
 
@@ -39,7 +44,7 @@ export class Score {
   add(sound: Sound, t: number, gain: number, rate = 1, offset = 0, variation?: number) {
     if (!this.voices && isVoice(sound)) return
     const index = this.hits.length * 3 + 50
-    const spread = variation ?? (sound === 'string' ? 0 : sound === 'glass' ? .03 : .064)
+    const spread = variation ?? (sound === 'string' || sound.endsWith('Course') ? 0 : sound === 'glass' ? .03 : .064)
     this.hits.push({
       sound, at: clockTime(t, this.slow) * this.seconds, offset,
       take: random(this.seed, index) < .5 ? 0 : 1,
@@ -175,15 +180,33 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       }
       break
     case 'r':
-      if (v === 2) stride(3)
-      else if (v === 8) s.add('stamp', .706, .227, 1.35)
-      else if (v === 9) {
+      if (v === 2) {
+        if(!antics)stride(3)
+        prop('terracotta',.151,.164,.86)
+        prop('terracotta',.34,.171,1)
+        prop('terracotta',.565,.176,1.17)
+        prop('helmet',.789,.194,1.05)
+        prop('terracotta',.858,.091,1.34)
+      } else if (v === 8) {
+        prop('deny',.198,.063,.95)
+        prop('clipboard',.472,.155,1.06)
+        prop('agree',.64,.069,1.22)
+        if(!antics)s.add('stamp',.706,.227,1.35)
+      } else if (v === 9) {
         for (let i = 1; i < 4; i++) s.add('knock', x(i / 4), .119, .86)
       } else {
         s.add('felt', v === 7 ? .41 : .234, .14, .64)
         if (v === 1 || v === 11) s.add('grunt', .19, .128)
-        if (v === 0) prop('bell',.262,.107,.82)
-        if (v === 6) prop('hinge',.333,.098,.87)
+        if(v===0){
+          prop('jack',.13,.142,1.04)
+          prop('bolt',.267,.151,1.1)
+          prop('fold',.537,.207,.91)
+        }
+        if(v===6){
+          prop('bolt',.238,.148,.72)
+          prop('tarmac',.487,.183,1)
+          prop('bolt',.63,.115,1.43)
+        }
         if (v === 11) prop('reverse',.36,.102,.86)
         if (v === 4 || v === 5) s.add('knock', v === 4 ? .516 : .611, .21, .84)
         if (v === 3 || v === 10) {
@@ -194,15 +217,41 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       }
       break
     case 'q':
-      if (v === 0 || v === 8) s.add('aria', .164, .096, v === 8 ? 1.15 : 1)
-      else if (v === 11) [1,1.25,1.5].forEach((rate, i) => pluck(x((i + .5) / 3), rate))
-      else if (v === 3) {
+      if (v === 0) {
+        prop('comedy',.196,.069,1.04)
+        prop('tragedy',.426,.074,.91)
+        prop('bolt',.717,.104,1.72)
+        prop('comedy',.759,.057,1.26)
+      } else if(v===4&&antics) {
+        prop('carton',.28,.141,1)
+        prop('carton',.492,.165,.91)
+        prop('kernel',.551,.092,1)
+        prop('kernel',.565,.111,1.21)
+        prop('kernel',.585,.125,1.47)
+        prop('kernel',.608,.115,.78)
+        prop('kernel',.748,.064,.73)
+        prop('kernel',.797,.061,.81)
+        prop('kernel',.844,.049,.71)
+      } else if(v===8)s.add('aria',.164,.096,1.15)
+      else if (v === 11) {
+        if(!antics)[1,1.25,1.5].forEach((rate,i)=>pluck(x((i+.5)/3),rate))
+        prop('lowCourse',.228,.122,1)
+        prop('middleCourse',.453,.132,1)
+        prop('highCourse',.677,.151,1)
+        prop('pearl',.727,.082,1)
+        prop('pearl',.789,.067,.93)
+        prop('pearl',.842,.046,1)
+      } else if(v===1&&antics) {
+        prop('fringe',.218,.104,1.26)
+        prop('silkSnap',.432,.152,1)
+        prop('gasp',.563,.125,1.18)
+        prop('glove',.719,.113,1.17)
+      } else if (v === 3) {
         pluck(.29, 1.5)
         pluck(.581, 1.875)
       } else {
         rustle(v === 2 ? .526 : .239)
         if (v === 9 || v === 1 || v === 5) s.add('glass', .291, .062, 1.22)
-        if (v === 4) prop('clap',.728,.092,1.04) // One admirer in a full house.
         if (v === 5) prop('glove',.468,.136,.85)
         if (v === 6) prop('shutter',.674,.121,1.31)
         if (v === 9) prop('knock',.549,.119,1.75)
