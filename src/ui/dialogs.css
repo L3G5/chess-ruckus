@@ -118,7 +118,8 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 .empty{text-align:center;color:var(--faint);padding-block:1.2em}
 .history-list>div,.history-heading{display:grid;grid-template-columns:15% 1fr 1fr;align-items:center;padding:.6em .84em;gap:4px}
 .history-heading:before{content:''}
-.history-heading{background:#2c231c;position:sticky;top:-2px;z-index:1}
+.modal .contents:has(>.history-heading){padding-top:0;scroll-padding-top:3em}
+.history-heading{background:#2c231c;position:sticky;top:0;z-index:1}
 .history-list>div{font-variant-numeric:tabular-nums}
 .history-list>div:nth-child(odd){background:#ddb7720b;border-radius:4px}
 .history-list small{color:var(--faint)}

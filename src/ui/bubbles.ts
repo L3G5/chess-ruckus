@@ -32,6 +32,7 @@ export class Bubbles {
   private suspended?:number
   private captionAt?:number
   private waitForSpace=0
+  private pinned=false
   constructor(private show:Show,private foley:Foley){}
 
   get speechEnd(){
@@ -85,6 +86,7 @@ export class Bubbles {
     if(!this.current)return
     if(squares.length&&!this.current.duet){this.hide();return}
     this.el.classList.remove('docked')
+    if(squares.length)this.pinned=false
     this.keepClear=squares
     this.placed=''
     this.place()
@@ -96,6 +98,7 @@ export class Bubbles {
     if(!this.current) return
     this.el.classList.remove('docked')
     this.keepClear=[]
+    this.pinned=false
     this.last=move
     this.placed=''
     if(this.show.tracking){
@@ -174,6 +177,7 @@ export class Bubbles {
   hide(){
     if(this.current?.performance||this.current?.chapter)this.show.endSpeech()
     this.show.captionBand=0
+    this.pinned=false
     this.waitForSpace=0
     this.keepClear=[]
     this.el.style.visibility=''
@@ -220,10 +224,11 @@ export class Bubbles {
     const {line}=this.current
     const stage=this.show.stage
     const actor=stage.actors.get(line.speaker.id)
-    // On approach the shot is still being planned. Once it ends, or if
-    // the player takes over the camera, free the distant ranks immediately.
-    const take=!!this.current.capture&&this.options.autoZoom&&(approach||this.show.tracking)||
-      !!this.current.interval&&this.show.watchingAntics
+    // The last words of a capture outlive the shot. Hold the same caption
+    // until the player selects a piece or the next move needs the space.
+    if(this.current.capture&&this.options.autoZoom&&(approach||this.show.tracking))this.pinned=true
+    if(this.show.busy&&!this.show.tracking&&!approach)this.pinned=false
+    const take=this.pinned||!!this.current.interval&&this.show.watchingAntics
     if(take!==this.el.classList.contains('take')){
       this.el.classList.toggle('take',take)
       this.captionAt=undefined
@@ -243,8 +248,12 @@ export class Bubbles {
     const gap=Math.max(5,stage.height*.033)
     // Pick the clear margin while still looking at the board. Hold it
     // through the cut, so switching speakers never flips the caption.
-    let low=this.show.captionBand<0
-    if(take&&!this.show.captionBand&&this.last?.from!=null){
+    // A portrait board has a gutter under the opponent's score. Use it
+    // before covering the near king while the last words are still up.
+    const rail=take?this.speechSpace(!!actor)?.caption?.top:undefined
+    const upper=rail===undefined?gap:Math.min(gap,Math.max(-h-gap,rail))
+    let low=rail===undefined&&this.show.captionBand<0
+    if(take&&rail===undefined&&!this.show.captionBand&&this.last?.from!=null){
       const from=stage.where(this.last.from,1).y,to=stage.where(this.last.to,1).y
       low=from+4*to<stage.height*2.5
     }
@@ -252,7 +261,7 @@ export class Bubbles {
       this.dock()
       return
     }
-    const place=close?{top:low?stage.height-gap-h:gap,left:(stage.width-w)/2,stem:0,below:false,attached:false}
+    const place=close?{top:low?stage.height-gap-h:upper,left:(stage.width-w)/2,stem:0,below:false,attached:false}
       :placeSpeech(stage,sq,w,h,this.stars,this.last,this.speechSpace(!!actor),this.current.capture?this.show.speakingPath():undefined,this.keepClear)
     if(!close&&this.keepClear.some(s=>{
       const p=stage.where(s)
@@ -261,7 +270,7 @@ export class Bubbles {
       this.dock()
       return
     }
-    if(take)this.show.captionBand=(low?-1:1)*Math.max(Math.abs(this.show.captionBand),h+gap*2)
+    if(take)this.show.captionBand=(low?-1:1)*Math.max(1,Math.abs(this.show.captionBand),h+gap+upper)
     this.el.classList.toggle('below',place.below)
     this.el.classList.toggle('detached',!actor||!place.attached)
     this.el.style.setProperty('--stem',place.stem+'px')

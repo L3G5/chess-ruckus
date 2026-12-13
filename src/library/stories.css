@@ -82,7 +82,7 @@
   #endings span{display:none}
   #endings button{font-size:.95em;padding-block:2px;min-height:28px}
 }
-@media(max-height:720px) and (max-width:740px) and (max-aspect-ratio:6/5){
+@media(max-height:815px) and (max-width:740px) and (max-aspect-ratio:6/5){
   .programme:has(#collection:not([hidden])) #reel-list{height:clamp(92px,100dvh - 525px,158px)}
 }
 /* Narrow sidebars have room for two columns. Keep search within reach. */

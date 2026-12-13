@@ -423,3 +423,7 @@ The bishop’s [secret broadcast](../ru-counting/NOTES.md) needed a hiding place
 For [the recital](../ru-budget/NOTES.md), Russian has «Вам по карману пауза». English has the useful double meaning of “a rest”. One coin pays for one note, then the king changes his mind. We made the rest literal for both languages. He takes his penny back, puts his hands to his cheek and goes to sleep. The piano falls silent before the snore. [Eight small-screen frames](../../docs/curtain.jpg).
 
 These complete the thirty encores, one per legal pairing of roles. The existing openings, lines and story versions keep their identities. We played both new performances in three browsers and swept 28,728 poses at each of four aspect ratios and take combinations.
+
+### 13 Dec, 16:31 UTC · А барабанщика видно?
+
+[6.Фа4 and 8.e4 in a Russian game](../phone-comedy/NOTES.md) gave the audience a drum roll and a toy that wouldn't stay down. Both acts were easy to miss on a phone. Tightening the shot made the jokes visible. Timing the spoken and silent versions separately kept both pranks as short as before. We held the caption still for the replies about the pancake and the accordion.

@@ -177,7 +177,7 @@
 }
 /* On a short phone, put Close beside the tabs. Keep transport and the
  * chosen routine within reach even when the description needs to scroll. */
-@media(max-height:540px), (max-height:720px) and (max-width:740px) {
+@media(max-height:540px), (max-height:815px) and (max-width:740px) {
   .library .modal-head{position:absolute;right:6px;top:6px;width:40px;height:37px;padding:0;z-index:3}
   .library .modal-head h2{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
   .library .modal-head .close{width:32px;height:32px;right:3px}
@@ -194,7 +194,16 @@
   .library .viewfinder{height:clamp(119px,39dvh,202px)}
   #cinema .programme{border-top:0;border-right:var(--rule)}
 }
-@media (max-height:720px) and (max-width:740px) and (max-aspect-ratio:6/5) {
+/* Keep the film controls still and give the list the remaining height.
+   A long story title should cost a row, not force two levels of scrolling. */
+@media (max-width:740px) and (max-aspect-ratio:6/5) {
+  .library:not(.enlarged) .contents,.library:not(.enlarged) #cinema{display:flex;flex-direction:column}
+  .library:not(.enlarged) #cinema,.library:not(.enlarged) .screening{min-height:0}
+  .library:not(.enlarged) .reels{flex:none}
+  .library:not(.enlarged) .screening{grid-template-rows:auto minmax(140px,1fr)}
+  .library:not(.enlarged) #reel-list{min-height:68px}
+}
+@media (max-height:815px) and (max-width:740px) and (max-aspect-ratio:6/5) {
   .library .viewfinder{height:clamp(142px,25dvh,184px)}
   .film-tools{padding-block:2px}
   #reel-list{height:clamp(104px,calc(100dvh - 470px),158px);padding:3px 5px}

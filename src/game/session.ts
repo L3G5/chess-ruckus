@@ -62,6 +62,7 @@ export class Session {
   private tween?:CameraTween
   private handoff=false
   private observer:ResizeObserver
+  private resizePending=false
   private events=new AbortController()
   private lastHover?:string
   private switching=false
@@ -88,7 +89,9 @@ export class Session {
       reset:()=>this.look(false),
     })
     this.main.onLand=(turn,scene)=>this.landed(turn,scene)
-    this.observer=new ResizeObserver(()=>this.resize())
+    // WebKit can still be settling dynamic viewport units at this point.
+    // Read the final board size and resize its drawing buffer next frame.
+    this.observer=new ResizeObserver(()=>{this.resizePending=true})
     this.observer.observe($('#arena'))
     this.observer.observe($('#partner'))
     this.observer.observe($('#other'))
@@ -377,6 +380,7 @@ export class Session {
   }
 
   private resize() {
+    this.resizePending=false
     this.hud.libraryLabel()
     this.main.resize()
     this.partner?.resize()
@@ -401,7 +405,7 @@ export class Session {
   private nearBlack=false
   private repaint() {
     this.nearBlack=Math.cos(this.main.stage.yaw)<0
-    this.hud.allowSkip(this.main.offerSkip(this.time))
+    this.hud.allowSkip(this.main.offerSkip(this.time,!!this.jobs[this.match.view]))
     this.hud.update(this.match,this.selection,this.main.busy||!!this.tween,this.nearBlack,this.room?.frame?.signals)
     this.cursor(this.hover>=0?this.hover:this.focus)
     this.marks()
@@ -657,6 +661,7 @@ export class Session {
   private loop=(time:number)=>{
     if(this.disposed) return
     requestAnimationFrame(this.loop)
+    if(this.resizePending)this.resize()
     const delta=this.previous?Math.min(time-this.previous,400):0
     this.previous=time
     const paused=this.paused
@@ -682,7 +687,7 @@ export class Session {
     }
     if(this.match.bothSides&&this.nearBlack!==(Math.cos(this.main.stage.yaw)<0))this.repaint()
     this.main.tick(now)
-    this.hud.allowSkip(this.main.offerSkip(now))
+    this.hud.allowSkip(this.main.offerSkip(now,!!this.jobs[this.match.view]))
     this.partner?.tick(now)
     this.voice.tick(now)
     if(this.handoff&&!this.main.watchingAntics&&!this.main.busy)this.look(false)
@@ -721,7 +726,16 @@ export class Session {
 
   private skipAnimation(){
     const turn=this.main.playing
-    if(!turn||this.paused||this.hud.expanded)return
+    if(this.paused||this.hud.expanded)return
+    if(!turn){
+      const board=this.match.view,job=this.jobs[board]
+      if((job||this.main.watchingAntics)&&this.main.skipReaction(this.time)){
+        if(this.match.last(board)?.remarks?.length)this.voice.hide()
+        this.hud.allowSkip(false)
+        if(job)job.readyAt=Math.min(job.readyAt,this.time+110)
+      }
+      return
+    }
     // A line accepted before takeoff is already part of the record. Clear
     // the live caption before landing can create a fresh one for check.
     if(turn.remarks?.length)this.voice.hide()

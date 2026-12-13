@@ -42,12 +42,15 @@ export const roleName: Record<Role,string> = {
 export const sideName: Record<Color,string> = {w:'White',b:'Black'}
 
 export function defaults():Options {
+  const media=(query:string)=>typeof matchMedia!=='undefined'&&matchMedia(query).matches
+  const reduced=media('(prefers-reduced-motion: reduce)')
+  const phone=!reduced&&media('(max-width: 600px) and (orientation: portrait)')
   return {
     players:'cpu',lineup:'team',seatBoard:0,turnBoard:false,
     variant:'standard',index:Math.floor(Math.random()*960),side:'w',level:'intermediate',
     frequency:'normal', language:false, cheeky:false, antics:true,
-    style:'court', speed:typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'normal',
-    slowCaptures:true, autoZoom:true, zoomAntics:false, zoomMoves:false, sound:true, volume:.64, hints:true, coordinates:true,
+    style:'court', speed:reduced?'reduced':'normal',
+    slowCaptures:true, autoZoom:true, zoomAntics:phone, zoomMoves:false, sound:true, volume:.64, hints:true, coordinates:true,
   }
 }
 

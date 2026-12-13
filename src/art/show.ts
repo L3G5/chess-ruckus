@@ -153,6 +153,7 @@ export class Show {
     const pair=this.prank
     if(!pair||pair.stunt!==stunt||this.options.speed!=='normal')return
     pair.duration=streetDuration
+    if(this.cutaway)this.cutaway.duration=pair.duration
     this.until=Math.max(this.until,pair.start+pair.duration)
     return pair.duration/2
   }
@@ -171,7 +172,21 @@ export class Show {
     this.invalidate()
   }
   get busy(){return !!this.motion}
-  offerSkip(now:number){return !!this.motion&&now>=this.motion.skipAt}
+  offerSkip(now:number,waiting=false){
+    if(this.motion)return now>=this.motion.skipAt
+    const act=this.prank??this.cutaway
+    return (waiting||!!this.cutaway)&&!!act&&act.duration>=1480&&now>=act.start+420
+  }
+  /** Dismiss a close-up or prank after a move has landed, without
+   * landing a second time or handing over a Bughouse piece twice. */
+  skipReaction(now:number){
+    if(this.motion||!this.prank&&!this.cutaway)return false
+    this.stopPrank()
+    this.manual()
+    this.until=now
+    this.invalidate()
+    return true
+  }
   /** Land once, using the committed position, without advancing either
    * board's clock. A pending introduction has no move sound to stop yet. */
   skip(now:number){
@@ -346,7 +361,7 @@ export class Show {
     const zoom=!this.mini&&this.options.zoomAntics&&this.options.speed==='normal'
     const stretch=zoom?1.38:1
     const story=streetScene(kind,variant)
-    const duration=story?(this.options.speed==='fast'?1640:zoom?streetDuration:streetQuiet):
+    const duration=story?(this.options.speed==='fast'?1640:streetQuiet):
       reactionDuration(kind)*stretch
     if(zoom){
       const a=center(from),b=center(to)
