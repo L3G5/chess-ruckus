@@ -34,6 +34,7 @@ import { audition } from './rivals'
 import { billing, cleanLine, findClips, otherCasts, type GuestReading } from './find'
 import { variantStory } from './variants'
 import { inspired } from './inspired'
+import { neighbors, moveLabel } from './timeline'
 import { quotations, type Quotation } from './quotes'
 import { canonical, excerpt, favorites, readingFor, sameTake, savedKey, type Bookmark } from './saved'
 import { previewLink, shareable, type Screening } from './links'
@@ -402,6 +403,14 @@ export class Library {
     const run=recordedStory(turn,this.game.options)
     return run?this.find('s-'+run.id):undefined
   }
+  // A short reply can replace the replay button before the speaker has
+  // finished. Link straight back to the chapter on the preceding move.
+  private previousStory(){
+    if(!this.turn||this.clip.serial||this.clip.finale)return
+    const turn=neighbors(this.game.match.turns,this.turn)?.prev
+    const clip=this.serialClip(turn)
+    if(clip&&turn)return {turn,clip}
+  }
   private recordedExchange(turn?:Turn){
     const part=recordedPersonal(turn,this.game.options)
     if(part)return this.find('who-'+part.name.toLowerCase())
@@ -449,6 +458,7 @@ export class Library {
     // One ticket holder changes neighbours through the six scenes. Another
     // take can still recast the pawn by supplying a new seed explicitly.
     seed??=clip.spectator&&this.clip.spectator?this.seed:makeSeed()
+    if(this.queue&&this.history()&&!turn)this.playMode()
     this.turn=turn
     this.clip=clip
     this.credits={cast:credits.cast,aside:credits.aside}
@@ -532,6 +542,40 @@ export class Library {
     $<HTMLSelectElement>('#try-style').value=take.style
     this.load(clip,undefined,take.seed,false,readingFor(entry,this.game.options),undefined,take)
   }
+  private history(){
+    return this.turn&&!this.savedMode&&!this.searching&&!this.front?
+      neighbors(this.game.match.turns,this.turn):undefined
+  }
+  private goToMove(move:Turn){
+    this.endComparison()
+    this.load(clipFromTurn(move,this.game.options,this.clips),move)
+    // A forward step can disable the button that held keyboard focus.
+    if(!this.host.contains(document.activeElement))this.focusPlayback()
+  }
+  private navigation(size:number){
+    const moves=this.history()
+    for(const key of ['prev','next'] as const){
+      const button=$<HTMLButtonElement>('[data-film="'+key+'"]')
+      const direction=key==='prev'
+      const target=moves?.[key]
+      button.disabled=moves?!target:!size
+      const name=moves?either(direction?'Previous move':'Next move',direction?'Предыдущий ход':'Следующий ход'):
+        t(direction?'Previous animation':'Next animation')
+      button.setAttribute('aria-label',name)
+      button.title=name+(target?' · '+moveLabel(target,this.game.match.bughouse):'')
+      button.setAttribute('aria-keyshortcuts',direction?'ArrowLeft':'ArrowRight')
+      const mark=button.querySelector('small')??button.appendChild(document.createElement('small'))
+      mark.hidden=!target
+      mark.textContent=target?.result.san??''
+    }
+    const queue=$<HTMLButtonElement>('[data-film="queue"]')
+    queue.disabled=moves?!moves.prev&&!moves.next:size<2
+    const label=moves?either('Replay moves','Ходы подряд'):t('Play list')
+    queue.setAttribute('aria-label',label)
+    queue.title=moves?either('Replay moves on this board','Повторить ходы этой доски'):label
+    $('span',queue).textContent=label
+    if(this.queue&&queue.disabled)this.playMode()
+  }
   private savedList(){
     const list=$('#reel-list')
     const follow=list.contains(document.activeElement)
@@ -539,10 +583,7 @@ export class Library {
     const rows=this.bookmarks=favorites.allowed(this.clips)
     this.matches.clear()
     this.suggestion=undefined
-    for(const key of ['prev','next','queue']){
-      $<HTMLButtonElement>('[data-film="'+key+'"]').disabled=key==='queue'?rows.length<2:!rows.length
-    }
-    if(this.queue&&rows.length<2)this.playMode()
+    this.navigation(rows.length)
     if(rows.length&&rows.length===this.list.length&&this.list.every((c,i)=>c===rows[i].clip)&&
       rows.every((row,i)=>previous[i]?.take===row.take)&&list.querySelector('[data-saved]'))return
     this.list=rows.map(b=>b.clip)
@@ -629,11 +670,8 @@ export class Library {
       (group==='stories'?shelfOf(this.clip)===shelfOf(c):!grouped||c.role===role))
     const entries=this.heard.length?[...this.heard.map(h=>this.recordedClip(h.turn,h.part)),...catalog]:catalog
     // A new set can change the lines that satisfied a search.
-    if(this.queue&&(entries.length<2||!entries.includes(this.clip))) this.playMode()
-    for(const key of ['prev','next','queue']) {
-      const button=$<HTMLButtonElement>('[data-film="'+key+'"]')
-      button.disabled=key==='queue'?entries.length<2:!entries.length
-    }
+    if(this.queue&&!this.history()&&!entries.includes(this.clip))this.playMode()
+    this.navigation(entries.length)
     if(entries.some(clip=>clip.personal)&&list.dataset.production!==this.style)this.list=[]
     const follow=list.contains(document.activeElement)
     if(different||!entries.length||this.searching!==list.classList.contains('results')||entries.length!==this.list.length||
@@ -698,7 +736,7 @@ export class Library {
     const label=clip.trio?billing(clip):roleName[lead.role]+(partner?action+roleName[partner.role]:'')
     $('#clip-name').textContent=clip.personal?this.storyTitle(clip.personal,theatre.sequence?.personal?.era):t(clip.name)
     const sketch=!!(clip.trio||clip.sketch||clip.specialPlay)
-    $('#billing').textContent=clip.finale?t(finaleReasons[clip.finale][1])+' · '+t(label):turn?(sketch?either('Inspired by','По мотивам хода')+' ':t('Game replay')+' · ')+notation(turn)+' · '+t(label):
+    $('#billing').textContent=clip.finale?t(finaleReasons[clip.finale][1])+' · '+t(label):turn?(sketch?either('Inspired by','По мотивам хода')+' ':t('Game replay')+' · ')+moveLabel(turn,this.game.match.bughouse)+' · '+t(label):
       clip.personal?t(clip.personal)+either(' & ',' и ')+t(clip.friend!)+' · '+t(label):clip.specialPlay?t(clip.specialPlay.startsWith('house-')?'Chess960':'Bughouse')+' · '+t(label):
       t(clip.solo?(lead.color==='w'?'White ':'Black ')+label.toLowerCase()+' · Board '+lead.id[0]:label)
     if(this.recording&&!turn)$('#billing').textContent=either('Alternate','Другой номер')+' · '+notation(this.recording.turn)+' · '+t(label)
@@ -742,6 +780,8 @@ export class Library {
         if(play)watch('sketch',either('Sketch','Сценка')+' · '+t(play.name))
       }
     }
+    const lastStory=!serial&&steps.length<2&&this.previousStory()
+    if(lastStory)watch('previous-story',moveLabel(lastStory.turn,this.game.match.bughouse)+' · '+t(lastStory.clip.name))
     if(this.curtain){
       const result=this.game.match.outcome
       const ending=result&&result.reason!=='resign'?this.game.match.last(result.board):undefined
@@ -1000,6 +1040,12 @@ export class Library {
       this.search(command==='search')
     }
     if(command==='prev'||command==='next') {
+      const moves=this.history()
+      if(moves){
+        const target=moves[command]
+        if(target)this.goToMove(target)
+        return
+      }
       if(command==='prev'&&this.back.length){
         this.compare(this.back.pop()!,true)
         return
@@ -1052,6 +1098,14 @@ export class Library {
       const clip=this.related(this.turn)
       if(clip)this.load(clip,this.turn)
     }
+    if(command==='previous-story'){
+      const story=this.previousStory()
+      if(story){
+        this.playMode()
+        this.load(story.clip,story.turn)
+        this.focusPlayback()
+      }
+    }
     if(command==='serial'&&this.turn){
       const clip=this.serialClip(this.turn)
       if(clip)this.load(clip,this.turn)
@@ -1092,6 +1146,12 @@ export class Library {
     if(command==='queue'){
       this.playMode(this.queue?undefined:'queue')
       if(!this.queue||!this.list.length)return
+      const moves=this.history()
+      if(moves){
+        if(!moves.next)this.goToMove(moves.first)
+        else if(!this.playing)this.start()
+        return
+      }
       const index=this.currentIndex()
       if(index<0||index===this.list.length-1)this.selectEntry(0)
       else if(!this.playing)this.start()
@@ -1158,7 +1218,10 @@ export class Library {
       if(at>=1) {
         this.playing=false
         this.playButton()
-        if(this.queue&&this.currentIndex()===this.list.length-1)this.playMode()
+        if(this.queue){
+          const moves=this.history()
+          if(moves?!moves.next:this.currentIndex()===this.list.length-1)this.playMode()
+        }
         if(this.queue||this.loop){
           const timing=this.theatre.delivery
           const tail=timing?(timing.opening+timing.reply-timing.duration)/this.rate:0

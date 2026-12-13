@@ -10,6 +10,7 @@ import { Crop, loadPhoto, recastPhotos, sample, thumb } from './portraits'
 import { Library, libraryMarkup, type Programme, type ReplayPart } from '../library/library'
 import {availableClips,clipFromTurn} from '../library/catalogue'
 import { curtainFor } from '../game/finale'
+import { storyLabels } from '../library/timeline'
 import { variantStory } from '../library/variants'
 import { specialPlays } from '../../work/russian-comedy/variants'
 import { curtains } from '../../work/russian-comedy/finales'
@@ -838,6 +839,7 @@ export class Dialogs {
       const rows:string[]=[]
       const clips=availableClips(options)
       const silent=silentTakes(options,clips)
+      const stories=storyLabels(list,options)
       list.forEach(({result,before},i)=>{
         const slot=before.fullmove-1
         if(!rows[slot]) rows[slot]='<small>'+before.fullmove+'.</small>'
@@ -848,14 +850,17 @@ export class Dialogs {
           <span>${icon(result.piece.role,17)}${escapeHTML(result.san)}${icon('CirclePlay',15)}</span>${title?'<small>'+title+'</small>':''}</button>`
         const act=variantStory(match.turns,list[i],options)
         const reaction=silent(list[i])
-        const extra=(part:'variant'|'reaction',label:string,title:string)=>{
+        const extra=(part:'variant'|'reaction'|'serial',label:string,title:string)=>{
           const text=escapeHTML(label+' · '+title)
           return '<button data-replay="'+at+'" data-part="'+part+'" title="'+text+'" aria-label="'+text+'">'+
             icon('Drama',16)+escapeHTML(title)+'</button>'
         }
         const show=act?extra('variant',russian()?'Сценка':'Sketch',t(specialPlays.get(act)!.title[1])):''
         const response=reaction?extra('reaction',t('Watch reaction'),reaction):''
-        rows[slot]+=show||response?'<div class="double-bill">'+replay+response+show+'</div>':replay
+        const chapter=stories.get(list[i])
+        const story=chapter?extra('serial',t('Watch story'),chapter.step+'/'+chapter.total+' · '+t(chapter.name)):''
+        const extras=story+response+show
+        rows[slot]+=extras?'<div class="double-bill">'+replay+extras+'</div>':replay
       })
       body=rows.length?'':message('The first move is still up for grabs.')
       if(rows.length||match.online)body+='<div class="history-heading"'+(rows.length?'':' hidden')+'><span>White</span><span>Black</span></div>'+

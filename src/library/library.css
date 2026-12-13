@@ -62,6 +62,8 @@
   padding:.41em .55em;font-size:.9em;font-weight:600;cursor:pointer}
 .projection{grid-area:film;padding:0 21px 14px;min-width:0;min-height:0}
 .film-heading{display:flex;align-items:center;justify-content:space-between;text-align:center;padding:.73em 0 .64em;gap:10px}
+.film-heading .control:has(small:not([hidden])){flex-direction:column;gap:0;min-width:42px;padding:3px 4px}
+.film-heading small{font:650 12px/1.25 var(--body);color:var(--gold);letter-spacing:.01em}
 .film-heading h3{font:700 clamp(22px,3dvh,32px)/1.1 var(--display);color:var(--bright)}
 .film-heading p{font-size:.87em;color:var(--faint);margin-top:2px}
 #cinema [data-film=compare]{position:relative;color:var(--gold);gap:4px;font-weight:650;

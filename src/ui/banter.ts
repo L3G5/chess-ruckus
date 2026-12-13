@@ -2,6 +2,7 @@ import type {Photos} from '../art/stage'
 import type {Turn} from '../game/match'
 import type {Options} from '../game/options'
 import {audible,type Remark} from '../game/remarks'
+import {moveLabel} from '../library/timeline'
 import {recordedStory} from '../game/serial'
 import {recordedPersonal} from '../game/personal'
 import {recordedAct} from '../game/exchange'
@@ -28,9 +29,8 @@ export function conversations(turns:Turn[],archive:Remark[],options:Options){
     if(index===undefined){groups.push({lines:[line]});continue}
     const last=groups.at(-1)
     if(last?.index===index){last.lines.push(line);continue}
-    const turn=turns[index],{result,before}=turn
-    const board=options.variant==='bughouse'?(turn.board?'B · ':'A · '):''
-    const move=board+before.fullmove+(before.turn==='w'?'. ':'… ')+result.san
+    const turn=turns[index]
+    const move=moveLabel(turn,options.variant==='bughouse')
     const story=recordedStory(turn,options)
     const personal=recordedPersonal(turn,options)
     const act=recordedAct(turn,options)

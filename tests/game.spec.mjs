@@ -1,3 +1,4 @@
+import {stage as stageHistory} from '../work/move-trail/play.mjs'
 import { missedSlap } from '../work/compare-replay/fixture.mjs'
 import { readFile } from 'node:fs/promises'
 import { test as base, expect } from '@playwright/test'
@@ -259,7 +260,7 @@ test('Classic accepts a move on the 3D board, replies and replays the same pair 
   const last = await page.locator('#last').innerText()
   const reply = last.replace(/^1… /, '')
   await page.locator('#last').click()
-  await expect(dialog.locator('#billing')).toContainText('Game replay · '+reply)
+  await expect(dialog.locator('#billing')).toContainText('Game replay · 1… '+reply)
   const performed=await dialog.locator('#clip-name').textContent()
   await page.keyboard.press('Escape')
   await page.keyboard.press('v')
@@ -282,11 +283,40 @@ test('Classic accepts a move on the 3D board, replies and replays the same pair 
   expect(pgn).toContain(`1. e4 ${reply} *`)
 
   await button(dialog, 'Replay e4').click()
-  await expect(dialog.locator('#billing')).toContainText('Game replay · e4')
+  await expect(dialog.locator('#billing')).toContainText('Game replay · 1. e4')
   await expect(button(dialog, 'Next exchange')).toBeHidden()
   await checkCanvas(dialog.locator('#preview'))
   await button(dialog.locator('.takes-bar'), 'Moves').click()
   await expect(button(dialog, 'Replay e4')).toBeVisible()
+})
+
+test('the replay arrows stay in the real game and a chapter opens from the next reply',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  const all=await stageHistory(page)
+  const label=page.locator('#billing')
+  const current=async n=>expect(label).toContainText('Game replay · '+n)
+  const dialog=page.getByRole('dialog')
+  await page.keyboard.press('v')
+  await current('9… Bd7')
+  await expect(button(dialog,'Next move')).toBeDisabled()
+  await button(dialog,'9. Nf3 · Jump Rope').click()
+  await current('9. Nf3')
+  await expect(dialog.locator('#clip-name')).toHaveText('Jump Rope')
+  await page.keyboard.press('ArrowRight')
+  await current('9… Bd7')
+  await button(dialog,'Previous move').click()
+  await current('9. Nf3')
+  await expect(button(dialog,'Watch story')).toBeVisible()
+  await expect(button(dialog,'Replay moves')).toBeEnabled()
+  await dialog.locator('.takes-bar [data-do=moves]').click()
+  const record=dialog.locator('.history-list [data-part=serial]')
+  await expect(record).toHaveText(['1/3 · Jump Rope','2/3 · Jump Rope','3/3 · Jump Rope'])
+  await record.nth(1).click()
+  await current('4. Nf3')
+  await dialog.locator('.takes-bar [data-do=moves]').click()
+  await expect(record.nth(1)).toBeFocused()
+  await page.keyboard.press('Escape')
+  expect(await page.evaluate(()=>game.match.turns.map(t=>t.result.san))).toEqual(all)
 })
 
 test('a player can select and move while a two-person sketch finishes',async({page})=>{

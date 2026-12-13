@@ -85,7 +85,7 @@ await launch(async p=>{
   await p.waitForFunction(()=>game.match.turns.length===2&&!game.main.busy)
   await button('Moves').click()
   await button('Replay e4').click()
-  assert.ok((await p.locator('#billing').textContent()).includes('Game replay · e4'))
+  assert.ok((await p.locator('#billing').textContent()).includes('Game replay · 1. e4'))
   assert.equal(await p.evaluate(()=>game.menu.library.seed===game.match.turns[0].seed),true)
   await button('Moves').click()
   await p.locator('.history-list').waitFor()
