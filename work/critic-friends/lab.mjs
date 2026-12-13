@@ -38,7 +38,8 @@ export async function hit(p,at) {
     return {x,y,node:document.elementFromPoint(x,y)?.id}
   },sq)
   assert.equal(node,'board',at+' not on board')
-  await p.mouse.click(x,y)
+  if(process.env.TOUCH)await p.touchscreen.tap(x,y)
+  else await p.mouse.click(x,y)
 }
 export async function play(p,from,to){
   await ready(p)
@@ -71,7 +72,7 @@ export async function run(test,port,motion='reduce'){
   const b=await browser(['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'])
   const pages=[],errors=[]
   try{
-    const c=await b.newContext({hasTouch:true,reducedMotion:motion,viewport:desk})
+    const c=await b.newContext({hasTouch:!!process.env.TOUCH||process.env.RUCKUS_BROWSER!=='firefox',reducedMotion:motion,viewport:desk})
     await c.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort())
     await c.routeWebSocket(/.*/,ws=>ws.close())
     await c.addInitScript(()=>{Object.defineProperty(window,'RTCPeerConnection',{value:undefined})})
@@ -87,7 +88,7 @@ export async function run(test,port,motion='reduce'){
       await p.waitForFunction(()=>window.game)
       return p
     }
-    const room=async(lineup,side='w',sizes=[desk,phone,tiny,desk])=>{
+    const room=async(lineup,side='w',sizes=[desk,phone,tiny,desk],beforeLaunch)=>{
       const h=await open(origin,'en',sizes[0])
       await setup(h,'online',lineup,side)
       const link=await h.locator('#manual-link').inputValue()
@@ -101,6 +102,7 @@ export async function run(test,port,motion='reduce'){
       console.log('Seats',Object.keys(users))
       await Promise.all([snap(h,'host-lobby'),snap(pages[1],'friend-lobby')])
       console.log('Full-room seat changes',await Promise.all(pages.map(p=>p.locator('[data-do^="seat-"]').count())))
+      if(beforeLaunch)await beforeLaunch(users)
       await dlg(h,'launch')
       await Promise.all(pages.map(p=>p.waitForFunction(()=>game.match.online&&!game.menu.open)))
       return users

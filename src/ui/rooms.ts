@@ -83,11 +83,12 @@ export function roomPanel(r:Room){
       const bot=!occupants.includes(s),occupied=f.online.includes(s),held=f.held.includes(s)
       const status=bot?'Computer':mine?'You':held?'Disconnected':host?'Host':occupied?'Connected':'Open'
       const choice=!r.playing&&!mine&&!r.host&&!occupied&&!held&&!bot
+      const swap=two&&r.complete&&!bots&&!r.playing&&!mine&&!r.host&&!host&&!f.swap
       const release=held&&r.host
       const label=mine&&host?'You · Host':status
       const tag=two&&!mine&&ally?' · Teammate':''
-      const control=choice?'seat-'+s:release?'release-'+s:''
-      const step=choice?'Sit here':release?'Open seat':f.votes.includes(s)?'Ready':''
+      const control=choice?'seat-'+s:swap?'swap-'+s:release?'release-'+s:''
+      const step=choice?'Sit here':swap?'Swap seats':release?'Open seat':f.votes.includes(s)?'Ready':''
       return `<div class="room-seat ${mine?'self':''}" data-chair="${s}" data-team="${s==='Aw'||s==='Bb'?1:2}">
         ${icon('k',24)}
         <div><strong>${seatName(s,two)}</strong><small>${label}${tag}</small></div>
@@ -95,6 +96,18 @@ export function roomPanel(r:Room){
           step?'<b>'+step+'</b>':occupied?icon('Check',18):''}
       </div>`
     }).join('')+'</div>')
+    if(two&&!bots&&!f.round){
+      if(f.swap){
+        const {from,to,id}=f.swap
+        const text=to===f.you?'Swap seats with this player?':from===f.you?'Waiting for a reply':'Seat swap proposed'
+        const reply=to===f.you?action('Accept','accept-'+id,!!r.pending):''
+        const cancel=to===f.you||from===f.you?
+          button(from===f.you?'Cancel request':'Decline','X','decline-'+id,'simple',true):''
+        body.splice(2,0,'<div class="seat-change" role="status"><p>'+text+'</p><strong>'+seatName(from,true)+' '+
+          icon('ArrowLeftRight',16)+' '+seatName(to,true)+'</strong><div>'+cancel+reply+'</div></div>')
+      }else if(!r.complete&&r.host)body.splice(2,0,'<p class="tip">The first guest joins the host’s team. Invite your teammate first.</p>')
+      else if(r.complete&&!r.host)body.push('<p class="tip">Another guest must accept before your seats change.</p>')
+    }
     if(two)body.push('<div class="room-pair" role="group" aria-label="Your team">'+
       '<span><b>You</b><span>'+seatName(f.you,true)+'</span></span>'+
       '<span><b>Teammate</b><span>'+seatName(partner(f.you),true)+'</span></span></div>')

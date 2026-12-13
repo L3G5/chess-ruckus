@@ -3,6 +3,8 @@ import {bindText,either,t,label,localeCode,localeTitle,pieceName} from '../i18n'
 import { type Match, type Selection } from '../game/match'
 import { levelName, roleName, sideName, variantName, type Options } from '../game/options'
 import { $, button, escapeHTML, glyphs, icon } from './icons'
+import type { Signals } from '../online/signals'
+import { partnerBrief, signalControl } from './team'
 import type { Photos } from '../art/stage'
 
 const people = (player:boolean) => `
@@ -37,6 +39,7 @@ export const room = `
     <header><b>Partner</b><button id="switch-board" data-do="switch" aria-keyshortcuts="B" hidden></button><span id="b-turn"></span></header>
     <canvas id="other" aria-label="Live partner board"></canvas>
     <div id="b-reserve"></div>
+    ${signalControl}
     <button type="button" id="partner-expand" data-do="expand" aria-controls="other" aria-label="Enlarge partner board">${icon('ZoomIn',18)}</button>
   </section>
   <nav class="actions" aria-label="Game actions">
@@ -54,7 +57,9 @@ export const room = `
   <div id="pockets" hidden>
     <div id="them-pocket"></div>
     <div id="my-pocket"></div>
+    <aside id="reserve-card" popover="auto" role="dialog" aria-labelledby="reserve-title" class="board-pop"></aside>
   </div>
+  <output id="reserve-live" class="screen-reader" aria-live="polite"></output>
   <div id="news">
     <button type="button" data-do="new" id="format" title="Change game type"></button>
     <i class="diamond"></i>
@@ -106,7 +111,14 @@ export class Hud {
     $('#notice').hidden=true
   }
   init(options:Options,identify:(piece:Piece)=>string,photos:Photos) {
+    if(this.rootPopover)this.rootPopover.hidePopover()
+    for(const [spot,time] of this.arrivals){
+      clearTimeout(time)
+      spot.classList.remove('received')
+    }
+    this.arrivals.clear()
     this.identify=identify
+    $('#reserve-live').textContent=''
     this.photos=photos
     document.body.dataset.style=options.style
     const bug=options.variant==='bughouse'
@@ -125,6 +137,9 @@ export class Hud {
     this.sound(options.sound)
   }
 
+  get rootPopover(){
+    return typeof this.root.showPopover==='function'?this.root.querySelector<HTMLElement>('.board-pop:popover-open'):null
+  }
   get expanded(){return this.root.classList.contains('expanded')}
   expand(on:boolean,focus=true){
     this.root.classList.toggle('expanded',on)
@@ -176,7 +191,7 @@ export class Hud {
     box.setAttribute('aria-label',t(name)+', '+t(shared&&match.bughouse?boardName:sideName[side]))
   }
 
-  update(match:Match,selection:Selection|null=null,playing=false,nearBlack=false) {
+  update(match:Match,selection:Selection|null=null,playing=false,nearBlack=false,signals?:Signals) {
     this.nearBlack=nearBlack
     this.root.classList.toggle('shared',match.bothSides)
     this.player(match,'w')
@@ -199,7 +214,9 @@ export class Hud {
         '<span class="reserve-label"> · '+t('reserve')+'</span>')
     }
     const toMove=(side:Color)=>sideName[side]+' to move'
-    const action=match.disconnected?'Paused':match.waiting?'Sending…':match.bothSides||match.local?toMove(match.home.turn):
+    const action=match.disconnected?'Paused':match.waiting?either('Updating…','Обновление…'):
+      (match.local||match.online)&&!match.human(match.view,match.home.turn)?either('Bot thinking…','Бот думает…'):
+      match.bothSides||match.local?toMove(match.home.turn):
       match.playersTurn?'Your move':match.online?'Their move':'Thinking…'
     const caption=outcome?(match.local||match.online?match.resultTitle():outcome.winner?outcome.winner===match.side(outcome.board)?'You win':'You lose':'Draw')
       :playing?'Moving…':action
@@ -237,7 +254,7 @@ export class Hud {
       control.dataset.turn=partner.turn
       control.setAttribute('aria-label',control.title=either('Play on board ','Играть на доске ')+board+' · '+t(toMove(partner.turn))+' (B)')
     }
-    $('#b-turn').textContent=t(outcome?'Finished':match.local?toMove(partner.turn):partner.turn===ally?'Ally to move':'Rival to move')
+    partnerBrief(match,signals)
     $('#b-reserve').innerHTML=['w','b'].map(c=>{
       const color=c as Color
       return `<span>${t(match.bothSides?sideName[color]:color===ally?'Ally':'Rival')} ${pocketTokens(partner.pockets[color],true)||'—'}</span>`
@@ -251,12 +268,32 @@ export class Hud {
     const prev=(document.activeElement as HTMLElement|null)?.dataset.drop
     other.classList.remove('playable')
     pocket.classList.add('playable')
-    other.innerHTML='<span>'+t(match.bothSides?sideName[opposite(side)]+' reserve':'Their reserve')+'</span>'+(pocketTokens(reserves[opposite(side)])||'<span>—</span>')
+    const theirs=reserves[opposite(side)]
+    const labelOther=t(match.bothSides?sideName[opposite(side)]+' reserve':'Their reserve')
+    other.classList.toggle('grouped',theirs.length>2)
+    pocket.classList.remove('grouped')
+    other.innerHTML='<span class="other-label" data-n="'+theirs.length+'" title="'+labelOther+'">'+labelOther+'</span>'+
+      (pocketTokens(theirs)||'<span>—</span>')
     const mine=reserves[side]
-    const html='<span>'+t(match.bothSides?sideName[side]+' reserve':'Your reserve')+'</span>'+(mine.length?mine.map((p,i)=>{
+    const label=t(match.bothSides?sideName[side]+' reserve':'Your reserve')
+    const title=label+' · '+mine.length
+    const all=either('Show all reserve pieces','Показать весь резерв')
+    const more=mine.length>1&&typeof HTMLElement.prototype.showPopover==='function'
+    const trigger=more?'<button type="button" id="tray-open" aria-haspopup="dialog" popovertarget="reserve-card" title="'+all+
+      '" aria-label="'+all+' · '+title+'"><span>'+label+'</span><b>'+mine.length+'</b>'+icon('ChevronDown',14)+'</button>':'<span>'+label+'</span>'
+    const picker=$('#reserve-card')
+    const focus=document.activeElement
+    const keep=focus?.id==='tray-open'
+    const chosen=(focus as HTMLElement|null)?.dataset.pick
+    if(this.rootPopover===picker&&(!more||this.activePocket!==pocket||picker.dataset.key!==match.view+side))
+      picker.hidePopover()
+    const choices:string[]=[]
+    const html=trigger+(mine.length?mine.map((p,i)=>{
       const name=escapeHTML(t(this.identify(p))),photo=this.photos.get(p.id)
       const token=(photo?'<img alt="" src="'+escapeHTML(photo)+'">':'')+icon(p.role,22)
       const active=!!(selection&&'reserve' in selection&&p.id===selection.reserve.id)
+      if(more)choices.push(`<button data-pick="${i}" aria-pressed="${active}" ${!match.playersTurn||playing?'disabled':''}>
+        <i class="pocket-token">${token}</i><span>${name}<small>${t(roleName[p.role])}</small></span></button>`)
       return `<button class="pocket-token" data-drop="${i}" title="${either('Drop ','Из резерва — ')}${t(roleName[p.role])} · ${name}" aria-label="${either('Drop ','Из резерва — ')}${t(roleName[p.role])} ${i+1}, ${name}" aria-pressed="${active}" ${!match.playersTurn||playing?'disabled':''}>${token}</button>`
     }).join(''):'<small>'+t('Waiting for a capture')+'</small>')
     if(html!==this.pocketHTML||this.activePocket!==pocket){
@@ -265,12 +302,37 @@ export class Hud {
         pocket.scrollLeft=0
         other.scrollLeft=0
       }
+      pocket.classList.toggle('multiple',more)
+      other.classList.remove('multiple')
       pocket.innerHTML=this.pocketHTML=html
+      picker.dataset.key=match.view+side
+      picker.innerHTML=more?'<header><h3 id="reserve-title">'+title+
+        '</h3><button type="button" class="pop-close" popovertarget="reserve-card" popovertargetaction="hide" aria-label="'+t('Close')+'">'+
+        icon('X',18)+'</button></header><div class="all-pieces">'+choices.join('')+'</div>':''
+      if(keep&&more)$('#tray-open').focus({preventScroll:true})
+      if(chosen!==undefined&&this.rootPopover===picker)
+        picker.querySelector<HTMLButtonElement>('[data-pick="'+chosen+'"]')?.focus({preventScroll:true})
+      if(selection&&'reserve' in selection)
+        pocket.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
       if(prev!==undefined) pocket.querySelector<HTMLButtonElement>('[data-drop="'+prev+'"]')?.focus({preventScroll:true})
     }
   }
   private activePocket?:HTMLElement
   private pocketHTML=''
+
+  received(match:Match,board:0|1,p:Piece){
+    if(match.outcome||(!match.bothSides&&p.color!==match.side(board)))return
+    const dest=match.bothSides?t(sideName[p.color]+' reserve'):board===match.view?t('Your reserve'):t('Teammate')
+    const text=t(board?'Board B':'Board A')+' · '+dest+' + '+t(roleName[p.role])
+    const target=$('#reserve-live')
+    // Repeated deliveries of the same role should be announced separately.
+    target.replaceChildren(document.createTextNode(text))
+    const spot=board===match.view?$(p.color===this.near(match)?'#my-pocket':'#them-pocket'):$('#partner')
+    spot.classList.add('received')
+    clearTimeout(this.arrivals.get(spot))
+    this.arrivals.set(spot,window.setTimeout(()=>spot.classList.remove('received'),1750))
+  }
+  private arrivals=new Map<HTMLElement,number>()
 
   notice(message:string,ms=2400) {
     const output=$('#notice')

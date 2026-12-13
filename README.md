@@ -12,6 +12,8 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 Для партии с друзьями откройте **Новая игра → Онлайн → Шведки**. Выберите **Четыре игрока** или **Двое против ботов**. Нажмите **Создать комнату**, затем **Скопировать ссылку**. Оставьте вкладку ведущего открытой. За одним экраном выберите **За одной доской**. Между досками можно переключаться нажатием на миниатюру или клавишей **B**.
 
+Пригласите напарника первым. В полной комнате на четверых гости могут поменяться местами по взаимному согласию. Значок реплики у маленькой доски открывает **Связь с напарником**. Попросите фигуру или нажмите «Подожди». Ответ появится на вашем языке. Просьбу видит напарник, передаёт её ведущий. Когда фигура попадает в резерв, просьба исчезает. Нажмите на число в резерве, чтобы выбрать фигуру по имени или фото.
+
 В **Библиотеке → Герои → В паре** выберите набор и исполнителя. [Муха на указе о жалованье](https://l3g5.github.io/chess-ruckus/?clip=who-dom&set=medieval&take=42&lang=ru) и [запись подкаста с Агнес](https://l3g5.github.io/chess-ruckus/?clip=who-agnes&set=modern&take=42&lang=ru) идут в разных труппах. В партии третья реплика может прозвучать через несколько ходов.
 
 В **Библиотеке → Сценки → Шведки** загляните [к парикмахеру](https://l3g5.github.io/chess-ruckus/?clip=bit-arrivalN&set=medieval&take=42&line=4&lang=ru). Нажмите **Продолжение** или **T**, чтобы узнать, кому достался второй бантик. В игре герой должен ещё раз попасть к тому же королю. В **Ходы → Реплики** можно пересмотреть обе встречи.
@@ -37,6 +39,8 @@ The page opens on your turn as White. Pick a piece and a marked destination, or 
 **New game → Same device** lets two people take turns in Classic or Chess960. You can have the board turn with you. For Bughouse, choose **4 players** or **2 vs bots**. Tap the small board or press **B** to play on it. White on A teams up with Black on B. When you play together against the bots, pick your color on A and your teammate takes the opposite color on B.
 
 **New game → Online** lets a host create a room for any game type. Copy the invite to a friend, or enter its code under **Join a room**. Choose **4 players** for two complete human teams, or **2 vs bots** to share a team with a friend. Each player sees their own board in front of them and the other one on the side. The host starts once everyone has a seat.
+
+Invite your teammate first. Once all four seats fill, guests can agree to swap seats before the host starts. **Team signals** is the speech button on the smaller board. Ask for a piece, ask your partner to wait, or answer their request. Each player sees signals in their own language. The host relays them between teammates. A piece request clears on delivery. “Wait” clears when either teammate moves. A red outline on the smaller board means check. The count in a busy reserve opens a list of all its pieces with their names and any local photos.
 
 Keep the host tab open. **Room** shows the seats and reconnect controls. Reload in the same tab to recover a match. The host can open a disconnected seat for a replacement. Everyone has to agree to a rematch. Each browser keeps its own photos and comedy settings. Invite people you trust. The game uses [PeerJS](https://peerjs.com/client/getting-started) for online connections. See [connection and recovery notes](work/multiplayer/NOTES.md) for network limitations.
 

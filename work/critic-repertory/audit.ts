@@ -30,7 +30,7 @@ function run({game,variant,index,moves},style='court',pace=3200,frequency='norma
  voice.reset(p=>director.actor(p),opts,new Map())
  const g=Object.assign(Object.create(Session.prototype),{options:opts,match,director,voice,main:show,partner:{mini:true,gesture:nop,release:nop,canvas:show.canvas},time:850,sound,
    jobs:[],bots:[],plan(board,delay){this.jobs[board]={readyAt:this.time+delay}},activeMoves:new Map(),
-   hud:{announce:nop},input:{refreshCursor:nop},repaint:nop})
+   hud:{announce:nop,received:nop},input:{refreshCursor:nop},repaint:nop})
  show.onLand=(turn,scene)=>g.landed(turn,scene)
  const company=[...companyFor(match.initial).values()]
  const lead=new Map()

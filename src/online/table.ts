@@ -1,4 +1,5 @@
 import {opposite,type Color,type Move} from '../../work/chess'
+import { SignalsDesk, type Signals, type SignalAction } from './signals'
 import {Match,type BoardId} from '../game/match'
 import type {GameOptions,Lineup} from '../game/options'
 
@@ -31,15 +32,20 @@ export function humans(r:Rules):readonly Seat[]{
   return seats
 }
 export type Action=
+  |SignalAction
   |{type:'play',round:number,ply:number,move:Move}
   |{type:'resign'|'again',round:number}
-  |{type:'seat',seat:Seat}
+  |{type:'seat'|'swap',seat:Seat}
+  |{type:'accept'|'decline',id:number}
   |{type:'start'}
   |{type:'release',seat:Seat}
 export type Decision='ok'|'unavailable'|'illegal'|'stale'
 export type RecordEntry={board:BoardId,move:Move,seed:number}
+export type Swap={from:Seat,to:Seat,id:number}
 export type Frame={
   rules:Rules,round:number,you:Seat,online:Seat[],held:Seat[],votes:Seat[],
+  swap?:Swap
+  signals?:Signals
   offset:number,events:RecordEntry[],resigned?:Seat,
 }
 export type Save={rules:Rules,round:number,members:[Seat,string][],events:RecordEntry[],resigned?:Seat}
@@ -58,6 +64,9 @@ export class Table {
   private members=new Map<Seat,string>()
   readonly online=new Set<Seat>()
   private votes=new Set<Seat>()
+  private signals=new SignalsDesk()
+  private swap?:Swap
+  private proposal=0
   readonly people:readonly Seat[]
   match:Match
   round=0
@@ -92,18 +101,46 @@ export class Table {
   depart(s:Seat,leaving=false){
     if(s===this.rules.host)return
     this.online.delete(s)
+    this.swap=undefined
     this.votes.delete(s)
-    if(leaving||!this.round)this.members.delete(s)
+    if(leaving||!this.round){
+      this.members.delete(s)
+      this.signals.forget(s,partner(s))
+    }
   }
   private start(){
     this.match=new Match(optionsFor(this.rules,this.rules.host))
     this.resigned=undefined
     this.votes.clear()
+    this.signals.reset()
+    this.swap=undefined
     this.round++
   }
   act(s:Seat,action:Action):Decision{
     if(!this.online.has(s)||!action)return 'unavailable'
     switch(action.type) {
+      case 'team':
+        if(!this.live||this.round!==action.round||!this.match.bughouse)return 'stale'
+        return this.signals.send(s,partner(s),action)?'ok':'stale'
+      case 'swap':{
+        if(this.round||this.swap||this.people.length!==4||!this.ready||
+           this.rules.host===s||action.seat===this.rules.host||s===action.seat||
+           !this.online.has(action.seat))return 'unavailable'
+        this.swap={from:s,to:action.seat,id:++this.proposal}
+        return 'ok'
+      }
+      case 'accept':case 'decline':{
+        const offer=this.swap
+        if(this.round||!this.ready||!offer||offer.id!==action.id)return 'stale'
+        if(s!==offer.to&&!(action.type==='decline'&&s===offer.from))return 'unavailable'
+        if(action.type==='accept'){
+          const from=this.members.get(offer.from)!,to=this.members.get(offer.to)!
+          this.members.set(offer.from,to)
+          this.members.set(offer.to,from)
+        }
+        this.swap=undefined
+        return 'ok'
+      }
       case 'seat':{
         if(this.round||s===this.rules.host||!this.people.includes(action.seat)||this.members.has(action.seat))return 'unavailable'
         const key=this.members.get(s)!
@@ -139,7 +176,10 @@ export class Table {
     const board=where(s)
     if(!this.live||this.round!==action.round||this.match.moves(board).length!==action.ply||
         this.match.positions[board]?.turn!==color(s))return 'stale'
-    try {this.match.push(board,action.move)} catch {return 'illegal'}
+    try {
+      const turn=this.match.push(board,action.move)
+      if(this.match.bughouse)this.signals.move(s,partner(s),turn.result.captured)
+    } catch {return 'illegal'}
     return 'ok'
   }
   bot(board:BoardId,move:Move) {
@@ -150,6 +190,8 @@ export class Table {
   snapshot(you:Seat,offset=0):Frame {
     return {rules:this.rules,round:this.round,you,online:[...this.online],votes:[...this.votes],
       held:[...this.members.keys()].filter(s=>!this.online.has(s)),
+      ...(this.swap?{swap:this.swap}:{}),
+      ...(this.round&&this.match.bughouse&&!this.match.outcome?{signals:this.signals.for(you,partner(you))}:{}),
       offset,events:events(this.match,offset),resigned:this.resigned}
   }
   save():Save {

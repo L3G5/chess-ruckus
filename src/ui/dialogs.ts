@@ -288,8 +288,14 @@ export class Dialogs {
     }
     if(this.mode!=='room')return
     const focus=this.dialog.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.do:undefined
+    const previous=this.dialog.querySelector<HTMLElement>('.seat-change [data-do]')?.dataset.do
     const {body,actions}=roomPanel(r)
     this.frame(r.host?'Your room':'Online room',body,actions)
+    const response=this.dialog.querySelector<HTMLButtonElement>('.seat-change [data-do]')
+    if(response&&response.dataset.do!==previous){
+      response.closest('.seat-change')!.scrollIntoView({block:'nearest'})
+      if(focus?.startsWith('swap-'))response.focus({preventScroll:true})
+    }
     if(focus)this.dialog.querySelector<HTMLButtonElement>('[data-do="'+focus+'"]')?.focus({preventScroll:true})
   }
 
@@ -301,8 +307,13 @@ export class Dialogs {
     const chosen=f?.votes.includes(f.you)
     vote.hidden=!r.complete||!!chosen
     vote.disabled=r.blocked||!!chosen
+    const tally=f?.votes.length?f.votes.length+'/'+humans(f.rules).length:''
     ready.hidden=!chosen
-    ready.textContent=chosen&&f?t('Ready')+' · '+f.votes.length+'/'+humans(f.rules).length:''
+    ready.textContent=chosen?t('Ready')+' · '+tally:''
+    const name=t('Rematch')+(!chosen&&tally?' · '+tally:'')
+    vote.setAttribute('aria-label',name)
+    const text=vote.querySelector('span')
+    if(text)text.textContent=name
     if(vote.hidden&&document.activeElement===vote)
       this.dialog.querySelector<HTMLButtonElement>('[data-do=room]')?.focus({preventScroll:true})
   }
@@ -508,9 +519,13 @@ export class Dialogs {
       if(action==='retry'||action==='fresh')r.reconnect(action==='fresh')
       if(action==='launch')r.act({type:'start'})
       if(action==='rematch'&&r.frame)r.act({type:'again',round:r.frame.round})
-      if(action.startsWith('seat-')||action.startsWith('release-')){
+      if(action.startsWith('accept-')||action.startsWith('decline-')){
+        const id=Number(action.split('-')[1])
+        if(id===r.frame?.swap?.id)r.act({type:action.startsWith('accept-')?'accept':'decline',id})
+      }
+      if(action.startsWith('seat-')||action.startsWith('release-')||action.startsWith('swap-')){
         const seat=action.split('-')[1] as Seat
-        if(seats.includes(seat))r.act({type:action.startsWith('seat-')?'seat':'release',seat})
+        if(seats.includes(seat))r.act({type:action.startsWith('seat-')?'seat':action.startsWith('swap-')?'swap':'release',seat})
       }
       if(action==='leave'){
         if(r.problem==='closed'||!r.playing&&(!r.host||!r.frame||r.frame.online.length<2)){

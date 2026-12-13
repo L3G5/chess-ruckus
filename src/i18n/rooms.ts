@@ -1,4 +1,9 @@
 export const roomRu:Record<string,string>={
+  'The first guest joins the host’s team. Invite your teammate first.':'Первый гость играет в паре с ведущим. Сначала пригласите напарника.',
+  'Another guest must accept before your seats change.':'Чтобы поменяться местами, дождитесь согласия второго игрока.',
+  'Swap seats':'Обмен','Swap seats with this player?':'Поменяться местами с этим игроком?',
+  'Waiting for a reply':'Ждём ответа','Seat swap proposed':'Игроки обсуждают обмен местами',
+  'Accept':'Согласиться','Decline':'Отказаться','Cancel request':'Отменить просьбу',
   'Seat changed. Check your new board and color.':'Ваше место изменилось. Проверьте цвет и доску.',
   'Host a game':'Создать игру','Join a room':'Войти по коду','Join room':'Войти','Create room':'Создать комнату',
   'Room code or invitation link':'Код комнаты или ссылка-приглашение',

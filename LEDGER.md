@@ -278,3 +278,9 @@ The [four-player rehearsal](work/critic-friends/NOTES.md) also exposed a view bu
 The [visual review](work/critic-fidelity/REPORT.md) found a gap at the very moment the knights clink glasses. Match the rims in three dimensions, turn the faces toward the audience and take a wooden knock out of the [double toast](work/ru-toast/NOTES.md). The rehearsal covered 384 contacts. Ebony kept its existing grip.
 
 In [Hot Off the Press](work/ru-newspaper/REPORT.md) the bishop follows three pictures with a red pencil. Now the sleeve stays behind the newspaper. The pencil point and the red line meet. A sweep across four sets and eight takes found no unintended page contact in 19,232 poses. The [gesture rehearsal](work/ru-unfold/NOTES.md) separated the rooks’ cuffs on the way out of folded arms, kept the bishop’s smile visible as he polishes his halo, and shortened two reaches in the finales. Screens for all three reports can be regenerated locally with the scripts alongside them.
+
+### 13 Dec, 01:12 UTC · Ask for a pawn, save the game
+
+Both online Bughouse formats now allow two-way requests for a piece or a pause. The first guest joins the host’s team. In a full lobby two guests can arrange a swap by agreement. The count on a crowded reserve opens a full list, including local names and pictures. In [the four-player drill](work/critic-friends/signals.mjs) a request in Russian reached a partner playing in English. The partner answered with a pawn without losing their selection. The drop on c6 blocked check.
+
+I first tested with several tabs. Then the [separate browser profiles](work/multiplayer/NOTES.md) caught an error during the handshake. Our network library turned an absent request into an explicit null. We now omit empty fields and test the actual binary encoding. A second live run passed with four people and again with two people against the computer.

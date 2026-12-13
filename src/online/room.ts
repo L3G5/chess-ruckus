@@ -4,6 +4,7 @@ import type {GameOptions} from '../game/options'
 import {newCode,roomMemory,token} from './invite'
 import {Table,optionsFor,rulesFor,validRules,humans,where,color,validEntry,type Frame,
   type Seat,type Decision,type Action,type Save} from './table'
+import { validSignals } from './signals'
 import {Transport,type Signal,type Link} from './transport'
 
 type Participant={link:Link,key:string,round:number,sent:number,last:number}
@@ -165,7 +166,7 @@ export class Room {
       }
       this.retry=0
       this.problem=undefined
-      if(msg.serial===this.pending){
+      if(msg.serial&&msg.serial===this.pending){
         if(msg.decision&&msg.decision!=='ok')this.problem=msg.decision
         this.pending=0
       }
@@ -181,6 +182,9 @@ export class Room {
     const people=humans(f.rules)
     if(!people.includes(f.you)||!f.online.includes(f.you)||f.you===f.rules.host||
       ![...f.online,...f.held,...f.votes].every(who=>people.includes(who)))throw new Error('Invalid seat')
+    if(f.swap&&(f.round||people.length!==4||!Number.isSafeInteger(f.swap.id)||f.swap.from===f.swap.to||
+       ![f.swap.from,f.swap.to].every(s=>s!==f.rules.host&&people.includes(s))))throw new Error('Invalid seat change')
+    if(f.signals!==undefined&&(f.rules.variant!=='bughouse'||!validSignals(f.signals)))throw new Error('Invalid request')
     let match=this.record
     if(f.offset===0){
       match=new Match(optionsFor(f.rules,f.you))
@@ -245,6 +249,15 @@ export class Room {
     if(job){this.jobs[board]=undefined;window.clearTimeout(job.timer);job.bot.dispose()}
   }
   act(action:Action){
+    // A partner cue can travel alongside a move. It must never reserve a
+    // turn, clear a move confirmation or dull either board while in flight.
+    if(action.type==='team'){
+      if(this.closed||!this.complete||!this.frame?.signals)return
+      if(this.table){
+        if(this.table.act(this.table.rules.host,action)==='ok')this.broadcast()
+      }else this.uplink?.send({kind:'do',action,serial:0})
+      return
+    }
     if(this.closed||this.pending||!this.table&&!this.uplink||this.problem==='closed')return
     this.problem=undefined
     if(this.table){

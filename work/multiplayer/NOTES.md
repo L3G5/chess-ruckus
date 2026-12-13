@@ -24,3 +24,11 @@ Refreshing the host tab preserves the latest position and the players' seat assi
 `node work/multiplayer/invites.mjs` tries an invitation twice, opens another while Cast is in use and checks that an existing room keeps its address. It hosts as Black on A in both Bughouse lineups. Guests read their seat and their partner’s in both languages.
 
 `node work/multiplayer/seats.mjs` tests four hands on one device. Keep the camera still, turn it manually or rotate after a move. The closer tray belongs to the closer pieces. The controls belong to the side on turn. The last pass checks the teammate’s name across orientations and all four sets.
+
+## Tell your partner what you need
+
+One outgoing request in each direction keeps the board clear. A request for a piece is satisfied by its delivery. Check the captured piece’s origin, since a promoted queen becomes a pawn. A wait request lasts until either partner moves. A reply, cancellation or seat-change answer applies only to the current numbered proposal. Only the two teammates see the request through the normal interface. As with the move record the host maintains all the state.
+
+- `node work/critic-friends/signals.mjs` tests the four-person save on c6. Append `team` to play against bots. The four tabs ran with Chromium, Firefox and WebKit. Use `TOUCH=1` to test taps.
+- `node work/critic-friends/crowd.mjs` fills a phone reserve, opens it and picks a specific piece. `node work/critic-friends/swap.mjs` tests refusal, agreement, new seats and rematch votes.
+- `node work/multiplayer/online.mjs remote four` and `node work/multiplayer/online.mjs remote team` both passed over PeerJS using isolated Chromium profiles on this machine. A tab-only rehearsal missed a serialization failure. The first separate guest rejected a frame with null for a missing field. Snapshots now omit empty fields and `signals.test.ts` round-trips the binary format from the first join through the rematch.

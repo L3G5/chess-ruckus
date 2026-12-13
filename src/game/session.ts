@@ -10,6 +10,7 @@ import { latest } from '../../work/russian-comedy/serials'
 import { nextGag } from './reactions'
 import { playAngle, shortest, type Photos } from '../art/stage'
 import { BoardInput } from '../ui/input'
+import { readSignal } from '../ui/team'
 import { Hud } from '../ui/hud'
 import { $ } from '../ui/icons'
 import { Bubbles, parcel, endParcel } from '../ui/bubbles'
@@ -96,9 +97,20 @@ export class Session {
       if(e.target===$('#other')&&!this.menu.open){this.command(this.match.local&&!this.hud.expanded?'switch':'expand');return}
       const button=(e.target as Element).closest<HTMLButtonElement>('button')
       if(!button||this.menu.open||button.closest('dialog')||button.disabled) return
+      if(button.dataset.signal&&this.room?.frame){
+        const choice=readSignal(button,this.room.frame.round)
+        if(choice){
+          $('#team-card').hidePopover()
+          this.room.act(choice)
+          $('#ask-team').focus({preventScroll:true})
+        }
+        return
+      }
       if(button.dataset.do) this.command(button.dataset.do)
-      if(button.dataset.drop) {
-        const piece=this.match.home.pockets[this.match.movable][Number(button.dataset.drop)]
+      const pick=button.dataset.pick??button.dataset.drop
+      if(pick!==undefined){
+        if(button.dataset.pick!==undefined)$('#reserve-card').hidePopover()
+        const piece=this.match.home.pockets[this.match.movable][Number(pick)]
         if(piece&&this.match.playersTurn&&!this.main.busy) {
           const prev=this.selection
           this.select(prev&&'reserve' in prev&&prev.reserve.id===piece.id?null:{reserve:piece})
@@ -360,7 +372,7 @@ export class Session {
   private nearBlack=false
   private repaint() {
     this.nearBlack=Math.cos(this.main.stage.yaw)<0
-    this.hud.update(this.match,this.selection,this.main.busy,this.nearBlack)
+    this.hud.update(this.match,this.selection,this.main.busy,this.nearBlack,this.room?.frame?.signals)
     this.marks()
     if(this.partner) {
       const status=this.match.status(this.match.away)
@@ -526,9 +538,11 @@ export class Session {
       const to=home?this.partner!:this.main
       const recipient=this.match.positions[otherBoard(board)]
       const royal=recipient.board[kingSquare(recipient,captured.color)]!
+      const delivered=recipient.pockets[captured.color].find(p=>p.id===captured.id)!
+      this.hud.received(this.match,otherBoard(board),delivered)
       if(this.options.antics) to.gesture(royal,'parcel',this.time+365)
-      if(this.options.speed!=='reduced') parcel(here,to,move.capture!,captured)
-      this.sound.cue('parcel',captured.role,home?.62:-.45)
+      if(this.options.speed!=='reduced') parcel(here,to,move.capture!,delivered)
+      this.sound.cue('parcel',delivered.role,home?.62:-.45)
     }
     if(home) {
       turn.remarks??=this.voice.say(scene,this.time,this.match.local?this.match.turns.indexOf(turn)+1:this.match.moves(board).length,status.over,move,turn.seed)
@@ -710,6 +724,7 @@ export class Session {
 
   private shortcut(e:KeyboardEvent) {
     if(this.paused||e.altKey||e.metaKey||e.ctrlKey||e.repeat) return
+    if(this.hud.rootPopover)return
     const key=shortcutKey(e)
     if(this.hud.expanded){
       if(key==='escape'||key==='tab'||key==='b'&&this.match.local){
@@ -717,8 +732,9 @@ export class Session {
         if(key==='escape')this.command('expand')
         else if(key==='b')this.command('switch')
         else{
-          const change=$('#switch-board'),collapse=$('#partner-expand')
-          const next=!change.hidden&&document.activeElement===collapse?change:collapse
+          const change=$('#switch-board'),collapse=$('#partner-expand'),ask=$<HTMLButtonElement>('#ask-team')
+          const extra=!change.hidden?change:!ask.hidden&&!ask.disabled?ask:undefined
+          const next=extra&&document.activeElement===collapse?extra:collapse
           next.focus({preventScroll:true})
         }
       }

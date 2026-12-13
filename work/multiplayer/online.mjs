@@ -93,6 +93,21 @@ try{
   await Promise.all(pages.map(p=>condition(p,()=>game.match.online&&!game.menu.open)))
   const aw=await bySeat('Aw'),ab=await bySeat('Ab'),bw=await bySeat('Bw'),bb=await bySeat('Bb')
   assert.ok(host===aw)
+  if(variant==='bughouse'){
+    const signal=async(p,code)=>{
+      await p.locator('#ask-team').click()
+      await p.locator('[data-signal="'+code+'"]').click()
+    }
+    await signal(bb,'p')
+    await condition(aw,()=>game.room.frame.signals?.partner?.need==='p')
+    await signal(aw,'yes')
+    await condition(bb,()=>game.room.frame.signals?.mine?.answer==='yes')
+    if(four)for(const p of [ab,bw])
+      assert.ok(!(await p.evaluate(()=>Object.values(game.room.frame.signals).some(Boolean))))
+    await signal(bb,'withdraw')
+    await condition(aw,()=>!game.room.frame.signals?.partner)
+    console.log('Both teammates used localised request, reply and withdrawal without occupying a move')
+  }
   console.log('Playing',variant,await Promise.all(pages.map(seat)))
   if(four){
     await Promise.all([move(aw,'e2','e4'),move(bw,'e2','e4')])
