@@ -58,6 +58,8 @@
 
 #cinema #after-move{display:flex;gap:4px 18px;justify-content:center;flex-wrap:wrap}
 #cinema #after-move button{gap:4px;min-height:32px}
+#after-move .chapter-note{font-size:.81em;color:var(--faint);align-self:center}
+#cinema #after-move [data-film=studio]{color:var(--gold)}
 #cinema [data-film=lines]{gap:4px;font:600 .79em var(--body);font-variant-numeric:tabular-nums}
 @media(max-width:740px),(max-height:540px){
   #cinema [data-film=lines]{flex-direction:column;gap:1px;min-width:30px;padding:0 3px}

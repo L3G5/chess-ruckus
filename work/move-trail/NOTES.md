@@ -14,3 +14,5 @@ The [fixture](fixture.ts) follows the legal Petrov variation from the playtest a
 - `node --import tsx work/move-trail/check.mjs` uses the real controls. Chromium, Firefox and WebKit passed twice at 320, 390 and 1184 CSS pixels. The second run also checked the shortcut under the reply. The arrows and queue stayed on the chosen board. Changing language or jumping into Search kept the move available. Returning to Moves restored focus to the tapped chapter.
 - After the Chromium check, `node work/move-trail/proof.mjs` lays out [the three phone views](../../docs/move-trail.jpg). Intermediate screenshots stay in `screens/`.
 - The Playwright suite now includes the end of this nine-move game and a keyboard and pointer round trip. All six targeted cases passed.
+
+The [release check](release.mjs) played 1.e4 through the public keyboard controls on Pages and in the standalone build. Black answered 1…e5 in both. Going backward to 1.e4, stepping forward and returning to the board left the record unchanged.

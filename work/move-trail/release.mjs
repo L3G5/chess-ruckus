@@ -1,0 +1,28 @@
+import {withReel} from '../russian-comedy/preview.mjs'
+import assert from 'node:assert/strict'
+
+await withReel('move-trail',async({engine,p,url,mode,el,view,click,film})=>{
+  await view(390,844)
+  if(mode==='pages')p.setDefaultTimeout(360000)
+  await p.goto(url+'?lang=ru',{waitUntil:'domcontentloaded'})
+  await el('#turn').waitFor()
+  if(mode==='pages')p.setDefaultTimeout(90000)
+  assert.equal(await el('#turn').innerText(),'Ваш ход')
+  await el('#board').focus()
+  for(const key of ['Enter','ArrowUp','ArrowUp','Enter'])await p.keyboard.press(key)
+  await p.waitForFunction(()=>document.querySelector('#last').textContent.startsWith('1…')&&document.querySelector('#turn').textContent==='Ваш ход')
+  const reply=await el('#last').innerText()
+  await click('#last')
+  await el('#billing').waitFor()
+  assert.ok((await el('#billing').textContent()).includes(reply))
+  assert.equal(await el('[data-film=prev]').getAttribute('aria-label'),'Предыдущий ход')
+  await film('prev')
+  assert.ok((await el('#billing').textContent()).includes('1. e4'))
+  assert.ok(await el('[data-film=prev]').isDisabled())
+  await p.keyboard.press('ArrowRight')
+  assert.ok((await el('#billing').textContent()).includes(reply))
+  assert.ok(await el('[data-film=next]').isDisabled())
+  await p.keyboard.press('Escape')
+  assert.equal(await el('#last').innerText(),reply)
+  console.log(engine,mode,'1. e4',reply,'previous, next and return passed')
+})

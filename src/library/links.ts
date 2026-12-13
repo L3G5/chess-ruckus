@@ -26,6 +26,7 @@ export function previewLink(page:string,clip:Clip,style:SetStyle,seed:number,lin
   const choices=validated(clip,billing)
   if(choices.cast)url.searchParams.set('cast',choices.cast)
   if(choices.aside&&line===undefined)url.searchParams.set('aside',choices.aside)
+  if(choices.wordless&&line===undefined)url.searchParams.set('wordless','1')
   url.hash=''
   return url.href
 }
@@ -42,5 +43,6 @@ export function readScreening(page:string):Screening|undefined {
   const line=/^\d{1,3}$/.test(chosen)?{line:Number(chosen)}:{}
   const cast=query.get('cast')??undefined
   const aside=line.line===undefined?query.get('aside')??undefined:undefined
-  return {id,style:styleNames.has(set)?set:'court',seed,...line,...validated(clip,{cast,aside})}
+  const wordless=line.line===undefined&&query.get('wordless')==='1'?true:undefined
+  return {id,style:styleNames.has(set)?set:'court',seed,...line,...validated(clip,{cast,aside,wordless})}
 }

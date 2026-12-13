@@ -12,7 +12,7 @@ import { artRevision } from '../art/load'
 import { roleName, type SetStyle } from '../game/options'
 import { castCredit, castNames, heardHere, quoted, reprise, validated, type Billing } from './reprise'
 import { recordedStory } from '../game/serial'
-import { endings, type Ending } from '../../work/russian-comedy/serials'
+import { endings, studioEnding, type Ending } from '../../work/russian-comedy/serials'
 import { curtainFor, type Curtain } from '../game/finale'
 import { finaleReasons } from '../../work/russian-comedy/finales'
 import { takeTiming } from '../game/capture'
@@ -34,7 +34,7 @@ import { audition } from './rivals'
 import { billing, cleanLine, findClips, otherCasts, type GuestReading } from './find'
 import { variantStory } from './variants'
 import { inspired } from './inspired'
-import { neighbors, moveLabel } from './timeline'
+import { laterEnding, neighbors, moveLabel } from './timeline'
 import { quotations, type Quotation } from './quotes'
 import { canonical, excerpt, favorites, readingFor, sameTake, savedKey, type Bookmark } from './saved'
 import { previewLink, shareable, type Screening } from './links'
@@ -146,6 +146,7 @@ export class Library {
   readonly curtain?:Curtain
   private turn?:Turn
   private recording?:Recording
+  private studioTurn?:Turn
   private style:SetStyle
   private playing=false
   private last=0
@@ -459,9 +460,10 @@ export class Library {
     // take can still recast the pawn by supplying a new seed explicitly.
     seed??=clip.spectator&&this.clip.spectator?this.seed:makeSeed()
     if(this.queue&&this.history()&&!turn)this.playMode()
+    if(turn||this.clip!==clip||this.savedMode)this.studioTurn=undefined
     this.turn=turn
     this.clip=clip
-    this.credits={cast:credits.cast,aside:credits.aside}
+    this.credits={cast:credits.cast,aside:credits.aside,wordless:credits.wordless}
     const play=clip.personal?recordedPersonal(turn,this.game.options):undefined
     if(play)seed=play.seed
     this.seed=seed
@@ -505,6 +507,17 @@ export class Library {
     const output=$('.film-notice')
     output.textContent=message
     if(message)this.noticeTimer=window.setTimeout(()=>{output.textContent=''},1850)
+  }
+  private savedNotice(take:Screening){
+    const action=t(favorites.temporary?'This tab only':'Saved in this browser')
+    return action+this.omissions(take)
+  }
+  private omissions(take:Billing){
+    const actor=this.theatre.cast
+    const photos=[actor.lead,actor.partner,actor.third].some(p=>p&&this.game.photos.has(p.id))
+    if(photos&&take.wordless)return either(' · No photos or lines',' · Без фото и реплик')
+    if(photos)return either(' · No photos',' · Без фото')
+    return take.wordless?either(' · No lines',' · Без реплик'):''
   }
   private bookmark(){
     if(!this.canShare())return
@@ -594,7 +607,7 @@ export class Library {
       const {clip,take}=entry
       const first=this.game.options.frequency==='off'?undefined:excerpt(entry)
       const name=clip.personal?this.storyTitle(clip.personal,take.style):t(clip.name)
-      const sub=t(sets[take.style])+(first?' · '+t(first):'')
+      const sub=t(sets[take.style])+(take.wordless?either(' · No lines',' · Без реплик'):first?' · '+t(first):'')
       return '<button data-saved="'+i+'"><span>'+icon(clip.role,17)+'</span><span>'+
         escapeHTML(name)+'<small>'+escapeHTML(sub)+'</small></span></button>'
     }).join('')
@@ -765,6 +778,8 @@ export class Library {
     const steps:string[]=[]
     const watch=(key:string,text:string)=>steps.push('<button data-film="'+key+'">'+
       icon('CirclePlay',17)+escapeHTML(text)+'</button>')
+    if(this.credits.wordless&&this.game.options.frequency!=='off'&&scriptsFor(clip,{...this.game.options,style:this.style}).length)
+      watch('with-lines',either('Try with lines','Сыграть с репликами'))
     if(this.recording&&!turn)watch('recorded',either('Back to','Вернуться к')+' '+notation(this.recording.turn))
     if(turn){
       if(clip.react||clip.table||clip.personal||clip.serial||sketch)watch(clip.react?'reaction':'original',t('Replay')+' '+notation(turn))
@@ -780,6 +795,13 @@ export class Library {
         if(play)watch('sketch',either('Sketch','Сценка')+' · '+t(play.name))
       }
     }
+    if(turn&&clip.serial&&theatre.sequence?.serial){
+      if(studioEnding(theatre.sequence.serial))watch('studio',either('Studio version','Студийная версия'))
+      else if(laterEnding(this.game.match.turns,turn,this.game.options))watch('last-chapter',either('Full story','Вся история'))
+      else steps.push('<span class="chapter-note">'+either('Private until the ending','До финала — только здесь')+'</span>')
+    }
+    if(this.studioTurn&&clip.serial&&!this.turn)watch('studio-back',
+      either('Back to ','Вернуться к ')+moveLabel(this.studioTurn,this.game.match.bughouse))
     const lastStory=!serial&&steps.length<2&&this.previousStory()
     if(lastStory)watch('previous-story',moveLabel(lastStory.turn,this.game.match.bughouse)+' · '+t(lastStory.clip.name))
     if(this.curtain){
@@ -817,7 +839,7 @@ export class Library {
     const at=Math.min(previous.beats[2].start,elapsed)
     const next=sequenceFor(this.clip,this.game.options,index,undefined,this.seed)!
     this.playMode()
-    this.load(this.clip,undefined,this.seed,false,index,at/next.duration)
+    this.load(this.clip,undefined,this.seed,false,index,at/next.duration,this.credits)
     this.theatre.matchFraming(camera)
     this.start()
     $('button[data-ending="'+index+'"]').focus({preventScroll:true})
@@ -831,7 +853,7 @@ export class Library {
     if(!shareable(this.clip))return false
     if(this.turn)return !this.clip.personal&&!this.clip.serial&&!this.turn.scene?.language&&!this.turn.scene?.cheeky&&
       !this.turn.remarks?.some(r=>r.language||r.cheeky)
-    if(this.credits.aside)return true
+    if(this.credits.aside||this.credits.wordless)return true
     const scripts=scriptsFor(this.clip,{...this.game.options,style:this.style})
     const chosen=scripts[(this.lineIndex>>>0)%scripts.length]
     return !chosen?.language&&!chosen?.cheeky
@@ -854,7 +876,7 @@ export class Library {
   }
   private ticket():Billing & {line?:number,actionOnly?:boolean}{
     const options={...this.game.options,style:this.style}
-    if(!this.turn)return {...this.credits,line:this.credits.aside?undefined:
+    if(!this.turn)return {...this.credits,line:this.credits.aside||this.credits.wordless?undefined:
       cleanLine(this.clip,options,this.lineIndex,this.seed)}
     const heard=heardHere(this.turn,this.clip,options)
     return reprise(this.clip,options,this.theatre.cast,
@@ -871,7 +893,11 @@ export class Library {
     if(!link) return
     try {
       await navigator.clipboard.writeText(link)
-      if(this.host.isConnected&&link===this.link()) this.linkButton(true)
+      if(this.host.isConnected&&link===this.link()){
+        this.linkButton(true)
+        const hint=this.omissions(this.ticket())
+        if(hint)this.notice(t('Link copied')+hint)
+      }
     } catch {
       if(!this.host.isConnected||link!==this.link()) return
       const field=$<HTMLInputElement>('#film-link')
@@ -896,7 +922,7 @@ export class Library {
     this.subtitles.set(o.frequency!=='off'?sequence:undefined,this.names)
     // A replay shows only dialogue that was actually accepted in play.
     // Keep the punchline for the timed cutaway with both speakers present.
-    const lines=sequence||o.frequency==='off'?[]:turn?heardHere(turn,clip,o):quoted(this.credits.aside)??
+    const lines=sequence||this.credits.wordless||o.frequency==='off'?[]:turn?heardHere(turn,clip,o):quoted(this.credits.aside)??
       linesFor(clip,o,this.lineIndex).map(line=>({
         text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??this.names[line.partner&&partner?1:0],
       }))
@@ -916,7 +942,7 @@ export class Library {
     $('#exchange').innerHTML=bio+lines.map(line=>'<p><b>'+escapeHTML(t(label??line.name))+
       '</b> '+escapeHTML(t(line.text))+'</p>').join('')
     const button=$('[data-film="lines"]')
-    const count=turn?0:scriptsFor(clip,o).length
+    const count=turn||this.credits.wordless?0:scriptsFor(clip,o).length
     button.hidden=count<2
     if(this.clip.duo||this.theatre.delivery)this.captions()
     this.subtitles.update(this.position,this.poster)
@@ -997,7 +1023,7 @@ export class Library {
         this.playMode()
         this.setProgramme()
       }else this.favoriteButton()
-      this.notice(added?t(favorites.temporary?'This tab only':'Saved in this browser'):t('Removed from favorites'))
+      this.notice(added?this.savedNotice(take):t('Removed from favorites'))
       return
     }
     if(command==='sound'){
@@ -1062,6 +1088,12 @@ export class Library {
     }
     if(command==='play') this.playing?this.pause():this.start()
     if(command==='link') void this.copyLink()
+    if(command==='with-lines'&&this.credits.wordless){
+      this.playMode()
+      this.load(this.clip,undefined,this.seed,false,undefined,undefined,{cast:this.credits.cast})
+      this.focusPlayback()
+      return
+    }
     if(command==='lines'){
       if(this.credits.aside){
         this.credits={cast:this.credits.cast}
@@ -1098,6 +1130,31 @@ export class Library {
       const clip=this.related(this.turn)
       if(clip)this.load(clip,this.turn)
     }
+    if(command==='last-chapter'&&this.turn&&this.clip.serial){
+      const finish=laterEnding(this.game.match.turns,this.turn,this.game.options)
+      if(finish){
+        this.playMode()
+        this.load(this.clip,finish)
+        this.focusPlayback()
+      }
+    }
+    if(command==='studio'&&this.turn&&this.theatre.sequence?.serial){
+      const ending=studioEnding(this.theatre.sequence.serial)
+      if(ending){
+        this.playMode()
+        this.searching=this.savedMode=false
+        this.studioTurn=this.turn
+        const cast=castCredit(this.clip,this.theatre.cast,p=>this.game.director.actor(p).name)
+        this.load(this.clip,undefined,ending.seed,false,ending.row,undefined,cast)
+        this.notice(either('Same ending · Ready to save or share','Тот же финал · Можно сохранить или поделиться'))
+        this.focusPlayback()
+      }
+    }
+    if(command==='studio-back'&&this.studioTurn){
+      this.playMode()
+      this.load(this.clip,this.studioTurn)
+      this.focusPlayback()
+    }
     if(command==='previous-story'){
       const story=this.previousStory()
       if(story){
@@ -1131,7 +1188,8 @@ export class Library {
       let seed=makeSeed()
       if(count>1&&firstReading(this.clip,options,seed)%count===this.lineIndex%count) seed=(seed+1)>>>0
       this.endComparison()
-      const credits=this.recording?castCredit(this.clip,this.theatre.cast,p=>this.game.director.actor(p).name):{}
+      const credits=this.recording?castCredit(this.clip,this.theatre.cast,p=>this.game.director.actor(p).name):
+        this.clip.serial||this.credits.wordless?this.credits:{}
       this.load(this.clip,undefined,seed,false,firstReading(this.clip,options,seed),undefined,credits,this.recording)
     }
     if(command==='reset'){

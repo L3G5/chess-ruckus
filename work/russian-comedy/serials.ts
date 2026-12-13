@@ -44,9 +44,18 @@ export function beatFor(id:SerialId,moment:Moment,start=0):Beat{
   return {speaker:0,start,duration,ru,en}
 }
 
+const spacing=73
+/** Preserve the final performance and its ending in the public three-beat
+ * version. A game may have gone directly from the setup to a capture. */
+export function studioEnding(run:Run){
+  const last=latest(run)
+  const row=endings(run.id).findIndex(m=>m===last.moment)
+  if(row>=0)return {seed:(last.seed-spacing*2)>>>0,row}
+}
+
 export function excerptFor(id:SerialId,seed:number,index:number):Run{
   const last=endings(id)[(index>>>0)%3]
-  const steps=(['setup','middle',last] as const).map((moment,i)=>({moment,seed:(seed+73*i)>>>0}))
+  const steps=(['setup','middle',last] as const).map((moment,i)=>({moment,seed:(seed+spacing*i)>>>0}))
   return {id,steps}
 }
 

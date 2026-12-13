@@ -17,15 +17,16 @@ function edition(id:string){
  * Number lines against the all-ages edition, even in a match with opt-ins. */
 export function canonical(value:unknown):Screening|undefined{
   if(!value||typeof value!=='object')return
-  const {id,seed,style,line,cast,aside}=value as Screening
+  const {id,seed,style,line,cast,aside,wordless}=value as Screening
   const clip=typeof id==='string'&&edition(id)
   if(!clip||!Number.isInteger(seed)||seed<0||seed>0xffffffff||
     !['court','modern','medieval','festival'].includes(style))return
   if(cast!==undefined&&typeof cast!=='string'||aside!==undefined&&(typeof aside!=='string'||line!==undefined))return
-  const credits=validated(clip,{cast,aside})
-  if(credits.cast!==cast||credits.aside!==aside)return
+  if(wordless!==undefined&&(wordless!==true||line!==undefined||aside!==undefined))return
+  const credits=validated(clip,{cast,aside,wordless})
+  if(credits.cast!==cast||credits.aside!==aside||credits.wordless!==wordless)return
   const ticket={id,style,seed,...credits}
-  if(aside)return ticket
+  if(aside||wordless)return ticket
   const options={...clean,style}
   const count=clip.serial?3:scriptsFor(clip,options).length
   if(line!==undefined&&(!Number.isInteger(line)||line<0||line>=count))return
@@ -33,7 +34,7 @@ export function canonical(value:unknown):Screening|undefined{
 }
 
 export function sameTake(a:Screening,b:Screening){
-  return a.id===b.id&&a.style===b.style&&a.seed===b.seed&&a.line===b.line&&a.cast===b.cast&&a.aside===b.aside
+  return a.id===b.id&&a.style===b.style&&a.seed===b.seed&&a.line===b.line&&a.cast===b.cast&&a.aside===b.aside&&a.wordless===b.wordless
 }
 
 export function readingFor({clip,take}:Bookmark,current:Options){
@@ -45,6 +46,7 @@ export function readingFor({clip,take}:Bookmark,current:Options){
 }
 
 export function excerpt({clip,take}:Bookmark){
+  if(take.wordless)return
   const lines=quoted(take.aside)??linesFor(clip,{...clean,style:take.style},take.line??take.seed)
   return (clip.serial?lines.at(-1):lines[0])?.text
 }

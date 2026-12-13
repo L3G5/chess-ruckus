@@ -38,3 +38,18 @@ export function storyLabels(turns:readonly Turn[],settings:BanterSettings){
   }
   return result
 }
+
+// An early replay still stops where the player left it. Offer a separate
+// step to the finish once that same actor has actually delivered the joke.
+export function laterEnding(turns:readonly Turn[],opening:Turn,settings:BanterSettings){
+  const start=turns.indexOf(opening)
+  const first=recordedStory(opening,settings)
+  if(start<0||!first||ended(latest(first)))return
+  for(let i=start+1;i<turns.length;i++){
+    const turn=turns[i]
+    if(turn.board!==opening.board)continue
+    const part=recordedStory(turn,settings)
+    if(part&&part.id===first.id&&part.actor.id===first.actor.id&&ended(latest(part))&&
+      first.steps.every((step,i)=>part.steps[i]?.seed===step.seed&&part.steps[i].moment===step.moment))return turn
+  }
+}

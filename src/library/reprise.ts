@@ -11,6 +11,8 @@ import { actorColor, auditions, performer } from './rivals'
 export interface Billing {
   cast?:string
   aside?:string
+  /** An accepted move with no lines still has choreography and sound. */
+  wordless?:true
 }
 type Line = Pick<Remark,'name'|'text'>
 type Players = {lead:Piece,partner?:Piece}
@@ -98,9 +100,14 @@ function eligible(clip:Clip){
   return !clip.solo&&!clip.duo&&!clip.serial&&!clip.personal&&!clip.sketch&&!clip.trio&&!clip.finale&&
     !clip.specialPlay&&!clip.spectator&&!clip.flirt&&clip.table!=='rude'&&clip.react!=='rude'
 }
-export function validated(clip:Clip,{cast,aside}:Billing):Billing{
-  if(!eligible(clip))return {}
-  return {...(cast&&castNames(clip,cast).length?{cast}:{}),...(aside&&!clip.table&&quoted(aside)?{aside}:{})}
+export function validated(clip:Clip,{cast,aside,wordless}:Billing):Billing{
+  if(!eligible(clip)&&!clip.serial)return {}
+  const credit:Billing=cast&&castNames(clip,cast).length?{cast}:{}
+  if(!clip.table&&!clip.serial){
+    if(aside&&quoted(aside))credit.aside=aside
+    else if(wordless===true)credit.wordless=true
+  }
+  return credit
 }
 
 /** A comparison can reuse the performers in the game and still have new lines. */
@@ -120,7 +127,8 @@ export function heardHere(turn:Turn,clip:Clip,opts:Options){
 
 export function reprise(clip:Clip,options:Options,players:Players,
   name:(p:Piece)=>string,heard:Remark[]):Billing & {line?:number,actionOnly?:boolean}{
-  if(!eligible(clip)||!heard.length||heard.some(h=>h.cheeky||h.language))return {}
+  if(!eligible(clip)||heard.some(h=>h.cheeky||h.language))return {}
+  if(!heard.length)return validated(clip,{...castCredit(clip,players,name),wordless:true})
   const voices=[name(players.lead),...(players.partner&&clip.partner?[name(players.partner)]:[])]
   const cast=validated(clip,{cast:code(voices)})
   const scripts=scriptsFor(clip,{...options,language:false,cheeky:false})

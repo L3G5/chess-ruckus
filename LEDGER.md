@@ -588,3 +588,9 @@ For [the two remaining knight encores](docs/ponies.jpg), the opera hat initially
 The knight pair and touch fixes passed 805 checks and 22 browser cases. The two public links played the intended Russian lines. All 41 published files matched. The single-file copy played both variants tried offline with no network requests.
 
 In the [playtest](work/critic-second-night/NOTES.md), the player missed the final line of a three-move story. The bot played Bd7 just over a second later and replaced the Nf3 replay. The first left arrow opened an unrelated bishop scene. Now a [game replay](work/move-trail/NOTES.md) has previous and next moves, a shortcut to the preceding chapter and a play-through button for the current board. The [Moves list](docs/move-trail.jpg) also gives all three visits to f3 their own numbers. The actual nine-move sequence, a two-line ending and two interleaved Bughouse boards passed in Chromium, Firefox and WebKit.
+
+### 13 Dec, 13:20 UTC · The pancake started talking
+
+Move playback passed 808 automated checks, 23 browser scenarios and both [release checks](work/move-trail/NOTES.md). The game advanced and returned to Black’s reply on the real site and in the standalone file. The 41 published files matched the tested build.
+
+A [silent take](work/wordless/NOTES.md) needs an explicit flag, since a missing line number means “pick a joke.” Saving 3.Nxe5 now keeps the pancake and the sounds without adding words. The first studio version of the jumping-rope story also cast the wrong knight. Sending the stock actor number with the ending preserved Brio, with no personal images or match data in the link. All 54 endings matched and all three browser engines kept the requested performer through a reload.
