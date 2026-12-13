@@ -8,6 +8,8 @@ import {pairSounds} from './props'
 
 type Mark=readonly [Sound,number]
 const marks:Record<string,readonly Mark[]>={
+  'np-encore':[['micSwitch',.158],['glove',.291],['crossWands',.404],['wind',.499],['velvetSeat',.541],['launchPad',.561],['launchPad',.646],['knuckle',.847]],
+  'qn-encore':[['glass',.171],['atomizer',.317],['noseful',.347],['levelBubble',.389],['atomizer',.439],['noseful',.5],['petals',.535],['feltStep',.58],['feltStep',.655],['petals',.708]],
   'bp-encore':[['air',.244],['latch',.394],['tautLine',.474],['wetFin',.537],['wetFin',.618],['glove',.712],['string',.843]],
   'kr-encore':[['glove',.292],['fringe',.353],['feltStep',.39],['storey',.459],['storey',.522],['liftChime',.522],['air',.591],['roundDoor',.698],['string',.862]],
   bq:[['micSwitch',.225],['fringe',.332],['glove',.414],['ruleJoint',.45],['micSwitch',.478],['micCover',.575],['wool',.672]],

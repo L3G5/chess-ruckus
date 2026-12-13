@@ -367,3 +367,7 @@ node --import tsx work/encore-writing/proof.mjs
 ### 13 Dec, 11:08 UTC · A microphone, a giant hand, one petal and two balconies
 
 A joke that needs ‘Выше прыгай’ should actually make the pawn jump. The bishop’s [interview](../ru-source/NOTES.md) does, and then the mic reaches the empty square. Search for ‘поролоновая перчатка’ to compare the [royal wave](../ru-royal-wave/NOTES.md) to the pawn’s version. The [pawn and the bouquet](../ru-last-petal/NOTES.md) pass one petal between them. The queen keeps the flowers. In [the vote](../ru-riverbank/NOTES.md) the pawn is still gripping the goldfish when it takes its appeal to the audience. A [tower at the ball](../ru-twirl/NOTES.md) rises two floors. The English lines, including ‘Which floor is that?!’, follow the same gestures. The [sound tests](../ru-pair-foley/NOTES.md) now cover all 30 first takes.
+
+### 13 Dec, 11:34 UTC · Земля, как слышно?
+
+The runway has a [pilot and a ground crew](../ru-marshaller/NOTES.md). A knight turns up at [a perfume counter](../ru-perfume/NOTES.md) and the scent follows him all the way off the square. The wands, spring, squeeze and sniff have [separate sounds](../ru-pair-foley/runway.ts). Updated the poster poses, searchable Russian and English props and the [sheet of 16 frames](../../docs/second-takes.jpg). The first word list repeated a word from the translated title. After removing the duplicate, both languages found the right scenes without dialogue.

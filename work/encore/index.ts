@@ -1,3 +1,5 @@
+import {marshaller} from '../ru-marshaller'
+import {perfume} from '../ru-perfume'
 import {twirl} from '../ru-twirl'
 import {riverbank} from '../ru-riverbank'
 import {payroll} from '../ru-payroll'
@@ -137,33 +139,7 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     }],
   },
   n: {
-    p: ['Ground crew', ({ p, s, t, meet, reply, victim }) => {
-      const signal = accent(t, .154, .268, .352) + accent(t, .351, .45, .504)
-      const blast = ramp(t, .467, .604)
-      if (victim) {
-        const guide = beat(t, .045, .139, .49, .578)
-        both(p, guide, .146, .132, .054, -1.39)
-        both(p, signal, -.241, .267, .05, 1.43)
-        p.stretch += .141 * signal
-        p.pitch -= .172 * meet + 1.384 * blast
-        p.headPitch -= .318 * meet
-        p.lift += .095 * blast + .093 * arc(t, .598, .685)
-        both(p, blast, .152, .036, .009, -1.52, 'open')
-        emote(p, 'angry', guide)
-        emote(p, 'shock', blast)
-        retire(p, t, .554, .725)
-      } else {
-        const brake = beat(t, .498, .584, .655, .843)
-        p.pitch += .225 * meet - .475 * brake
-        p.stretch += .147 * meet
-        p.roll += s * .28 * signal
-        both(p, meet, .241, .048, -.114, -1.412, 'open')
-        both(p, brake, -.061, .195, .316, -.096, 'open', .23)
-        p.headPitch += .381 * reply
-        emote(p, 'smile', meet)
-        emote(p, 'oops', brake)
-      }
-    }],
+    p: marshaller,
     n: ['Flying lesson', ({ p, s, t, meet, reply, victim }) => {
       if (victim) {
         const curl = beat(t, .374, .48, .717, .74)
@@ -577,39 +553,7 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
         emote(p, 'oops', reply)
       }
     }],
-    n: ['Eau de stable', ({ p, s, t, offer, meet, reply, victim }) => {
-      const spritz = accent(t, .427, .485, .543)
-      if (victim) {
-        const fan = wave(phase(t, .466, .652), 2)
-        const flee = ramp(t, .554, .707)
-        p.headPitch -= .214 * offer
-        p.pitch -= .263 * offer + .471 * spritz + .151 * accent(t, .018, .114, .223)
-        p.yaw += s * (2.941 * flee + .233 * fan)
-        p.roll += s * .227 * fan
-        both(p, beat(t, .369, .479, .64, .734), .041 + .121 * fan, .256, .153, -.61 + .739 * fan, 'open')
-        p.lift += .162 * arc(t, .56, .628) + .286 * arc(t, .628, .734)
-        p.stretch -= .179 * accent(t, .555, .617, .683)
-        blink(p, spritz)
-        emote(p, 'scared', meet + flee)
-        retire(p, t, .593, .746, -.523 * s)
-      } else {
-        const bottle = beat(t, .102, .264, .546, .682)
-        facePartner(p, bottle)
-        hand(p, s, bottle, .034, .263, .194, -.049)
-        hand(p, s, spritz, -.034, -.065, .069)
-        hand(p, opposite(s), bottle, -.111, .144, .164, -.74, 'open')
-        p.pitch -= .198 * bottle
-        p.roll -= .263 * s * offer
-        p.headPitch += .18 * spritz
-        // The queen thinks there might be something wrong with the tester.
-        hand(p, s, reply, -.024, .244, .229, -.437)
-        p.headYaw += .898 * s * reply
-        p.headPitch += .32 * reply
-        blink(p, reply)
-        emote(p, 'smug', bottle)
-        emote(p, 'oops', reply)
-      }
-    }],
+    n: perfume,
     b: ['Cut!', ({ p, s, t, offer, meet, reply, victim }) => {
       const snap = ramp(t, .419, .497)
       if (victim) {

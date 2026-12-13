@@ -36,3 +36,27 @@ export function ballroom(s:Score,side:number){
   s.accent('roundDoor',.698,.203,.87,side)
   s.accent('string',.862,.104,1.125,-side)
 }
+
+export function ground(s:Score,side:number){
+  s.accent('micSwitch',.158,.121,1.4,side)
+  s.accent('glove',.291,.116,1.37,-side)
+  s.accent('crossWands',.404,.237,1.09,side)
+  s.accent('wind',.499,.137,1.4,0)
+  s.accent('velvetSeat',.541,.191,.87,side)
+  s.accent('launchPad',.561,.171,1,side)
+  s.accent('launchPad',.646,.091,1.65,side)
+  s.accent('knuckle',.847,.149,1.22,-side)
+}
+
+export function perfume(s:Score,side:number){
+  s.accent('glass',.171,.084,1.21,-side)
+  s.accent('atomizer',.317,.137,1.41,-side)
+  s.accent('noseful',.347,.116,1.34,side)
+  s.accent('levelBubble',.389,.123,1.51,-side)
+  s.accent('atomizer',.439,.226,.88,0)
+  s.accent('noseful',.5,.17,.87,side)
+  s.accent('petals',.535,.124,1.15,side)
+  s.accent('feltStep',.58,.14,1.25,side)
+  s.accent('feltStep',.655,.117,1.53,side)
+  s.accent('petals',.708,.074,1.54,side)
+}

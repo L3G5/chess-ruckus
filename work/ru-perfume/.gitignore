@@ -1,0 +1,5 @@
+screens/
+drafts/
+*.log
+.cache/
+vite-*/

@@ -1,3 +1,5 @@
+import {marshallerProps} from '../ru-marshaller/props'
+import {perfumeProps} from '../ru-perfume/props'
 import {twirlProps} from '../ru-twirl/props'
 import {riverbankProps} from '../ru-riverbank/props'
 import { ExtrudeGeometry, Group, Shape, Vector3 } from 'three'
@@ -15,10 +17,10 @@ export const encores:Record<string,Props>={
   bp:riverbankProps,
   pp:payrollProps,
   pn:{lead:sugar}, pb:{lead:clockwork}, pq:{lead:camera},
-  np:{partner:batons}, nb:{shared:splash},
+  np:marshallerProps, nb:{shared:splash},
   bn:{lead:watch}, br:{shared:exhaust},
   rb:{shared:change}, rr:{lead:bolt}, rq:{shared:carpet},
-  qn:{lead:perfume}, qb:{lead:slate},
+  qn:perfumeProps, qb:{lead:slate},
   kn:{lead:tooth}, kq:{lead:budget},
 }
 
@@ -115,29 +117,6 @@ function camera(root:Group):Animate {
   }
 }
 
-function batons(root:Group):Animate {
-  const rods=sides.map(()=>make(root,m=>{
-    m.drum(ink,[0,0,0],.038,.036,.214)
-    for(const y of [-.104,.091])m.drum('#e5dce0',[0,y,0],.044,.044,.023)
-    m.drum('#ff3609',[0,.265,0],.036,.049,.331)
-    for(const y of [.139,.354,.388])m.drum('#ffbe45',[0,y,0],.047,.047,.019)
-    m.drum('#541e2a',[0,.433,0],.039,.041,.023)
-    m.ball('#ffd97d',[0,.445,0],[.034,.016,.034])
-  }))
-  return (c,actor)=>{
-    sides.forEach((s,i)=>{
-      const rod=rods[i]
-      c.grip(rod,s)
-      const roll=actor.handAnchor(s).rotation.z
-      rod.rotation.set(.034,0,c.human?
-        s*(-1.39+1.43*(accent(c.t,.154,.268,.352)+accent(c.t,.351,.45,.504))):roll)
-      reveal(rod,beat(c.t,.062,.148,.5,.569))
-    })
-  }
-}
-
-/** Start the spray near the mane. Each bead follows its own short arc
- * in world space, landing near the bishop's raised hands. */
 function splash(root:Group) {
   const drops=Array.from({length:11},(_,i)=>make(root,m=>{
     m.ball(i%2?'#179ad7':'#70d4f5',[0,0,0],[.034,.057,.034])
@@ -319,52 +298,6 @@ function carpet(root:Group) {
     roll.scale.y=roll.scale.z=1-.549*lay
     roll.position.set(0,.078*roll.scale.y-height,length)
     roll.rotation.x=lay*12
-  }
-}
-
-function perfume(root:Group):Animate {
-  const pink='#ee3575'
-  const vial=make(root,m=>{
-    m.lathe(pink,[[0,-.078],[.064,-.078],[.092,-.064],[.109,-.031],
-      [.116,.023],[.104,.083],[.071,.111],[.042,.119],[.04,.146],[0,.146]],flat,flat,12)
-    m.ring('#a60051',[0,-.05,0],.1,.009)
-    m.ring(gold,[0,-.063,0],.091,.007)
-    m.ring('#ff96ba',[0,.087,0],.094,.009)
-    m.ball('#ffbbdb',[-.091,.062,.043],[.012,.033,.015],[0,-.09,-.41])
-    m.drum(gold,[0,.136,0],.045,.058,.047)
-    m.ring(straw,[0,.157,0],.045,.006)
-    m.drum(ink,[0,.172,0],.019,.019,.033)
-    for(let i=0;i<4;i++){
-      const a=i*halfPi, x=.111*Math.sin(a),z=.111*Math.cos(a)
-      m.ball('#a40345',[x,.02,z],[.046,.059,.009],[0,a,0])
-      m.block(gold,[x*1.081,.019,z*1.081],[.042,.042,.009],.004,[0,a,.785])
-    }
-  })
-  const top=make(vial,m=>{
-    m.drum(gold,[0,0,0],.037,.039,.046)
-    m.ring(bronze,[0,.015,0],.037,.004)
-    m.drum(straw,[0,0,.046],.015,.021,.032,face)
-    m.drum(ink,[0,0,.064],.01,.01,.007,face)
-  },'metal')
-  const mist=Array.from({length:7},(_,i)=>make(top,m=>{
-    m.ball(i%2?'#f6b7e7':'#ff6bac',[0,0,0],[.017,.014,.034])
-    m.ball('#ffdee2',[.023,.016,.036],.011)
-  }))
-  return c=>{
-    const {s,t}=c
-    const press=beat(t,.433,.479,.512,.555)
-    c.grip(vial,s)
-    vial.position.z+=c.plush?.074:.047
-    vial.rotation.set(-c.pitch+.116*press,-s*.438,-c.roll+.111*s)
-    reveal(vial,beat(t,.165,.264,.699,.8))
-    top.position.y=.206-.025*press
-    mist.forEach((bead,i)=>{
-      const spread=i*2.4
-      const start=.448+.009*i,u=phase(t,start,start+.066)
-      bead.position.set(.181*u*Math.cos(spread),.139*u*Math.sin(spread)-.081*u*u,.084+.46*u)
-      bead.rotation.set(.334*Math.sin(spread),.38*Math.cos(spread),0)
-      reveal(bead,beat(u,0,.21,.62,1))
-    })
   }
 }
 

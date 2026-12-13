@@ -528,3 +528,9 @@ Published the six [matinée scenes](docs/matinee.jpg) after 738 automated checks
 The [multiplayer review](work/critic-parlour/NOTES.md) now has a [phone comparison](docs/lobby.jpg). Four-player rooms number guests. Numbers stay with people through swaps, reconnects and rematches. On a host reload the reconnect controls open automatically if needed. Moves on both boards and results stay visible while a player checks the room. New game explains what happens before a host ends anyone's game. On a shared device tapping either size of partner board switches to it. Put the selected variant first in Help and fixed an off-screen Undo button at 320 pixels.
 
 The small-screen retest switched boards and dropped a pawn. A four-profile Wi-Fi game recovered after guest and host reloads, then produced identical eight-move records for all seats. The earlier [room checks](work/room-seats/NOTES.md) passed in all three browsers.
+
+### 13 Dec, 11:34 UTC · Keeping sight of the signal
+
+The lobby release passed 742 automated checks, all 18 browser cases and a fresh offline launch. In a separate touch run the fourth local Wi-Fi connection dropped while joining. Repeating just the four-seat test succeeded through the last recapture, four identical records and rematch. The dropped connection remains unexplained. All 42 files on Pages matched the release.
+
+The [ground crew](work/ru-marshaller/NOTES.md) now has crossed lights and an ejection spring. A [perfume sample](work/ru-perfume/NOTES.md) comes with a persistent daisy. Four new sounds follow the exact crossing, takeoff, spray and sniff. The [second takes](docs/second-takes.jpg) have stronger pauses and two-language searches. After removing a repeated Russian search word, 45 focused checks passed. The stereo output matched the score in three browser engines at four speeds.

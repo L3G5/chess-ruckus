@@ -5,7 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
-import {payroll,river,ballroom} from '../ru-pair-foley/second'
+import {payroll,river,ballroom,ground,perfume} from '../ru-pair-foley/second'
 import { duetScore } from '../ru-pair-foley'
 import { doubleToast } from '../ru-toast'
 
@@ -28,6 +28,7 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  crossWands:[.0053,.0051],launchPad:[.0055,.0185],atomizer:[.0172,.0167],noseful:[.0842,.0842],
   tautLine:[.0997,.1002],wetFin:[.0229,.0211],storey:[.0052,.0051],
   roundDoor:[.1929,.193],string:[.0067,.0067],
   foamHand:[.1072,.1541],micSlide:[.119,.119],micTile:[.0053,.0053],wood:[.005,.005],
@@ -403,7 +404,7 @@ const encores: Record<Role,Record<Victim,Encore>> = {
     q:[['aria',.139,.058,1.19],['shutter',.482,.234],['paper',.613,.138,.89]],
   },
   n:{
-    p:[['air',.395,.157,.85],['stamp',.598,.231,.76],['yap',.689,.08,1.28]],
+    p:ground,
     n:[['ascend',.235,.079,.85],['descend',.511,.105,.82]],
     b:[['paper',.372,.094,1.66],['paper',.451,.119,1.35],['glove',.487,.192],['skid',.563,.051,.78]],
     r:[['hinge',.309,.092,.65],['spring',.494,.097,.73],['stamp',.611,.212,.74]],
@@ -425,7 +426,7 @@ const encores: Record<Role,Record<Victim,Encore>> = {
   },
   q:{
     p:[['glove',.251,.113,1.7],['knock',.432,.137,1.72],['glove',.48,.121,1.47],['paper',.567,.135,1.16]],
-    n:[['whisper',.44,.149,1.27],['gasp',.527,.139,1.05],['skid',.62,.077,.74]],
+    n:perfume,
     b:[['knock',.482,.221,1.49],['string',.536,.075,1.5],['string',.607,.069,1.125],['string',.684,.068,.75]],
     r:[['grunt',.291,.158,.93],['glass',.506,.111,1.22],['ascend',.546,.089,.86]],
     q:[['glass',.302,.069,.91],['glass',.466,.074,1.28],['glass',.556,.097,1.37],['glass',.596,.069,1.58],['glass',.64,.079,1.25]],

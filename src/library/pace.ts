@@ -27,6 +27,7 @@ const still:Record<string,number>={
 // Elapsed time in the slowed first take. For example the ruler is
 // already folded on the answer and the hall is still on its feet.
 const captureStills:Record<string,number>={
+  'nxp-encore':.37,'qxn-encore':.5,
   pxq:.475,nxn:.423,bxp:.61,'bxp-encore':.588,qxp:.685,'kxr-encore':.575,
   pxp:.5,'pxp-encore':.586,pxn:.5,pxb:.239,pxr:.345,nxp:.475,nxb:.55,nxr:.451,nxq:.374,
   rxp:.69,bxn:.721,bxb:.436,bxr:.608,bxq:.445,rxn:.55,rxb:.535,rxr:.594,rxq:.47,

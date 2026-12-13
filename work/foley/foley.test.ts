@@ -194,6 +194,8 @@ test('unknown speakers use the stock voice and names only affect talk', () => {
 
 test('all 60 duets differ and align at contact even at fast speed', () => {
   const physical:Record<string,[string,number][]>={
+    'np-encore':[['crossWands',.404],['launchPad',.561],['knuckle',.847]],
+    'qn-encore':[['atomizer',.317],['noseful',.5],['petals',.708]],
     'bp-encore':[['tautLine',.474],['wetFin',.618]],
     'kr-encore':[['storey',.459],['liftChime',.522],['roundDoor',.698]],
     pq:[['foamHand',.49],['velvetSeat',.621]],bp:[['micSlide',.487],['micTile',.699]],

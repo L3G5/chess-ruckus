@@ -48,3 +48,11 @@ On the second take, the [line and float](../ru-riverbank/NOTES.md) fly up as the
 The [mix test](score.test.ts) rendered 1,536 performances including the new second takes. Peak .490, whole-clip RMS .0087 to .0492. It checked the energy peak of each marked sound on each side of the change to slow motion. In Chromium, Firefox and WebKit [the first takes](../russian-comedy/matinee-browser.mjs) kept their timing at .25×, .5×, 1× and 1.5×. [The second takes](../russian-comedy/balcony-browser.mjs) include the revolving dance and the phone vote. Device and Bluetooth latency remain outside this check.
 
 Render [the first four scenes](../../docs/matinee.jpg) with `node --import tsx work/ru-pair-foley/matinee-proof.mjs`. To [see both encores](../../docs/second-takes.jpg) run `node --import tsx work/encore-writing/proof.mjs`.
+
+## Ground control and the perfume counter
+
+[The pilot](../ru-marshaller/NOTES.md) mistakes a landing signal for a friendly wave. The two hollow wands click together at .404 before the downdraft flattens the marshaller and a spring in the tile opens at .561. The radio hears someone tapping on the ground at .847.
+
+[The queen](../ru-perfume/NOTES.md) squeezes the bulb twice at .317 and .439. The second spray lasts longer. The horse sniffs and runs. Two light steps outrun the cloud but the last five petals catch up.
+
+The [four new instruments](runway.ts) were measured at both pitches before assigning the contacts in the [second takes](second.ts). Across 1,632 mixes, peak .490 and whole-clip RMS .0087 to .0492. The eight recordings produced in each of Chromium, Firefox and WebKit matched the score at 10 ms intervals. See [the four scenes](../../docs/second-takes.jpg).
