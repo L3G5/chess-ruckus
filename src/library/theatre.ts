@@ -4,6 +4,9 @@ import { streetDuration, streetScene } from '../../work/russian-comedy/street'
 import { StoryStage } from './stories'
 import {storyBox} from '../../work/russian-comedy/frame'
 import { Vector3 } from 'three'
+import { scoreEnsemble } from '../../work/ru-ensemble-foley'
+import type { Score } from '../../work/foley/score'
+import { groupFrames, supportingCast } from './ensemble'
 import { rehearse } from './lens'
 import { type Position, type Piece } from '../../work/chess'
 import {
@@ -30,6 +33,7 @@ export class Theatre {
   private actors!:ReturnType<typeof castFor>
   private places!:ReturnType<typeof staging>
   private clip!:Clip
+  private company?:ReturnType<typeof supportingCast>
   private promoted?:Piece
   private seed=0
   private angle=0
@@ -66,9 +70,13 @@ export class Theatre {
     this.draw(this.lastClock)
   }
   delivery?:TakeTiming
+  /** Leave time for two lines in the library. The move on the real
+   * board is never blocked for this longer reading. */
+  get groupDuration(){return this.clip.answer==='mate'?4480:3940}
   get duration(){
     if(this.delivery)return this.delivery.duration
     if(this.sequence)return this.sequence.duration
+    if(this.company)return this.groupDuration
     if(this.street)return streetDuration
     if(this.clip.duo) return this.runningTime
     if(this.clip.solo) return 1840
@@ -77,7 +85,9 @@ export class Theatre {
     if(this.clip.group==='moves') return Math.max(1680,Math.round(moveDuration(this.spec)*2.18))
     return Math.round(moveDuration(this.spec)*(this.spec.captured?1:1.68))
   }
-  get sound():MoveSpec|Cue {
+  get sound():MoveSpec|Cue|Score {
+    if(this.clip.ensemble!==undefined)
+      return scoreEnsemble(this.clip.ensemble,this.clip.answer==='mate',this.seed,this.duration)
     const kind=this.clip.react
     if(!kind) return this.spec
     if(kind==='cheer') return 'win'
@@ -104,7 +114,9 @@ export class Theatre {
     board[from]=lead
     if(partner) board[other]=partner
     if(this.actors.third)board[other+1]=this.actors.third
-    stage.sync({board},this.photos)
+    this.company=clip.ensemble===undefined?undefined:
+      supportingCast(turn?.result.position??this.initial[0],lead,partner!,seed)
+    stage.sync(this.company??{board},this.photos)
     const start=center(from),end=center(to)
     const direction=(spec.distance?end:center(other)).clone().sub(start)
     this.angle=direction.lengthSq()>0?Math.atan2(direction.x,direction.z)-Math.PI/2:-.27
@@ -217,6 +229,16 @@ export class Theatre {
         }
       }
     }
+    if(this.company){
+      const high=clip.ensemble===4||clip.ensemble===1
+      this.pivot.set(0,this.company.wings?.70:high?.9:.75,this.company.wings?0:.53)
+      this.angle=this.facing=0
+      this.tilt=this.company.wings?.54:.35
+      stage.poseView={yaw:0,elevation:this.tilt}
+      this.height=this.company.wings?2.64:high?2.91:2.44
+      this.span=[1.1,2.72,3.32][this.company.wings]
+      this.padding=1.36
+    }
     this.draw(0)
   }
   resize(){
@@ -265,6 +287,19 @@ export class Theatre {
     const {stage,clip}=this
     const {lead,partner}=this.actors
     const {spec,from,to,other,otherTo}=this.places
+    if(this.company&&clip.ensemble!==undefined){
+      if(!measuring){
+        const shot=this.large&&this.lens?.(clock,stage.width/stage.height)
+        const height=shot?shot.height:Math.max(this.height,(this.span+this.padding)*stage.height/stage.width)
+        stage.closeup(shot?shot.focus:this.pivot,height/this.scale,this.tilt,this.angle)
+      }
+      const pose=groupFrames(this.company,lead,stage.style,clip.ensemble,clip.answer==='mate',clock)
+      const frames=stage.arrange(measuring?undefined:0,pose)
+      stage.ensemble.update(clip.ensemble,clip.answer==='mate',this.seed,clock,stage.actors.get(lead.id)!.model,
+        stage.actors.get(partner!.id)!.model,this.facing,stage.style)
+      if(!measuring)stage.renderArranged(frames)
+      return
+    }
     const t=actionTime(clock,spec.slow)
     const key=this.stage.actors.get(lead.id)?.model.seed??this.seed
     const pose=clip.duo?sampleConversation(lead.role,partner!.role,this.seed,t,false,1,clip.duo[0])
@@ -319,6 +354,7 @@ export class Theatre {
       this.stage.sync({board:[]},new Map())
       this.stage.props.clear()
       this.stage.street.clear()
+      this.stage.ensemble.clear()
       const output=this.stage.renderer
       output.renderLists.dispose()
       output.setSize(1,1,false)

@@ -1,0 +1,50 @@
+train check
+0	Ваш нос уже в вагоне!	Your nose made the train!	Пусть займёт мне место!	Tell it to save me a seat!
+1	А запасной выход есть?	Any other way out?	Снимите корону. Вон форточка.	Crown off. Try the little window.
+0	Билет до мата?	Ticket to Checkmate?	До шаха! Дальше я пешком.	Just to Check. I’ll walk.
+1	Я ещё догоню поезд?	Can I still catch the train?	Сбавьте ход. Он сзади.	Slow down. It’s behind you.
+train mate
+1	Мат?! Кто там мне машет?	Mate?! Who’s waving at me?	Ваш чемодан. Он успел.	Your suitcase. It made it.
+0	Мат. Вам вызвать такси?	Game over. Need a cab?	Мне бы лавочку. До утра.	A bench, please. Overnight.
+1	А как же обратный билет?!	But I paid for a return!	Мат. Обратно только сдача.	All you get back is change.
+0	Конечная. Мат.	End of the line. Checkmate.	А все шумели «Проходи!»	And they kept yelling “Move!”
+water check
+0	Вы нам по трубам стучите?	Are you banging on our pipes?	Зубами ответ передаю!	My teeth are tapping out a reply!
+1	Шах! Куда тут крутить?!	Check! Which way do I turn it?!	До визга и чуть назад.	Till you squeal. Then back a bit.
+0	Смотрите, мыло ускользнуло!	There goes the soap!	Тихо! Я учусь.	Shh! I’m taking lessons.
+1	Как вы меня в пене нашли?!	How’d you spot me in the suds?!	Вы же петь не перестали!	You never stopped singing!
+water mate
+0	Мат. Горячей хватило?	Mate. Enough hot water?	Да. Правым ухом помылся.	Oh yes. My right ear’s clean.
+1	А куда уплыл мой ход?	Where’d my last move go?	В слив. Слышали «бульк»?	Down the drain. Hear that gulp?
+0	Мат! Кто там у вас рыдает?	Mate! Who’s sobbing in there?	Трубы. Я им рассказал.	The pipes. I told them.
+1	Мат. Верните хоть утёнка.	Mate. Can I have my duck back?	Не плывёт. У нас теплее.	He won’t go. It’s warmer here.
+school check
+1	А можно выйти?	Can I get out of here?	Из-под шаха — пожалуйста!	Out of check? Be my guest!
+0	К доске! Вам шах!	Check! Up to the board!	Я на ней с утра стою!	I’ve been on it all morning!
+1	Шах?! У меня освобождение!	Check?! I’ve got a note!	От бега. Думать можно.	From gym. You can still think.
+0	Кто знает ответ на шах?	Who knows how to get out of check?	Я знаю, у кого списать!	I know who to copy off!
+school mate
+0	Мат. Запишем в дневник.	Mate. On your report card it goes.	Карандашом, пожалуйста.	In pencil, please.
+1	Мат?! Я ж списал у отличника!	Mate?! I copied the top kid!	У него другой вариант.	He had a different test.
+0	Мат. А за что вам пятёрку?	Mate. What was the A for?	За выразительность.	Drama.
+1	Мат?! Это теперь в журнал?	Mate! Is that going on my record?	В учебник. С картинкой.	In the textbook. With a picture.
+photo check
+0	Шах! Что ж вы так дрожите?	Check! Why all the shaking?	Хочу смазать позицию!	I’m trying to blur the board!
+1	Уже можно шевелиться?	Can I move yet?	Теперь даже нужно. Шах!	Now you have to. Check!
+0	Шах! Скажите «сыр»!	Check! Say cheese!	Мне с дырками. Вдруг пролезу.	Swiss. I’ll try one of the holes.
+1	Я знаю, как уйти от шаха!	I can get out of check!	А штатив зачем двигаете?!	Then why move the tripod?!
+photo mate
+1	Я хоть на фото вышел?	Did I make it into the photo?	На фото — да. Из шаха — нет.	In the photo. Not out of check.
+0	Мат. Снимок в рамочку?	Mate. Shall we frame it?	И лицом к стене.	Facing the wall, please.
+1	Мат. Одну для мамы, ладно?	Mate. One for my mom, please?	Она и снимала.	Who do you think took it?
+0	Мат! Какую в газету?	Mate! Which one for the paper?	Где крышку не сняли.	The one with the lens cap on.
+pancake check
+1	Шах! Чем мне прикрыться?	Check! Can I get some cover?	Держите. За ручку! За ручку!	Here! By the handle! THE HANDLE!
+0	Шах. Что ж вы молчите?	Check. No answer?	С полным ртом нельзя!	Not with my mouth full!
+1	Шах. Дайте лопатку!	Check! Pass the spatula!	С длинной ручкой или с лестницей?	Long handle or stepladder?
+0	Шах! Подсказать на ушко?	Check! A hint in your ear?	В другое. Тут варенье.	Other ear. This one’s got jam.
+pancake mate
+0	Мат. Вам ещё парочку?	Mate. Room for two more?	Потолка не хватит.	We’d need a bigger ceiling.
+1	Мат. Сколько я должен?	Game over. What do I owe?	За еду ничего. За побелку…	Food’s free. The paint job…
+0	Мат. На сколько человек резать?	Mate. How many are we feeding?	На всех, кто дотянется.	Anyone who can reach.
+1	Мат! А сметана тоже сверху?	Mate! Sour cream on top too?	Сейчас. Ложкой размахнусь.	One sec. Winding up the spoon.

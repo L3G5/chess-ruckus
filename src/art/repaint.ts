@@ -80,6 +80,7 @@ export class Repaint {
     }
     cover(this.stage.props.root,area,this.key.position)
     cover(this.stage.street.root,area,this.key.position)
+    cover(this.stage.ensemble.root,area,this.key.position)
     return area
   }
 

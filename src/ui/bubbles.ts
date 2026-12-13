@@ -15,6 +15,8 @@ import { $, icon } from './icons'
 
 type Delivery={line:Line,duet:boolean,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter,capture?:TakeTiming,interval?:number}
 
+function readingTime(line:Line){return 1420+Math.max(10,t(line.text).length)*40}
+
 export class Bubbles {
   readonly spoken:Remark[]=[]
   private readonly el=$('#bubble')
@@ -35,7 +37,9 @@ export class Bubbles {
   get speechEnd(){
     const current=this.current
     if(!current)return 0
-    return current.end+(current.remaining.length?(current.capture?.reply??current.performance?.beats[1].duration??0):0)
+    const [reply]=current.remaining
+    if(!reply)return current.end
+    return current.end+(current.interval??current.capture?.reply??current.performance?.beats[1].duration??readingTime(reply))
   }
   get archive() {return audible(this.spoken,this.options)}
   restore(turns:Turn[]){
@@ -103,7 +107,7 @@ export class Bubbles {
     const act=performance?.act
     const index=act&&!act.key&&act.returning?2:lines.length?0:1
     const duration=interval??(capture?(index?capture.reply:capture.opening):chapter?beatFor(chapter.id,latest(chapter).moment).duration:
-      performance?.beats[index].duration??1420+Math.max(10,t(line.text).length)*40)
+      performance?.beats[index].duration??readingTime(line))
     const duet=lines.length>0||!!this.current?.remaining.length||index===2
     this.current={line,duet,remaining:lines,end:now+duration,silent,performance,chapter,capture,interval}
     if(chapter&&this.options.antics)this.show.monologue(chapter,now,duration,this.actors(chapter.actor).name,line.square)

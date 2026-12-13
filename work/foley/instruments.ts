@@ -1,3 +1,5 @@
+import { props } from '../ru-ensemble-foley/props'
+
 // Original short, mono performances. The mixer reuses these at different
 // pitches and positions. A second take of each keeps repeated contacts alive.
 export const Hz = 24000
@@ -222,7 +224,7 @@ function bend(kind:keyof typeof bends,noise:Noise){
   return out
 }
 
-export type Sound = Strike | keyof typeof lines | keyof typeof textures | keyof typeof mechanisms | keyof typeof bends
+export type Sound = Strike | keyof typeof lines | keyof typeof textures | keyof typeof mechanisms | keyof typeof bends | keyof typeof props
 export const isVoice = (kind: Sound) => kind in lines || kind === 'whisper'
 const samples = new Map<string, Float32Array>()
 
@@ -241,6 +243,7 @@ export function sample(kind: Sound, take: number): Float32Array {
     : kind in mechanisms ? mechanism(kind as keyof typeof mechanisms, noise)
     : kind in bends ? bend(kind as keyof typeof bends, noise)
     : kind in textures ? brush(kind as keyof typeof textures, noise)
+    : kind in props ? props[kind as keyof typeof props](Hz, noise, band)
     : voice(kind as keyof typeof lines, noise)
   let peak = 0
   for (let i = 0; i < out.length; i++) {

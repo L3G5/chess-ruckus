@@ -235,6 +235,7 @@ export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed
     elbow.x=MathUtils.lerp(outside,elbow.x,MathUtils.smoothstep(elbow.z,.176,.318))
     elbow.y=Math.max(.166,elbow.y)
     elbow.lerp(restElbow,relax)
+    if(pose.compact)elbow.x=side*Math.min(side*elbow.x,role==='k'?.337:role==='q'?.352:.367)
     // A relaxed fist follows its forearm. The exposed palm turns to the
     // audience while pointed fingers follow the authored roll.
     dir.subVectors(palm,elbow).normalize()

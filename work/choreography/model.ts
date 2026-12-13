@@ -22,6 +22,8 @@ export interface Glove {
   gesture: Gesture
   /** Blend into an overhand grasp of a horizontal handle, from 0 to 1. */
   grasp?: number
+  /** Keep this elbow inside a crowded rank during a group gesture. */
+  compact?: boolean
 }
 
 export interface Pose {

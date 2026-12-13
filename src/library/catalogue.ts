@@ -12,6 +12,7 @@ import { isDelivery } from '../../work/russian-comedy/deliveries'
 import { specialPlays, type VariantId } from '../../work/russian-comedy/variants'
 import type { Curtain } from '../game/finale'
 import { plays, trioCast, type TrioId } from '../../work/russian-comedy/trios'
+import { chorus, company } from '../../work/russian-comedy/chorus'
 import { captureDialogue } from '../../work/russian-comedy/pairs'
 import { encoreScripts } from '../../work/encore-writing'
 import { gagLines } from '../../work/gag-lines'
@@ -41,6 +42,7 @@ export type Clip={
   personal?:Character
   friend?:string
   gag?:Variation
+  ensemble?:number
   react?:Reaction
   answer?:Reaction
   flirt?:boolean
@@ -95,6 +97,10 @@ export function catalogue(cheeky=false):Clip[] {
   if(cheeky) show('antics','rude','The royal apology','p',{partner:'q',react:'rude',answer:'glare'})
   show('antics','alarm','Sound the alarm','k',{partner:'n',react:'alarm',answer:'check'})
   show('antics','mate','Last rank standing','q',{partner:'k',react:'cheer',answer:'mate'})
+  for(const {take,check} of chorus)
+    show('antics',check.id,check.name,'n',{partner:'k',react:'check',answer:'alarm',ensemble:take})
+  for(const {take,mate} of chorus)
+    show('antics',mate.id,mate.name,'q',{partner:'k',react:'cheer',answer:'mate',ensemble:take})
   const turns:Record<Role,string>={
     p:'The union meeting',n:'One for the road',b:'In confidence',
     r:'Measure twice',q:'An audience',k:'The royal address',
@@ -159,6 +165,7 @@ export function availableClips(options:Options) {
 export function alternatives(clip:Clip,clips:Clip[]):Clip[]{
   if(clip.group==='moves')return clips.filter(c=>c.group==='moves'&&c.role===clip.role)
   if(clip.group==='captures')return clips.filter(c=>c.group==='captures'&&c.role===clip.role&&c.partner===clip.partner)
+  if(clip.ensemble!==undefined)return clips.filter(c=>c.ensemble!==undefined&&c.react===clip.react)
   if(clip.react==='slap'||clip.react==='mock')return clips.filter(c=>c.react===clip.react)
   return []
 }
@@ -213,7 +220,8 @@ export function scriptsFor(clip:Clip,options:Options) {
   const {book,captures,flirt,conversation}=productionFor(options.style)
   let pool:Script[]=[]
   if(clip.sketch||clip.serial||clip.personal||clip.trio||clip.finale||clip.specialPlay)return []
-  if(clip.table)pool=clip.table==='rude'&&(!options.antics||!options.cheeky)?[]:shortScripts[clip.table]
+  if(clip.ensemble!==undefined)pool=company(clip.ensemble,clip.react==='cheer').scripts
+  else if(clip.table)pool=clip.table==='rude'&&(!options.antics||!options.cheeky)?[]:shortScripts[clip.table]
   else if(clip.duo) pool=[conversation(...clip.duo)!]
   else if(clip.solo) pool=audition(clip.solo,options.style).lines
   else if(clip.flirt&&options.cheeky) pool=flirt[clip.role as 'n'|'q']

@@ -266,3 +266,9 @@ The library has 535 entries by default and four more with the extra gestures on.
 A [Russian-language playtest](work/critic-russianplay/REPORT.md) found a silent correction of invalid Chess960 numbers after a switch of color. Keep the text, explain the range in the selected language and take the player back to the field. Give each room seat a distinct spoken label, restore focus when changing tabs or editing a photo, match the phone’s «Сцены» button, and explain that a Bughouse resignation stops both boards. Describe the wordless voices and the library sections affected by the chatter switch. A private clip outside a new filter still identifies itself as private.
 
 [Regression checks](work/critic-russianplay/review.mjs) passed in Chromium, Firefox and WebKit. The language in a direct link comes first, then the saved player preference. A fresh profile whose browser language is Russian now starts in Russian. On a Russian keyboard Б and Ю step through a film and the key marked with a period opens search.
+
+### 13 Dec, 00:41 UTC · Let the whole board join in
+
+The five new reactions to check each have a separate mate ending. Some players put up a hand in class, someone else tries to disappear and the king has a cheat sheet. [The notes](work/russian-comedy/NOTES.md) cover acting, sound, 40 bilingual exchanges and the 120-game rehearsal. Search **вся доска** or **whole board** in the library. The 545 standard entries include all ten group scenes. Four other entries depend on optional grown-up gestures.
+
+The [four-player rehearsal](work/critic-friends/NOTES.md) also exposed a view bug when resigning on board B. Use the actual camera side for both reserves and clear the selection. [A retest](work/critic-friends/ending.mjs) in Chromium kept the correct labels and pieces through the result and a language change.

@@ -7,11 +7,15 @@ import { latest, type Chapter } from '../../work/russian-comedy/serials'
 import {storyBox} from '../../work/russian-comedy/frame'
 import {artRevision} from './load'
 import { Vector3 } from 'three'
+import { kingSquare } from '../../work/chess/legal'
 import type { Position, Piece, Role } from '../../work/chess/index'
 import {
   actionTime, captureWeight, moveDuration, promotionAt, reactionDuration, restPose, sampleMove, samplePartner,
   sampleVictim, type MoveSpec, type Pose, type Reaction,
 } from '../../work/choreography/index'
+import { ensemblePose, type EnsembleKind } from '../../work/ru-ensemble'
+import { scoreEnsemble } from '../../work/ru-ensemble-foley'
+import { company } from '../../work/russian-comedy/chorus'
 import { personalPose } from '../../work/ru-personal-acting'
 import type { Scene, Stunt } from '../../work/writers-room/index'
 import type { Turn } from '../game/match'
@@ -32,7 +36,7 @@ type Prank = {
 }
 type Solo = { chapter:Chapter,start:number,end:number }
 type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, dialogue:boolean }
-type Direction = { toward?:string, variant?:Variation, name?:string, stretch?:number }
+type Direction = { ensemble?:number, toward?:string, variant?:Variation, name?:string, stretch?:number }
 type LinePart = { act:Performance['act'], seed:number, part:0|1, line:0|1|2, side:1|-1 }
 type Bit = Direction & { kind:Reaction, start:number, end:number, exchange?:LinePart }
 type Cutaway = { angle:Angle, from:number, to:number, start:number, duration:number }
@@ -79,6 +83,7 @@ export class Show {
   private motion?:Motion
   private solo?:Solo
   private prank?:Prank
+  private company?:{take:number,mate:boolean,seed:number,actor:string,king:string,start:number,duration:number,stop?:()=>void}
   private props?:SerialProps
   private cutaway?:Cutaway
   private photos:Photos=new Map()
@@ -94,7 +99,7 @@ export class Show {
   constructor(readonly canvas:HTMLCanvasElement,private sound:Foley,readonly mini=false) {
     this.stage=new Stage(canvas,mini)
   }
-  dispose(){this.stopPrank();this.props?.dispose();this.stage.dispose()}
+  dispose(){this.stopPrank();this.dismissCompany();this.props?.dispose();this.stage.dispose()}
   get stuntTime(){return this.prank?.duration}
   /** Leave reading time only for lines the board actually accepted. */
   speakStunt(stunt:Stunt){
@@ -103,6 +108,13 @@ export class Show {
     pair.duration=streetDuration
     this.until=Math.max(this.until,pair.start+pair.duration)
     return pair.duration/2
+  }
+  private dismissCompany(){
+    if(!this.company)return
+    this.company.stop?.()
+    this.company=undefined
+    this.stage.ensemble.clear()
+    this.invalidate()
   }
   private stopPrank(){
     if(!this.prank)return
@@ -136,6 +148,7 @@ export class Show {
   clear(pos:Position,options:Options,photos:Photos) {
     this.manual()
     this.stopPrank()
+    this.dismissCompany()
     this.motion=undefined
     this.solo=undefined
     this.props?.clear()
@@ -153,6 +166,7 @@ export class Show {
   move(turn:Turn,scene:Scene|null,now:number,intro=0,timing?:TakeTiming) {
     if(this.cutaway)this.manual()
     this.stopPrank()
+    this.dismissCompany()
     const {result:{move,piece}}=turn
     this.drag=undefined
     this.bits.delete(piece.id)
@@ -272,12 +286,12 @@ export class Show {
     this.gesture(target,kind==='slap'?'dodge':'glare',now,{toward:actor.id,stretch,variant})
     this.sound.cue(playedGag(stunt) as Cue,actor.role,this.pan(from),stretch)
   }
-  crowd(pos:Position,now:number,kind:(p:Piece)=>Reaction|undefined) {
+  crowd(pos:Position,now:number,kind:(p:Piece)=>Reaction|undefined,ensemble?:number) {
     if(!this.options.antics) return
     for(const piece of pos.board) {
       if(!piece) continue
       const reaction=kind(piece)
-      if(reaction) this.gesture(piece,reaction,now)
+      if(reaction) this.gesture(piece,reaction,now,{ensemble})
     }
   }
   private finish(now:number,motion:Motion){
@@ -287,12 +301,21 @@ export class Show {
     const {position,status}=turn.result
     this.stage.sync(position,this.photos)
     if(this.options.antics&&!this.stage.reduced){
-      turn.reaction=status.check?(status.over?'mate':'alarm'):scene?.stunt?playedGag(scene.stunt):undefined
+      turn.reaction=status.check?
+        turn.ensemble!==undefined?company(turn.ensemble,status.over).id:status.over?'mate':'alarm':
+        scene?.stunt?playedGag(scene.stunt):undefined
+      if(!this.mini&&turn.ensemble!==undefined){
+        const duration=reactionDuration(status.over?'mate':'check')*(this.options.speed==='fast'?.71:1)
+        const king=position.board[kingSquare(position,position.turn)]!
+        const stop=this.sound.line(scoreEnsemble(turn.ensemble,status.over,turn.seed,duration),0)
+        this.company={take:turn.ensemble,mate:status.over,seed:turn.seed,actor:turn.result.piece.id,
+          king:king.id,start:now,duration,stop}
+      }
     }
     if(status.check) {
       this.crowd(position,now,p=>status.over?
         p.color===position.turn?'mate':'cheer':
-        p.color===position.turn?'alarm':'check')
+        p.color===position.turn?'alarm':'check',turn.ensemble)
     } else if(scene?.stunt&&!scene.exchange) this.stunt(scene.stunt,now,turn.seed)
     this.onLand?.(turn,scene)
     // The board has decided whether to interrupt a line or play silently.
@@ -365,7 +388,9 @@ export class Show {
         }
         return {...boardPose(act.key,act.row,part,line===0?0:1,t,facing,seed),at:center(square),bearing}
       }
-      const pose=perform(bit.kind,model.piece.role,model.seed,t,side,bit.variant,bit.name)
+      const pose=bit.ensemble!==undefined?
+        ensemblePose(bit.kind as EnsembleKind,model.piece.role,model.seed,t,bit.ensemble,this.options.style):
+        perform(bit.kind,model.piece.role,model.seed,t,side,bit.variant,bit.name)
       return path(pose,square,square,this.stage.heading,entrance(t),toward)
     }
   }
@@ -510,7 +535,11 @@ export class Show {
       this.bits.delete(id)
       this.invalidate()
     }
-    const animate=!!this.motion||!!this.solo||!!this.prank||this.bits.size>0
+    if(this.company&&now>=this.company.start+this.company.duration){
+      this.company=undefined
+      this.invalidate()
+    }
+    const animate=!!this.company||!!this.motion||!!this.solo||!!this.prank||this.bits.size>0
     const idle=this.stage.reduced||this.mini||this.stage.style==='court'
     if(!animate&&!this.dirty&&this.revision===artRevision()&&(idle||now-this.lastFrame<1000/24)) return
     const business=clip&&this.motion&&this.options.antics&&!this.mini?{
@@ -537,6 +566,14 @@ export class Show {
       const {story,stunt:{actor,target},start,duration,side}=this.prank
       if(this.drag?.id!==actor.id&&this.drag?.id!==target.id)
         this.stage.streetBusiness(story.id,normal((now-start)/duration),actor,target,arranged,side)
+    }
+    if(this.company){
+      const {take,mate,seed,actor,king,start,duration}=this.company
+      const a=this.stage.actors.get(actor),k=this.stage.actors.get(king)
+      if(a&&k&&this.bits.get(actor)?.ensemble===take&&this.bits.get(king)?.ensemble===take&&
+          this.drag?.id!==actor&&this.drag?.id!==king)
+        this.stage.ensemble.update(take,mate,seed,normal((now-start)/duration),
+          a.model,k.model,this.stage.heading,this.stage.style)
     }
     this.stage.renderArranged(arranged,this.tracking)
     this.dirty=false

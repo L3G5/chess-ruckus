@@ -5,11 +5,12 @@ await start(async p=>{
  await p.keyboard.press('l')
  await p.waitForSelector('#preview')
  const large=process.argv.includes('--large')
+ const wings=Number(process.argv.find(a=>a.startsWith('--wings='))?.slice(8))
  const group=process.argv.find(a=>a.startsWith('--group='))?.slice(8)
  const seeds=process.argv.slice(2).filter(arg=>!arg.startsWith('--')).map(Number)
  for (const seed of seeds.length?seeds:[43])
  for(const style of ['court','modern','medieval','festival']){
-   const findings=await p.evaluate(async ({style,seed,large,group})=>{
+   const findings=await p.evaluate(async ({style,seed,large,group,wings})=>{
       const l=game.menu.library,t=l.theatre,s=t.stage
       const Vector3=s.camera.position.constructor, Matrix4=s.camera.projectionMatrix.constructor
       const projected=new Matrix4(),point=new Vector3()
@@ -23,8 +24,19 @@ await start(async p=>{
        if(large)t.enlarge(true)
        const samples=large?61:30
        for(const clip of l.clips) {
-         if(group&&(group==='couriers'?!isDelivery(clip.table):group==='club'?!Object.hasOwn(clubBits,clip.table):group==='interludes'?!clip.interlude:group==='variants'?!clip.specialPlay:group==='finales'?!clip.finale:clip.group!==group))continue
-         t.load(clip,style,seed,undefined,sequenceFor(clip,{...game.options,style},seed,undefined,seed))
+         if(group&&(group==='chorus'?clip.ensemble===undefined:group==='couriers'?!isDelivery(clip.table):group==='club'?!Object.hasOwn(clubBits,clip.table):group==='interludes'?!clip.interlude:group==='variants'?!clip.specialPlay:group==='finales'?!clip.finale:clip.group!==group))continue
+         let turn
+         if(group==='chorus'&&Number.isInteger(wings)){
+           const position=structuredClone(game.match.initial[0])
+           const role=['p','n','b','r','q','k'][seed%6]
+           const lead=position.board.find(p=>p?.role===role&&p.color==='w')
+           const king=position.board.find(p=>p?.role==='k'&&p.color==='b')
+           const extras=['k','p','n','q'].map(r=>position.board.find(p=>p?.role===r&&p!==lead&&p.color==='w')).filter(Boolean)
+           position.board=position.board.map(p=>[lead,king,...extras.slice(0,wings)].includes(p)?p:null)
+           position.turn='b'
+           turn={result:{piece:lead,move:{to:position.board.indexOf(lead)},position}}
+         }
+         t.load(clip,style,seed,turn,sequenceFor(clip,{...game.options,style},seed,undefined,seed))
          for(let i=0;i<=samples;i++) {
            const tick=i/samples
            t.draw(tick)
@@ -33,7 +45,7 @@ await start(async p=>{
              s.width=test==='desktop'?(large?1366:633):(large?358:275)
              s.height=test==='desktop'?(large?606:310):(large?595:164)
              t.draw(tick)
-             const props=[s.props.root,s.street.root,t.stories.props.root,t.stories.solo.root,t.stories.trio.root,t.stories.finale.root,t.stories.special.root]
+             const props=[s.props.root,s.street.root,s.ensemble.root,t.stories.props.root,t.stories.solo.root,t.stories.trio.root,t.stories.finale.root,t.stories.special.root]
              for(const root of [...Array.from(s.actors.values(),a=>a.model.root),...props]){
               const prop=props.includes(root)
               if(prop)root.updateMatrixWorld(true)
@@ -66,7 +78,7 @@ await start(async p=>{
        }
       } finally {s.paint.render=render;s.resize()}
       return results
-   },{style,seed,large,group})
+   },{style,seed,large,group,wings})
    console.log(seed,style,'geometric clipping',Object.keys(findings).length,Object.entries(findings).sort((a,b)=>b[1].overflow-a[1].overflow).slice(0,14))
    writeFileSync(dest+(group?group+'-':'')+(large?'large-':'')+seed+"-"+style+'-clipping.json',JSON.stringify(findings,null,2))
  }

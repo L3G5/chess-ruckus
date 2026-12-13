@@ -6,6 +6,7 @@ import type { GameOptions } from './options'
 import type { Scene } from '../../work/writers-room'
 import type { Remark } from './remarks'
 import type { PlayedReaction } from './reactions'
+import { ensembleTakes } from '../../work/ru-ensemble'
 import { moveVariant, variantCount } from '../../work/choreography/routines'
 
 export type BoardId = 0 | 1
@@ -18,6 +19,7 @@ export type Turn = {
   positions:Position[]
   seed:number
   routine?:number
+  ensemble?:number
   encore?:boolean
   interlude?:boolean
   scene?:Scene|null
@@ -25,6 +27,17 @@ export type Turn = {
   reaction?:PlayedReaction
 }
 export type Outcome = { board:BoardId, winner?:Color, reason:Reason|'resign' }
+
+/** Everyone on this board gets one direction. Keep the original reaction
+ * in the rotation and avoid a repeat when a fresh set of six starts. */
+export function nextEnsemble(turns:readonly Turn[],board:BoardId,result:Played,seed:number){
+  if(!result.status.check||result.status.over&&result.status.reason!=='checkmate')return
+  const choices=[undefined,...ensembleTakes.map((_,i)=>i)]
+  const history=turns.filter(t=>t.board===board&&t.result.status.check&&!t.result.status.over)
+  const recent=history.slice(-Math.max(1,history.length%choices.length))
+  const available=choices.filter(take=>!recent.some(t=>t.ensemble===take))
+  return available[(seed>>>0)%available.length]
+}
 
 /** Deal all the quiet routines for a role before repeating one. Derive the
  * remaining choices from the actual moves, so undo needs no second clock. */
@@ -154,6 +167,7 @@ export class Match {
       positions[partner]=transfer(positions[partner],result.captured)
     }
     const turn:Turn={board,before,result,positions,seed,
+      ensemble:nextEnsemble(this.turns,board,result,seed),
       routine:nextRoutine(this.turns,board,result,seed),...nextCapture(this.turns,board,result,seed)}
     this.turns.push(turn)
     this.available[board]=legalMoves(positions[board])

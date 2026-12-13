@@ -1,3 +1,4 @@
+import { EnsembleProps } from '../../work/ru-ensemble-props'
 import { StreetProps } from '../../work/ru-street-props'
 import type { StreetId } from '../../work/russian-comedy/street'
 import {Repaint} from './repaint'
@@ -58,6 +59,7 @@ export class Stage {
   readonly markers=new Markers()
   readonly props=new StageProps()
   readonly street=new StreetProps()
+  readonly ensemble=new EnsembleProps(this.scene)
   readonly camera=new PerspectiveCamera(26,1,.1,70)
   readonly renderer:WebGLRenderer
   table:Table
@@ -286,6 +288,7 @@ export class Stage {
     const idle=seconds===undefined?0:this.paint.time(seconds,acting)
     this.props.clear()
     this.street.clear()
+    this.ensemble.clear()
     for(const {model,square,shadow} of this.actors.values()) {
       const sample=acting.get(model.piece.id)
       const pose=sample?.pose??(this.reduced||this.mini?this.neutral:sampleIdle(model.piece.role,model.seed,idle))
@@ -321,6 +324,7 @@ export class Stage {
     this.markers.dispose()
     this.props.dispose()
     this.street.dispose()
+    this.ensemble.dispose()
     // A later Bughouse game can reuse this canvas and its pixel unpack flags.
     this.renderer.resetState()
     this.renderer.dispose()

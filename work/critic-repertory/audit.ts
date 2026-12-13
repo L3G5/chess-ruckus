@@ -20,7 +20,7 @@ const sound={move:nop,cue:nop,line:nop}
 function run({game,variant,index,moves},style='court',pace=3200,frequency='normal',extra={}) {
  const opts={...defaults(),variant,index,style,frequency,sound:false,...extra}
  const match=new Match(opts),director=new Director(match.initial,rngFor(game*331+172),style)
- const actors=new Map(), stage={actors,where:(sq)=>({x:sq%8+.5,y:sq>>3}),width:8,wide:nop,street:{clear:nop},yaw:0,
+ const actors=new Map(), stage={actors,where:(sq)=>({x:sq%8+.5,y:sq>>3}),width:8,wide:nop,street:{clear:nop},ensemble:{clear:nop},yaw:0,
   sync:(pos)=>{actors.clear();pos.board.forEach((p,square)=>{if(p)actors.set(p.id,{square})})},put:(p,square)=>actors.set(p.id,{square})}
  stage.sync(match.home)
  const show=Object.assign(Object.create(Show.prototype),{stage,canvas:{getBoundingClientRect:()=>({}),classList:{remove:nop}},sound,options:opts,
@@ -46,7 +46,7 @@ function run({game,variant,index,moves},style='court',pace=3200,frequency='norma
   const two=lines.length===2
   const profile=lines.some(l=>{const a=director.actor(l.speaker);return [a.move,a.takes,a.sample,a.exits].includes(l.text)})
   const rivalry=lead.has(lines[0]?.text)
-  const type=!lines.length?'none':rivalry?'rivalry':profile?'profile':scene.personal?'personal':scene.exchange?'exchange':scene.serial?'serial':scene.stunt?'stunt':
+  const type=!lines.length?'none':rivalry?'rivalry':scene.chorus?'chorus':profile?'profile':scene.personal?'personal':scene.exchange?'exchange':scene.serial?'serial':scene.stunt?'stunt':
     turn?.interlude?'interlude':turn?.encore?'encore':turn?.result.captured?'capture':'book'
   const who=lines.map(l=>director.actor(l.speaker).name)
   const row={at:match.moves(0).length,san:turn?.result.san??'opening',reaction:turn?.reaction,proposal:chance,club,

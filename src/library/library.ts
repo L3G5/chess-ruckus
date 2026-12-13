@@ -607,13 +607,16 @@ export class Library {
     // Keep the punchline for the timed cutaway with both speakers present.
     const stunt=turn?.scene?.stunt
     const separate=turn?.scene?.personal&&!clip.personal||turn?.scene?.exchange&&!clip.table||turn?.scene?.serial&&!clip.serial||
-      o.antics&&!!turn?.reaction&&!clip.react&&!!streetScene(stunt?.kind,stunt?.variant)
+      o.antics&&!!turn?.reaction&&!clip.react&&(turn.scene?.chorus||!!streetScene(stunt?.kind,stunt?.variant))||
+      clip.ensemble!==undefined&&!!turn&&!turn.scene?.chorus
     const lines=sequence||separate?[]:turn?audible(turn.remarks,o):o.frequency==='off'?[]:
       linesFor(clip,o,this.lineIndex).map(line=>({
         text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
       }))
     const patter=$('.patter')
-    theatre.delivery=turn&&(turn.result.status.check||turn.result.status.over)?
+    theatre.delivery=clip.ensemble!==undefined&&lines.length===2?
+      {duration:theatre.groupDuration,opening:theatre.groupDuration/2,reply:theatre.groupDuration/2}:
+      turn&&(turn.result.status.check||turn.result.status.over)?
       undefined:theatre.street&&lines.length===2?
         {duration:streetDuration,opening:streetDuration/2,reply:streetDuration/2}:takeTiming(theatre.spec,lines)
     patter.classList.toggle('duet',!!clip.duo||!!theatre.delivery)

@@ -73,6 +73,17 @@ function tags(clip:Clip) {
   if(clip.react==='slap')return 'slap slapstick dodge miss пощечина оплеуха промах'
   if(clip.react==='mock')return 'mock mimic queen caught передразнить ферзь королева'
   if(clip.react==='rude')return 'rude gesture caught неприличный жест'
+  if(clip.ensemble!==undefined){
+    const tag=[
+      'поезд электричка метро станция train metro doors railway',
+      'вода кран ванна tap bath shower',
+      'школа учитель урок school teacher class',
+      'фото фотограф снимок camera photo portrait',
+      'блины кухня готовка pancakes kitchen cooking',
+    ][clip.ensemble]
+    return 'вся доска хор ансамбль труппа все whole board ensemble chorus '+
+      (clip.answer==='mate'?'checkmate мат ':'check шах ')+tag
+  }
   if(clip.id==='alarm')return 'check шах'
   if(clip.id==='mate')return 'checkmate мат'
   if(clip.id==='parcel')return 'transfer reserve передача резерв'

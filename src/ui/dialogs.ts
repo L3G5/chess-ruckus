@@ -585,7 +585,7 @@ export class Dialogs {
       this.close()
       if(r?.frame){if(r.complete)r.act({type:'resign',round:r.frame.round});else this.showRoom();return}
       g.match.resign()
-      g.hud.update(g.match)
+      g.select(null)
       g.sound.cue('mate')
       this.result()
     }
@@ -683,7 +683,7 @@ export class Dialogs {
       const remarks=voice.archive
       const stages=new Map(match.turns.flatMap((turn,index)=>{
         const story=recordedStory(turn,options)
-        const paired=options.antics&&turn.reaction&&turn.scene?.stunt&&turn.remarks?.length
+        const paired=options.antics&&turn.reaction&&(turn.scene?.stunt||turn.scene?.chorus)&&turn.remarks?.length
         const part=story?'serial':recordedAct(turn,options)||recordedPersonal(turn,options)?'exchange':paired?'reaction':undefined
         return part?[[turn.remarks![0],{index,part,story}] as const]:[]
       }))

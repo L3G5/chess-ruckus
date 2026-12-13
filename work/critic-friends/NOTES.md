@@ -1,0 +1,22 @@
+# Playing Bughouse with friends
+
+I played in Chromium on loopback, with external connections disabled. The room tests use independent tabs in one browser profile via BroadcastChannel. I used English and Russian, 1280 × 800, 390 × 844 and 320 × 568. These are observations on the build I tested, before follow-up changes. I did not test remote WebRTC or a physical phone.
+
+## Priorities
+
+1. **Keep the near side after resignation.** In four-player shared play, try A e4 d5 exd5, press B, resign as White and close the result. Black remains nearest, yet the lower name and reserve now say White. The black reserve pawn jumps above the board. Changing language restores the correct sides. In `src/ui/dialogs.ts`, the local resignation path calls `g.hud.update(g.match)` with default orientation. Use the normal session repaint through `g.select(null)` so it also clears destinations. Compare `screens/ending-before.png` and `screens/ending-after.png`.
+2. **Make the partner's situation readable.** After e4 d5 on both boards, B Bb5+ gives check. A sees “Ally to move” on desktop or just “Partner” on mobile. A red king square is easy to miss. Prioritize “Partner in check” / «Шах напарнику» and give the partner's reserve a compact line. Show the full inventory on expand. On receipt in Reduced motion the player gets a token, while the live region still describes their previous move. A short receipt like “Pawn received from A” / «Пешка с доски A в резерве» would help. See `screens/four-ally-in-check-en.png` and `screens/four-sent-bishop-ru.png`.
+3. **Allow teammates to make a request.** B can block the above check after A exd5 with P@c6. Today B has no way to ask A to capture. One replaceable signal per partner for a piece, “Wait” / «Подожди», “OK” / «Понял» and cancel would cover this case. Keep it separate from character banter, translate on the receiving screen and clear the request when fulfilled or the round ends. A shared screen can rely on spoken coordination. For a computer partner, show only a possible delivery once a capture is actually planned and clear it on replanning. Keep opposing bots' planned moves hidden.
+4. **Mark overflow and handoffs.** At 390 × 844, White on B appears to have exactly two pawns. A bishop is fully outside the upper tray. At 320 × 568, four of six black pieces are clipped or hidden. Keyboard focus and horizontal scrolling reach them. A count and edge cue would help. See `screens/crowd-white-turn.png` and `screens/crowd-black-turn-tiny-en.png`. On a shared phone against bots, the small board shows a colored dot and board letter. Distinguish a human ready to move from “Bot thinking…” / «Бот думает…». Let the group choose when to switch.
+5. **Explain seat order.** The first guest gets the host's teammate seat. With all four seats occupied, the lobby only shows connection status and nobody can change seats without someone leaving. A lobby hint such as “Invite your teammate first” / «Сначала пригласите напарника» would prevent surprises. The result screen also hides rematch vote progress until the viewer votes or opens Room.
+6. **Clarify incoming moves.** In `intent.log` both friends briefly saw “Sending…” / «Отправка…» after the bot's turn had already begun. `Session.lockstep` uses the same flag for a request awaiting a reply and an incoming move awaiting animation. “Updating…” / «Обновление…» fits both.
+
+## What worked
+
+- Four tabs kept identical BPGN after twelve plies, with simultaneous first moves, a pawn drop to block check, recapture, and a bishop drop on A while B was also in check. Selection of a piece or reserve survived unrelated turns on the other board.
+- Two friends against bots as A Black and B White synchronized nine plies, resignation and unanimous rematch. A second run tested the opposite assignments.
+- On one shared device with full motion, switching by touch queued through a move, the two colors could each drop, and undo and redo restored the affected board and reserve. The same handoff worked against bots.
+
+## Repeat the checks
+
+From the project root run `node work/critic-friends/four.mjs`. Substitute `team`, `shared`, `ending`, `crowd` or `intent` for the other scenarios. Scripts use dedicated Vite ports 5471–5476. Captures are in `screens/`, and the run logs are named after each scenario. `intent-fixture.log` records the first harness run, which incorrectly expected a lineup button in solo mode.

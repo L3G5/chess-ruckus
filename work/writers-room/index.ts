@@ -7,6 +7,7 @@ import type { DeliveryCue } from '../russian-comedy/deliveries'
 import { shortScripts, type Situation } from '../russian-comedy/stories'
 import { companyFor, standIn, type Performer } from './cast'
 import { productionFor, type Era, type Production } from '../eras'
+import { company } from '../russian-comedy/chorus'
 import { captureDialogue } from '../russian-comedy/pairs'
 import { encoreScripts } from '../encore-writing'
 import { gagLines } from '../gag-lines'
@@ -17,6 +18,7 @@ export type { Actor, BanterSettings, Line, Scene, Stunt, TableAct } from './type
 
 type CastMember = { piece: Piece, square: Square }
 type Prompt = {
+  chorus?: boolean
   actor: CastMember
   other?: CastMember
   scripts: Script[]
@@ -96,7 +98,7 @@ export class Director {
 
   afterMove(before: Position, result: Played, ply: number, settings: BanterSettings,
             encore=false, draw?: (kind:'slap'|'mock')=>Stunt['variant'], interlude=false, serial?:Chapter, previous?:Move,
-            character?:PersonalAct, delivery?:DeliveryCue): Scene | null {
+            character?:PersonalAct, delivery?:DeliveryCue, ensembleTake?:number): Scene | null {
     // On undo, forget cues and line history from the discarded future.
     if (ply <= this.ply) {
       this.spoke = this.acted = -Infinity
@@ -108,6 +110,14 @@ export class Director {
     }
     this.ply = ply
     let prompt = this.choosePrompt(before, result, settings, encore, interlude, previous, delivery)
+    // Save special moves, forks and double checks for their own material.
+    // Sometimes let the whole company motivate a line in an ordinary check.
+    if (ensembleTake !== undefined && (prompt.situation==='check'||prompt.situation==='mate')) {
+      const {scripts}=company(ensembleTake,prompt.situation==='mate')
+      if(scripts.some(s=>!this.heard.has(s.line)&&!(s.reply&&this.heard.has(s.reply)))) {
+        prompt={...prompt,situation:undefined,scripts,chorus:true}
+      }
+    }
     if (serial && !prompt.stunt && !prompt.flirt && !result.status.over) {
       const { moment } = latest(serial)
       const line = dialogue(serial.id,moment)
@@ -201,6 +211,7 @@ export class Director {
     if (row >= 0 && prompt.situation && other) {
       scene.exchange = { key: prompt.situation, row, cast: [actor.piece,other.piece] }
     }
+    if (prompt.chorus) scene.chorus = true
     if (prompt.serial) scene.serial = prompt.serial
     if (prompt.character) scene.personal = prompt.character
     if (script.language) scene.language = true

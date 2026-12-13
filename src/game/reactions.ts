@@ -3,6 +3,7 @@ import { sampleReaction } from '../../work/choreography/reactions'
 import { sampleAside } from '../../work/double-acts'
 import { samplePratfall } from '../../work/pratfalls'
 import type { Stunt } from '../../work/writers-room'
+import type { GroupClip } from '../../work/russian-comedy/chorus'
 import type { Turn } from './match'
 
 import { street } from '../../work/ru-street'
@@ -24,7 +25,7 @@ export const gags={
   ],
 } as const
 
-export type PlayedReaction='rude'|'alarm'|'mate'|(typeof gags)[keyof typeof gags][number]['id']
+export type PlayedReaction=GroupClip|'rude'|'alarm'|'mate'|(typeof gags)[keyof typeof gags][number]['id']
 
 /** Deal each of the ten paired routines once per cycle. The saved history
  * determines the remaining choices after an undo, redo or replacement move. */

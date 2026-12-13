@@ -43,6 +43,7 @@ export interface TableAct {
 }
 
 export interface Scene {
+  chorus?: boolean
   exchange?: TableAct
   serial?: Chapter
   personal?: PersonalAct
