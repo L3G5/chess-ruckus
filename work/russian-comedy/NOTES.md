@@ -295,3 +295,7 @@ In [the rook's four walks](../ru-rook-foley/NOTES.md), a manager trusts the equi
 ### 13 December, 05:10 UTC · Указ о перемещении севера
 
 The king starts by saluting himself. [The third medal](../ru-king-orders/NOTES.md) forces him to bow. When the compass gives him an answer he dislikes, he holds down the needle and decides where north will be. He tries to [test the ice](../ru-king-weather/NOTES.md) from a safe distance by putting a single boot on his hand. Unlike the compass, the wind can disobey the king. Listen for the bent ribs of the umbrella in the [new score](../ru-king-foley/NOTES.md). Search for `король с орденами`, `стрелка компаса`, `валенок` or `зонт` with dialogue on or off.
+
+### 13 December, 05:21 UTC · «Я закрыл уши. Про кого там?»
+
+The [ear trumpet](../ru-bishop-ring/NOTES.md) asks the floor twice. The second time, someone downstairs answers through the bell. Losing a halo could embarrass a lesser man. This bishop catches it and gets two full revolutions out of the accident. His [winter mittens](../ru-bishop-modesty/NOTES.md) slip when a good story comes up and his prize for humility has an extensible plinth. The nine [new sounds](../ru-bishop-foley/NOTES.md) include a short brass retort and the wool muffling the last half of a whisper. Search for `слон с трубой`, `крутит нимб на пальце`, `слон в варежках` and `памятник себе`.

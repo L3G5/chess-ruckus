@@ -157,6 +157,9 @@ export class Theatre {
     if(clip.id==='n10'||clip.id==='pass'||clip.id==='castle960'||clip.special==='drop') this.height+=.21
     this.padding=['p2','p3','p10','p11','q2','bxn','b9','qxn-flirt','r1','r8','q0','q4'].includes(clip.id)?1.98:1.45
     if(['r0','r2','r6','q1','q11','k2'].includes(clip.id))this.padding=1.73
+    if(clip.id==='b2'||clip.id==='b3')this.padding=2.65
+    if(clip.id==='b11')this.padding=2.25
+    if(clip.id==='b8')this.padding=1.83
     if(clip.id==='k2')this.pivot.y+=.145
     if(clip.id==='k5'){
       this.height=2.24

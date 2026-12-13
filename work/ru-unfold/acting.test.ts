@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Vector3 } from 'three'
+import { Box3, Vector3 } from 'three'
 import { restPose, sampleMove, type Side } from '../choreography'
-import { mirror } from '../choreography/motion'
+import { gestureCue, mirror } from '../choreography/motion'
 import { sampleConversation } from '../double-acts'
 import { finalePose } from '../ru-finale-acting'
 import { wardrobe } from '../wardrobe'
@@ -42,26 +42,43 @@ test('The lower cuff clears the resting hand in either direction of Brick’s do
   }
 })
 
-test('The polishing hand stays on its own side and circles the temple in both directions',()=>{
+test('The polishing hand stays on its own side, buffs twice and catches the falling halo',()=>{
   for(const era of eras)for(const seed of [42,43,44,52]){
     const side=mirror(seed)
     const d=dress('b',era,side)
     const palm=d.handAnchor(side).position
     const [upper,lower]=d.body.children.slice(side===1?4:1)
-    let near=1,far=0
-    for(let frame=0;frame<=120;frame++){
-      const p=sampleMove({role:'b',distance:Math.sqrt(18),variant:3,seed},frame/120)
+    const cloth=[new Box3(),new Box3()],hoop=[new Box3(),new Box3()]
+    for(let frame=0;frame<=240;frame++){
+      const mark=frame/240
+      const p=sampleMove({role:'b',distance:Math.sqrt(18),variant:3,seed},gestureCue(seed,mark))
       d.gesture(p)
       assert.ok(upper.scale.y<1.5 && lower.scale.y<1.5)
-      if(palm.y>.9){
+      if(palm.y>.9||mark>=.15&&mark<=.87)
         assert.ok(palm.x*side>.21 && lower.position.x*side>.21)
+      const grip=(side===1?p.right:p.left).gesture
+      if(mark>=.15&&mark<=.41){
+        assert.equal(grip,'fist')
         assert.equal(p.face,'smile')
-        assert.equal((side===1?p.right:p.left).gesture,'open')
-        near=Math.min(near,palm.z)
-        far=Math.max(far,palm.z)
+        cloth[mark<.287?0:1].expandByPoint(palm)
+      }
+      if(mark>=.55&&mark<=.85){
+        assert.equal(grip,'point')
+        if(mark<=.59)assert.equal(p.face,'shock')
+        if(mark>=.70&&mark<=.82)assert.equal(p.face,'smug')
+        hoop[mark<.72?0:1].expandByPoint(palm)
       }
     }
-    assert.ok(far-near>.12)
+    // The gesture varies in height with the seed. Check the travel of
+    // each stroke independently, then the wider circles of the fingertip.
+    for(const stroke of cloth){
+      const span=stroke.getSize(new Vector3())
+      assert.ok(stroke.min.y>.85&&span.y>.055&&span.z>.07)
+    }
+    for(const turn of hoop){
+      const span=turn.getSize(new Vector3())
+      assert.ok(turn.max.y<.79&&span.y>.08&&span.x>.16)
+    }
   }
 })
 

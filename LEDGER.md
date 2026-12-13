@@ -380,3 +380,11 @@ The four [king routines that relied on open hands](work/critic-wide-moves/REPORT
 The ceremony and weather sweeps covered 101,120 and 30,208 crowded poses, respectively. A denser diagonal pass found a fleeting contact between the Fantasy boot and a neighbour. The king now draws his wrist in on the recoil. Rechecked those 5,728 poses. A crown can still briefly hide the compass from the far side. Seven takes of the entire move shelf passed both camera sizes. All four king clips played and searched in Chromium, WebKit and Firefox with matching sound. All 557 tests passed locally.
 
 The previous eight moves also passed on Pages, including both languages, the four speeds, sound and enlarged view. All 34 files matched the local build.
+
+### 13 Dec, 05:21 UTC · The floor replies
+
+Both listening gestures used to hide most of the business behind the bishop's head. On one diagonal [a red ear trumpet and a loose halo](work/ru-bishop-ring/NOTES.md) put the answer beyond his shoulders. The other two sketches play [hypocrisy and false modesty](work/ru-bishop-modesty/NOTES.md) with mittens and a miniature gold statue. The plate, semaphore, spin and zipper keep their earlier performances. All four new moves have [sound](work/ru-bishop-foley/NOTES.md), a preview pose and search terms in both languages.
+
+Black's optional close view clipped the edge of the bell and halo at phone size. Widening just these two shots cleared 44,352 sampled frames. The library sweeps for the two pairs covered 45,248 and 22,800 poses. The first full suite caught an older open-palm expectation for b3. The sleeve test now measures both brush strokes, the change in grip and the two turns of the hoop while keeping the arm limits. All 563 tests passed. A far neighbour can briefly hide part of the hand. Cloth detail is clearest in close-up.
+
+All 34 public files from the previous round matched the tested build. The four king scenes passed on Pages, including stereo samples and both language searches.

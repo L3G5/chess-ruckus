@@ -10,7 +10,7 @@ import { Vector3 } from 'three'
 import { kingSquare } from '../../work/chess/legal'
 import type { Position, Piece, Role } from '../../work/chess/index'
 import {
-  actionTime, captureWeight, moveDuration, promotionAt, reactionDuration, restPose, sampleMove, samplePartner,
+  actionTime, captureWeight, moveDuration, moveVariant, promotionAt, reactionDuration, restPose, sampleMove, samplePartner,
   sampleVictim, type MoveSpec, type Pose, type Reaction,
 } from '../../work/choreography/index'
 import { ensemblePose, type EnsembleKind } from '../../work/ru-ensemble'
@@ -532,7 +532,10 @@ export class Show {
       focus.lerpVectors(from,to,(span*.5+(spec.distance-span)*travel)/spec.distance)
     }
     focus.y+=tall ? 1.22 : spec.role==='p'&&!move.promotion ? .70 : .91
-    const height=Math.max(tall?3.96:spec.role==='p'?2.88:3.23,(span+1.76)*stage.height/stage.width)
+    // From the opposite seat, the bell of the trumpet and the far rim of
+    // the halo travel beyond the shoulder as the bishop leans into a turn.
+    const wideBishop=spec.role==='b'&&!spec.special&&[2,3].includes(moveVariant(spec))
+    const height=Math.max(tall?3.96:spec.role==='p'?2.88:3.23,(span+(wideBishop?2.28:1.76))*stage.height/stage.width)
     const w=normal(Math.min(clock/.262,(1-clock)/.252))
     this.lens(focus,height,clip.angle!,w*w*(3-2*w))
   }

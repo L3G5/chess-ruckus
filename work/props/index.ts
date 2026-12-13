@@ -18,6 +18,8 @@ import { balalaika, danceScarf } from '../ru-queen-strings/props'
 import { masks, popcorn } from '../ru-queen-theatre/props'
 import { orders, compass } from '../ru-king-orders/props'
 import { feltBoot, royalUmbrella } from '../ru-king-weather/props'
+import { earTrumpet, halo } from '../ru-bishop-ring/props'
+import { mittens, monument } from '../ru-bishop-modesty/props'
 import { eyewear, manager, swagger } from './pawns'
 
 function toast(root:Group):Animate {
@@ -474,6 +476,8 @@ const acts:Record<string,Builder> = {
   'Acting manager':manager, 'Borrowed swagger':swagger,
   'Union rep':unionRep, 'Heavyweight tryouts':heavyweight,
   'Dress rehearsal':tutu, 'Hold the elevator':liftDoors,
+  'First to know':earTrumpet, 'Polish the halo':halo,
+  'Hear no evil':mittens, 'False modesty':monument,
   'Collection plate':collection, 'Breaking news':semaphore,
   'Freight lift':freightLift, 'Brick by brick':brickByBrick,
   'Stop right there':halt, 'Level check':level,

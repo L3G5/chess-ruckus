@@ -6,6 +6,8 @@ import { balconyWave, strum } from '../ru-queen-strings/acting'
 import { premiere, ovation } from '../ru-queen-theatre/acting'
 import { medalSalute, royalBearing } from '../ru-king-orders/acting'
 import { testIce, braveStorm } from '../ru-king-weather/acting'
+import { eavesdrop, polishHalo } from '../ru-bishop-ring/acting'
+import { hearNoEvil, falseModesty } from '../ru-bishop-modesty/acting'
 import type { MoveSpec, Pose, Role, Side } from './model'
 import {
   TAU, accent, arc, beat, blink, both, clamp, ease, emote, gestureTime,
@@ -393,29 +395,8 @@ const bishop: Routine[] = [
     p.headPitch += .148 * hold
     emote(p, 'oops', hold)
   }],
-  ['First to know', 646, ({ p, s, u, air, hold }) => {
-    p.advance = ease(1 - (1 - u) ** 2.38)
-    p.pitch += .235 * air - .31 * accent(u, .347, .607, .94)
-    p.lift += .17 * arc(u, 0, .57)
-    p.headRoll = .263 * s * hold
-    p.headYaw = -.507 * s * hold
-    hand(p, s, hold, -.029, .318, .037, -.418, 'open', .2)
-    emote(p, 'shock', hold)
-  }],
-  ['Polish the halo', 800, ({ p, s, u, air, hold }) => {
-    // Clear the earcup on the way up and down. Draw the oval beside the
-    // temple, rolling the fingertips in at the front of each stroke.
-    const polish = wave(u, 1.2)
-    const rise = wave(u, 1.2, .25)
-    const out = .068 + .027 * polish + .4 * (1 - hold)
-    hand(p, s, hold, out, .649 + .033 * rise, -.003 - .07 * polish, .77 - .1 * polish, 'open')
-    p.advance = ramp(u, .241, .821)
-    p.lift += .277 * beat(u, 0, .266, .775, 1)
-    p.roll = .169 * s * polish * air
-    p.headPitch -= .319 * air
-    p.headYaw = s * .196 * polish * hold
-    emote(p, 'smile', hold)
-  }],
+  ['First to know', 646, ({ p, s, t, u }) => eavesdrop(p,s,t,u)],
+  ['Polish the halo', 800, ({ p, s, t, u }) => polishHalo(p,s,t,u)],
   ['Procession', 793, ({ p, t, u, hold }) => {
     palms(p, hold)
     p.advance = .8 * steps(u, 2) + .2 * u
@@ -457,19 +438,7 @@ const bishop: Routine[] = [
     p.headRoll = -.164 * s * hold
     blink(p, air)
   }],
-  ['Hear no evil', 741, ({ p, s, t, u, hold }) => {
-    const peek = beat(t, .376, .505, .677, .889)
-    p.advance = .232 * ramp(u, 0, .255) + .768 * ramp(u, .566, 1)
-    p.stretch -= .208 * (hold - peek)
-    p.roll = .235 * s * peek
-    p.lift += .157 * arc(u, .555, 1)
-    both(p, hold, -.051, .274, .035, -.13, 'open', .17)
-    hand(p, s, peek, .16, -.068, .031, -.72, 'open')
-    p.headYaw = -.394 * s * peek
-    p.headRoll = -.251 * s * peek
-    blink(p, beat(t, .123, .174, .312, .423))
-    emote(p, 'smug', peek)
-  }],
+  ['Hear no evil', 741, ({ p, s, t, u }) => hearNoEvil(p,s,t,u)],
   ['Breaking news', 638, ({ p, s, u, air, hold }) => {
     const semaphore = wave(u, 1.5) * s
     p.advance = steps(u, 3)
@@ -492,19 +461,7 @@ const bishop: Routine[] = [
     hand(p, opposite(s), hold, -.181, .101, .192)
     emote(p, 'oops', hold)
   }],
-  ['False modesty', 780, ({ p, s, t, u, hold }) => {
-    const gasp = accent(t, .015, .312, .614)
-    const relax = accent(t, .49, .718, .949)
-    p.advance = ease(u ** 1.7)
-    p.lift += .241 * arc(u, 0, .605)
-    p.pitch += -.315 * gasp + .252 * relax
-    p.yaw = .68 * s * relax
-    p.headRoll = .188 * s * relax
-    p.headYaw = -.436 * s * relax
-    both(p, gasp, -.174, .222, .149, -.484, 'open')
-    emote(p, 'shock', hold)
-    emote(p, 'smug', relax)
-  }],
+  ['False modesty', 780, ({ p, s, t, u }) => falseModesty(p,s,t,u)],
 ]
 
 const rook: Routine[] = [

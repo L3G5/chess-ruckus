@@ -26,6 +26,8 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  flare:[.005,.005], floorProbe:[.005,.005], brassReply:[.034,.035], polish:[.044,.049],
+  glint:[.007,.007], twirl:[.058,.062], wool:[.005,.015], earPop:[.043,.045], plinth:[.101,.1],
   medal:[.007,.007], decoration:[.005,.005], north:[.117,.117], compassTap:[.005,.005],
   feltStep:[.006,.015], galosh:[.042,.043], canopy:[.032,.032], wind:[.125,.124],
   inversion:[.028,.029], grunt:[.091,.109],
@@ -166,6 +168,38 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       }
       break
     case 'b':
+      if (v === 2 && antics) {
+        prop('flare',.19,.115,1.35)
+        prop('floorProbe',.50,.144,.78)
+        prop('floorProbe',.70,.126,1)
+        prop('brassReply',.8,.092,1.24)
+        break
+      }
+      if (v === 3 && antics) {
+        prop('polish',.22,.115,.99)
+        prop('polish',.36,.119,1.18)
+        prop('glint',.42,.051,1.05)
+        prop('flare',.58,.136,1.43)
+        prop('twirl',.68,.078,1.06)
+        prop('twirl',.82,.059,.84)
+        break
+      }
+      if (v === 8 && antics) {
+        prop('wool',.189,.169,1)
+        prop('fringe',.411,.084,1.1)
+        prop('earPop',.529,.087,1.05)
+        prop('whisper',.618,.092,1.16)
+        prop('wool',.741,.198,.85)
+        break
+      }
+      if (v === 11 && antics) {
+        prop('flare',.203,.125,.82)
+        prop('gasp',.309,.119,.89)
+        prop('plinth',.507,.147,.92)
+        prop('plinth',.653,.166,1.28)
+        prop('glint',.782,.042,.92)
+        break
+      }
       if (v === 3 || v === 6) s.add('glass', v === 3 ? .38 : .59, .072, 1.34)
       else if (v === 4 || v === 7) {
         rustle()

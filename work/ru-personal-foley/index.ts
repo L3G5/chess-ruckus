@@ -17,6 +17,8 @@ const books: Record<Era,Book> = {court,festival:court,medieval,modern}
 // A hard contact needs more peak level than a long note. Leave the foreground
 // free for the actual chess move, including when the other board is in play.
 const level:Record<Sound,number> = {
+  flare:.102,floorProbe:.131,brassReply:.062,polish:.088,glint:.045,twirl:.067,
+  wool:.116,earPop:.066,plinth:.12,
   medal:.089,decoration:.134,north:.082,compassTap:.107,feltStep:.113,galosh:.053,
   canopy:.119,wind:.097,inversion:.118,
   comedy:.057,tragedy:.06,carton:.115,kernel:.085,
@@ -35,6 +37,8 @@ const level:Record<Sound,number> = {
 }
 // In seconds, measured from the start of the sample at its natural pitch.
 const rise:Partial<Record<Sound,number>> = {
+  flare:.005,floorProbe:.005,brassReply:.035,polish:.047,glint:.007,twirl:.06,
+  wool:.01,earPop:.044,plinth:.101,
   medal:.007,decoration:.005,north:.117,compassTap:.005,feltStep:.011,galosh:.043,
   canopy:.032,wind:.125,inversion:.029,
   comedy:.028,tragedy:.052,carton:.005,kernel:.005,
