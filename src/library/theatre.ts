@@ -27,6 +27,21 @@ import type { TakeTiming } from '../game/capture'
 import type { Turn } from '../game/match'
 import { type Clip, staging, castFor } from './catalogue'
 
+// Room around the route in squares. Wide props need room to either side.
+// A high gesture can also shift the centre of the frame or raise its roof.
+const moveFrames:Record<string,{padding?:number,rise?:number,height?:number}>={
+  p2:{padding:1.98}, p3:{padding:1.98}, p9:{rise:.19}, p10:{padding:1.98}, p11:{padding:1.98},
+  n1:{padding:1.8,height:3.8}, n4:{rise:.08}, n6:{padding:3.1,rise:.08},
+  n8:{padding:1.8,height:3.8}, n9:{padding:2.55,rise:.239}, n10:{rise:.15,height:3.73},
+  b2:{padding:2.65}, b3:{padding:2.65,rise:.19}, b7:{rise:.19},
+  b8:{padding:1.83}, b9:{padding:1.98}, b11:{padding:2.25},
+  r0:{padding:1.73}, r1:{padding:1.98}, r2:{padding:1.73}, r6:{padding:1.73}, r8:{padding:1.98},
+  q0:{padding:1.98,rise:.19}, q1:{padding:1.73}, q2:{padding:1.98},
+  q4:{padding:1.98,rise:.19}, q8:{rise:.19}, q11:{padding:1.73},
+  k2:{padding:1.73,rise:.145}, k5:{height:2.24,padding:1.8,rise:.136},
+  k6:{rise:.19}, k7:{rise:.08}, k10:{height:2.56,padding:2.77,rise:.39},
+}
+
 export class Theatre {
   readonly stage:Stage
   private stories:StoryStage
@@ -150,27 +165,13 @@ export class Theatre {
     const tall=lead.role==='n'&&!clip.react
     this.height=tall?3.52:leaps?3.3:pair==='kn'?3.03:high?2.54:spec.captured?2.22:clip.react==='slap'?1.87:2.04
     this.pivot.y+=tall?1.32:leaps||pair==='kn'?1.16:high?.93:spec.captured?.735:lead.role==='p'?.57:.67
-    // Leave space for airborne hats, the flying cork and the promotion crown.
-    if(clip.special==='promotion'||['alarm','shuffle','p9','b3','b7','q0','q4','q8','k6'].includes(clip.id)) this.pivot.y+=.19
-    if(['n4','n6','k7'].includes(clip.id)) this.pivot.y+=.08
-    if(clip.special==='drop'||clip.id==='n10') this.pivot.y+=.15
-    if(clip.id==='n10'||clip.id==='pass'||clip.id==='castle960'||clip.special==='drop') this.height+=.21
-    this.padding=['p2','p3','p10','p11','q2','bxn','b9','qxn-flirt','r1','r8','q0','q4'].includes(clip.id)?1.98:1.45
-    if(['r0','r2','r6','q1','q11','k2'].includes(clip.id))this.padding=1.73
-    if(clip.id==='b2'||clip.id==='b3')this.padding=2.65
-    if(clip.id==='b11')this.padding=2.25
-    if(clip.id==='b8')this.padding=1.83
-    if(clip.id==='k2')this.pivot.y+=.145
-    if(clip.id==='k5'){
-      this.height=2.24
-      this.pivot.y+=.136
-      this.padding=1.8
-    }
-    if(clip.id==='k10'){
-      this.height=2.56
-      this.pivot.y+=.39
-      this.padding=2.77
-    }
+    const frame=moveFrames[clip.id]
+    this.padding=frame?.padding??(clip.id==='bxn'||clip.id==='qxn-flirt'?1.98:1.45)
+    this.pivot.y+=frame?.rise??0
+    this.height=frame?.height??this.height
+    if(clip.special==='promotion'||clip.id==='alarm'||clip.id==='shuffle')this.pivot.y+=.19
+    if(clip.special==='drop')this.pivot.y+=.15
+    if(clip.id==='pass'||clip.id==='castle960'||clip.special==='drop')this.height+=.21
     if(this.street){
       this.pivot.y=this.street.id==='snowball'?.75:.70
       this.height=2.17

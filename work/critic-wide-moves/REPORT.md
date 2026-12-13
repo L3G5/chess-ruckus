@@ -4,6 +4,8 @@
 
 [The rook and queen comparison](../../docs/quiet-moves.jpg) puts five matched frames from each routine side by side. The sheet uses a 390 × 844 window. A row follows one piece, keeping the board, camera, move and seed the same. The playback tests below can rebuild the individual frames.
 
+[The king, bishop and knight comparison](../../docs/quiet-moves-2.jpg) keeps 128 pixels around each player so the far end of the blower stays visible. The 144 frames come from the same opening as the first sheet. Check the red and blue paper tongues, the boot changing direction, and the ear springing out behind a mitten. Compare the same column on each side.
+
 [Compare the selected rows at their original board size](compare.html). Change the view to see the other seat, the Modern set, the desktop, the enlarged library or samples taken during running moves. The left edge of every source sheet lists the normal duration in milliseconds. The first screen (`screens/selection.png`) compares six queen moves.
 
 ## What survives at 390 pixels
@@ -95,3 +97,14 @@ node work/critic-wide-moves/verify.mjs
 ```
 
 To compare two revisions, keep the first run's screenshots and measurements. Run the next version in the same project folder with `ROLES=rq MODES=phone TAG=revised node work/critic-wide-moves/proof.mjs`. Then `node --import tsx work/critic-wide-moves/side-by-side.mjs` checks the two sets of clocks and records the comparison under `screens`. This project's first set came from the human cast revision at `5eaa5ec`.
+
+### Reproduce the wider comparison
+
+The second sheet uses a separate checkout of 091ffbd with its dependencies installed. Point `EARLIER` at that directory. Both servers render the game on localhost with the same fixed seed. Rows require identical timing, label, duration and move.
+
+```sh
+export ROLES=kbn ROOMY=1 MODES=phone TIMES=.22,.315,.45,.555,.64,.78
+SOURCE="$EARLIER" TAG=wide-pre RUN=11 node work/critic-wide-moves/proof.mjs
+TAG=wide-post RUN=12 node work/critic-wide-moves/proof.mjs
+PAIRS='k2 k7 k5 k10 b2 b3 b8 b11 n1 n6 n8 n9' OUTPUT=docs/quiet-moves-2.jpg node --import tsx work/critic-wide-moves/side-by-side.mjs
+```

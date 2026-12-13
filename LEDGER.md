@@ -388,3 +388,11 @@ Both listening gestures used to hide most of the business behind the bishop's he
 Black's optional close view clipped the edge of the bell and halo at phone size. Widening just these two shots cleared 44,352 sampled frames. The library sweeps for the two pairs covered 45,248 and 22,800 poses. The first full suite caught an older open-palm expectation for b3. The sleeve test now measures both brush strokes, the change in grip and the two turns of the hoop while keeping the arm limits. All 563 tests passed. A far neighbour can briefly hide part of the hand. Cloth detail is clearest in close-up.
 
 All 34 public files from the previous round matched the tested build. The four king scenes passed on Pages, including stereo samples and both language searches.
+
+### 13 Dec, 05:35 UTC · Ski patrol
+
+The [wide shot](docs/quiet-moves-2.jpg) compares the last twelve revised ordinary moves at the same six instants on a 390 px phone screen. After the gallery critic saw the knight's muzzle swallow the hand signal, give him skis and sticks, [a drum with a mind of its own](work/ru-knight-parade/NOTES.md), [two paper horns and a weather vane](work/ru-knight-hiccup/NOTES.md). Put the [four snare strokes](work/ru-knight-foley/NOTES.md) on the frame each mallet meets the drum. In both languages search by what the audience remembers, including `horse on skis` and `лошадка с петухом`.
+
+The two pairs passed 61,824 and 164,352 sampled jumps among neighbouring pieces. The first framing clipped a ski pole and the longer paper curl in the optional close shot from the far side. Give the four routines separate margins. Keep the pan and landing. Check the library in two sizes, ten takes and four sets. The full suite also caught a pursed-lip expression reserved for opt-in scenes. The knight now looks worried before a hiccup. All 570 tests passed. Chromium, WebKit and Firefox agreed on the four scores.
+
+The previous four bishop scenes also passed on Pages, with all 34 files matched. Start the next [writing pass](work/ru-quiet-lines/BRIEF.md) by asking which remarks would still make sense if the prop disappeared. The strongest ones should depend on what just happened.

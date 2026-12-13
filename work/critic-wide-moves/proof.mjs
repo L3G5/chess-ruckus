@@ -1,10 +1,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { createServer } from 'vite'
 import { browser } from '../qa/browser.mjs'
 
 const base = 'work/critic-wide-moves'
 for (const d of ['screens','.cache']) mkdirSync(base+'/'+d,{recursive:true})
-const server=await createServer({configFile:false,cacheDir:base+'/.cache/vite'+(process.env.RUN??''),logLevel:'error',
+const server=await createServer({root:process.env.SOURCE,configFile:false,cacheDir:resolve(base+'/.cache/vite'+(process.env.RUN??'')),logLevel:'error',
   server:{host:'127.0.0.1',port:0,hmr:false}})
 let b
 try {
@@ -25,7 +26,8 @@ try {
     const line=['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5','a2a4','d7d6','a1a3','g8f6','d1e2','h7h6','e1f1']
     const square=s=>s.charCodeAt(0)-97+8*(Number(s[1])-1)
     let theatre
-    window.draw=async({mode,seed,role,style,seat,times,ids,wall,live})=>{
+    window.draw=async({mode,seed,role,style,seat,times,ids,wall,live,roomy})=>{
+      if(roomy)sizes.phone[2]=128
       const [w,h,tw]=sizes[mode],th=tw,gutter=55
       const sheet=document.createElement('canvas')
       sheet.width=gutter+tw*times.length; sheet.height=th*ids.length+20
@@ -130,7 +132,7 @@ try {
   const seat=process.env.SEAT??'w',seed=Number(process.env.SEED??'43'),wall=process.env.FULL?.split(',')
   for(const mode of (process.env.MODES??'phone,wide,theatre').split(','))for(const style of styles)for(const role of (process.env.ROLES??'brnqk')){
     await page.setViewportSize(mode==='phone'||mode==='zoom'?{width:390,height:844}:{width:1280,height:820})
-    const {sheet,stats,full}=await page.evaluate(opts=>window.draw(opts),{style,mode,seed,role,seat,times,ids,wall,live:!!process.env.LIVE})
+    const {sheet,stats,full}=await page.evaluate(opts=>window.draw(opts),{style,mode,seed,role,seat,times,ids,wall,live:!!process.env.LIVE,roomy:!!process.env.ROOMY})
     const path=[mode,style,role,seat,seed,process.env.TAG].filter(Boolean).join('-')
     writeFileSync(base+'/screens/'+path+'.png',Buffer.from(sheet,'base64'))
     writeFileSync(base+'/.cache/'+path+'.json',JSON.stringify(stats))

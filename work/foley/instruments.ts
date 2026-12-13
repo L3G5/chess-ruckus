@@ -5,7 +5,8 @@ import { rookSounds } from '../ru-rook-foley/props'
 import { queenSounds } from '../ru-queen-foley/props'
 import { kingSounds } from '../ru-king-foley/props'
 import { bishopSounds } from '../ru-bishop-foley/props'
-const props={...groupSounds,...tieSounds,...pawnSounds,...rookSounds,...queenSounds,...kingSounds,...bishopSounds}
+import { knightSounds } from '../ru-knight-foley/props'
+const props={...groupSounds,...tieSounds,...pawnSounds,...rookSounds,...queenSounds,...kingSounds,...bishopSounds,...knightSounds}
 
 // Original short, mono performances. The mixer reuses these at different
 // pitches and positions. A second take of each keeps repeated contacts alive.

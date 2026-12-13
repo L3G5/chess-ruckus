@@ -26,6 +26,9 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  redReed:[.045,.047], blueReed:[.054,.05], paperCurl:[.067,.064],
+  ski:[.091,.106], tips:[.005,.005], binding:[.038,.038],
+  snare:[.011,.005], muteDrum:[.005,.005], axle:[.005,.005], cockerel:[.097,.098],
   flare:[.005,.005], floorProbe:[.005,.005], brassReply:[.034,.035], polish:[.044,.049],
   glint:[.007,.007], twirl:[.058,.062], wool:[.005,.015], earPop:[.043,.045], plinth:[.101,.1],
   medal:[.007,.007], decoration:[.005,.005], north:[.117,.117], compassTap:[.005,.005],
@@ -38,7 +41,7 @@ const attacks:Partial<Record<Sound,readonly [number,number]>>={
   fringe:[.045,.042], silkSnap:[.083,.083], gasp:[.034,.038],
   jack:[.07,.074], bolt:[.019,.019], fold:[.031,.031], terracotta:[.005,.005], helmet:[.005,.005],
   tarmac:[.13,.128], deny:[.068,.068], agree:[.067,.067], clipboard:[.066,.067],
-  glove:[.128,.113], hic:[.0455,.0454], paper:[.087,.067], whisper:[.061,.069], shutter:[.012,.013],
+  glove:[.128,.113], hic:[.060,.042], paper:[.087,.067], whisper:[.061,.069], shutter:[.012,.013],
 }
 
 export class Score {
@@ -145,9 +148,29 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       break
     case 'n':
       s.add('knock', .08, .183, .91)
-      if (v === 6) { // Polite hiccup. The second sneaks out past the glove.
-        s.accent('hic', mark(.312), .166)
-        s.accent('hic', mark(.631), .114, 1.15)
+      if (v === 1 && antics) {
+        prop('ski',.302,.159,1)
+        prop('tips',.451,.153,1.13)
+        prop('binding',.602,.083,.93)
+      } else if (v === 6) { // The second hiccup escapes on the other side.
+        s.accent('hic',mark(.312),.138)
+        prop('redReed',.333,.055,1.07)
+        prop('glove',.455,.101,1.36)
+        s.accent('hic',mark(.631),.096,1.15)
+        prop('blueReed',.651,.079,.95)
+        prop('paperCurl',.719,.094,1.21)
+      } else if (v === 8 && antics) {
+        prop('snare',.306,.148,1.01)
+        prop('snare',.367,.09,.96)
+        prop('snare',.427,.123,1.07)
+        prop('snare',.489,.192,.92)
+        prop('muteDrum',.587,.172,.91)
+        prop('axle',.684,.104,1.03)
+      } else if (v === 9 && antics) {
+        prop('axle',.221,.089,.73)
+        prop('wind',.424,.093,1.38)
+        prop('axle',.524,.152,1.29)
+        prop('cockerel',.588,.077,.91)
       } else if (v === 10) { // Chasing the cork
         s.add('cork', mark(.243), .28)
         s.accent('glove', mark(.538), .104, 1.42)

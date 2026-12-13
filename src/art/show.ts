@@ -46,6 +46,13 @@ type LinePart = { act:Performance['act'], seed:number, part:0|1, line:0|1|2, sid
 type Bit = Direction & { kind:Reaction, start:number, end:number, exchange?:LinePart }
 type Cutaway = { angle:Angle, from:number, to:number, start:number, duration:number }
 
+// Extra width in squares for wide gestures, checked from each seat.
+// The positions of the pieces themselves still determine the pan.
+const walkMargins:Partial<Record<Role,Readonly<Record<number,number>>>>={
+  n:{1:2.56,6:3.31,8:2.32,9:2.72},
+  b:{2:2.28,3:2.28},
+}
+
 function normal(t:number) {return Math.min(1,Math.max(0,t))}
 export function entrance(t:number) {
   const f=normal(Math.min(t,1-t)*6)
@@ -532,10 +539,8 @@ export class Show {
       focus.lerpVectors(from,to,(span*.5+(spec.distance-span)*travel)/spec.distance)
     }
     focus.y+=tall ? 1.22 : spec.role==='p'&&!move.promotion ? .70 : .91
-    // From the opposite seat, the bell of the trumpet and the far rim of
-    // the halo travel beyond the shoulder as the bishop leans into a turn.
-    const wideBishop=spec.role==='b'&&!spec.special&&[2,3].includes(moveVariant(spec))
-    const height=Math.max(tall?3.96:spec.role==='p'?2.88:3.23,(span+(wideBishop?2.28:1.76))*stage.height/stage.width)
+    const margin=(!spec.special?walkMargins[spec.role]?.[moveVariant(spec)]:undefined)??1.76
+    const height=Math.max(tall?3.96:spec.role==='p'?2.88:3.23,(span+margin)*stage.height/stage.width)
     const w=normal(Math.min(clock/.262,(1-clock)/.252))
     this.lens(focus,height,clip.angle!,w*w*(3-2*w))
   }

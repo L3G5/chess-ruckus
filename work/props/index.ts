@@ -20,6 +20,8 @@ import { orders, compass } from '../ru-king-orders/props'
 import { feltBoot, royalUmbrella } from '../ru-king-weather/props'
 import { earTrumpet, halo } from '../ru-bishop-ring/props'
 import { mittens, monument } from '../ru-bishop-modesty/props'
+import { partyBlower, weathercock } from '../ru-knight-hiccup/props'
+import { skiPair, paradeDrum } from '../ru-knight-parade/props'
 import { eyewear, manager, swagger } from './pawns'
 
 function toast(root:Group):Animate {
@@ -488,6 +490,8 @@ const acts:Record<string,Builder> = {
   'Royal salute':orders, 'As planned':compass,
   'Test the floor':feltBoot, 'Personal shield':royalUmbrella,
   'By royal decree':decree, 'Travelling incognito':disguise,
+  'Wrong lead':skiPair, 'Parade salute':paradeDrum,
+  'Polite hiccup':partyBlower, 'Counting the corners':weathercock,
   'To your health':toast, 'Chasing the cork':bottle, 'Bottle service':bottle,
 }
 

@@ -299,3 +299,7 @@ The king starts by saluting himself. [The third medal](../ru-king-orders/NOTES.m
 ### 13 December, 05:21 UTC · «Я закрыл уши. Про кого там?»
 
 The [ear trumpet](../ru-bishop-ring/NOTES.md) asks the floor twice. The second time, someone downstairs answers through the bell. Losing a halo could embarrass a lesser man. This bishop catches it and gets two full revolutions out of the accident. His [winter mittens](../ru-bishop-modesty/NOTES.md) slip when a good story comes up and his prize for humility has an extensible plinth. The nine [new sounds](../ru-bishop-foley/NOTES.md) include a short brass retort and the wool muffling the last half of a whisper. Search for `слон с трубой`, `крутит нимб на пальце`, `слон в варежках` and `памятник себе`.
+
+### 13 December, 05:35 UTC · Каждая лыжа сама за себя
+
+[Two left feet](../ru-knight-parade/NOTES.md) send the skis across each other. When the knight tries to recover, his feet go in opposite directions. The same gentleman plays a drumroll and finishes it with his face. The [hiccup](../ru-knight-hiccup/NOTES.md) has two exits. He can seal one with a hand, but the second blast escapes through the opposite cheek. The rooster makes one decisive turn on his perch and the parade obediently follows. The [new instruments](../ru-knight-foley/NOTES.md) follow each switch of direction. The library shows all four at quarter speed on request.

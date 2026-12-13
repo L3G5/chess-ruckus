@@ -54,6 +54,7 @@ test('search separates similar takes, pairs, and the two actors wearing sunglass
   ]){
     assert.deepEqual(ids(query),[id],query)
   }
+  assert.deepEqual(ids('барабанная дробь'),['mock-drum','n8'])
   assert.deepEqual(ids('конь с бутылкой'),['n10','n11'])
   assert.deepEqual(ids('ферзь с цветами'),['q2','qxp'])
   assert.ok(!ids('мат').includes('kxq-story'))
@@ -62,8 +63,12 @@ test('search separates similar takes, pairs, and the two actors wearing sunglass
   assert.deepEqual(findClips(availableClips(enabled),'средний палец',enabled).map(x=>x.clip.id),['rude'])
 })
 
-test('look up a bishop, rook, queen or king by the object and what happened to it',()=>{
+test('look up an actor by the object and what happened to it',()=>{
   for(const [id,...queries] of [
+    ['n1','конь на лыжах','лошадка на лыжах','skiing knight','horse on skis'],
+    ['n6','конь с дудкой','конь с язычком','knight with a party blower'],
+    ['n8','конь с барабаном','конь барабанная дробь','snare drum'],
+    ['n9','конь с флюгером','лошадь с петухом','knight with a rooster','horse with a weather vane'],
     ['b2','слон с трубой','слон со слуховой трубкой','bishop with an ear trumpet'],
     ['b3','крутит нимб на пальце','нимб','bishop spinning a halo'],
     ['b8','слон с варежками','слон в варежках','bishop in mittens'],

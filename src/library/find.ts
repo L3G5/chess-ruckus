@@ -20,9 +20,11 @@ export function billing(clip:Clip){
 const fold=(s:string)=>s.toLowerCase().normalize('NFC').replace(/ё/g,'е').replace(/[’']/g,'')
   .replace(/×/g,'x').replace(/[^a-zа-я0-9]+/g,' ').trim()
 const both=(s:string)=>s+' '+ru(s)
+const familiar:Record<string,'n'|'q'>={лошадь:'n',лошадка:'n',horse:'n',королева:'q'}
 const pieceKey:Record<string,string>={
+  ...familiar,
   п:'p',пешка:'p',пешку:'p',к:'n',конь:'n',коня:'n',с:'b',слон:'b',слона:'b',
-  л:'r',ладья:'r',ладью:'r',ф:'q',ферзь:'q',ферзя:'q',королева:'q',королеву:'q',кр:'k',король:'k',
+  л:'r',ладья:'r',ладью:'r',ф:'q',ферзь:'q',ферзя:'q',королеву:'q',кр:'k',король:'k',
 }
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
 
@@ -186,7 +188,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
       continue
     }
     const remaining=words.filter(word=>!has(title,word)&&
-      !(word==='королева'&&[clip.role,clip.partner,clip.third].includes('q')))
+      !(familiar[word]&&[clip.role,clip.partner,clip.third].includes(familiar[word])))
     const hints=remaining.filter(w=>!connectors.has(w))
     if(!remaining.length) headings.push({clip})
     else if((!hints.length&&content.length>=2)||remembered(clip,hints)) actions.push({clip})

@@ -8,6 +8,8 @@ import { medalSalute, royalBearing } from '../ru-king-orders/acting'
 import { testIce, braveStorm } from '../ru-king-weather/acting'
 import { eavesdrop, polishHalo } from '../ru-bishop-ring/acting'
 import { hearNoEvil, falseModesty } from '../ru-bishop-modesty/acting'
+import { politeHiccup, trueNorth } from '../ru-knight-hiccup/acting'
+import { wrongLead, paradeSalute } from '../ru-knight-parade/acting'
 import type { MoveSpec, Pose, Role, Side } from './model'
 import {
   TAU, accent, arc, beat, blink, both, clamp, ease, emote, gestureTime,
@@ -223,16 +225,12 @@ const knight: Routine[] = [
     emote(p, 'smile', hold)
     emote(p, 'oops', land)
   }],
-  ['Wrong lead', 794, ({ p, s, t, prep, hold }) => {
+  ['Wrong lead', 794, ({ p, s, t }) => {
     const bank = s * wave(ramp(t, .147, .758))
     p.advance = .42 * ramp(t, .153, .407) + .58 * ramp(t, .401, .751)
     p.lift = vault(t, 1.638, .381, .569)
     p.side = -.238 * bank
-    p.yaw = .737 * s * prep - .891 * bank
-    p.roll = .449 * bank
-    p.headYaw = -.53 * s * prep + .429 * bank
-    both(p, hold, .091, .147, .172, -.62, 'open')
-    emote(p, 'scared', hold)
+    wrongLead(p,s,t,bank)
   }],
   ['Reverse saddle', 829, ({ p, s, t, u, air, land }) => {
     // Turn on the spot before travelling backwards.
@@ -280,18 +278,11 @@ const knight: Routine[] = [
     p.side = -.189 * air * s
     emote(p, 'smile', air)
   }],
-  ['Polite hiccup', 795, ({ p, t, hold, land }) => {
+  ['Polite hiccup', 795, ({ p, s, t, hold, land }) => {
     const hic = accent(t, .206, .312, .455) + accent(t, .559, .631, .741)
     p.advance = .269 * ramp(t, .155, .352) + .731 * ramp(t, .368, .692)
     p.lift = vault(t, 1.445, .331, .598) + .198 * hic
-    p.stretch += .341 * hic - .229 * hold
-    p.pitch -= .352 * hic
-    p.headPitch += .299 * hic
-    p.headYaw = -.213 * hold
-    hand(p, -1, hold, -.204, .222, .27, -.313, 'open')
-    hand(p, 1, hold, .061, -.054, -.018, .423)
-    blink(p, hic ** 3)
-    emote(p, 'oops', hold + land)
+    politeHiccup(p,s,t,hold,land,hic)
   }],
   ['Lost a stirrup', 840, ({ p, s, t, u, air, hold, land }) => {
     const tip = s * beat(u, .119, .346, .568, .88)
@@ -303,31 +294,18 @@ const knight: Routine[] = [
     both(p, air, .067, .185, 0, -.484, 'open')
     emote(p, 'scared', hold)
   }],
-  ['Parade salute', 767, ({ p, s, t, hold, air, land }) => {
+  ['Parade salute', 767, ({ p, s, t }) => {
     // A tall, straight-backed passage, then a deliberate drop to the mark.
     p.advance = .174 * ramp(t, .116, .42) + .826 * ramp(t, .39, .744)
     p.lift = vault(t, 1.51, .436, .641)
-    salute(p, s, hold)
-    hand(p, opposite(s), hold, .041, -.146, -.117)
-    p.stretch += .13 * air
-    p.pitch -= .24 * air
-    p.yaw = .735 * s * air
-    p.headPitch += .172 * land
-    emote(p, 'smug', hold)
+    paradeSalute(p,s,t)
   }],
-  ['Counting the corners', 836, ({ p, s, t, u, hold }) => {
-    const first = beat(u, .001, .185, .391, .538)
-    const second = beat(u, .42, .573, .826, .991)
-    // Take the corner at the first pointing hand, wait, follow the second.
+  ['Counting the corners', 836, ({ p, s, t }) => {
+    // Give the order. Wait until the rooster contradicts it.
     p.advance = .627 * ramp(t, .162, .424) + .373 * ramp(t, .521, .733)
     p.lift = vault(t, 1.499, .344, .595)
     p.side = .238 * s * beat(t, .226, .401, .536, .683)
-    p.headYaw = .514 * s * (first - second)
-    hand(p, s, first, .031, .263, .196, -.81, 'point', .23)
-    hand(p, opposite(s), second, .031, .263, .196, -.81, 'point', .23)
-    p.yaw = .669 * s * (first - second)
-    p.roll = .222 * s * (first - second)
-    emote(p, 'oops', hold)
+    trueNorth(p,s,t)
   }],
   ['Chasing the cork', 805, ({ p, t, u, air, land }) => {
     const catchIt = accent(u, .302, .576, .831)
