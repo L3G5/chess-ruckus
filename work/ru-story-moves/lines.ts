@@ -21,6 +21,24 @@ export const storyAsides={
     ['Почтовый? Тогда неси меня целиком!', 'Carrier pigeon? Then carry me too!'],
     ['Навигатор требует ещё батон.', 'My GPS wants another loaf.'],
   ],
+  b12:[
+    ['Пузырёк по центру. Дом подвиньте.', 'Bubble’s dead centre. Move the house.'],
+    ['Швы сошлись. Мы с женой — нет.', 'The seams match. My wife and I don’t.'],
+    ['Ваша Светлость, это башня косая!', 'My lord, it’s your tower that leans!'],
+    ['Пятый угол за счёт фирмы!', 'Fifth corner’s on the house!'],
+  ],
+  b13:[
+    ['Вы, кажется, без чая заказывали?', 'You did say hold the tea, right?'],
+    ['Уронил цену. Чашка цела.', 'Just dropped the price. Cup’s fine.'],
+    ['Их тут шесть было. Ещё при деде.', 'There were six. In my granddad’s day.'],
+    ['А за испуг скидка будет?', 'Do I get a discount for the scare?'],
+  ],
+  b14:[
+    ['Левый ус, ко мне! Правый, сидеть!', 'Left tip, heel! Right tip, stay!'],
+    ['А бороду мы в аренду отдали.', 'The beard’s out on loan.'],
+    ['Граф, усы опять без поводка!', 'Your moustache is off its lead, Count!'],
+    ['Усы снимаются. В рекламе бритв.', 'My whiskers got a part. In a razor ad.'],
+  ],
   n12:[
     ['Я на весах только подпрыгну.', 'I’ll just hop on the scale. Literally.'],
     ['Тише! Я вешу меньше опилок!', 'Shh! I weigh less than sawdust!'],

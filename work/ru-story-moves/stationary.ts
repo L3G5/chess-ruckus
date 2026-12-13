@@ -1,15 +1,16 @@
+import {serials} from '../ru-serials'
 import {Rehearsal,moments} from '../ru-serial-acting/rehearse'
 import {inside,outline,overlap} from '../ru-angle/contact'
 import {styles,studio} from './model'
 
 studio(()=>{
   const theatre=new Rehearsal()
-  const tests=[ 'elastic','ice','scales'] as const
+  const tests=serials.filter(row=>(process.env.ROLE??'n').includes(row.role)&&(!process.env.ONLY||process.env.ONLY.split(',').includes(row.id)))
   let poses=0
-  for(const id of tests)for(const moment of moments('n')){
+  for(const {id,role} of tests)for(const moment of moments(role)){
     let floor=Infinity,hits=0,own=0,prop=0
     const problems:Record<string,string>={}
-    for(const style of styles)for(const seed of [42,43,6,7])for(const photo of [false,true]){
+    for(const style of styles)for(const seed of (process.env.SEEDS??'42,43,6,7').split(',').map(Number))for(const photo of [false,true]){
       const {actor}=theatre.frame(id,moment,.2,style,seed)
       actor.setPhoto(photo?'fixture':undefined)
       for(const tilt of [.22,.89])for(let j=5;j<100;j+=Number(process.env.STEP??3)){
@@ -21,7 +22,7 @@ studio(()=>{
         if(face>prop){prop=face;problems.face=key}
         if(sleeve>own){own=sleeve;problems.sleeve=key}
         if(props.floor<floor){floor=props.floor;problems.floor=key}
-        const score=overlap(body.parts.get('n head')??new Set(),props.parts.get('rule')??new Set())
+        const score=overlap(body.parts.get(role+' head')??new Set(),props.parts.get('rule')??new Set())
         if(score>hits){hits=score;problems.head=key}
         poses++
       }

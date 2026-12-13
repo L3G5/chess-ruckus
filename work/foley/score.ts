@@ -29,6 +29,7 @@ const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
   ironClick:[.005,.0057],steamJet:[.0581,.083],saltShake:[.0403,.046],saltRain:[.009,.0085],crustCrunch:[.0343,.0361],pigeonCoo:[.1375,.1455],
+  unroll:[.15,.1496],vial:[.0356,.0356],teaRim:[.0055,.0051],teaFoot:[.0055,.0057],combTeeth:[.118,.1641],circusHop:[.0946,.1003],
   dialRun:[.024,.0466],iceCrack:[.0153,.0168],cordAir:[.1038,.1044],cordTwist:[.0053,.0054],
   sugarBite:[.0133,.0106],mittenPull:[.1865,.1706],soreThumb:[.0076,.0076],
   windKey:[.151,.151],alarmDome:[.0059,.0058],clapper:[.0052,.0051],jackRise:[.1477,.1477],gaugeThud:[.0052,.0052],
@@ -352,6 +353,34 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       }
       break
     case 'b':
+      if(v===12){
+        prop('unroll',.233,.156,1.126)
+        prop('vial',.269,.093,1.11)
+        prop('unroll',.465,.139,1.54)
+        prop('vial',.526,.107,1.299)
+        prop('unroll',.716,.119,1.18)
+        prop('vial',.841,.127,.924)
+        break
+      }
+      if(v===13){
+        prop('teaRim',.231,.112,.954)
+        prop('teaRim',.322,.146,1.196)
+        prop('air',.447,.104,1.11)
+        prop('teaRim',.526,.168,.842)
+        prop('air',.672,.094,1.316)
+        prop('teaFoot',.798,.153,1.107)
+        prop('teaFoot',.866,.076,1.212)
+        break
+      }
+      if(v===14){
+        prop('combTeeth',.224,.13,1.248)
+        prop('circusHop',.435,.11,.832)
+        prop('air',.6,.096,1.527)
+        prop('glint',.68,.079,1.333)
+        prop('glove',.716,.097,1.274)
+        prop('combTeeth',.835,.108,.873)
+        break
+      }
       if (v === 2 && antics) {
         prop('flare',.19,.115,1.35)
         prop('floorProbe',.50,.144,.78)

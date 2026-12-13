@@ -47,3 +47,24 @@ ROLE=p node --import tsx work/ru-story-moves/chapters.mjs
 node --import tsx work/russian-comedy/pantry-browser.mjs
 STEP=7 ACTORS=8,11,49,55 WALKS=12,13,14 SEEDS=2,42,43,1167 DETAIL=1 FILE=p5 node --import tsx work/ru-story-moves/audit.ts
 ```
+
+## Three odd jobs
+
+[The bishop](../../docs/bishop-stories.jpg) hangs wallpaper, serves tea and trains a moustache to jump through a hoop. The bubble in the spirit level tries to keep up through two corrections, then gives in while the stripes are still crooked. The two landings of the teacup sound different. The rim mutes the porcelain much sooner than the foot. A comb has eleven teeth to play with a thumb on the way to the circus.
+
+The first [contact check](handles.ts) found roller and hoop gaps of up to .078 squares. Separate handles now join the two points throughout the gesture. A second pass measured at most .005 squares of daylight. The [motion tests](bishops.test.ts) also run the cup catches backward and project both curls into the plane of the hoop on their way down. The movement sweep covered 109,824 poses with no unexpected head, body, floor or portrait contact over its thresholds.
+
+### At the microphone
+
+The first photo review of all five speaking parts showed hands and some of the same props entering a portrait after landing, particularly on the plush pieces. I moved the actor’s look into the eyes on deep turns and opened the pointing hand a little later. [The moustache](../ru-serial-acting/bishops.ts) fits over a real portrait on its own mount, even on a sloping human face. A [smiling test pattern](../ru-serial-acting/stills.mjs) exercises all four types of mount. The final 138,240 stationary samples detected no pose over the warning thresholds. These checks use sampled positions, synthetic prints and a limited set of angles.
+
+```bash
+node --import tsx work/ru-story-moves/bishop-proof.mjs
+ROLE=b node --import tsx work/ru-story-moves/chapters.mjs
+node --import tsx work/russian-comedy/shops-browser.mjs
+STEP=7 ACTORS=2,5,58,61 WALKS=12,13,14 SEEDS=2,42,43,1319 DETAIL=1 FILE=b4 node --import tsx work/ru-story-moves/audit.ts
+node --import tsx work/ru-story-moves/handles.ts
+PHOTO=1 FRAMES=.44 node work/ru-serial-acting/stills.mjs iron,salt,crumbs,paper,china,barber
+ROLE=pb STEP=2 SEEDS=6,7,42,43,16,17 node --import tsx work/ru-story-moves/stationary.ts >work/ru-story-moves/.cache/poses.log
+node --import tsx work/ru-story-moves/trace.ts work/ru-story-moves/.cache/poses.log
+```

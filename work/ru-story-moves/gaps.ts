@@ -1,0 +1,21 @@
+import {Vector3,type Mesh} from 'three'
+
+// Signed gaps in the local coordinates of the moving props. Test sampled
+// points on each glove against the rod, saucer and handle primitives.
+const point=new Vector3()
+export function gap(part:Mesh,glove:Mesh){
+  const toPart=part.matrixWorld.clone().invert().multiply(glove.matrixWorld)
+  const positions=glove.geometry.getAttribute('position')
+  let best=Infinity
+  for(let i=0;i<positions.count;i++){
+    const {x,y,z}=point.fromBufferAttribute(positions,i).applyMatrix4(toPart)
+    const outside=(x:number,r:number)=>Math.max(0,Math.abs(x)-r)
+    const d=part.name.endsWith(' grip')?
+      Math.hypot(x*part.scale.x,outside(y,.5)*part.scale.y,z*part.scale.z)-.024:
+      part.name==='Saucer'?Math.max(Math.hypot(x,z)-.11,-y):
+      part.name==='Red comb'?Math.hypot(outside(x,.115),y,z)-.018:
+      Math.hypot(outside(x,.217),y,z)-.042
+    best=Math.min(best,d)
+  }
+  return Math.round(best*1000)
+}

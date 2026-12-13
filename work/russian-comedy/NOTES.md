@@ -411,3 +411,7 @@ On the road, a parcel of salt counts as a meal if you sprinkle it on the right h
 ### 13 Dec, 15:10 UTC · Надел
 
 «И надел мне полагается?» The new knight wants a plot of land along with the title. When the plug comes out, he gets [whatever he lands on](../ru-inflation/NOTES.md). In both languages the shorter line belongs to the pawn. The plot in [the mirror](../ru-looking-glass/NOTES.md) starts with an unseen count’s kiss and ends with his moustache on the wrong person. And if one loose tooth happens to fit the king’s sleeve, [a second one](../ru-cufflink/NOTES.md) makes it a pair. [Four moments from each of the three](../../docs/jewels.jpg).
+
+### 13 Dec, 15:38 UTC · Пятый угол за счёт фирмы
+
+On a diagonal the builder hangs his wallpaper the only way he knows. «Швы сошлись. Мы с женой — нет». In English the seams are a match and the couple aren’t. In the next shop the bishop learns to serve tea upside down. With a moustache the size of a lapdog, «Левый ус, ко мне! Правый, сидеть!» becomes “Left tip, heel! Right tip, stay!” [Three shop windows](../../docs/bishop-stories.jpg) and [twelve pairs of readings](../ru-story-moves/lines.ts).

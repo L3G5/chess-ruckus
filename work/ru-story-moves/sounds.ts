@@ -1,3 +1,4 @@
+import {bishopStorySounds} from './bishop-sounds'
 import {pawnStorySounds} from './pawn-sounds'
 import {air,clang,tau,windowed,type Instrument} from '../ru-move-foley/sound'
 
@@ -49,4 +50,4 @@ const cordTwist:Instrument=(hz,noise)=>{
   return out
 }
 
-export const storySounds={...pawnStorySounds,dialRun,iceCrack,cordAir,cordTwist}
+export const storySounds={...bishopStorySounds,...pawnStorySounds,dialRun,iceCrack,cordAir,cordTwist}

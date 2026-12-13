@@ -68,7 +68,8 @@ await withReel('chapters',async({p,engine,view,url,el,click,film,seek})=>{
         assert.equal(v,12+i,id+' '+n)
         const names=await p.evaluate(()=>window.innings.pose(.55))
         assert.ok(names.length,id+' prop')
-        if(role==='p')assert.ok(names.includes(['Steam iron','Packet of salt','Pigeon'][i]),JSON.stringify(names))
+        const objects={p:['Steam iron','Packet of salt','Pigeon'],b:['Wallpaper','Teacup','Circus hoop']}
+        if(objects[role])assert.ok(names.includes(objects[role][i]),JSON.stringify(names))
         if(n===4)await shot(id+'-in-flight')
       }
       const line=await p.evaluate(()=>window.innings.line())

@@ -1,4 +1,5 @@
 import { Group, Matrix4, Vector3, type Object3D } from 'three'
+import { Cameo } from '../../src/art/cameo'
 import type { Figure } from '../../src/art/carved'
 import type { SetStyle } from '../../src/game/options'
 import type { Gesture, Pose, Side } from '../choreography/model'
@@ -49,6 +50,8 @@ export class Actor {
   readonly middle=new Vector3()
   readonly head=new Matrix4()
   readonly face=new Matrix4()
+  readonly print=new Matrix4()
+  portrait=false
   private readonly torso=new Matrix4()
   private readonly inverse=new Matrix4()
   private readonly wrist=new Matrix4()
@@ -68,7 +71,11 @@ export class Actor {
     stage.matrixWorldNeedsUpdate=true
     this.inverse.copy(stage.matrix).invert()
     this.head.multiplyMatrices(this.inverse,actor.head.matrixWorld)
-    this.face.multiplyMatrices(this.inverse,(actor.mask??actor.head).matrixWorld)
+    const face=actor.mask??actor.head
+    this.face.multiplyMatrices(this.inverse,face.matrixWorld)
+    const cameo=face.children.find(x=>x instanceof Cameo)
+    this.portrait=!!cameo
+    if(cameo)this.print.multiplyMatrices(this.inverse,cameo.matrixWorld)
     this.torso.multiplyMatrices(this.inverse,actor.head.parent!.matrixWorld)
     this.palm(this.left,actor.handAnchor(-1))
     if(this.human&&pose.left.grasp){

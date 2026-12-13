@@ -8,12 +8,12 @@ const options={
   choices:process.argv.slice(2).flatMap(s=>s.split(',')),
   frames:(process.env.FRAMES||'.52').split(',').map(Number),
   tilt:Number(process.env.TILT??.348), bearing:Number(process.env.BEARING??0),
-  pack:Boolean(process.env.PACK),seed:Number(process.env.SEED??43),
+  photo:Boolean(process.env.PHOTO),pack:Boolean(process.env.PACK),seed:Number(process.env.SEED??43),
   aperture:Number(process.env.HEIGHT||1.94),centerY:Number(process.env.PIVOT||.746),
 }
 mkdirSync(output,{recursive:true})
 const server=await createServer({configFile:false,cacheDir:folder+'/.cache',logLevel:'error',
-  server:{host:'127.0.0.1',port:5264}})
+  server:{host:'127.0.0.1',port:5264,watch:null}})
 let b
 try{
   await server.listen()
@@ -36,7 +36,27 @@ try{
     stage.scene.add(props.root)
     stage.reduced=true
     stage.poseView={yaw:bearing,elevation:tilt}
-    window.frame=(style,offset)=>{
+    // A high-contrast stand-in for a local upload. The eyes and mouth
+    // make it easy to see whether a prop moves across a captioned face.
+    const card=document.createElement('canvas')
+    card.width=card.height=144
+    const face=card.getContext('2d')
+    face.fillStyle='#ffdc83'
+    face.fillRect(0,0,144,144)
+    face.fillStyle='#361635'
+    for(const x of [43,101]){
+      face.beginPath()
+      face.ellipse(x,52,8,12,0,0,Math.PI*2)
+      face.fill()
+    }
+    face.lineWidth=7
+    face.strokeStyle=face.fillStyle
+    face.lineCap='round'
+    face.beginPath()
+    face.arc(72,73,41,.56,Math.PI-.56)
+    face.stroke()
+    const print=card.toDataURL()
+    window.frame=async (style,offset)=>{
       stage.setStyle(style)
       stage.table.labels.visible=stage.markers.mesh.visible=false
       const sheet=document.createElement('canvas')
@@ -56,8 +76,13 @@ try{
             board[x]=other
           }
         }
-        stage.sync({board},new Map())
+        stage.sync({board},new Map(options.photo?[[piece.id,print]]:[]))
         const actor=stage.actors.get(piece.id).model
+        if(options.photo){
+          const texture=actor.photo.picture.material.map
+          for(let i=0;i<30&&!texture.image;i++)await new Promise(done=>requestAnimationFrame(done))
+          if(!texture.image)throw Error('missing test portrait')
+        }
         for(const [j,t] of frames.entries())for(const [i,moment] of ['setup','middle','move','take',role==='k'?'check':'taken'].entries()){
           const pose=serialPose(id,moment,t,seed)
           const acting=stage.arrange(0,(f,x)=>x===27?{pose,at:center(27),bearing:0,reveal:1}:undefined)
@@ -78,7 +103,7 @@ try{
   for(const style of styles)for(let i=0;i<length;i+=options.frames.length>1?1:3){
     const image=await page.evaluate(([s,n])=>window.frame(s,n),[style,i])
     const id=options.choices[i]||('page'+i)
-    const path=output+'/'+style+'-'+id+(options.pack?'-board':'')+'.png'
+    const path=output+'/'+style+'-'+id+(options.pack?'-board':'')+(options.photo?'-print':'')+'.png'
     writeFileSync(path,Buffer.from(image,'base64'))
     console.log(path)
   }

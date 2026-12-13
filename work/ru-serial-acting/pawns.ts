@@ -14,21 +14,22 @@ const iron:Routine={
     const drop=last?ramp(t,.341,.547):0
     const waveBack=take?wave(t,2.24):0
     const hold=setup?0:middle?look:1
-    p.headYaw=setup?.704*search-.732*worry:take?.46*waveBack:-.397*hold
+    p.headYaw=setup?.531*search-.563*worry:take?.409*waveBack:-.327*hold
+    p.lookX=1.22*p.headYaw
     p.headRoll=setup?.136*search:middle?.183*find-.193*worry:move?-.16:.083
-    p.headPitch=setup?-.131:take?-.112:.303*hold*(1-worry)+.283*drop
-    p.stretch=1+.091*search+(middle?.19*worry:move?-.129:last?-.167*drop:.032)
+    p.headPitch=setup?-.131:take?-.112:.174*hold*(1-worry)+.129*drop
+    p.stretch=1+.091*search+(middle?.19*worry:move?-.129:last?-.106*drop:.032)
     p.roll=take?.091*waveBack:move?-.098:last?.126*drop:0
     p.face=setup?'oops':middle?(t<.489?'neutral':t<.641?'smile':'scared'):
       last?(t<.5?'smile':'shock'):take?'scared':'angry'
-    arm(p,-1,-.261+.087*hold,.435+.104*hold-.121*drop,.189+.081*hold,.26,'fist')
+    arm(p,-1,-.376-.041*hold,.384+.086*hold-.112*drop,.211+.066*hold,.26,'fist')
     p.left.grasp=beat(t,.015,.149,last ? .355 : .865,last ? .491 : .993)
-    if(last&&t>.415)p.left.gesture='open'
-    if(setup)arm(p,1,.31,.551+.113*search,.178,-.654,'point')
-    if(middle)arm(p,1,.176,.401+.272*worry,.234,-.259,'open')
-    if(move)arm(p,1,.207,.376,.207,-.62,'open')
-    if(take)arm(p,1,.291+.063*waveBack,.581+.059*waveBack,.173,-.42+.418*waveBack)
-    if(last)arm(p,1,.191,.654-.252*drop,.185+.09*drop,-.513-.957*drop,'point')
+    if(last&&t>.415&&t<.878)p.left.gesture='open'
+    if(setup)arm(p,1,.401+.058*search,.529+.107*search,.124,-.703,'point')
+    if(middle)arm(p,1,.399,.371+.268*worry,.188,-.512,'open')
+    if(move)arm(p,1,.389,.343,.202,-.781,'open')
+    if(take)arm(p,1,.418+.046*waveBack,.537+.053*waveBack,.161,-.711+.386*waveBack)
+    if(last)arm(p,1,.38,.603-.237*drop,.159+.091*drop,-.732-.816*drop,'point')
     blink(p,accent(t,.31,.369,.419))
   },
   build(root){
@@ -79,16 +80,19 @@ const salt:Routine={
     const shake=wave(t-.253,5.31)*beat(t,.215,.297,.583,.722)
     const found=take?ramp(t,.451,.632):1
     const myself=last?ramp(t,.289,.511):0
-    p.headYaw=middle?-.743*end:take?-.421*inspect+.456*end:.21*inspect
+    p.headYaw=middle?-.316*end:take?-.237*inspect+.306*end:.194*inspect
+    p.lookX=middle?-.94*end:take?-.715*inspect+.73*end:.49*inspect
     p.headPitch=.224*inspect+(move?-.153*end:last?.248*end:0)
     p.headRoll=move?.227*end:middle?.143:take?-.162*end:.07*shake
     p.stretch=1+(last?.124*(1-myself)-.128*myself:take?.1*end:move?-.119*end:.032*shake)
     p.face=setup?'oops':middle?'smug':move?'sad':take?(t<.531?'oops':'smile'):t<.427?'shock':'neutral'
-    arm(p,1,.318-.027*found+.027*shake,.263+.283*found+.043*shake-.176*myself,.195,-.357,'fist')
-    if(setup||move)arm(p,-1,-.11-.145*(move?end:0),.348+.16*(move?end:0),.237,-.725)
-    if(middle)arm(p,-1,-.282-.062*end,.426+.218*end,.135,1.131,'point')
-    if(take)arm(p,-1,-.241,.294+.299*end,.167,.617,'open')
-    if(last)arm(p,-1,-.167+.084*myself,.466-.021*myself,.213,-.871,'point')
+    arm(p,1,.386+.05*found+.022*shake,.263+.226*found+.038*shake-.117*myself,.151,-.357,'fist')
+    if(setup||move)arm(p,-1,-.289-.072*(move?end:0),.273+.062*(move?end:0),.333,-1.239)
+    if(middle)arm(p,-1,-.409-.049*end,.384+.207*end,.07,-.092,'point')
+    if(take)arm(p,-1,-.39-.06*end,.271+.249*end,.079,-.451,'open')
+    if(last)arm(p,-1,-.324+.038*myself,.306-.041*myself,.295,-1.25,'point')
+    // Uncurl only once the palm has come round the edge of the face.
+    if(t<.142||t>.841)p.left.gesture='fist'
     blink(p,accent(t,.607,.659,.718))
   },
   build(root){
@@ -108,7 +112,7 @@ const salt:Routine={
         const v=phase(t,.308+i*.039,.531+i*.039)
         const end=a.left
         g.position.set(corner.x+(end.x-corner.x)*v+.012*(i%3),corner.y+(end.y+.037-corner.y)*v*v,
-          corner.z+(end.z+.071-corner.z)*v)
+          corner.z+(end.z+.071-corner.z)*v+.091*arc(v))
         reveal(g,visible*beat(v,0,.12,.805,1)*(middle||last||take?0:1))
       }
     }
@@ -122,17 +126,19 @@ const crumbs:Routine={
     const peck=Math.abs(wave(t-.243,3.51))*down
     const track=2*lay-1
     const alarm=ramp(t,.531,.726)
-    p.headYaw=setup?.443*track:move?-.479+.719*alarm:take?.859*wave(t-.096,1.37):.649*track
+    p.headYaw=setup?.443*track:move?-.479+.719*alarm:take?.505*wave(t-.096,1.37):.458*track
+    p.lookX=1.4*p.headYaw
     p.headPitch=setup?.238*down:middle?.171*down+.162*peck:move?-.172:take?.052:.313*alarm
     p.pitch=.106*down
     p.headRoll=move?-.192:take?.185*down:last?.081*wave(t,3.286):0
     p.stretch=1+(middle?-.114*peck:move?-.129*alarm:last?.139*alarm:.043*down)
     p.face=setup?'smile':middle?'angry':move?'sad':take?'oops':'scared'
-    arm(p,-1,-.184,.416+.034*peck,.204,-.216,'fist')
-    if(setup||middle)arm(p,1,.119+.147*track,.427-.096*peck,.267,-1.802,middle?'point':'fist')
-    if(move)arm(p,1,.269,.427-.094*alarm,.154,-1.298)
-    if(take)arm(p,1,.139,.699,.145,.849)
-    if(last)arm(p,1,.292,.389+.258*alarm,.097,-.622)
+    arm(p,-1,-.367,.347+.035*peck,.159,-.216,'fist')
+    if(setup||middle)arm(p,1,.235+.125*track,.339-.073*peck,.319,-1.802,middle?'point':'fist')
+    if(move)arm(p,1,.347,.403-.093*alarm,.149,-1.298)
+    if(take)arm(p,1,.457,.576,.066,-.854)
+    if(last)arm(p,1,.402+.045*alarm,.349+.238*alarm,.079,-.814)
+    if(t<.113||t>.845)p.right.gesture='fist'
   },
   build(root){
     const bread=breadRoll(root)

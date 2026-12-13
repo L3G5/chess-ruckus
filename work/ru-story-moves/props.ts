@@ -1,3 +1,4 @@
+import {carry,circus,decorate} from './window'
 import {Vector3} from 'three'
 import {TAU,accent,beat,opposite,ramp,wave} from '../choreography/motion'
 import {bronze,face,flat,gold,ink,make,reveal,sides,silk,type Builder} from '../props/frame'
@@ -118,6 +119,9 @@ const flyingCord:Builder=root=>{
 }
 
 export const storyProps:Record<string,Builder>={
+  'Trust the bubble':decorate,
+  'No breakages':carry,
+  'The trained moustache':circus,
   'Full steam ahead':iron,
   'Lunch for one':packet,
   'Follow the pigeon':pigeon,

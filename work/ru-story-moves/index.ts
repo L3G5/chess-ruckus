@@ -1,3 +1,4 @@
+import {barberAct,spirit,teaTime} from './bishops'
 import type {Role} from '../choreography/model'
 import type {Routine} from '../choreography/routines'
 import type {SerialId} from '../russian-comedy/serials'
@@ -8,7 +9,7 @@ type Entry=readonly [id:SerialId,routine:Routine]
 export const storyMoves:Record<Role,Entry[]>={
   p:[['iron',ironDash],['salt',saltLunch],['crumbs',followCrumbs]],
   n:[['scales',weighIn],['ice',iceCatch],['elastic',skipping]],
-  b:[],
+  b:[['paper',spirit],['china',teaTime],['barber',barberAct]],
   r:[],
   q:[],
   k:[],

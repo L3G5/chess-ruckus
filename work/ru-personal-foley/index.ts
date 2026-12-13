@@ -27,6 +27,7 @@ const level:Record<Sound,number> = {
   pocketPenny:.074,coinGrow:.081,giantPenny:.109,coverEar:.117,
   wingSqueal:.071,looseWing:.085,paperCavity:.117,foldFlaps:.114,cartonSits:.113,
   ironClick:.117,steamJet:.087,saltShake:.088,saltRain:.079,crustCrunch:.116,pigeonCoo:.055,
+  unroll:.078,vial:.086,teaRim:.108,teaFoot:.061,combTeeth:.079,circusHop:.051,
   dialRun:.097,iceCrack:.089,cordAir:.141,cordTwist:.096,
   conePlop:.12,ponyReverse:.066,waltzBass:.114,waltzStrings:.076,
   drillCall:.07,peaChatter:.12,peaChirp:.081,rubberHeel:.115,

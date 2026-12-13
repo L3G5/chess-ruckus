@@ -52,6 +52,9 @@ export const moveWords:Record<string,string>={
   b9:'флаги флагами флажок флажки флажками семафор машет flags semaphore waving',
   b10:'показывает пальцем обвиняет pointing blame',
   b11:'ахает удивление пьедестал постамент памятник памятником себе миниатюра статуя статую статуэтка статуэткой золотая золото бюст gasp podium pedestal statue monument miniature trophy gold',
+  b12:'обои рулон узор полоски клеит пузырёк ремонт наклон wallpaper pattern stripes roll paste spirit level tilt',
+  b13:'чашка чашку блюдце фарфор переворачивает посуда чайный сервиз подбрасывает cup teacup china saucer flips tea catches porcelain',
+  b14:'усами цирк кольцо обруч прыжок прыгают гребень расчёска трюк mustache whiskers leap hoop circus comb jump bow',
 
   r0:'взлетает зависает домкрат домкрате домкратом подъёмник подъёмнике платформа ножницы проваливается hover scissor jack platform hoist',
   r1:'дорожный знаком стоп кирпич табличка traffic sign entry',
