@@ -372,3 +372,11 @@ Give the rook [a lift and a load of bricks](work/ru-rook-lift/NOTES.md), then [a
 The [rook](work/ru-rook-foley/NOTES.md) and [queen](work/ru-queen-foley/NOTES.md) have 19 new instrument sounds between them. Check the loudest 10 ms of each accent against the hand motion at five speeds. All four sets passed the camera checks with seven seeds. The extended sleeve test limits hand offsets to the performers who use them.
 
 After publishing the two-board changes, [two profiles on Pages](work/critic-publicroom/team.mjs) traded requests and dropped a pawn on each board against the computer. One player used Russian and the other English. The BPGNs agreed both before and after a rematch. This check used local profiles on one machine.
+
+### 13 Dec, 05:10 UTC · Orders from the king
+
+The four [king routines that relied on open hands](work/critic-wide-moves/REPORT.md) now have things to go wrong. A medal ceremony and a compass test his [authority](work/ru-king-orders/NOTES.md). A felt boot and an umbrella test his [courage](work/ru-king-weather/NOTES.md). Put the decisive gesture on the library poster. The same gestures play at board scale. Keep the original route, tempo and landing. All [nine sounds](work/ru-king-foley/NOTES.md) are synthesized locally.
+
+The ceremony and weather sweeps covered 101,120 and 30,208 crowded poses, respectively. A denser diagonal pass found a fleeting contact between the Fantasy boot and a neighbour. The king now draws his wrist in on the recoil. Rechecked those 5,728 poses. A crown can still briefly hide the compass from the far side. Seven takes of the entire move shelf passed both camera sizes. All four king clips played and searched in Chromium, WebKit and Firefox with matching sound. All 557 tests passed locally.
+
+The previous eight moves also passed on Pages, including both languages, the four speeds, sound and enlarged view. All 34 files matched the local build.

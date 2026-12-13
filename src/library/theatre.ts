@@ -151,12 +151,23 @@ export class Theatre {
     this.height=tall?3.52:leaps?3.3:pair==='kn'?3.03:high?2.54:spec.captured?2.22:clip.react==='slap'?1.87:2.04
     this.pivot.y+=tall?1.32:leaps||pair==='kn'?1.16:high?.93:spec.captured?.735:lead.role==='p'?.57:.67
     // Leave space for airborne hats, the flying cork and the promotion crown.
-    if(clip.special==='promotion'||['alarm','shuffle','p9','b3','b7','q0','q4','q8','k5','k6','k10'].includes(clip.id)) this.pivot.y+=.19
-    if(['n4','n6'].includes(clip.id)) this.pivot.y+=.08
+    if(clip.special==='promotion'||['alarm','shuffle','p9','b3','b7','q0','q4','q8','k6'].includes(clip.id)) this.pivot.y+=.19
+    if(['n4','n6','k7'].includes(clip.id)) this.pivot.y+=.08
     if(clip.special==='drop'||clip.id==='n10') this.pivot.y+=.15
     if(clip.id==='n10'||clip.id==='pass'||clip.id==='castle960'||clip.special==='drop') this.height+=.21
     this.padding=['p2','p3','p10','p11','q2','bxn','b9','qxn-flirt','r1','r8','q0','q4'].includes(clip.id)?1.98:1.45
-    if(['r0','r2','r6','q1','q11'].includes(clip.id))this.padding=1.73
+    if(['r0','r2','r6','q1','q11','k2'].includes(clip.id))this.padding=1.73
+    if(clip.id==='k2')this.pivot.y+=.145
+    if(clip.id==='k5'){
+      this.height=2.24
+      this.pivot.y+=.136
+      this.padding=1.8
+    }
+    if(clip.id==='k10'){
+      this.height=2.56
+      this.pivot.y+=.39
+      this.padding=2.77
+    }
     if(this.street){
       this.pivot.y=this.street.id==='snowball'?.75:.70
       this.height=2.17

@@ -122,7 +122,7 @@ test('The moving glove clears the photo and its rim in each set, including the r
   }
 }))
 
-test('Human wrist adjustments stay with the sealing hand, clipboard and balalaika',()=>{
+test('Human wrist adjustments stay with the seal, clipboard, balalaika, medals and compass',()=>{
   for(const role of ['p','n','b','r','q','k'] as const)for(const seed of [42,43]){
     const side=mirror(seed)
     for(let variant=0;variant<variantCount(role);variant++){
@@ -131,7 +131,7 @@ test('Human wrist adjustments stay with the sealing hand, clipboard and balalaik
       const id=role+variant
       for(const wrist of [side,opposite(side)]){
         const offset=glove(p,wrist).humanOffset
-        const expected=id==='r8'||(wrist===side&&(id==='b1'||id==='q11'))
+        const expected=id==='r8'||(wrist===side?id==='b1'||id==='q11':id==='k2'||id==='k7')
         assert.equal(offset!==undefined,expected,id+' hand '+wrist)
         if(offset)assert.ok(Math.hypot(offset.y,offset.z)<.2,id)
         for(const special of [{reduced:true},{captured:'p'}] as const)

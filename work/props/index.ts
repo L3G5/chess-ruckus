@@ -16,6 +16,8 @@ import { freightLift, brickByBrick } from '../ru-rook-lift/props'
 import { roadRoller, application } from '../ru-rook-bureau/props'
 import { balalaika, danceScarf } from '../ru-queen-strings/props'
 import { masks, popcorn } from '../ru-queen-theatre/props'
+import { orders, compass } from '../ru-king-orders/props'
+import { feltBoot, royalUmbrella } from '../ru-king-weather/props'
 import { eyewear, manager, swagger } from './pawns'
 
 function toast(root:Group):Animate {
@@ -479,6 +481,8 @@ const acts:Record<string,Builder> = {
   'From the balcony':danceScarf, 'Arpeggio':balalaika,
   'Opening night':masks, 'Full house':popcorn,
   'Curtain call':flowers, 'Behind the fan':fan,
+  'Royal salute':orders, 'As planned':compass,
+  'Test the floor':feltBoot, 'Personal shield':royalUmbrella,
   'By royal decree':decree, 'Travelling incognito':disguise,
   'To your health':toast, 'Chasing the cork':bottle, 'Bottle service':bottle,
 }

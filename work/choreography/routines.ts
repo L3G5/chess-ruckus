@@ -4,6 +4,8 @@ import { inspectLift, layBricks } from '../ru-rook-lift/acting'
 import { rollRoad, approve } from '../ru-rook-bureau/acting'
 import { balconyWave, strum } from '../ru-queen-strings/acting'
 import { premiere, ovation } from '../ru-queen-theatre/acting'
+import { medalSalute, royalBearing } from '../ru-king-orders/acting'
+import { testIce, braveStorm } from '../ru-king-weather/acting'
 import type { MoveSpec, Pose, Role, Side } from './model'
 import {
   TAU, accent, arc, beat, blink, both, clamp, ease, emote, gestureTime,
@@ -740,16 +742,10 @@ const king: Routine[] = [
     both(p, hold, -.127, .104, .167)
     emote(p, 'scared', hold)
   }],
-  ['Royal salute', 749, ({ p, s, t, u, hold }) => {
-    const brave = beat(t, .041, .206, .468, .659)
+  ['Royal salute', 749, ({ p, s, t, u }) => {
     p.advance = ramp(u, .162, .777)
     p.lift = .212 * beat(u, 0, .221, .735, 1)
-    p.yaw = -.412 * s * brave
-    p.headPitch -= .166 * brave
-    salute(p, s, brave)
-    hand(p, opposite(s), hold, -.219, .071, .222)
-    emote(p, 'smug', brave)
-    emote(p, 'scared', hold - brave)
+    medalSalute(p,s,t,u)
   }],
   ['Clear a path', 733, ({ p, s, u, hold, land, recover }) => {
     p.advance = ramp(u, 0, .821)
@@ -773,15 +769,11 @@ const king: Routine[] = [
     p.lift += .048 * skips(u, 3)
     emote(p, 'oops', hold)
   }],
-  ['Test the floor', 811, ({ p, s, u, hold }) => {
+  ['Test the floor', 811, ({ p, s, t, u, hold }) => {
     const tap = arc(u, 0, .402)
     p.advance = .327 * tap + ramp(u, .402, 1)
     p.lift += .196 * tap + .292 * arc(u, .402, 1)
-    p.headPitch += .266 * tap
-    p.roll = .124 * s * tap
-    both(p, hold, .085, .051, .059, -.518, 'open')
-    emote(p, 'scared', tap)
-    emote(p, 'smile', hold - tap)
+    testIce(p,s,t,hold)
   }],
   ['Mind the crown', 757, ({ p, s, u, air, hold }) => {
     p.advance = ease(1 - (1 - u) ** 1.43)
@@ -792,15 +784,11 @@ const king: Routine[] = [
     both(p, hold, -.074, .492, .017, -.506, 'open')
     emote(p, 'shock', hold)
   }],
-  ['As planned', 785, ({ p, s, u, hold, land }) => {
+  ['As planned', 785, ({ p, s, t, u }) => {
     p.advance = steps(u, 2)
     p.lift += .19 * skips(u, 2)
-    p.roll = .229 * s * wave(u)
     p.side = .14 * s * wave(u)
-    p.headPitch -= .152 * hold
-    hand(p, s, hold, -.203, .098, .225, -.569)
-    emote(p, 'smug', hold)
-    emote(p, 'oops', land)
+    royalBearing(p,s,t,u)
   }],
   ['No sudden moves', 832, ({ p, s, u, hold }) => {
     p.advance = steps(u, 4)
@@ -824,15 +812,11 @@ const king: Routine[] = [
     emote(p, 'smug', hold)
     emote(p, 'oops', whisper)
   }],
-  ['Personal shield', 670, ({ p, s, u, air, hold, land }) => {
+  ['Personal shield', 670, ({ p, s, t, u, air, hold }) => {
     p.advance = ease(u)
     p.lift = .183 * arc(u, 0, .617)
-    both(p, hold, -.155, .206, .337, -.39, 'open', .352)
-    p.pitch -= .293 * air
     p.side = -.191 * s * air
-    p.headRoll = .186 * s * hold
-    blink(p, land)
-    emote(p, 'scared', hold)
+    braveStorm(p,s,t,hold)
   }],
   ['Strategic retreat', 781, ({ p, s, u, air, hold }) => {
     p.advance = ease(u ** 1.62)

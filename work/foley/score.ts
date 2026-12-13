@@ -26,6 +26,9 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  medal:[.007,.007], decoration:[.005,.005], north:[.117,.117], compassTap:[.005,.005],
+  feltStep:[.006,.015], galosh:[.042,.043], canopy:[.032,.032], wind:[.125,.124],
+  inversion:[.028,.029], grunt:[.091,.109],
   yap:[.070,.066], squawk:[.047,.046], pleats:[.086,.088], ribbon:[.005,.005],
   teaBell:[.006,.006], ironDrop:[.006,.005], doorTrack:[.107,.125], liftChime:[.009,.009],
   comedy:[.028,.028], tragedy:[.051,.052], carton:[.005,.005], kernel:[.005,.005],
@@ -259,6 +262,36 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       }
       break
     case 'k':
+      if (v === 2 && antics) {
+        prop('medal',.184,.128,1.34)
+        prop('medal',.347,.14,.98)
+        prop('decoration',.539,.18,.91)
+        prop('grunt',.623,.081,.88)
+        prop('medal',.754,.08,1.12)
+        break
+      }
+      if (v === 5 && antics) {
+        prop('fringe',.132,.078,1.01)
+        prop('feltStep',.256,.113,1.13)
+        prop('galosh',.365,.061,1.08)
+        prop('feltStep',.476,.094,.98)
+        prop('feltStep',.658,.205,.8)
+        break
+      }
+      if (v === 7 && antics) {
+        prop('compassTap',.162,.114,.79)
+        prop('north',.415,.092,.81)
+        prop('compassTap',.621,.15,1.08)
+        prop('compassTap',.733,.09,1.43)
+        break
+      }
+      if (v === 10 && antics) {
+        prop('canopy',.213,.158,1.06)
+        prop('wind',.393,.151,.96)
+        prop('inversion',.507,.189,1.09)
+        prop('canopy',.626,.108,.77)
+        break
+      }
       if ([4,11].includes(v)) stride(3)
       else if (v === 8) stride(4)
       else if (v === 5 || v === 7) s.land(role, x(v === 5 ? .4 : .5), .43)
@@ -268,7 +301,6 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       if (v === 1 || v === 7) s.add('glass', .711, .067, .82)
       if (v === 4) prop('glass',.513,.088,1.37)
       if (v === 6) prop('glass',.412,.093,.917)
-      if (v === 10) prop('glove',.211,.136,.86)
       break
   }
 }

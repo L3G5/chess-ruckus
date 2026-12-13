@@ -62,7 +62,7 @@ test('search separates similar takes, pairs, and the two actors wearing sunglass
   assert.deepEqual(findClips(availableClips(enabled),'средний палец',enabled).map(x=>x.clip.id),['rude'])
 })
 
-test('look up a rook or queen by the object and what happened to it',()=>{
+test('look up a rook, queen or king by the object and what happened to it',()=>{
   for(const [id,...queries] of [
     ['r0','подъемник','ладья на домкрате','rook on a scissor jack'],
     ['r2','ладья с кирпичами','каменщик','rook with bricks'],
@@ -71,6 +71,10 @@ test('look up a rook or queen by the object and what happened to it',()=>{
     ['q0','королева с масками','ферзь и комедия','queen with masks'],
     ['q4','ферзь с попкорном','ведёрки','queen with popcorn'],
     ['q1','ферзь с шалью','королева с платочком','queen with a silk scarf'],
+    ['k2','король с орденами','король с медалями','king with medals'],
+    ['k5','король с валенком','король в валенках','king with a felt boot'],
+    ['k7','король с компасом','стрелка компаса','king with a compass'],
+    ['k10','король с зонтом','выворачивает зонт наизнанку','king with an umbrella'],
     ['q11','ферзь на балалайке','королева с балалайкой','queen with strings'],
   ])for(const query of queries)assert.deepEqual(ids(query),[id],query)
 })

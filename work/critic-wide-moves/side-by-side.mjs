@@ -59,7 +59,7 @@ ${images.join('')}
 ${pairs.map(row).join('')}`
 const b=await browser()
 try{
-  const p=await b.newPage({viewport:{width:1192,height:730},deviceScaleFactor:1})
+  const p=await b.newPage({viewport:{width:1192,height:96+100*pairs.length},deviceScaleFactor:1})
   await p.setContent(html)
   await p.evaluate(async()=>{
     await document.fonts.ready

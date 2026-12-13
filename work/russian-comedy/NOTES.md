@@ -291,3 +291,7 @@ The knight in *Эскимо* can wave the ice cream outside the silhouette of hi
 ### 13 December, 04:57 UTC · Куда прикажете?
 
 In [the rook's four walks](../ru-rook-foley/NOTES.md), a manager trusts the equipment a bit too much. He orders the lift to go down and it goes down without him. The road roller obediently rolls up an entire road. The comedy of the [queen's four walks](../ru-queen-foley/NOTES.md) comes from her determination to have a good time. She turns a frown upside down, applauds with two full tubs, waves a kerchief until it waves her and plays a balalaika so hard the queen herself starts vibrating. A [single set of frames](../../docs/quiet-moves.jpg) compares each with the previous performance.
+
+### 13 December, 05:10 UTC · Указ о перемещении севера
+
+The king starts by saluting himself. [The third medal](../ru-king-orders/NOTES.md) forces him to bow. When the compass gives him an answer he dislikes, he holds down the needle and decides where north will be. He tries to [test the ice](../ru-king-weather/NOTES.md) from a safe distance by putting a single boot on his hand. Unlike the compass, the wind can disobey the king. Listen for the bent ribs of the umbrella in the [new score](../ru-king-foley/NOTES.md). Search for `король с орденами`, `стрелка компаса`, `валенок` or `зонт` with dialogue on or off.
