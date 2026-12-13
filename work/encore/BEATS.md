@@ -24,10 +24,10 @@ The beats below use the shared action clock. Finished scores live in [second.ts]
 | rb | Empty your pockets | The bishop can pull three coins out of one ear. One more needs a much bigger ear. The rook covers both. | Pop .226, three pings .332 .376 .42, windfall .585, ear slaps .837 .866 | Three small coins and a very large one |
 | rr | Flat-pack fortress | The repairman removes a squeaky screw. The customer folds into a box, which squeaks again. | Screw .332 .435 .5, flaps .707, repeat squeak .867 | Wing screw and moving carton |
 | rq | Red carpet inspection | The queen steps onto the carpet. It tosses her overhead and bows to the rook’s applause. | Heel .359, takeoff .435, claps .565 .632, furl .695 | A carpet with embroidered eyes |
-| qp | An audience of one | Queen demands more applause. Pawn claps so fast it takes off like a bird, queen cups ear. | Claps .3 .44 .51 .58, flutter | |
+| qp | An audience of one | A pawn applauds until the gloves sprout wings. The queen tries it too. | Claps .288 .419 .507, wings .562, applause .726 | Feathers, chandelier, camera or gate |
 | qn | Eau de stable | Queen spritzes a sample. A horse desperate for air makes off with a daisy. | Spray .317 .439, sniff .347 .5, petals .535 .708 | Squeeze bulb and flower |
-| qb | Cut! | Queen snaps a clapperboard with her hands. Bishop freezes mid-report then falls in a deep delayed death scene. Queen calls for another take. | Sharp clack .5, descending strings .58 | Clapperboard |
-| qr | Heavy lifting | Queen limbers up, hoists a big heavy tower one-handed. Rook floats on its side while queen flexes. | Strain .35, plink .5, ascending whistle .56 | |
+| qb | Cut! | Each swoon ends with the actor peeking at the director. The actor steals the slate. The director has excellent technique. | Slate .247 .487 .623, peek .365 .532 .73 | Hinged clapperboard |
+| qr | Heavy lifting | The queen hoists a tower and washes the square under it. The floor turns out to be slippery. | Lift .424, swishes .487 .532 .577, skid .787 | Mop and bubbles |
 | qq | Mirror rehearsal | Queens tilt, tilt back in sync. One blinks. The reflection panics, zigzags and collapses. | Glints .28 .49, glass trill .57 | |
 | kp | I dub thee | Timid king taps both shoulders. Pawn expects a promotion and inflates. Sharp fingertip, pawn deflates and flies off like a balloon. | Pings .32 .46, pop .52, squeal .56 | |
 | kn | Royal dentist | King leans in for an inspection. Horse bares teeth. King yanks, horse whips its head sideways, king checks tiny prize. | Creak .39, suction .5, bright ding .69 | Tiny white tooth on lead glove |
@@ -59,7 +59,9 @@ The camera-facing routines in [StageProps](../props/index.ts) use the near hand.
 | rr | Customer to repairman, carton at the destination | Grip .246, release .5, peek .657 |
 | rq | Rook to floor to independent performer | Open .346, bow .643, collect .729 |
 | qn | Mover lead, keep bottle clear of muzzle | .171–.78, mist .317 and .439 |
-| qb | Mover spare holds base, lead closes upper slate | .22–.57. Snap .5 |
+| qp | Pawn, then queen | Catch the fixture .606, show it can fly .726 |
+| qb | Queen to bishop by the upper rail | Handoff .578, last snap .623 |
+| qr | Queen supports the rook in one hand and scrubs with the other | Lift .424, toss .652 |
 | kn | Mover lead | .511–.852 |
 | kq | Mover lead | .381–.747 |
 

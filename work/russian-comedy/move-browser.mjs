@@ -36,6 +36,7 @@ export function testMoves(title,list,queries){
       await view(...(phone?[390,844]:[1252,805]))
       const clip=availableClips(defaults()).find(c=>c.id===id)
       const {spec}=staging(clip,seed)
+      spec.style=style
       const opts={...defaults(),style}
       const lines=linesFor(clip,opts,firstReading(clip,opts,seed))
       const ms=spec.captured?takeTiming(spec,lines).duration:Math.max(1680,Math.round(moveDuration(spec)*2.18))

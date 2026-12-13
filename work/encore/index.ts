@@ -1,3 +1,6 @@
+import {slate} from '../ru-slate'
+import {lifting} from '../ru-lifting'
+import {ovation} from '../ru-ovation'
 import {carpet} from '../ru-carpet'
 import {flatpack} from '../ru-flatpack'
 import {refund} from '../ru-refund'
@@ -63,102 +66,10 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     q:carpet,
   },
   q: {
-    p: ['An audience of one', ({ p, s, t, offer, meet, reply, victim }) => {
-      if (victim) {
-        const applaud = beat(t, .118, .219, .627, .714)
-        const clap = accent(t, .232, .301, .369) + accent(t, .371, .434, .481)
-          + accent(t, .481, .516, .553) + accent(t, .553, .588, .627)
-        facePartner(p, ramp(t, .328, .496))
-        p.headPitch -= .368 * applaud
-        both(p, applaud, .138, .202, .148, -.453, 'open')
-        both(p, clap, -.326, -.147, .079, .331)
-        p.stretch += .143 * clap
-        p.lift += .164 * arc(t, .295, .425) + .252 * arc(t, .425, .514) + 1.177 * ramp(t, .514, .744)
-        p.roll += .391 * s * ramp(t, .515, .719)
-        emote(p, 'smile', applaud)
-        emote(p, 'shock', ramp(t, .509, .559))
-        retire(p, t, .586, .711, -.604 * s)
-      } else {
-        const louder = accent(t, .144, .263, .356) + accent(t, .334, .469, .61)
-        both(p, louder, .183, .393, .074, -.825, 'open')
-        p.stretch += .214 * louder
-        p.roll += s * .292 * offer
-        p.headPitch -= .182 * meet
-        p.yaw += s * 1.07 * reply
-        hand(p, s, reply, .047, .375, .095, -.104, 'open', .296)
-        p.headRoll -= .351 * s * reply
-        p.pitch -= .269 * reply
-        emote(p, 'smug', offer + meet)
-        emote(p, 'oops', reply)
-      }
-    }],
+    p:ovation,
     n: perfume,
-    b: ['Cut!', ({ p, s, t, offer, meet, reply, victim }) => {
-      const snap = ramp(t, .419, .497)
-      if (victim) {
-        const report = ramp(t, .115, .332)
-        const die = ramp(t, .548, .692)
-        p.yaw += s * .387 * report
-        p.headYaw -= s * .449 * report
-        hand(p, s, report * (1 - die), -.168, .213, .209, -.293, 'open')
-        hand(p, opposite(s), report, .189, .193, .066, -1.406, 'point')
-        // First a dead stop. Then a very theatrical expiration.
-        hand(p, s, die, -.102, .453, .169, -1.344, 'open')
-        facePartner(p, ramp(t, .306, .48))
-        p.lift += .037 * die
-        p.pitch -= 1.281 * die
-        p.roll -= .365 * s * die
-        p.headPitch -= .203 * die
-        blink(p, die)
-        emote(p, 'smile', report)
-        emote(p, 'shock', snap)
-        emote(p, 'sad', die)
-        retire(p, t, .609, .771, .29 * s)
-      } else {
-        const slate = beat(t, .124, .257, .558, .667)
-        p.aim += slate * (.626 - p.aim)
-        hand(p, opposite(s), slate, -.102, .084, .29)
-        hand(p, s, slate, -.102, .409 - .239 * snap, .29)
-        p.yaw -= s * .131 * offer
-        p.headRoll -= s * .197 * meet
-        p.stretch -= .167 * accent(t, .44, .511, .598)
-        p.aim *= 1 - reply
-        p.headYaw -= .64 * s * reply
-        hand(p, s, reply, .157, .322, .031, -.986, 'point')
-        emote(p, 'angry', slate + reply)
-      }
-    }],
-    r: ['Heavy lifting', ({ p, s, t, offer, meet, reply, victim }) => {
-      const squat = beat(t, .18, .369, .458, .539)
-      const heave = ramp(t, .458, .585)
-      facePartner(p, beat(t, .18, .369, .658, .816))
-      if (victim) {
-        p.stretch += .136 * squat - .262 * heave
-        p.headPitch += .464 * squat
-        p.roll -= 1.494 * s * heave
-        p.lift += .792 * heave
-        both(p, squat, -.143, .086, .143, -1.148)
-        both(p, heave, .193, .207, .039, -1.101, 'open')
-        emote(p, 'smug', squat)
-        emote(p, 'shock', heave)
-        retire(p, t, .591, .726, .458 * s)
-      } else {
-        const carry = beat(t, .461, .588, .653, .817)
-        both(p, offer, .132, .31, -.032, -.468)
-        hand(p, s, squat, -.216, -.235, .39, -1.221, 'open')
-        hand(p, s, carry, -.139, .198, .493, -1.285, 'open', .208)
-        hand(p, s, accent(t, .466, .513, .561), 0, 0, .113)
-        p.stretch += .165 * carry - .351 * squat
-        p.headPitch += .332 * squat - .375 * carry
-        p.pitch += .054 * carry
-        p.roll -= s * .184 * squat
-        p.yaw = s * .892 * beat(t, .637, .744, .79, .957)
-        hand(p, opposite(s), reply, .116, .414, .027, .145, 'fist', .243)
-        p.headYaw -= .811 * s * reply
-        emote(p, 'angry', meet)
-        emote(p, 'smug', carry + reply)
-      }
-    }],
+    b:slate,
+    r:lifting,
     q: ['Mirror rehearsal', ({ p, s, t, offer, meet, reply, victim }) => {
       const sway = beat(t, .065, .216, .267, .42) - beat(t, .283, .417, .482, .612)
       const pose = beat(t, .077, .226, .485, .604)

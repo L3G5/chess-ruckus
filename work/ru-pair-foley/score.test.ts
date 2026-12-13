@@ -25,6 +25,9 @@ const marks:Record<string,readonly Mark[]>={
   'rr-encore':[['looseWing',.246],['wingSqueal',.332],['wingSqueal',.435],['looseWing',.5],['paperCavity',.576],['paperCavity',.624],['air',.657],['foldFlaps',.707],['cartonSits',.795],['wingSqueal',.867]],
   'rb-encore':[['earPop',.226],['pocketPenny',.332],['pocketPenny',.376],['pocketPenny',.42],['glove',.458],['earPop',.466],['coinGrow',.536],['giantPenny',.585],['felt',.607],['air',.658],['pocketPenny',.795],['coverEar',.837],['coverEar',.866]],
   'rq-encore':[['fringe',.164],['velvetDrop',.227],['rugRoll',.304],['heelClick',.359],['rugWave',.435],['air',.488],['earPop',.517],['loneClap',.565],['loneClap',.632],['rugRoll',.695],['velvetDrop',.729],['fringe',.883]],
+  'qp-encore':[['fringe',.204],['loneClap',.288],['balcony',.419],['balcony',.507],['primaries',.562],['crystals',.606],['balcony',.726],['primaries',.766],['fringe',.864]],
+  'qr-encore':[['popCuff',.232],['felt',.315],['towerHeave',.424],['mopSwish',.487],['mopSwish',.532],['mopSwish',.577],['suds',.598],['air',.652],['suds',.72],['soapSkid',.787],['popCuff',.91]],
+  'qb-encore':[['projector',.155],['cutRail',.247],['swoon',.332],['peep',.365],['air',.411],['cutRail',.487],['swoon',.515],['peep',.532],['glove',.578],['cutRail',.623],['swoon',.688],['peep',.73],['fringe',.778],['projector',.848]],
   'np-encore':[['micSwitch',.158],['glove',.291],['crossWands',.404],['wind',.499],['velvetSeat',.541],['launchPad',.561],['launchPad',.646],['knuckle',.847]],
   'qn-encore':[['glass',.171],['atomizer',.317],['noseful',.347],['levelBubble',.389],['atomizer',.439],['noseful',.5],['petals',.535],['feltStep',.58],['feltStep',.655],['petals',.708]],
   'bp-encore':[['air',.244],['latch',.394],['tautLine',.474],['wetFin',.537],['wetFin',.618],['glove',.712],['string',.843]],
@@ -208,5 +211,30 @@ test('the reversing signal in A cues the two bars of the parking waltz in every 
     assert.deepEqual(notes.map(h=>h.rate),[1.4983,.74915,1.4983,1,1,2])
     const rate=(start:number)=>notes[start+2].at-notes[start].at
     assert.ok(rate(0)>rate(3))
+  }
+})
+
+test('the airborne spectator makes contact with the right scenery in each cast',()=>{
+  const sounds=['crystals','shutter','doubleDoor','slamGate']
+  const lamp:Mark[]=[['crystals',.606]]
+  const scripts={
+    court:lamp,festival:lamp,
+    modern:[['shutter',.616]],
+    medieval:[['doubleDoor',.633],['slamGate',.667]],
+  } as const
+  for(const style of Object.keys(scripts) as (keyof typeof scripts)[]){
+    for(const seed of [1,21,87,555])for(const slow of [true,false]){
+      const move={...spec('qp-encore',seed),style,slow}
+      const duration=moveDuration(move)*(slow?1:.55)
+      const track=scoreMove(move,duration)
+      const hits=track.hits.filter(h=>sounds.includes(h.sound))
+      const script=scripts[style]
+      assert.deepEqual(hits.map(h=>h.sound),script.map(([name])=>name))
+      for(const [i,h] of hits.entries()){
+        const arrival=h.at-(h.attack??0)+attack(sample(h.sound,h.take))/h.rate
+        assert.ok(Math.abs(actionTime(arrival/track.seconds,slow)-script[i][1])<.006,style)
+      }
+      assert.ok(!scoreMove(move,duration,false).hits.some(h=>sounds.includes(h.sound)))
+    }
   }
 })

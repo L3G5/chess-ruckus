@@ -1,3 +1,6 @@
+import {slateShot,isSlate} from '../../work/ru-slate/framing'
+import {liftingShot,isLifting} from '../../work/ru-lifting/framing'
+import {ovationShot,isOvation,ovationPath} from '../../work/ru-ovation/framing'
 import {carpetShot,isCarpet} from '../../work/ru-carpet/framing'
 import {flatpackShot,isFlatpack} from '../../work/ru-flatpack/framing'
 import {refundShot,isRefund} from '../../work/ru-refund/framing'
@@ -501,7 +504,7 @@ export class Show {
   private spaceForJump(clip:Motion) {
     const {spec,turn:{result:{piece,move}}}=clip
     const {stage}=this
-    if(!this.mini&&move.from!==null&&(needsHeadroom(spec)||isCarpet(spec)))return lessonRoom(stage,move.from,move.to)
+    if(!this.mini&&move.from!==null&&(isOvation(spec)||isLifting(spec)||needsHeadroom(spec)||isCarpet(spec)))return lessonRoom(stage,move.from,move.to)
     if(this.mini||spec.captured||spec.special||spec.role!=='n'||move.from===null||
         this.options.speed!=='normal'||stage.view.zoom!==1||
         Math.abs(stage.view.elevation-playAngle(stage.style))>1e-6)return 0
@@ -532,7 +535,7 @@ export class Show {
     }
     // Project the prop marks too. A hat or a tossed prize can travel
     // beyond either face, especially across a low, wide board.
-    const marks=isSplashZone(spec)?splashPath:[]
+    const marks=isOvation(spec)?ovationPath:isSplashZone(spec)?splashPath:[]
     for(const [u,y,x=0,z=0] of marks){
       const at=center(move.from).lerp(center(move.to),u)
       at.x+=x;at.y+=y;at.z+=z
@@ -565,7 +568,7 @@ export class Show {
       const angle=sightline(stage,[victim,lead,contact,entrance],ignore,yaw,.60,'capture')
       if(this.options.antics){
         const {spec}=clip
-        const centre=isAfterYou(spec)||isRollCall(spec)||isAllergy(spec)||isParking(spec)||
+        const centre=isSlate(spec)||isLifting(spec)||isOvation(spec)||isAfterYou(spec)||isRollCall(spec)||isAllergy(spec)||isParking(spec)||
           isRefund(spec)||isFlatpack(spec)||isCarpet(spec)
         const mark=centre ? .5 : !spec.interlude&&!spec.encore&&spec.captured ? propAt[spec.role+spec.captured] : undefined
         const extra=spectator(stage,lead,victim,ignore,angle,mark)
@@ -630,6 +633,9 @@ export class Show {
     else if(isRefund(spec))this.lens(...refundShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
     else if(isFlatpack(spec))this.lens(...flatpackShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
     else if(isCarpet(spec))this.lens(...carpetShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
+    else if(isOvation(spec))this.lens(...ovationShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
+    else if(isLifting(spec))this.lens(...liftingShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
+    else if(isSlate(spec))this.lens(...slateShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
     else this.lens(focus,height+padding,clip.angle!,weight,clip.dialogue?this.captionBand:0)
   }
   private followReaction(shot:Cutaway,now:number){

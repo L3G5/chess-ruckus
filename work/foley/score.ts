@@ -5,7 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
-import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand,roseGale,salute,streetBallet,parcelPost,windfall,flyingCarpet} from '../ru-pair-foley/second'
+import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand,roseGale,salute,streetBallet,parcelPost,windfall,flyingCarpet,applause,springClean,filmTake} from '../ru-pair-foley/second'
 import { duetScore } from '../ru-pair-foley'
 import { doubleToast } from '../ru-toast'
 
@@ -91,6 +91,19 @@ const attacks:Partial<Record<Sound,readonly [number,number]>>={
   heelClick:[.005,.005],
   rugWave:[.0857,.0744],
   loneClap:[.0107,.0076],
+  balcony:[.0054,.005],
+  primaries:[.0601,.0482],
+  crystals:[.0092,.0092],
+  doubleDoor:[.1174,.0912],
+  popCuff:[.0485,.0057],
+  towerHeave:[.0101,.01],
+  mopSwish:[.0978,.0909],
+  suds:[.0052,.0053],
+  soapSkid:[.1377,.0958],
+  projector:[.0988,.1921],
+  cutRail:[.0054,.005],
+  swoon:[.1154,.1161],
+  peep:[.0353,.0357],
   crossWands:[.0053,.0051],launchPad:[.0055,.0185],atomizer:[.0172,.0167],noseful:[.0842,.0842],
   tautLine:[.0997,.1002],wetFin:[.0229,.0211],storey:[.0052,.0051],
   roundDoor:[.1929,.193],string:[.0067,.0067],
@@ -477,7 +490,7 @@ type Phrase = [sound: Sound, t: number, gain: number, pitch?: number]
 type Victim = Exclude<Role, 'k'>
 // Each alternate capture has its own cues at the beats in encore/BEATS.md.
 // These are board-space times. Score.add maps them onto a slow camera take.
-type Encore = Phrase[] | ((s:Score,side:number)=>void)
+type Encore = Phrase[] | ((s:Score,side:number,spec:MoveSpec)=>void)
 const encores: Record<Role,Record<Victim,Encore>> = {
   p:{
     p:payroll,
@@ -508,10 +521,10 @@ const encores: Record<Role,Record<Victim,Encore>> = {
     q:flyingCarpet,
   },
   q:{
-    p:[['glove',.251,.113,1.7],['knock',.432,.137,1.72],['glove',.48,.121,1.47],['paper',.567,.135,1.16]],
+    p:applause,
     n:perfume,
-    b:[['knock',.482,.221,1.49],['string',.536,.075,1.5],['string',.607,.069,1.125],['string',.684,.068,.75]],
-    r:[['grunt',.291,.158,.93],['glass',.506,.111,1.22],['ascend',.546,.089,.86]],
+    b:filmTake,
+    r:springClean,
     q:[['glass',.302,.069,.91],['glass',.466,.074,1.28],['glass',.556,.097,1.37],['glass',.596,.069,1.58],['glass',.64,.079,1.25]],
   },
   k:{
@@ -543,7 +556,7 @@ function capture(s: Score, spec: MoveSpec, victim: Victim, antics:boolean) {
   } else if(play){
     if(antics)play(s,side,spec)
   } else if(typeof encore==='function'){
-    if(antics)encore(s,side)
+    if(antics)encore(s,side,spec)
   } else if(encore) {
     encore.forEach(([sound, t, gain, rate], i) =>
       s.add(sound, t, gain, rate, i % 2 ? side : -side))

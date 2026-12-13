@@ -17,6 +17,9 @@ const books: Record<Era,Book> = {court,festival:court,medieval,modern}
 // A hard contact needs more peak level than a long note. Leave the foreground
 // free for the actual chess move, including when the other board is in play.
 const level:Record<Sound,number> = {
+  projector:.059,cutRail:.167,swoon:.051,peep:.104,
+  popCuff:.116,towerHeave:.131,mopSwish:.062,suds:.083,soapSkid:.075,
+  balcony:.115,primaries:.079,crystals:.091,doubleDoor:.057,
   velvetDrop:.103,rugRoll:.131,heelClick:.081,rugWave:.124,loneClap:.165,
   pocketPenny:.074,coinGrow:.081,giantPenny:.109,coverEar:.117,
   wingSqueal:.071,looseWing:.085,paperCavity:.117,foldFlaps:.114,cartonSits:.113,

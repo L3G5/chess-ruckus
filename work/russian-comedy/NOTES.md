@@ -399,3 +399,7 @@ For the knight on f3, let the third visit start with the return of the skipping 
 ### 13 Dec, 14:18 UTC · Вкрути обратно
 
 The repairman fixes a squeak. The customer’s reply «Вкрути обратно. Я потерплю!» tells us how much the repair cost. Save the last squeak for the [other rook](../ru-flatpack/NOTES.md). In [the magic trick](../ru-refund/NOTES.md), the second actor’s ears are perfectly safe until the fourth coin. The [flying carpet](../ru-carpet/NOTES.md) takes a bow while its passenger is still airborne. The question “Then why am I the one flying?!” needs the audience to see both at once. [Twelve frames from the three sketches](../../docs/rooks.jpg).
+
+### 13 Dec, 14:40 UTC · А вы покажите
+
+«Так никто не умирает!» «А вы покажите. Я посмотрю». [The director](../ru-slate/NOTES.md) gets to demonstrate, down to the guilty peek at the audience. In the [balcony](../ru-ovation/NOTES.md) the joke is in «стоя». Once the pawn starts clapping, there’s nothing to stand on. The [weightlifter](../ru-lifting/NOTES.md) gets the most mundane line of the three, «Мне под ним помыть надо!» In English “I need to mop under it!” puts the object in the line just as it appears from under the tower. [Watch all three](../../docs/regents.jpg).

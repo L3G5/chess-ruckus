@@ -1,3 +1,4 @@
+import type {MoveSpec} from '../choreography'
 import type {Score} from '../foley/score'
 
 // Keep the setup well to the left or right of the other actor. Pan only
@@ -285,4 +286,52 @@ export function flyingCarpet(s:Score,side:number){
   s.accent('rugRoll',.695,.147,1.58,0)
   s.accent('velvetDrop',.729,.128,1.35,-side)
   s.accent('fringe',.883,.117,1.013,-side)
+}
+
+export function applause(s:Score,side:number,{style}:MoveSpec){
+  s.accent('fringe',.204,.084,1.15,-side)
+  s.accent('loneClap',.288,.116,1.32,side)
+  s.accent('balcony',.419,.142,1.21,side)
+  s.accent('balcony',.507,.206,.874,side)
+  s.accent('primaries',.562,.133,.883,side)
+  // The only spectator in each company hits a different piece of scenery.
+  if(style==='modern')s.accent('shutter',.616,.26,1.15,side)
+  else if(style==='medieval'){
+    s.accent('doubleDoor',.633,.139,1.13,side)
+    s.accent('slamGate',.667,.103,1.42,side)
+  }else s.accent('crystals',.606,.142,1,side)
+  s.accent('balcony',.726,.169,1.28,-side)
+  s.accent('primaries',.766,.113,1.28,-side)
+  s.accent('fringe',.864,.107,1.13,-side)
+}
+
+export function springClean(s:Score,side:number){
+  s.accent('popCuff',.232,.124,1.03,side)
+  s.accent('felt',.315,.143,.87,-side)
+  s.accent('towerHeave',.424,.172,.947,side)
+  s.accent('mopSwish',.487,.138,1.28,0)
+  s.accent('mopSwish',.532,.087,.92,0)
+  s.accent('mopSwish',.577,.134,1.22,0)
+  s.accent('suds',.598,.093,1.19,0)
+  s.accent('air',.652,.172,1.55,side)
+  s.accent('suds',.72,.12,.795,0)
+  s.accent('soapSkid',.787,.132,1.25,-side)
+  s.accent('popCuff',.91,.168,1.32,-side)
+}
+
+export function filmTake(s:Score,side:number){
+  s.accent('projector',.155,.067,1.14,0)
+  s.accent('cutRail',.247,.159,1.08,-side)
+  s.accent('swoon',.332,.117,1.24,side)
+  s.accent('peep',.365,.103,1.35,side)
+  s.accent('air',.411,.124,1.62,side)
+  s.accent('cutRail',.487,.176,1.27,-side)
+  s.accent('swoon',.515,.094,1.74,side)
+  s.accent('peep',.532,.085,1.62,side)
+  s.accent('glove',.578,.102,1.18,0)
+  s.accent('cutRail',.623,.204,.901,side)
+  s.accent('swoon',.688,.143,.936,-side)
+  s.accent('peep',.73,.116,.92,-side)
+  s.accent('fringe',.778,.092,1.5,side)
+  s.accent('projector',.848,.054,.781,0)
 }

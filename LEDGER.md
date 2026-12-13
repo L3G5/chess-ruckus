@@ -624,3 +624,9 @@ The knight entrances passed 870 automated checks and 24 browser scenarios. The s
 The rook scenes passed 896 checks. One of the 24 browser cases still expected the carpet at 48% where the queen used to step on it. I updated the check to 57.3%, the queen’s flight, and verified the playhead stays there during comparisons and a phone rotation. All 41 files matched on Pages and all three Russian links opened with the right captions.
 
 The player in the [phone trial](work/critic-second-night/NOTES.md) sometimes knew the next move well before landing. The [Skip button](work/skip/NOTES.md) commits the visual result on the main board. The camera returns, the bot may play sooner and the history keeps the complete exchange. A separate sound handle keeps a cut short on one board from silencing the rest of the room. All three browser engines passed with two moves running on separate Bughouse boards.
+
+### 13 Dec, 14:42 UTC · An audience of one
+
+Skip passed 897 automated checks and 25 browser scenarios. The single-file and Pages copies both accepted 1.e4 d5 2.exd5, jumped to Black’s turn and replayed the whole capture. All 41 deployed files matched.
+
+In [three more queen captures](docs/regents.jpg) a spectator grows wings, the actor directs the director, and a queen lifts a tower to wash the floor. [One soundtrack per location](work/ru-pair-foley/NOTES.md) means the recording now checks which set is playing. The shutter, chandelier and castle gates each sounded at the right moment across three browsers. In the gallery, none of 27,720 poses clipped the actors. On the board, a tower at a8 lost part of its crown with zoom off. Widening for the flick left room in all four sets.

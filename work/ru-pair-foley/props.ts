@@ -1,3 +1,6 @@
+import {screenTestSounds} from './screenTest'
+import {houseworkSounds} from './housework'
+import {ovationSounds} from './ovation'
 import {rugSounds} from './rug'
 import {refundSounds} from './refund'
 import {cartonSounds} from './carton'
@@ -131,4 +134,4 @@ const pagesShut:Instrument=(hz,noise,band)=>{
   }
   return stack
 }
-export const pairSounds={...rugSounds,...refundSounds,...cartonSounds,...valetSounds,...whistleSounds,...roseSounds,...newsstandSounds,...conciergeSounds,...pillowSounds,...paradeSounds,...rainSounds,...portraitSounds,...airshowSounds,...fortressSounds,...fairSounds,...runwaySounds,...balconySounds,...matineeSounds,...pawnSounds,...inkSounds,...royalSounds,...houseSounds,...radioSounds,...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}
+export const pairSounds={...screenTestSounds,...houseworkSounds,...ovationSounds,...rugSounds,...refundSounds,...cartonSounds,...valetSounds,...whistleSounds,...roseSounds,...newsstandSounds,...conciergeSounds,...pillowSounds,...paradeSounds,...rainSounds,...portraitSounds,...airshowSounds,...fortressSounds,...fairSounds,...runwaySounds,...balconySounds,...matineeSounds,...pawnSounds,...inkSounds,...royalSounds,...houseSounds,...radioSounds,...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}
