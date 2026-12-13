@@ -266,7 +266,10 @@ export class Dialogs {
       }
       this.cropLabels()
     }else if(this.mode!=='library')localize(this.dialog)
-    if(!this.open) this.dialog.showModal()
+    if(!this.open){
+      this.dialog.showModal()
+      this.game.sound.pauseBoard(true)
+    }
     if(old===this.active) $('.contents',this.dialog).scrollTop=last
   }
 
@@ -501,6 +504,11 @@ export class Dialogs {
       this.rehearse(undefined,preview,undefined,{
         options:this.draft,match:new Match(this.draft,this.positions),photos:this.photos,
         director:this.director,sound:g.sound,language:()=>g.language(),
+        command:()=>{
+          this.draft.sound=!this.draft.sound
+          if(this.draft.sound&&!this.draft.volume)this.draft.volume=.64
+          this.previewSound()
+        },
       })
       return
     }

@@ -255,3 +255,9 @@ A player tried to watch the pancake dialogue again and tapped the reply. Another
 The passenger has a ticket. The suitcase caught the train. At the click of the latch, the [bag rolls away and waves](../ru-luggage/NOTES.md). The visible palm matters most. In the enlarged Medieval mate it was 43% visible at the middle of the wave. Now it is 99%. The tiny board still asks more of the eye. Use [the enlarged library](https://l3g5.github.io/chess-ruckus/?clip=mate-train&set=medieval&take=42&line=0&lang=ru) to see why the king should have taken hand luggage.
 
 In «Ударная смена» the wind-up leaves the pawn's eyes visible. «Ни слова никому» puts the fingertip by the lips and «Начистить нимб» takes the long way around the bishop's new headphones. The [gesture tests](../ru-sleeves/NOTES.md) include the photo frame.
+
+### 13 December, 03:14 UTC · В погоню за пробкой
+
+A knight would like you to think he can catch a cork. Let him notice the pop a little late. Keep the [sound with the cork](../ru-resume-audio/NOTES.md) as the take changes, even at a quarter of the usual speed. The other knight hiccups twice and tries to blink it away. In the bishop’s «Ни слова никому» the hand closes a little zipper. The rook’s «Грузовой лифт» waits for a bell.
+
+The missed slap needed more work. The glove could make its noise well before it came near the other pawn. If you joined mid-swing, you could miss it entirely. I aligned the loudest part of the whoosh with the passing glove. The two slaps passed the measurement at four speeds, both from the start and after a seek. All 1,428 two-line capture scores in the listening review now use their full action clock.

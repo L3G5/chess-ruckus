@@ -1,6 +1,6 @@
 import type { MoveSpec, Pose, Role, Side } from './model'
 import {
-  TAU, accent, arc, beat, blink, both, clamp, ease, emote,
+  TAU, accent, arc, beat, blink, both, clamp, ease, emote, gestureTime,
   glove, hand, mirror, opposite, phase, ramp, random, skips, wave,
 } from './motion'
 
@@ -895,7 +895,7 @@ export const quietDuration = (spec: MoveSpec) => lookup(spec)[1]
 export function performRoutine(p: Pose, spec: MoveSpec, t: number) {
   const s = mirror(spec.seed)
   const amplitude = .908 + .174 * random(spec.seed, 1)
-  t += .023 * (random(spec.seed, 2) * 2 - 1) * wave(t)
+  t = gestureTime(spec.seed, t)
   const u = phase(t, .116, .789)
   const prep = accent(t, 0, .112, .243)
   const air = arc(u)

@@ -108,7 +108,7 @@ test('turning off antics preserves physical movement and separately enabled dial
 })
 
 test('a close-up stretches beats without pitching the voice or missing the swing', () => {
-  for (const kind of ['slap', 'mock', 'rude', 'talk'] as const) {
+  for (const kind of ['slap', 'slap-return', 'mock', 'rude', 'talk'] as const) {
     const normal = scoreCue(kind, 'p', 92, false, true, 1, 'Nell')
     const stretch = kind === 'talk' ? 1.46 : 1.38
     for (const fast of [false, true]) {
@@ -117,13 +117,14 @@ test('a close-up stretches beats without pitching the voice or missing the swing
       assert.equal(cut.seconds, normal.seconds * scale)
       for (const [i, hit] of cut.hits.entries()) {
         const beat = normal.hits[i]
-        const attack = hit.sound === 'glove' ? .123 : 0
-        assert.ok(Math.abs(hit.at + attack - (beat.at + attack) * scale) < 1e-8)
+        assert.equal(hit.attack,beat.attack)
+        assert.ok(Math.abs(hit.at - beat.at * scale) < 1e-8)
         assert.equal(hit.rate, beat.rate)
       }
-      if (kind === 'slap') {
+      if (kind === 'slap'||kind==='slap-return') {
         const swing = cut.hits.find(h => h.sound === 'glove')!
-        assert.ok(Math.abs((swing.at + .123) / cut.seconds - .422) < .001)
+        assert.ok(Math.abs(swing.at / cut.seconds - .422) < .001)
+        assert.ok(swing.attack && Math.abs(swing.attack*swing.rate-(swing.take?.113:.128))<1e-6)
       }
     }
   }

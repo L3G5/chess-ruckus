@@ -44,7 +44,9 @@ const select=(id:string,name:string,items:Record<string,string>)=>
   '<select aria-label="'+name+'" id="'+id+'">'+Object.entries(items).map(([key,label])=>
     '<option value="'+key+'">'+label+'</option>').join('')+'</select>'
 
-export type Programme=Pick<Session,'options'|'match'|'photos'|'director'|'sound'|'language'>
+export type Programme=Pick<Session,'options'|'match'|'photos'|'director'|'sound'|'language'> & {
+  command(action:'sound'):void
+}
 export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=false,fromCast=false) {
   return `<div id="cinema">
     <nav class="reels" aria-label="Animation type">${Object.entries(groups).map(([key,label])=>
@@ -69,6 +71,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
           ${control('play','Play','Play animation')}
           ${control('restart','RotateCcw','Replay')}
           <input id="playhead" aria-label="Animation position" title="Drag to scrub. Use comma and period to step through the action." type="range" min="0" max="1000" value="0">
+          ${control('sound','Volume2','Mute sound',false,'aria-keyshortcuts="M"')}
           <button type="button" class="control film-locale" data-film="locale"></button>
           ${control('loop','RefreshCw','Loop',false,'aria-pressed="false"')}
           ${select('play-rate','Playback speed',{'.25':'0.25×','.5':'0.5×','1':'1×','1.5':'1.5×'})}
@@ -202,6 +205,8 @@ export class Library {
       this.last=0
       if(this.playing) this.audio()
     }
+    // Keep Space on playback when the viewer clicks the speaker.
+    $('[data-film="sound"]').onmousedown=e=>e.preventDefault()
     this.host.onclick=e=>{
       const button=(e.target as HTMLElement).closest('button')
       if(!button) return
@@ -263,9 +268,12 @@ export class Library {
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause()},{signal})
     document.addEventListener('keydown',e=>{
       const tag=(e.target as HTMLElement).tagName
-      if(e.altKey||e.metaKey||e.ctrlKey||(tag==='INPUT'&&e.target!==this.dial)) return
+      if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||(tag==='INPUT'&&e.target!==this.dial)) return
       const key=shortcutKey(e)
-      if(key==='f'){
+      if(key==='m'&&!e.shiftKey&&tag!=='SELECT'){
+        e.preventDefault()
+        if(!e.repeat)this.command('sound')
+      } else if(key==='f'){
         e.preventDefault()
         if(!e.repeat) this.command('enlarge')
       } else if(key==='t'){
@@ -301,12 +309,21 @@ export class Library {
 
   private localizeControls(){
     this.toolbar()
+    this.soundButton()
     const button=$('[data-film="locale"]')
     button.textContent=localeCode()
     button.setAttribute('aria-label',button.title=localeTitle())
     const preview=$('[data-film="enlarge"]')
     preview.setAttribute('aria-label',t(this.expanded?'Show animation list':'Enlarge preview'))
     preview.title=preview.getAttribute('aria-label')+' (F)'
+  }
+  private soundButton(){
+    const on=this.game.options.sound
+    const button=$('[data-film="sound"]')
+    const label=t(on?'Mute sound':'Enable sound')
+    button.setAttribute('aria-label',label)
+    button.title=label+' (M)'
+    button.innerHTML=icon(on?'Volume2':'VolumeX',19)
   }
   private get expanded(){return this.host.closest('dialog')!.classList.contains('enlarged')}
   restoreList(){
@@ -670,6 +687,12 @@ export class Library {
     if(options.length>1)return options[(options.indexOf(this.clip)+1)%options.length]
   }
   private command(command:string) {
+    if(command==='sound'){
+      this.game.command('sound')
+      this.soundButton()
+      if(this.playing&&this.game.options.sound)this.audio()
+      return
+    }
     if(command==='enlarge')this.enlarge(!this.expanded)
     if(command==='script'){
       if(this.subtitles.close(true))return
@@ -834,7 +857,7 @@ export class Library {
     this.again=this.still=0
     this.playing=false
     this.playButton()
-    this.game.sound.stop()
+    this.game.sound.stopPreview()
   }
   private frame=(now:number)=>{
     if(this.playing){
@@ -893,7 +916,7 @@ export class Library {
     }
   }
   dispose(){
-    this.game.sound.stop()
+    this.game.sound.stopPreview()
     clearTimeout(this.linkTimer)
     cancelAnimationFrame(this.clockId)
     this.observer.disconnect()

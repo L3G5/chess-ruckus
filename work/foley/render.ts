@@ -6,7 +6,7 @@ import type { Score } from './score'
 export function render(context: BaseAudioContext, score: Score, pan: number) {
   const parts = score.hits.map(hit => ({
     ...hit,
-    start: Math.round(Hz * (hit.attack ? Math.max(.003, hit.at - hit.attack) : hit.at)),
+    start: Math.round(Hz * (hit.at - (hit.attack ?? 0))),
     data: sample(hit.sound, hit.take),
   }))
   const end = Math.max(0, ...parts.map(p => p.start + Math.ceil(p.data.length / p.rate)))
@@ -16,9 +16,13 @@ export function render(context: BaseAudioContext, score: Score, pan: number) {
   for (const { start, data, rate, gain, offset } of parts) {
     const angle = (Math.max(-.92, Math.min(.92, center + offset)) + 1) * Math.PI / 4
     const l = Math.cos(angle) * gain, r = Math.sin(angle) * gain
-    for (let i = start, pos = 0; pos < data.length - 1; i++, pos += rate) {
+    // Seeking into an attack skips the elapsed samples. Restarting the
+    // whoosh here would put the audible slap after the glove had passed.
+    const skipped=Math.max(0,-start)
+    for (let i = start+skipped, pos = skipped*rate; pos < data.length - 1; i++, pos += rate) {
       const ix = Math.floor(pos)
-      const value = data[ix] + (pos - ix) * (data[ix + 1] - data[ix])
+      const fade=skipped?Math.min(1,i/(Hz*.003)):1
+      const value = (data[ix] + (pos - ix) * (data[ix + 1] - data[ix])) * fade
       left[i] += l * value
       right[i] += r * value
     }

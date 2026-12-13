@@ -43,6 +43,19 @@ export function random(seed: number, channel = 0) {
   return ((x ^ (x >>> 15)) >>> 0) / 4294967296
 }
 
+/** The performer's hands, the prop and the sound all use this take's tempo. */
+const drift = (seed: number) => .023 * (random(seed, 2) * 2 - 1)
+export const gestureTime = (seed: number, t: number) => t + drift(seed) * wave(t)
+
+/** Invert the small timing variation to put a sound at a specific gesture.
+ * The correction's slope stays below .145, so seven iterations suffice. */
+export function gestureCue(seed: number, mark: number) {
+  const d = drift(seed)
+  let t = mark
+  for(let i=0;i<7;i++) t=mark-d*wave(t)
+  return t
+}
+
 export const mirror = (seed: number, channel = 0): Side => random(seed, channel) < .5 ? -1 : 1
 export const opposite = (s: Side): Side => s === 1 ? -1 : 1
 export const glove = (p: Pose, s: Side): Glove => s === 1 ? p.right : p.left

@@ -158,6 +158,11 @@
   .library .reels button{font-size:clamp(10px,3.2vw,12px)}
   #cinema .takes-bar [data-film=vary] span{display:none}
 }
+/* Keep the slider usable alongside the speaker on narrow phones. */
+@media(max-width:375px),(max-width:530px) and (max-height:540px) and (min-aspect-ratio:6/5){
+  .transport{flex-wrap:wrap;row-gap:0}
+  #playhead{order:-1;flex:0 0 100%}
+}
 @media(max-height:415px) and (min-aspect-ratio:6/5) {
   .library .film-heading{padding:0}
   .library .film-heading p:has([data-film=compare][hidden]){display:none}

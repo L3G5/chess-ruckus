@@ -7,6 +7,7 @@ import { opening } from './openings'
 import type { Level, Move, Position, Role, SearchOptions } from './types'
 
 const MATE = 30000
+const MATING_DELIVERY = 1200
 const INFINITY = 40000
 const STOP = Symbol('time budget exhausted')
 
@@ -68,7 +69,7 @@ function partnerValues(pos: Position, moves: Move[], partner?: Position): Partia
       for (const drop of drops) {
         if (!attacks(preview.board, drop.to, role, color, king)) continue
         if (!legalMoves(advance(preview, drop)).length) {
-          bonus += 1200
+          bonus += MATING_DELIVERY
           break
         }
       }
@@ -214,10 +215,11 @@ export function analyze(pos: Position, level: Level, options: SearchOptions = {}
   const moves = legalMoves(pos)
   if (status(pos, moves).over) return result(null, 'finished')
   if (moves.length === 1) return result(moves[0], 'forced')
-  const book = options.book === false ? undefined : opening(pos, random)
-  if (book) return result(book, 'opening')
-
+  // Empty pockets can hide a mating drop that one opening capture supplies.
   const supplies = partnerValues(pos, moves, options.partner)
+  const book = options.book === false ? undefined : opening(pos, random)
+  if (book && Object.values(supplies).every(n => n < MATING_DELIVERY)) return result(book, 'opening')
+
   let variety = config.variety
   if (pos.variant === 'chess960' && pos.fullmove <= 2) variety = Math.max(variety, 23)
   if (pos.variant !== 'bughouse' && pos.board.filter(Boolean).length <= 5) variety *= 0.25

@@ -30,7 +30,7 @@ const seatView=(black:boolean)=>black?Math.PI:0
 
 export class Session {
   readonly hud=new Hud($('#game'))
-  readonly sound=new Foley()
+  readonly sound=new Foley(()=>this.time/1000)
   readonly main=new Show($('#board'),this.sound)
   partner?:Show
   readonly voice=new Bubbles(this.main,this.sound)
@@ -88,7 +88,10 @@ export class Session {
     this.observer.observe($('#other'))
     document.addEventListener('pointerdown',()=>this.sound.unlock(),{signal,capture:true})
     document.addEventListener('keydown',e=>{this.sound.unlock();this.shortcut(e)},{signal})
-    document.addEventListener('visibilitychange',()=>{if(document.hidden) this.sound.stop();this.previous=0},{signal})
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden)this.sound.pauseBoard(true)
+      this.previous=0
+    },{signal})
     document.addEventListener('fullscreenchange',()=>this.hud.fullScreen(!!document.fullscreenElement),{signal})
     $('#game').addEventListener('click',e=>{
       // The dialog may already have removed the clicked button, for example
@@ -605,7 +608,11 @@ export class Session {
     requestAnimationFrame(this.loop)
     const delta=this.previous?Math.min(time-this.previous,400):0
     this.previous=time
-    if(this.paused){
+    const paused=this.paused
+    this.sound.pauseBoard(paused)
+    if(paused){
+      // The first frame back starts at the same pose as the resumed sound.
+      this.previous=0
       if(!document.hidden){
         this.main.refreshPaused(this.time)
         this.partner?.refreshPaused(this.time)

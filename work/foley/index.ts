@@ -1,10 +1,12 @@
 import type { MoveSpec, Role } from '../choreography/index'
 import { render } from './render'
-import { scoreConversation, scoreCue, scoreMove } from './score'
-import type { Cue, Score } from './score'
+import { scoreConversation, scoreCue, scoreMove, Score } from './score'
+import type { Cue } from './score'
 export type { Cue } from './score'
 
-type Playing = { source: AudioBufferSourceNode, level: GainNode }
+type Channel = 'board' | 'preview' | 'ui'
+type Track = { buffer: AudioBuffer, channel: Channel, start: number }
+type Playing = { source: AudioBufferSourceNode, level: GainNode, track: Track }
 type WebKitWindow = Window & { webkitAudioContext?: typeof AudioContext }
 type PerformanceOptions = { speed?: string, antics?: boolean }
 
@@ -32,7 +34,12 @@ export class Foley {
   private graceUntil = 0
   private holdTalkUntil = 0
   private active = new Set<Playing>()
+  private held = new Set<Track>()
+  private paused = false
+  private pausedAt = 0
   private last = new Map<Cue, number>()
+
+  constructor(private readonly gameSeconds?: () => number) {}
 
   private get audible() {
     return !this.disposed && this.enabled && this.volume > 0
@@ -64,7 +71,7 @@ export class Foley {
       }
       const ctx = this.context
       if (ctx.state !== 'running') {
-        if (performance.now() > this.graceUntil) this.stop()
+        if (performance.now() > this.graceUntil) this.silence()
         // Permit a gesture's own tap while resume is pending. Never queue
         // computer moves indefinitely while the page is in the background.
         this.graceUntil = performance.now() + 160
@@ -80,7 +87,8 @@ export class Foley {
     this.fast = options.speed === 'fast'
     this.antics = options.antics !== false
     this.volume = Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 0
-    if (!this.audible) this.stop()
+    // A draft mute can be cancelled without discarding a paused board.
+    if (!this.audible) this.silence()
     if (this.context && this.master) {
       this.master.gain.setTargetAtTime(this.audible ? this.volume : 0, this.context.currentTime, .005)
     }
@@ -100,40 +108,66 @@ export class Foley {
     action: MoveSpec | Cue | Score, role: Role, durationMs: number, seed: number, from: number, rate: number,
     reply?: Role, names?: readonly [string, string?],
   ) {
-    this.stop()
+    this.stopPreview()
     if(!this.audible||!this.context) return
     const score = typeof action==='object'&&'hits' in action ? action
       : reply ? scoreConversation(role, reply, seed, durationMs, names)
       : typeof action === 'string' ? scoreCue(action, role, seed, false, true, 1, names?.[0])
       : scoreMove(action, durationMs)
-    for(let i=score.hits.length-1;i>=0;i--){
-      const beat=score.hits[i].at/score.seconds
-      if(beat<from) score.hits.splice(i,1)
-      else score.hits[i].at=(beat-from)*durationMs/1000/rate
+    // A clip can be scrubbed many times. Do not edit its original cue sheet.
+    const cut=new Score(score.seed,durationMs/1000/rate)
+    for(const hit of score.hits) {
+      const beat=hit.at/score.seconds
+      if(beat>=from)cut.hits.push({...hit,at:(beat-from)*cut.seconds})
     }
-    this.play(score,0)
+    if(cut.hits.length)this.play(cut,0,'preview')
   }
 
   cue(kind: Cue, role: Role = 'p', pan = 0, stretch = 1, name?: string): void {
     if (!this.audible || !this.context) return
-    const now = this.context.currentTime
+    const ui=kind==='ui'||kind==='select'||kind==='place'
+    const now=ui?this.context.currentTime:this.clock()
     if (now - (this.last.get(kind) ?? -Infinity) < (debounce[kind] ?? .05)) return
     if (kind === 'talk' && now < this.holdTalkUntil) return
     this.last.set(kind, now)
     const score = scoreCue(kind, role, Math.floor(Math.random() * 0x100000000), this.fast, this.antics, stretch, name)
     if (kind.startsWith('slap') || kind.startsWith('mock') || kind === 'rude') this.holdTalkUntil = now + score.seconds
-    this.play(score, pan)
+    this.play(score,pan,ui?'ui':'board')
   }
 
-  private play(score: Score, pan: number) {
+  private clock() {
+    return this.gameSeconds?.() ?? this.context?.currentTime ?? 0
+  }
+
+  private play(score: Score, pan: number, channel:Channel='board') {
     const ctx = this.context
     if (!ctx || !this.master || (ctx.state !== 'running' && performance.now() > this.graceUntil)) return
     try {
-      const source = ctx.createBufferSource()
-      source.buffer = render(ctx, score, pan)
-      const level = ctx.createGain()
+      const track:Track={buffer:render(ctx,score,pan),channel,start:this.clock()}
+      if(this.paused&&channel==='board') this.park(track)
+      else this.start(track)
+      return () => {
+        this.held.delete(track)
+        for(const voice of this.active)if(voice.track===track)this.fade(voice)
+      }
+    } catch {
+      // Losing an output device mid-match should never block a chess move.
+    }
+  }
+
+  private start(track:Track,from=0) {
+    const ctx=this.context
+    if(!ctx||!this.master||!this.audible||from>=track.buffer.duration)return
+    try{
+      const source=ctx.createBufferSource()
+      source.buffer=track.buffer
+      const level=ctx.createGain()
+      if(from>0){
+        level.gain.setValueAtTime(0,ctx.currentTime)
+        level.gain.linearRampToValueAtTime(1,ctx.currentTime+.005)
+      }
       source.connect(level).connect(this.master)
-      const playing = { source, level }
+      const playing = { source, level, track }
       source.onended = () => {
         this.active.delete(playing)
         source.disconnect()
@@ -141,11 +175,38 @@ export class Foley {
       }
       const oldest = this.active.values().next().value
       if (oldest && this.active.size >= 6) this.fade(oldest)
-      source.start()
+      source.start(0,from)
       this.active.add(playing)
-      return ()=>{if(this.active.has(playing))this.fade(playing)}
     } catch {
-      // Losing an output device mid-match should never block a chess move.
+      // The device can change while the board is paused.
+    }
+  }
+
+  private park(track: Track) {
+    const oldest=this.held.values().next().value
+    if(oldest&&this.held.size>=6)this.held.delete(oldest)
+    this.held.add(track)
+  }
+
+  /** The two boards follow one game clock. Menu taps and preview clips can
+   * use the same device independently while that clock is stopped. */
+  pauseBoard(pause:boolean) {
+    if(this.paused===pause)return
+    this.paused=pause
+    if(pause){
+      this.pausedAt=this.clock()
+      for(const voice of this.active)if(voice.track.channel==='board'){
+        this.park(voice.track)
+        this.fade(voice)
+      }
+    } else {
+      const now=this.clock()
+      for(const track of this.held){
+        const offset=Math.max(0,this.pausedAt-track.start)
+        track.start=now-offset
+        this.start(track,offset)
+      }
+      this.held.clear()
     }
   }
 
@@ -158,7 +219,16 @@ export class Foley {
     this.active.delete(playing)
   }
 
+  stopPreview(): void {
+    for(const voice of this.active)if(voice.track.channel==='preview')this.fade(voice)
+  }
+
   stop(): void {
+    this.held.clear()
+    this.silence()
+  }
+
+  private silence(){
     for (const voice of this.active) this.fade(voice)
     this.last.clear()
     this.holdTalkUntil = 0

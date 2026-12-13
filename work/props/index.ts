@@ -3,7 +3,7 @@ import type { Figure } from '../../src/art/carved'
 import { halfPi, tau, type Point } from '../../src/art/sculpt'
 import type { SetStyle } from '../../src/game/options'
 import { moveName, type MoveSpec, type Pose } from '../choreography/index'
-import { accent, arc, beat, mirror, opposite, phase, ramp, random, wave } from '../choreography/motion'
+import { accent, arc, beat, gestureTime, mirror, opposite, phase, ramp, wave } from '../choreography/motion'
 import {
   across, bronze, face, flat, gold, ink, leaf, make, PropFrame, reveal, ruby, sides, silk, straw,
   type Animate, type Builder, type Props,
@@ -531,7 +531,7 @@ export class StageProps {
     }
     this.root.visible=act.root.visible=true
     const side=spec.propSide??mirror(spec.seed)
-    const clock=pair?t:t+.023*(random(spec.seed,2)*2-1)*wave(t)
+    const clock=pair?t:gestureTime(spec.seed,t)
     slot.cue.set(actor,pose,style,clock,victim?opposite(side):side,facing)
     slot.play?.(slot.cue,actor)
     if(act.play && act.mover?.cue.root.visible && act.victim?.cue.root.visible) {

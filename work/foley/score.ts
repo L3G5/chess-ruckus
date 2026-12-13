@@ -1,6 +1,6 @@
 import type { MoveSpec, Role } from '../choreography/index'
 import { clockTime, contactAt, dropAt, moveVariant, promotionAt, reactionDuration } from '../choreography/index'
-import { random } from '../choreography/motion'
+import { gestureCue, random } from '../choreography/motion'
 import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
@@ -25,6 +25,10 @@ type Hit = {
 // Relative sizes of the six wooden bases.
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
+const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  glove:[.128,.113], hic:[.0455,.0454], paper:[.087,.067], whisper:[.061,.069], shutter:[.012,.013],
+}
+
 export class Score {
   readonly hits: Hit[] = []
   constructor(readonly seed: number, readonly seconds: number, private voices = true, private slow = false) {}
@@ -40,6 +44,16 @@ export class Score {
       gain: gain * (.93 + .14 * random(this.seed, index + 1)),
       rate: rate * (1 + spread * (2 * random(this.seed, index + 2) - 1)),
     })
+  }
+
+  /** Put the audible accent on this mark. These are the attack lengths of
+   * the two synthesized takes at unity pitch, independent of play speed. */
+  accent(sound: Sound, t: number, gain: number, rate = 1, offset = 0) {
+    const index=this.hits.length
+    this.add(sound,t,gain,rate,offset)
+    const hit=this.hits[index]
+    const lead=attacks[sound]
+    if(hit && lead)hit.attack=lead[hit.take]/hit.rate
   }
 
   land(role: Role, t: number, force = 1, offset = 0) {
@@ -61,9 +75,13 @@ export function excerpt(score:Score,startMs:number,durationMs:number,spread=1){
 
 /** Small gestures specific to the named routines in choreography/routines.ts.
  * A quiet walk can get by with nothing but feet and a sleeve. */
-function walk(s: Score, spec: MoveSpec) {
+function walk(s: Score, spec: MoveSpec, antics: boolean) {
   const { role } = spec
   const v = moveVariant(spec)
+  const mark = (time:number)=>gestureCue(spec.seed,time)
+  const prop = (sound:Sound,time:number,gain:number,rate:number)=>{
+    if(antics)s.accent(sound,mark(time),gain,rate)
+  }
   const x = (u: number) => .116 + .673 * u
   const stride = (n: number) => {
     for (let i = 1; i < n; i++) s.land(role, x(i / n), .29 + .08 * (i % 2))
@@ -87,21 +105,35 @@ function walk(s: Score, spec: MoveSpec) {
       if (v === 7) s.add('felt', .28, .062, .8)
       if (v === 8 || v === 9) s.add('glove', v === 9 ? .17 : .25, .15, 1.37)
       if (v === 10 || v === 11) stride(3)
+      if (v === 1) prop('paper',.284,.135,1.08)
+      if (v === 3) {
+        prop('paper',.604,.127,1.47)
+        prop('knock',.742,.096,1.53)
+      }
+      if (v === 10) prop('glove',.464,.144,1.38)
       break
     case 'n':
       s.add('knock', .08, .183, .91)
       if (v === 6) { // Polite hiccup. The second sneaks out past the glove.
-        s.add('hic', .206, .166)
-        s.add('hic', .559, .114, 1.15)
+        s.accent('hic', mark(.312), .166)
+        s.accent('hic', mark(.631), .114, 1.15)
       } else if (v === 10) { // Chasing the cork
-        s.add('cork', .18, .28)
-        s.add('glove', .37, .104, 1.42)
+        s.add('cork', mark(.243), .28)
+        s.accent('glove', mark(.538), .104, 1.42)
       } else {
         if ([2,3,4,7,11].includes(v)) rustle(.255)
         const toast = [0,4,8,9].includes(v) ? .35 : .803
         s.add('glass', toast, .106)
         if (v === 0 || v === 11) s.add('glass', toast + .071, .065, 1.17)
         if (v === 9) s.add('glass', .589, .071, .93)
+        // The dive, the loop and one loose stirrup end on the same hoofbeat.
+        // Let the rider give himself away on the way there.
+        if (v === 5) prop('descend',.521,.078,1.39)
+        if (v === 3) prop('ascend',.276,.073,1.11)
+        if (v === 7) {
+          prop('ratchet',.286,.109,1.35)
+          prop('knock',.518,.075,1.69)
+        }
       }
       break
     case 'b':
@@ -109,10 +141,16 @@ function walk(s: Score, spec: MoveSpec) {
       else if (v === 4 || v === 7) {
         rustle()
         if (v === 4) pluck(.35, .75)
-      } else if (v === 2 || v === 11) s.add('gasp', .171, .118)
+      } else if (v === 2 || v === 11) s.add('gasp', v === 11 ? mark(.268) : .171, .118, v === 11 ? .8 : 1)
       else {
-        s.add('whisper', v === 8 ? .44 : .241, .113, .85)
+        if(v===10)s.accent('whisper',mark(.431),.113,.85)
+        else s.add('whisper', v === 8 ? .44 : .241, .113, .85)
         if (v === 0 || v === 9) s.add('whisper', .457, .095, 1.12)
+        if (v === 1) { // The zipper sticks halfway.
+          prop('reel',.226,.115,1.44)
+          prop('ratchet',.437,.101,1.51)
+        }
+        if (v === 9) prop('paper',.677,.149,1.55)
       }
       break
     case 'r':
@@ -123,10 +161,14 @@ function walk(s: Score, spec: MoveSpec) {
       } else {
         s.add('felt', v === 7 ? .41 : .234, .14, .64)
         if (v === 1 || v === 11) s.add('grunt', .19, .128)
+        if (v === 0) prop('bell',.262,.107,.82)
+        if (v === 6) prop('hinge',.333,.098,.87)
+        if (v === 11) prop('reverse',.36,.102,.86)
         if (v === 4 || v === 5) s.add('knock', v === 4 ? .516 : .611, .21, .84)
         if (v === 3 || v === 10) {
           s.add('knock', .297, .111)
           s.add('knock', .546, .109)
+          if (v === 10) prop('bubble',.428,.078,1.18)
         }
       }
       break
@@ -139,6 +181,10 @@ function walk(s: Score, spec: MoveSpec) {
       } else {
         rustle(v === 2 ? .526 : .239)
         if (v === 9 || v === 1 || v === 5) s.add('glass', .291, .062, 1.22)
+        if (v === 4) prop('clap',.728,.092,1.04) // One admirer in a full house.
+        if (v === 5) prop('glove',.468,.136,.85)
+        if (v === 6) prop('shutter',.674,.121,1.31)
+        if (v === 9) prop('knock',.549,.119,1.75)
         if (v === 7) stride(3)
       }
       break
@@ -150,6 +196,9 @@ function walk(s: Score, spec: MoveSpec) {
       else s.add('felt', .318, .115, 1.5)
       if (v === 6 || v === 3 || v === 9) s.add('squeak', .496, .125)
       if (v === 1 || v === 7) s.add('glass', .711, .067, .82)
+      if (v === 4) prop('glass',.513,.088,1.37)
+      if (v === 6) prop('glass',.412,.093,.917)
+      if (v === 10) prop('glove',.211,.136,.86)
       break
   }
 }
@@ -296,7 +345,7 @@ const investitures:Record<NonNullable<MoveSpec['promotion']>,Phrase[]>={
 }
 
 export function scoreMove(spec: MoveSpec, durationMs: number, antics = true) {
-  const seconds = Number.isFinite(durationMs) ? Math.min(4, Math.max(.08, durationMs / 1000)) : .16
+  const seconds = Number.isFinite(durationMs) ? Math.min(6, Math.max(.08, durationMs / 1000)) : .16
   const s = new Score(spec.seed, seconds, antics, !!(spec.slow && spec.captured && !spec.reduced))
   const { role, captured, special } = spec
   if (spec.reduced || seconds <= .21) {
@@ -333,7 +382,7 @@ export function scoreMove(spec: MoveSpec, durationMs: number, antics = true) {
     else if (special === 'promotion') {
       s.add('felt', .04, .115)
       s.land('p', .596, .77)
-    } else walk(s, spec)
+    } else walk(s, spec, antics)
     if (special === 'promotion') {
       s.add('air', .608, .119, 1.19)
       const promoted=spec.promotion??'q'
@@ -442,7 +491,7 @@ export function scoreCue(kind: Cue, role: Role, seed: number, fast = false, anti
       break
     case 'slap-return':
       s.add('felt', .129, .106, 1.02, -.24)
-      s.add('glove', .422 - .123 / s.seconds, .236, .91, .08)
+      s.accent('glove', .422, .236, .91, .08)
       s.add('spring', .491, .144, 1.36, -.13)
       s.add('hic', .615, .101, 1.41, -.25)
       s.land('p', .81, .48, -.25)
@@ -466,7 +515,7 @@ export function scoreCue(kind: Cue, role: Role, seed: number, fast = false, anti
       break
     case 'slap':
       s.add('felt', .129, .117, .91, -.153)
-      s.add('glove', .422 - .123 / s.seconds, .247, .91, .084)
+      s.accent('glove', .422, .247, .91, .084)
       // No contact. Give the hanging hand its full, embarrassing pause.
       s.land('p', .81, .59, .241)
       break

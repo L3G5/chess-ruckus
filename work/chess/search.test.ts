@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createBot, createPosition, fromFen, legalMoves, play, transfer } from './index'
+import { createBot, createPosition, fromFen, legalMoves, parseSquare, play, transfer } from './index'
 import { analyze, bestMove } from './search'
 import type { Level, Move, Position } from './types'
 
@@ -97,4 +97,31 @@ test('bot cancellation, replacement and disposal resolve stale requests cleanly'
   assert.equal(await third, null)
   bot.dispose()
   assert.equal(await bot.choose(pos, 'intermediate'), null)
+})
+
+test('an opening capture that supplies mate gets a search for either color',()=>{
+  const line=(board:'A'|'B',moves:string)=>{
+    let pos=createPosition('bughouse',518,board)
+    for(const m of moves.split(' ')) {
+      pos=play(pos,{from:parseSquare(m.slice(0,2)),to:parseSquare(m.slice(2))}).position
+    }
+    return pos
+  }
+  for(const [a,b,capture,drop] of [
+    ['e2e4 e7e5 g1f3 b8c6','f2f4 e7e5 a2a3 f8c5 a3a4','Nxe5','P@f2#'],
+    ['d2d4 d7d5 c2c4','e2e4 f7f5 f1c4 a7a6','dxc4','P@f7#'],
+  ]){
+    const pos=line('A',a),partner=line('B',b)
+    for(const level of levels){
+      const opts={depth:2,seed:2,timeMs:1000}
+      assert.equal(analyze(pos,level,opts).source,'opening')
+      const report=analyze(pos,level,{...opts,partner})
+      assert.equal(report.source,'search')
+      const sent=play(pos,report.move!)
+      assert.equal(sent.san,capture)
+      const receiving=transfer(partner,sent.captured!)
+      assert.equal(play(receiving,bestMove(receiving,level,opts)!).san,drop)
+      assert.equal(partner.pockets[partner.turn].length,0)
+    }
+  }
 })
