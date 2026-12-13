@@ -1,3 +1,4 @@
+import {pawnStorySounds} from './pawn-sounds'
 import {air,clang,tau,windowed,type Instrument} from '../ru-move-foley/sound'
 
 // The counterweight races to zero, ticking over the last four divisions.
@@ -48,4 +49,4 @@ const cordTwist:Instrument=(hz,noise)=>{
   return out
 }
 
-export const storySounds={dialRun,iceCrack,cordAir,cordTwist}
+export const storySounds={...pawnStorySounds,dialRun,iceCrack,cordAir,cordTwist}

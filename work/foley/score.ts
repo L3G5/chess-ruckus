@@ -28,6 +28,7 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  ironClick:[.005,.0057],steamJet:[.0581,.083],saltShake:[.0403,.046],saltRain:[.009,.0085],crustCrunch:[.0343,.0361],pigeonCoo:[.1375,.1455],
   dialRun:[.024,.0466],iceCrack:[.0153,.0168],cordAir:[.1038,.1044],cordTwist:[.0053,.0054],
   sugarBite:[.0133,.0106],mittenPull:[.1865,.1706],soreThumb:[.0076,.0076],
   windKey:[.151,.151],alarmDome:[.0059,.0058],clapper:[.0052,.0051],jackRise:[.1477,.1477],gaugeThud:[.0052,.0052],
@@ -213,6 +214,30 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
 
   switch (role) {
     case 'p':
+      if(v===12){
+        prop('ironClick',.168,.119,1.21)
+        prop('steamJet',.304,.114,1.346)
+        prop('felt',.352,.072,1.34)
+        prop('ironClick',.441,.137,.962)
+        prop('steamJet',.537,.174,.79)
+        prop('steamJet',.652,.078,1.272)
+        prop('ironClick',.876,.079,.764)
+      }else if(v===13){
+        prop('paper',.172,.103,1.44)
+        prop('saltShake',.305,.157,.95)
+        prop('saltShake',.439,.135,1.23)
+        prop('saltRain',.562,.157,1.28)
+        prop('saltRain',.769,.121,.794)
+      }else if(v===14){
+        prop('primaries',.221,.137,1.063)
+        prop('pigeonCoo',.278,.096,1.173)
+        prop('crustCrunch',.329,.114,1.49)
+        prop('crustCrunch',.441,.173,.893)
+        prop('primaries',.548,.127,1.343)
+        prop('glove',.66,.083,1.51)
+        prop('pigeonCoo',.713,.106,.94)
+        prop('primaries',.824,.143,.801)
+      }
       if (v === 1 || v === 3) stride(2)
       if (v === 2) stride(4)
       if (v === 4) {

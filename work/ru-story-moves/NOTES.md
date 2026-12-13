@@ -32,3 +32,18 @@ STEP=2 node --import tsx work/ru-story-moves/stationary.ts
 The movement sweep sampled 72,000 poses across four sets, four initial knights, two elevations, three seeds and the presence or absence of a synthetic portrait. It flagged no dipped props, body or head overlaps above the thresholds, or intrusion into the print. The second sweep sampled 46,080 poses after landing and cleared the same checks. The checks sample vertices and are limited to the combinations listed here.
 
 The [live exercise](live.mjs) fixes the three spoken chapters, plays the legal line through 9…Bd7, checks the active geometry and opens 9.Nf3 followed by the story in the viewer. Chromium, Firefox and WebKit all made it through. The sound check compared both stereo channels in 10 ms bins and tried searches in both languages. The unit tests also run the director’s own choice of chapters and verify undo, redo and both capture endings.
+
+## The pawn’s luggage
+
+[Phone frames](../../docs/pawn-stories.jpg) follow [three walks](pawns.ts). The iron and carton share their meshes with the dialogue that follows. On the two steam jets, the thermostat clicks before the pawn jumps. A stream of nine grains falls from the lip of the carton into the free hand. Each grain stays attached to the palm for at least a beat. In the last walk, the pigeon grabs a bit more than its share. The contact follows the beak, including if the viewer scrubs back through the exchange.
+
+The first sweep caught the iron in a sleeve. A second one showed that a carved pawn’s arm still crossed the soleplate when reaching for the handle. I turned the plate away from the body earlier. The last pass covered 109,824 poses on all four sets, including portraits, without triggering an overlap or floor warning. Those are discrete samples at the thresholds in [audit.ts](audit.ts). The [targeted tests](pawns.test.ts) check the salt count, grip, handover, camera and timing.
+
+Chromium, Firefox and WebKit played three chapters per walk in a legal position. The stereo playback of six takes per browser agreed with the expected notes and accents in 10 ms bins from ¼× to 1½×.
+
+```bash
+node --import tsx work/ru-story-moves/pawn-proof.mjs
+ROLE=p node --import tsx work/ru-story-moves/chapters.mjs
+node --import tsx work/russian-comedy/pantry-browser.mjs
+STEP=7 ACTORS=8,11,49,55 WALKS=12,13,14 SEEDS=2,42,43,1167 DETAIL=1 FILE=p5 node --import tsx work/ru-story-moves/audit.ts
+```

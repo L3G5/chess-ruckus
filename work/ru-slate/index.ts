@@ -170,6 +170,8 @@ export const slate:Act=['Cut!',({p,s,t,victim,spec})=>{
     p.headYaw-=near*.184*accent(t,.605,.645,.69)
   }
   if(felt&&victim){
+    // Turn the bulky cuff under the brass tip as the hand closes.
+    if(!diagonal)hand(p,near,beat(t,.552,.574,.601,.616),0,0,0,-.675)
     hand(p,near,accent(t,.388,.429,.463),.015,-.053,-.037)
     hand(p,near,accent(t,.517,.539,.56),.008,-.061,-.032)
     hand(p,far,beat(t,.077,.134,.216,.265),-.038,-.114,.239)

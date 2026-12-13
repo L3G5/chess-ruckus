@@ -73,3 +73,24 @@ The [live checks](live.mjs) used [four legal openings](reply.ts) leading to Qxe6
 - In a first run the queen’s crown went about 2.5 CSS pixels beyond the top of the frame during the jump. With the extra headroom, all 10,488 samples cleared the frame and the captions.
 - The slate remained visible in all 6,552 samples from .177 through .708. Its smallest visible area was about 1,324 square CSS pixels in a close-up and 105 with zoom off. The raised rail alone reached a minimum of 342 and 23 square CSS pixels at .197, .411 and .578. Its stripes are easiest to read in the close-up.
 - At the bishop’s two peeks and takeover, no hand from the other actor, prop or neighbour obscured the expression in any of the 126 close-ups with regular faces. The queen’s reaction and landing also cleared all 84 close-ups. Portraits cannot blink, so both actors also lift or turn the head on each peek.
+
+A further [sweep](sweep.sh) covered 50 key poses in 384 casts with seeds 41 through 44. It flagged the felt cuff touching the brass tip on a straight capture at .596. I turned that wrist under the rail and repeated the sweep. The glove still reaches the tip. A separate 65-position pass checked the entire adjustment, from .552 through .616. The full live-camera counts above precede this wrist adjustment. The final felt gallery and movie include it.
+
+The [gallery](review.mjs) checked the performers and prop against all four edges in 16 sheets of 12 frames. The smallest margin was 8.5% of the frame dimension. The [scored reels](scored.mjs) check the decoded sound against the first 70 milliseconds of each clap. The modern reel plays at the slow setting and the festival reel at normal speed.
+
+## Rehearsal
+
+Run from the project root. The [local Vite adapter](insert.mjs) uses the installed hooks when present. All eight scene tests and 22 companion tests passed. The strict TypeScript check and the Vite rerun of the scene tests also passed. Contact sheets, screenshots, probe logs and films stay in the ignored directories here.
+
+```bash
+d=work/ru-slate
+mkdir -p "$d/.cache"
+export TMPDIR="$PWD/$d/.cache"
+node --import tsx --test --test-concurrency=1 "$d/slate.test.ts" work/props/props.test.ts work/encore-writing/{encore,readings}.test.ts work/ru-entracte-royals/royals.test.ts work/ru-pair-foley/score.test.ts
+node_modules/.bin/tsc --noEmit --strict --skipLibCheck --module ESNext --target ES2022 --lib ES2023,DOM,DOM.Iterable --moduleResolution Bundler --types node,vite/client "$d"/*.ts
+node "$d/probe.mjs" slate.test.ts
+bash "$d/sweep.sh"
+STYLE=festival MARKS="$(seq .552 .001 .616)" node --import tsx "$d/measure.ts"
+bash "$d/evidence.sh"
+FILM=1 MIX=1 bash "$d/gallery.sh"
+```

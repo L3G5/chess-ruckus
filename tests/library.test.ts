@@ -1,3 +1,4 @@
+import {routinesByRole,cleanClips} from './expected'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fromFen, parseSquare, type Move } from '../work/chess'
@@ -13,13 +14,13 @@ test('library gate covers both mature captures and the caught gesture',()=>{
   assert.equal(o.cheeky,false)
   assert.equal(o.language,false)
   const clean=catalogue(o.cheeky), adult=catalogue(true)
-  assert.equal(clean.length,558)
-  assert.equal(adult.length,562)
+  assert.equal(clean.length,cleanClips)
+  assert.equal(adult.length,cleanClips+4)
   assert.equal(new Set(adult.map(c=>c.id)).size,adult.length)
   assert.deepEqual(adult.filter(c=>!clean.some(v=>v.id===c.id)).map(c=>c.id),['nxq-flirt','qxn-flirt','rude','bit-rude'])
   for(const role of roles){
     const clips=clean.filter(c=>c.role===role)
-    assert.equal(clips.filter(c=>c.group==='moves').length,role==='n'?15:12)
+    assert.equal(clips.filter(c=>c.group==='moves').length,routinesByRole[role])
     assert.equal(clips.filter(c=>c.group==='captures').length,15)
   }
 })

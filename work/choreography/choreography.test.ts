@@ -1,3 +1,4 @@
+import {routinesByRole,ordinaryMoves} from '../../tests/expected'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
@@ -43,10 +44,10 @@ function safe(p: Pose, permission: 'kiss' | 'rude' | 'clean' = 'clean') {
 
 test('each role has twelve regular moves and can replay all story moves with variation', () => {
   const names = new Set(specs.map(moveName))
-  assert.equal(names.size, 75)
+  assert.equal(names.size, ordinaryMoves)
   for (const role of roles) {
     assert.equal(rotationSize(role),12)
-    assert.equal(variantCount(role),role==='n'?15:12)
+    assert.equal(variantCount(role),routinesByRole[role])
     const choices = Array.from({ length: 256 }, (_, seed) =>
       moveVariant({ role, distance: distance[role], seed }))
     assert.equal(new Set(choices).size, rotationSize(role))

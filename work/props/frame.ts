@@ -72,8 +72,8 @@ export class PropFrame {
     this.root.visible=true
   }
 
-  palm(side:Side, front=0, up=0, target=this.hand) {
-    return target.set(0,up,front).applyMatrix4(side===-1?this.left:this.right)
+  palm(side:Side, front=0, up=0, target=this.hand, across=0) {
+    return target.set(across,up,front).applyMatrix4(side===-1?this.left:this.right)
   }
 
   between(front:number,up:number) {

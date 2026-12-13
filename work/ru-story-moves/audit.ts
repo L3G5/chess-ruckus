@@ -29,7 +29,7 @@ studio(()=>{
       const own=inside(m.lead,m.lead.root,true)
       if(picture>.003)count('prop',picture)
       if(own>.003)count('self',own)
-      if(pose.advance>.275&&pose.advance<.725&&b.floor<1.109)count('low',b.floor)
+      if(m.lead.piece.role==='n'&&pose.advance>.275&&pose.advance<.725&&b.floor<1.109)count('low',b.floor)
       const parts=new Map<string,Set<number>>()
       const detail=!!process.env.DETAIL
       if(detail)m.props.root.traverseVisible(o=>{

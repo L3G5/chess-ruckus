@@ -1,3 +1,4 @@
+import {ordinaryMoves} from '../../tests/expected'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {defaults,type Options,type SetStyle} from '../../src/game/options'
@@ -65,7 +66,7 @@ test('each cast-specific ordinary move joke has a direct alternative and a clean
       n++
     }
   }
-  assert.equal(n,75*3*2)
+  assert.equal(n,ordinaryMoves*3*2)
 })
 
 test('suggestions respect both opt-ins and never index another set’s private material while muted',()=>{

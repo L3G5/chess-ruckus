@@ -20,6 +20,10 @@ export const moveWords:Record<string,string>={
   p10:'крутит тростью очки очках twirling cane sunglasses',
   p11:'створки створками двери дверями лифта стрелки раздвигает уносит doors panels arrows lift',
 
+  p12:'утюг гладит шипит рубашка iron steamer hissing shirt pressing',
+  p13:'соль солонка пакетик щепотка сыплет еда salt grains packet pinch lunchbox pour',
+  p14:'птица голубь крошки хлеб батон склевал дорога клюв bird crumbs bread loaf way home beak',
+
   n0:'тост бокалом кубок вино проливает toast goblet glass wine spill',
   n1:'виляет зигзаг лыжи лыжах лыжами лыжник лыжные палки палками разъехались шпагат zigzag swerve skis skiing skier poles splits',
   n2:'спиной назад backwards',

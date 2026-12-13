@@ -7,7 +7,7 @@ studio(()=>{
   const pose=m.draw(Number(variant),Number(t),Number(seed),.211)
   const map=new Map<number,number>()
   const p=new Vector3()
-  if(variant==='14'){
+  if(process.env.NAME||(variant==='14'&&m.lead.piece.role==='n')){
     const mesh=m.locate(process.env.NAME??'Skipping rope'),attr=mesh.geometry.attributes.position
     for(let i=0;i<attr.count;i++){
       p.fromBufferAttribute(attr,i).applyMatrix4(mesh.matrixWorld)

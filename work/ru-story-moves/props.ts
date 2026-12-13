@@ -2,6 +2,7 @@ import {Vector3} from 'three'
 import {TAU,accent,beat,opposite,ramp,wave} from '../choreography/motion'
 import {bronze,face,flat,gold,ink,make,reveal,sides,silk,type Builder} from '../props/frame'
 import {assembly,cherry,ivory,teal} from '../ru-props/helpers'
+import {iron,packet,pigeon} from './pantry'
 import {braid} from './cord'
 import {skip,toss,weigh} from './knights'
 
@@ -117,6 +118,9 @@ const flyingCord:Builder=root=>{
 }
 
 export const storyProps:Record<string,Builder>={
+  'Full steam ahead':iron,
+  'Lunch for one':packet,
+  'Follow the pigeon':pigeon,
   Weightless:pocketScale,
   'Catch the ice cream':catchIt,
   'Four hooves, one rope':flyingCord,

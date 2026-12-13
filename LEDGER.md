@@ -630,3 +630,9 @@ The player in the [phone trial](work/critic-second-night/NOTES.md) sometimes kne
 Skip passed 897 automated checks and 25 browser scenarios. The single-file and Pages copies both accepted 1.e4 d5 2.exd5, jumped to Black’s turn and replayed the whole capture. All 41 deployed files matched.
 
 In [three more queen captures](docs/regents.jpg) a spectator grows wings, the actor directs the director, and a queen lifts a tower to wash the floor. [One soundtrack per location](work/ru-pair-foley/NOTES.md) means the recording now checks which set is playing. The shutter, chandelier and castle gates each sounded at the right moment across three browsers. In the gallery, none of 27,720 poses clipped the actors. On the board, a tower at a8 lost part of its crown with zoom off. Widening for the flick left room in all four sets.
+
+### 13 Dec, 15:01 UTC · Three errands, one square
+
+The queen’s three sketches passed 923 checks and 25 browser scenarios. A crowded position revealed a clipped crown during the director’s jump. The revised framing cleared 10,488 live samples before release. A last costume detail turns the felt bishop’s cuff away from the slate.
+
+The [pawn’s new walks](docs/pawn-stories.jpg) carry the iron, salt and bread into three recurring stories. Test fixtures now take library sizes from [one independent inventory](tests/expected.ts). A [legal game exercise](work/ru-story-moves/chapters.mjs) checks that the story returns with its own move. Three browsers passed it, found the new objects in Russian and English, and kept the steam, salt and pigeon in sync with the picture.

@@ -403,3 +403,7 @@ The repairman fixes a squeak. The customer’s reply «Вкрути обратн
 ### 13 Dec, 14:40 UTC · А вы покажите
 
 «Так никто не умирает!» «А вы покажите. Я посмотрю». [The director](../ru-slate/NOTES.md) gets to demonstrate, down to the guilty peek at the audience. In the [balcony](../ru-ovation/NOTES.md) the joke is in «стоя». Once the pawn starts clapping, there’s nothing to stand on. The [weightlifter](../ru-lifting/NOTES.md) gets the most mundane line of the three, «Мне под ним помыть надо!» In English “I need to mop under it!” puts the object in the line just as it appears from under the tower. [Watch all three](../../docs/regents.jpg).
+
+### 13 Dec, 15:01 UTC · А второе будет?
+
+On the road, a parcel of salt counts as a meal if you sprinkle it on the right hand. Ask for a second course and watch which hand turns over first. In English “Second course? Another pinch?” has to land while you can still see the first nine grains. The iron gets two hisses, one for itself and one for the traveller. A pigeon helps with the luggage in the third story. [The pawn’s three entrances](../../docs/pawn-stories.jpg) add twelve new readings in each language.
