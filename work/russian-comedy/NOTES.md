@@ -283,3 +283,7 @@ The [browser test](pawns-browser.mjs) reads the actual audio data at four differ
 ### 13 December, 04:20 UTC · Глаза выдают
 
 The joke in the weightlifter’s take finally starts before the weight moves. [His eyes](../ru-eyeline/index.ts) leave the big one at the top and go right to the tiny one. The knight watches the cork travel from one hand to the other, then miss. Keep both looks on the same clock as the props and sound. A pause or a backward seek finds the same expression.
+
+### 13 December, 04:39 UTC · Эскимо на воле
+
+The knight in *Эскимо* can wave the ice cream outside the silhouette of his hands. [The prop now travels with its own redraw area](../ru-tiles/NOTES.md), as does every object in the 18 three-part stories. The [live rehearsal](chapter-browser.mjs) allows each intervening actor to complete a reply before starting the next move.

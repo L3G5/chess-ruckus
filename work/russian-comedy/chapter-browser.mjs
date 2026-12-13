@@ -129,8 +129,12 @@ try {
             text=document.querySelector('#bubble').innerText
           }
           if(i<moves.length-1){
+            // A reply starts on the frame that retires its opening line.
+            // Visit both boundaries before the next move so a supporting
+            // actor's reply gets its time on stage and its usual cooldown.
+            let replies=0
+            while(game.voice.current&&replies++<3)window.renderAfter(game.voice.current.end-game.time+.1)
             window.renderAfter(7000)
-            window.renderAfter(1100) // allow the cool-down after the last delivered line
           }
           return {i,moment,during,acting,showing,sound,text}
         })

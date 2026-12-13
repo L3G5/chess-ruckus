@@ -259,7 +259,7 @@ export class Show {
     if(this.stage.reduced||!this.stage.actors.has(actor.id))return
     if(!this.props){
       this.props=new SerialProps()
-      this.stage.scene.add(this.props.root)
+      this.stage.storyProps.add(this.props.root)
     }
     this.bits.delete(actor.id)
     this.solo={chapter,start:now,end:now+duration}

@@ -7,7 +7,7 @@ import { Markers } from './markers'
 import {Carved, type Figure} from './carved'
 import type {SetStyle} from '../game/options'
 import {
-  DirectionalLight, HemisphereLight, MathUtils, PCFShadowMap, PerspectiveCamera,
+  DirectionalLight, Group, HemisphereLight, MathUtils, PCFShadowMap, PerspectiveCamera,
   Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import type { Piece, Position } from '../../work/chess/types'
@@ -61,6 +61,7 @@ export class Stage {
   readonly markers=new Markers()
   readonly props=new StageProps()
   readonly street=new StreetProps()
+  readonly storyProps=new Group()
   readonly ensemble=new EnsembleProps(this.scene)
   readonly camera=new PerspectiveCamera(26,1,.1,70)
   readonly renderer:WebGLRenderer
@@ -89,11 +90,12 @@ export class Stage {
     this.elevation=playAngle(style)
     this.table=new Table(style)
     this.canvas=canvas
-    this.renderer=new WebGLRenderer({ canvas, alpha:true, antialias:true, preserveDrawingBuffer:!mini, powerPreference:'high-performance' })
+    // Both boards may reuse the previous frame on a slower renderer.
+    this.renderer=new WebGLRenderer({ canvas, alpha:true, antialias:true, preserveDrawingBuffer:true, powerPreference:'high-performance' })
     this.renderer.shadowMap.enabled=!mini
     this.renderer.shadowMap.type=PCFShadowMap
     this.renderer.setClearColor(0,0)
-    this.scene.add(this.table.root,this.markers.mesh,this.props.root,this.street.root)
+    this.scene.add(this.table.root,this.markers.mesh,this.props.root,this.street.root,this.storyProps)
     if(mini) this.table.labels.visible=false
     this.paint=new Repaint(this,lights(this.scene,!mini))
     this.resize()

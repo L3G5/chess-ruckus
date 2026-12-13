@@ -113,7 +113,7 @@ export class StoryStage {
     this.trio.root.position.copy(center(27))
     this.finale.root.position.copy(center(27))
     this.special.root.position.copy(center(27))
-    stage.scene.add(this.props.root,this.solo.root,this.trio.root,this.finale.root,this.special.root)
+    stage.storyProps.add(this.props.root,this.solo.root,this.trio.root,this.finale.root,this.special.root)
   }
   clear(){this.props.clear();this.solo.clear();this.trio.clear();this.finale.clear();this.special.clear()}
   draw(s:Sequence,seed:number,clock:number){

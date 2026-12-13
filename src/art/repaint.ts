@@ -83,7 +83,14 @@ export class Repaint {
     cover(this.stage.props.root,area,this.key.position)
     cover(this.stage.street.root,area,this.key.position)
     cover(this.stage.ensemble.root,area,this.key.position)
+    cover(this.stage.storyProps,area,this.key.position)
     return area
+  }
+
+  // An idle board only paints on demand here. Keep the exact idle pose
+  // while adding, moving and removing focus, hover and legal move rings.
+  private markerChange() {
+    return !this.actors && !this.stage.inLibrary && this.markers!==this.stage.markers.mesh.material.map!.version
   }
 
   time(seconds:number,acting:Map<string,Frame>) {
@@ -92,8 +99,8 @@ export class Repaint {
       if(++this.misses>=3) this.slow=true
     } else this.misses=0
     this.last=now
-    if(!this.slow || !acting.size || this.revision<0) this.idle=seconds
-    else if(!this.actors) {
+    if(!this.slow || this.revision<0 || (!acting.size&&!this.markerChange())) this.idle=seconds
+    else if(acting.size&&!this.actors) {
       // Include the prior resting pose before the first animated pose is set.
       matrix.copy(this.view)
       this.area=this.bounds(acting)
@@ -104,7 +111,7 @@ export class Repaint {
   render(acting:Map<string,Frame>,tracking:boolean) {
     const stage=this.stage
     const {scene,camera,renderer:r,width,height,markers}=stage
-    if(!this.slow || stage.mini) return r.render(scene,camera)
+    if(!this.slow) return r.render(scene,camera)
     const ratio=tracking ? Math.min(this.ratio,510/Math.max(width,height)) : this.ratio
     if(r.getPixelRatio()!==ratio) {
       r.setPixelRatio(ratio)
@@ -113,7 +120,7 @@ export class Repaint {
     const revision=artRevision(), version=markers.mesh.material.map!.version
     const actors=[...acting.keys()].join('/')
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
-    const partial=!tracking && acting.size>0 && acting.size<=5 && this.view.equals(matrix)
+    const partial=!tracking && (acting.size>0 || this.markerChange()) && acting.size<=5 && this.view.equals(matrix)
       && this.revision===revision && (!this.actors || actors===this.actors)
     const area=!tracking && acting.size?this.bounds(acting):new Box2()
     const tile=partial?this.area.union(area):screen
