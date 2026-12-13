@@ -6,9 +6,17 @@ import {ru} from '../../src/i18n/index.ts'
 import {availableClips,scriptsFor} from '../../src/library/catalogue.ts'
 import {pairReadings} from './pairs.ts'
 
-const tests=[
+const selection=process.argv[2]||'first'
+const groups={
+ rides:[['np','court',0],['nr','modern',1],['nq','medieval',0],['bn','modern',0],['pb','festival',0]],
+ six:[['pp','court',0],['nn','medieval',1],['bp','modern',1],['rp','festival',0],['pq','court',2],['qp','modern',0]],
+ first:[
   ['pr','court',0],['qn','medieval',2],['kq','modern',1],['pr','festival',3],
-]
+ ],
+}
+const tests=groups[selection]
+assert.ok(tests?.length,selection)
+process.argv.length=2
 await withReel('couples',async({p,url,el,film,view,snap,engine})=>{
   await p.addInitScript(()=>{
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.ticket=value}}})

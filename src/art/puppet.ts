@@ -122,14 +122,22 @@ export class Puppet {
     return cast('expression'+color+role+mood+shut,m=>features(m,role,color,mood,shut))
   }
 
-  setPhoto(url?:string) {
+  takePhoto(url:string) {
+    if(this.url!==url)return
+    const detached=this.photo
+    this.photo=undefined
+    this.url=undefined
+    return detached?.removeFromParent()
+  }
+
+  setPhoto(url?:string,previous?:Cameo) {
     if(this.url===url)return
     this.url=url
     this.photo?.dispose()
     this.photo=undefined
     this.face.visible=!url
     if(!url)return
-    this.photo=new Cameo(url,.214)
+    this.photo=previous?.fit(.214)??new Cameo(url,.214)
     this.photo.position.z=({n:.476,q:.321,k:.321,r:.302,p:.288,b:.288} as const)[this.piece.role]
     this.head.add(this.photo)
   }

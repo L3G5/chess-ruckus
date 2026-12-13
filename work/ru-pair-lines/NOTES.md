@@ -13,3 +13,11 @@ There is still only one chance to talk per move. These lines get two of three dr
 ## Proof
 
 Run `node --import tsx work/russian-comedy/duets-live.mjs` in the development checkout to perform legal captures in all four sets. Both captions must appear inside the viewport on opposite sides of contact. Then open Replay, copy the link, reopen it and switch to English. Chromium, WebKit and Firefox each passed all four. `node --import tsx work/ru-pair-lines/proof.mjs` rebuilds the contact sheet in Chromium. It uses the actual library renderer with its buttons hidden. These checks use synthetic positions and software rendering.
+
+## A ride and a short speech
+
+The [first-capture review](../critic-full-cast/REPORT.md) found the passenger's hands disappearing against the base of the knight. Now the red triangle comes loose. «Держитесь за ручку!» gives the pawn a sensible instruction until «А ручке за что?» In English, “What’s it hanging on to?” repeats the verb. The queen's problem is one free hand and an audience. The doorman says the bar is closed just as the knight discovers a carousel. The bishop scares away a hiccup, then catches it himself. A speaker promises two words and produces a set of folding pages with a table of contents.
+
+[Five new performances](../../docs/five-captures.jpg) have 30 Russian exchanges and 30 English versions. The [other six pairings](../ru-six-voices/NOTES.md) bring 36 more. For the featured opening, use take 42. Take 43 adds the period reading. Switching language preserves the moment and speaker order. Saved links keep the original line numbers. No extra interruptions were added to the live board.
+
+Run `node --import tsx work/ru-pair-lines/rides.mjs` to render the comparison, `node --import tsx work/russian-comedy/duets-live.mjs rides` for live play, replay, sharing and translation, and `node --import tsx work/russian-comedy/rides-browser.mjs` for the viewer and audio.

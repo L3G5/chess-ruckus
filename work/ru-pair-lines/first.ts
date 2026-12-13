@@ -1,3 +1,5 @@
+import {six} from '../ru-six-voices/six'
+import {transport} from './transport'
 import type { Exchange } from '../russian-comedy/pairs'
 
 /** Three shared dialogues and a period reading for each company.
@@ -5,6 +7,7 @@ import type { Exchange } from '../russian-comedy/pairs'
 export type Page = readonly [Exchange,Exchange,Exchange,Exchange,Exchange,Exchange]
 
 export const first = {
+  ...six,...transport,
   pr:[
     [1,'Кто там?','Who’s out there?','Теперь вы.','You are now.'],
     [0,'У вас звонок работает?','Does your doorbell work?','В обоих ушах звенит.','Both my ears are ringing.'],

@@ -8,6 +8,11 @@ import {pairSounds} from './props'
 
 type Mark=readonly [Sound,number]
 const marks:Record<string,readonly Mark[]>={
+  pb:[['crease',.215],['crease',.26],['crease',.302],['pagesShut',.414],['crease',.5],['pagesShut',.617],['ribbon',.69]],
+  np:[['buckle',.236],['glove',.337],['leather',.365],['leather',.472],['buckle',.512]],
+  nr:[['latch',.279],['carousel',.412],['carousel',.461],['carousel',.5],['latch',.545],['latch',.644]],
+  nq:[['glove',.33],['cabHorn',.388],['cabTurn',.5]],
+  bn:[['hic',.216],['fright',.5],['air',.632],['hic',.833],['lipTap',.875]],
   pr:[['knuckle',.293],['knock',.5],['gatePin',.536]],
   qn:[['tango',.32],['tango',.4],['heel',.5],['hic',.578]],
   kq:[['nib',.377],['nib',.416],['nib',.449],['nib',.485],['cardFlip',.545],['gasp',.597],['air',.74]],
@@ -27,7 +32,7 @@ function attack(signal:Float32Array){
   return (frame-width/2)/Hz
 }
 
-test('the first rap, tango heel and nib strokes peak on a gesture even when the clock stretches',()=>{
+test('physical contacts peak on the gesture even when the clock stretches',()=>{
   const peaks=new Map<Float32Array,number>()
   for(const [key,expected] of Object.entries(marks))for(const seed of [0,1,11,42,43,200])for(const slow of [true,false]){
     const cue={...spec(key,seed),slow}
@@ -45,7 +50,11 @@ test('the first rap, tango heel and nib strokes peak on a gesture even when the 
         assert.ok(Math.abs(actionTime(at*1000/ms,slow)-time)<.006,name+' '+time)
         from=i+1
       }
-      assert.equal(s.hits.some(h=>h.sound==='knock'),key==='pr')
+      assert.equal(s.hits.some(h=>h.sound==='knock'&&h.at<s.seconds*.75),key==='pr')
+      if(key==='bn'){
+        const [a,b]=s.hits.filter(h=>h.sound==='hic')
+        assert.deepEqual([a.take,a.rate,a.attack,a.offset],[b.take,b.rate,b.attack,-b.offset])
+      }
       assert.equal(s.hits.some(h=>h.sound==='knock'&&h.at===.451*s.seconds),false)
       assert.equal(scoreMove(cue,ms,false).hits.some(h=>h.sound in pairSounds),false)
     }
@@ -59,6 +68,10 @@ test('a deep fall has one extra landing, and no wooden impact interrupts a signa
   assert.deepEqual(floor({...rook,crowded:true}),[])
   assert.deepEqual(floor({...rook,special:'promotion',promotion:'q'}),[])
   assert.deepEqual(floor(spec('kq',43)),[])
+  const rapid=scoreMove({...spec('pb',42),special:'promotion',promotion:'q'},1350)
+  assert.equal(rapid.hits.filter(h=>h.sound==='pagesShut').length,2)
+  assert.ok(rapid.hits.find(h=>h.sound==='ribbon')!.at < rapid.seconds*.69)
+  assert.ok(rapid.hits.some(h=>h.sound==='string'&&h.at>=rapid.seconds*.78))
   for(const kind of Object.keys(pairSounds) as Sound[]){
     const a=sample(kind,0),b=sample(kind,1)
     assert.notDeepEqual(a,b)

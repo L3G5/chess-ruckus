@@ -17,7 +17,8 @@ export interface Figure {
   readonly seed:number
   readonly piece:Piece
   handAnchor(side:-1|1):Mesh
-  setPhoto(url?:string):void
+  takePhoto(url:string):Cameo|undefined
+  setPhoto(url?:string,previous?:Cameo):void
   pose(p:Pose,yaw:number,lookUp:number,bearing?:number,reveal?:number):void
   dispose():void
 }
@@ -115,13 +116,21 @@ export class Carved implements Figure {
     return cast('inlay'+this.piece.color+face+blink,m=>etch(m,this.piece.color,face,blink))
   }
 
-  setPhoto(url?:string) {
+  takePhoto(url:string) {
+    if(this.url!==url)return
+    const detached=this.photo
+    this.photo=undefined
+    this.url=undefined
+    return detached?.removeFromParent()
+  }
+
+  setPhoto(url?:string,previous?:Cameo) {
     if(this.url===url)return
     this.url=url
     this.photo?.dispose()
     this.photo=undefined
     if(!url)return
-    this.photo=new Cameo(url,photoRadius[this.piece.role])
+    this.photo=previous?.fit(photoRadius[this.piece.role])??new Cameo(url,photoRadius[this.piece.role])
     this.photo.position.z=.006
     this.mask.add(this.photo)
   }

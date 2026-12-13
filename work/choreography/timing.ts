@@ -21,7 +21,10 @@ export function clockTime(beat:number, slow=false) {
   return (lo+hi)*.5
 }
 
-export function captureWeight(clock:number,story=false) {
-  const t=Math.min(1,Math.max(0,Math.min(clock/(story?.26:.32),(1-clock)/(story?.19:.30))))
+/** Hold the closer angle while the winner performs the final reaction.
+ * The pullback still gets a third of a second at ordinary live speed. */
+export function captureWeight(clock:number,story=false,late?:'slow'|'normal') {
+  const release=late==='slow'?.15:late==='normal'?.23:story?.19:.30
+  const t=Math.min(1,Math.max(0,Math.min(clock/(story?.26:.32),(1-clock)/release)))
   return t*t*(3-2*t)
 }

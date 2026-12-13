@@ -65,7 +65,16 @@ export class Cameo extends Group {
     })
     this.picture=new Mesh(print,enamel)
     this.add(setting(),this.picture)
+    this.fit(radius)
+  }
+
+  /** A promotion can move the entire print, including an unfinished decode,
+   * straight to its new head without retaining any game photos globally. */
+  fit(radius:number){
+    this.position.set(0,0,0)
+    this.rotation.set(0,0,0)
     this.scale.setScalar(radius)
+    return this
   }
 
   dispose(){

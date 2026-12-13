@@ -9,3 +9,9 @@ The dance starts on a bass pluck. The bellows answer twice. The heel turns and t
 * [Timing and level tests](score.test.ts) measured the strongest ten milliseconds of the dry samples and auditioned the stereo bounces numerically. Across the first three pairs, 144 mixes peaked at 0.485. Whole-clip RMS ranged from 0.0087 to 0.0396.
 * [The browser test](../russian-comedy/duets-browser.mjs) runs the player at four rates and compares its actual stereo source to an independently rendered score at ten-millisecond intervals. All four cases in each of Chromium, Firefox and WebKit matched locally. Hardware playback latency is outside this comparison.
 * For an audition run `node --import tsx work/ru-resume-audio/listen.mjs pxr qxn kxq`. The two characters speak in subtitles. The audio carries their actions, with no recorded speech or remote samples.
+
+## Five more captures
+
+The [score](index.ts) follows the tightening strap and broken clasp, a turnstile that clicks faster, the queen's wave and stop, the two hiccups, and a speech with two distinct paper claps. The second hiccup uses the same sample and pitch from the other side of the picture. The last ribbon flick happens at .6535 when the pawn promotes and .69 otherwise.
+
+The full score check measures 384 stereo mixes. Peak amplitude was .485 and typical level ranged from .0087 to .0492 RMS. Controls for comedy, audio, reduced animation and speed use the same score as the live board. The five new examples played in Chromium, WebKit and Firefox at speeds from a quarter to one and a half times normal. The captured sample buffers matched the computed score.

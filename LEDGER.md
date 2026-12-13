@@ -434,3 +434,9 @@ Split the large entry module and separated the capture dialogue collection from 
 The [public four-player rematch](work/ru-loading/NOTES.md) passed despite four HTTP 522 responses during registration. The next [phone review](work/critic-room-phone/REPORT.md) found a saved host offered a guest button while host recovery was out of view. Moved host recovery to the fixed footer and gave Enter the same behavior. Disconnected guests no longer see stale seat checks or a promise that their seat will automatically open. The board distinguishes a closed room from a pause.
 
 The partner board's team control was sitting on the corner rook in short landscape windows. Moved both controls into the header and restored the seat exchange arrow at 320 pixels. The [browser check](work/critic-room-phone/partner.mjs) reached all 64 squares across eleven screen sizes in both languages.
+
+### 13 Dec, 07:43 UTC · The bishop’s last two words
+
+The red passenger handle, carousel, royal wave, hiccup and folding speech give [five first captures](docs/five-captures.jpg) their own silhouettes and [sound cues](work/ru-pair-foley/NOTES.md). [Eleven pairings](work/ru-pair-lines/NOTES.md) gained 66 Russian exchanges with English adaptations. A replay and translation check on each new performance passed in all three browser engines.
+
+A promotion test caught a missing crease. The pawn now finishes the speech and takes its existing photo into the new role. The [corner review](work/ru-labels/NOTES.md) found a camera turn could crop the hat or photo before the board returned. The camera pans toward corners a little earlier. Both wide and close views cleared 1,152 promotion cases each. The caption width change removed all 765 split names from the Chromium sample, including «Портвейн».

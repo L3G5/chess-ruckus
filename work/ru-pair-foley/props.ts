@@ -1,3 +1,4 @@
+import {rideSounds} from './rides'
 import {air,clang,tau,windowed,type Instrument} from '../ru-move-foley/sound'
 
 // A hollow door gets the shy first tap. The second reaches the whole building.
@@ -73,4 +74,38 @@ const cardFlip:Instrument=(hz,noise,band)=>{
   return out
 }
 
-export const pairSounds={knuckle,gatePin,heel,tango,nib,cardFlip}
+// Creases thrum in quick succession while a speech unfolds. A sheet
+// of paper is most audible just before the fold pulls completely taut.
+const crease:Instrument=(hz,noise,band)=>{
+  const paper=air(hz,108,noise)
+  const top=band(paper,3624,2410)
+  const flex=band(paper,573,318)
+  let bend=0
+  for(let i=0;i<paper.length;i++){
+    const t=i/hz
+    const wind=windowed(t,.044,.044)
+    const snap=windowed(t,.054,.007)+.49*windowed(t,.063,.011)
+    bend+=tau/hz*(415+229*t+34*flex[i])
+    paper[i]=wind*(.34*top[i]+.086*paper[i])+
+      snap*(Math.sin(bend)+.68*flex[i]+.23*paper[i])
+  }
+  return paper
+}
+
+// When the pawn brings the whole stack together, the paper lands
+// ahead of the palms. After the second clap there is only the ribbon.
+const pagesShut:Instrument=(hz,noise,band)=>{
+  const stack=air(hz,156,noise)
+  const flutter=band(stack,1248,1346)
+  const slap=clang(hz,noise,99,[
+    [211,.77,.027],[308,.51,.019],[444,.65,.018],[968,.46,.012],[2607,.22,.006],
+  ],.54)
+  const lag=Math.round(hz*.037)
+  for(let i=0;i<stack.length;i++){
+    const t=i/hz
+    const cloth=windowed(t,.012,.012)+windowed(t,.031,.014)
+    stack[i]=cloth*.47*flutter[i]+(slap[i-lag]??0)+.16*stack[i]*windowed(t,.064,.032)
+  }
+  return stack
+}
+export const pairSounds={...rideSounds,crease,pagesShut,knuckle,gatePin,heel,tango,nib,cardFlip}

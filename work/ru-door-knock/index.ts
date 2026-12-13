@@ -65,7 +65,9 @@ export const anybodyHome:Act = ['Is anybody in?', ({ p, s, t, spec, victim }) =>
       if (wood) hand(p, near, beat(t, .051, .18, .33, .4), .029, -.056, -.185)
       hand(p, near, accent(t, .49, .521, .540), .09, -.032, 0)
     }
-    retire(p, t, promoting ? .605 : busy ? .6 : .663, promoting ? .707 : .757)
+    // The full fall of a last-rank rook can extend past the corner of
+    // the board. Let it fold after the knock, before the pawn's reveal.
+    retire(p, t, promoting ? .579 : busy ? .6 : .663, promoting ? .707 : .757)
 
     // Keep the rear rim planted. The carved rig attenuates its tilt and
     // every pedestal rolls onto a wider edge as it approaches horizontal.

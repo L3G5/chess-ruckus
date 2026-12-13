@@ -205,8 +205,11 @@ test('all 60 duets differ and align at contact even at fast speed', () => {
       } else if(!encore&&role==='k'&&captured==='q'){
         assert.ok(hits.some(h=>h.sound==='nib'&&h.at===.485*.453))
         assert.ok(hits.some(h=>h.sound==='cardFlip'&&h.at===.545*.453))
+      } else if(!encore&&role==='n'&&captured==='p'){
+        assert.ok(hits.some(h=>h.sound==='buckle'&&h.at===.512*.453))
       } else {
-        const contact=!encore&&role==='q'&&captured==='n'?'heel':'knock'
+        const marks:Record<string,string>={pb:'crease',qn:'heel',nr:'carousel',nq:'cabTurn',bn:'fright'}
+        const contact=encore?'knock':marks[role+captured]??'knock'
         assert.ok(hits.some(h => h.sound === contact && h.at === contactAt * .453))
       }
       exchanges.add(JSON.stringify(hits.slice(1,3).map(h => [h.sound,h.at,h.rate])))

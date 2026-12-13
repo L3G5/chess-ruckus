@@ -36,7 +36,14 @@ test('Interlude prop table covers every capture with a physical object',()=>{
       const first=render(stage,spec,t)
       assert.ok(first.length,key)
       for(const special of ['enPassant','promotion'] as const) {
-        assert.deepEqual(render(stage,{...spec,special},t),[],key)
+        // Promotion always plays the main capture. The pawn keeps the
+        // bishop's folded speech until the costume change.
+        const actual=render(stage,{...spec,special},t)
+        if(special==='promotion'&&key==='pb'){
+          assert.ok(actual.length)
+          assert.notDeepEqual(actual,first)
+          assert.deepEqual(actual,render(stage,{...spec,interlude:false,special},t))
+        }else assert.deepEqual(actual,[],key)
       }
       assert.deepEqual(render(stage,{...spec,reduced:true},t),[],key)
       assert.deepEqual(render(stage,spec,0),[],key)

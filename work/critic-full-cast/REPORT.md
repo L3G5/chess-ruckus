@@ -1,0 +1,74 @@
+# Let the losing piece get the laugh
+
+**Start with N×P, B×N, P×B, N×B and B×B.** Those five drew the original performance 162 times in 654 ordinary captures that selected an original. The first three alone account for 116. All ten below cover 250 of the 654. Keep the defender big enough to make one last decision. The shot to save is the moment the pawn discovers it still has a perfectly good grip on a detached handle.
+
+Two captures in the Spanish (`screens/m-modern-sheet-0.png`) illustrate the opportunity, in rows three and four. The bishop raises two hands and the knight tumbles. On the recapture, two more hands go up and the bishop begins to shrink. Let the first action pass an embarrassing hiccup between characters. Let the second close a very long speech. Give both an ending of their own. Of 34 same-square B×N → P×B exchanges in the [local sample](.cache/counts.tsv), only three drew both originals.
+
+## Ten cuts in order
+
+Each row goes from the actor who starts the exchange to the one who answers it. These are proposed new readings. Times in the findings are elapsed percentages in slow captures. The staging suggestions use the existing duration.
+
+| Pair and evidence | Action to rehearse | Русский | English |
+| --- | --- | --- | --- |
+| **1. N×P** · 57 originals · Sicilian (`screens/m-court-sicilian-row.png`) and f7 (`screens/m-court-f7-500.png`) | The passenger hangs straight beneath the horse, hands crowded against its base. The knight offers a red loop on a short strap. The pawn grabs the loop and swings out, pulling the knight down at the shoulder. One buckle pops. The knight springs up. The pawn stays put for a beat, still dangling by both hands from absolutely nothing. Let it look up. | Конь «Держитесь за ручку!» — Пешка «А ручке за что?» | Knight “Hang on to the handle!” — Pawn “What’s it hanging on to?” |
+| **2. B×N** · 31 · Bxc6 (`screens/d-medieval-spanish-row.png`) | The bishop recoils before I see a reason. At 77.9% (`screens/m-modern-spanish-779.png`) the upside-down knight blends into the back rank. Start with one tiny hiccup from the horse. The bishop creeps close, then throws both arms wide to scare it away. Keep the horse large through a single startled backward tip. Now the perfectly still bishop gives the identical hiccup. He clamps his mouth shut. | Слон «Икота прошла?» — Конь «К вам перешла.» | Bishop “Hiccups gone?” — Knight “You’ve got them now.” |
+| **3. P×B** · 28 · dxc6 recapture (`screens/m-modern-spanish-reply-row.png`) | At halfway the two gloves almost meet between the bodies. The bishop can still talk. Have him unfold one sheet into a concertina speech, three broad folds with a ribbon. The pawn gathers it up with both hands. He gets one fold back out. She snaps it shut, this time with him inside. Leave the ribbon twitching. | Слон «Я буквально два слова!» — Пешка «И оба с оглавлением?» | Bishop “Just a quick word!” — Pawn “With a table of contents?” |
+| **4. N×B** · 25 · Bird variation (`screens/m-court-bird-row.png`) | The raised blessing hand drops and the bishop compresses beneath a hovering knight. Reuse the bishop’s polished halo. Hold it on a diagonal between them. The knight bends as for a fitting and suddenly straightens. The bishop tugs the hoop free. It slips down over his own shoulders, pinning both elbows to his sides. The knight politely bends again. | Слон «Ну как, впору?» — Конь «А на мне примерим?» | Bishop “Good fit?” — Knight “Can I try it on now?” |
+| **5. B×B** · 21 · Bxf6 (`screens/m-modern-central-row.png`) | The whisperer’s nearest hand is 49 CSS pixels from the listener’s head at halfway. The secret stays invisible. Turn the bishop’s ear trumpet round. One bishop leans in at the narrow end. The other very deliberately swings the bell toward the audience. The whisperer lunges to cover it a beat late. The winner acknowledges a request from the back. | Уходящий «Нас никто не слышал?» — Второй «С галёрки просят повторить.» | Departing bishop “Did anyone hear us?” — Other bishop “The back row wants that again.” |
+| **6. P×N** · 22 · cxd4 (`screens/m-modern-pin-row.png`) | Keep the wheel. From this direction its rim almost disappears between the palms. Tilt it toward the near side. One little correction left gets a little lean. A sharp turn right swings the whole horse broadside. Let go with both hands and let the wheel keep spinning all by itself. The current quarter-turn comes at 75.8% (`screens/m-modern-pin-759.png`) with 46% of the horse left. | Пешка «А тормоз где?» — Конь «На прошлом ходу взяли.» | Pawn “Where’s the brake?” — Knight “Captured last turn.” |
+| **7. B×R** · 19 · corner of a full board (`screens/m-court-corner-row.png`) | The bishop faces away and the wall shivers. Even the open position (`screens/d-medieval-loose-br-row.png`) leaves a stretch of air between them. Have the bishop put a stethoscope to the rook’s side. Two quiet pulses lift the battlements. On the third the whole tower kicks sideways, stretching the tube. The bishop gravely warms the cold end in his palms, a little late. | Слон «У вас шумы.» — Ладья «Это жильцы.» | Bishop “You’ve got a murmur.” — Rook “That’ll be the tenants.” |
+| **8. Q×Q** · 17 · Qxd8+ (`screens/m-modern-queens-row.png`) | Both women turn their backs at 68.8% (`screens/m-modern-queens-688.png`). On this checking move the exchange has no caption. Give them a single warm spotlight. One edges into it. The other catches the near edge of the light in her glove and pulls it bodily under her own chin. A little green light picks up her rival, who follows its sweep offstage and still takes a bow. Keep the light on their faces, clear of the board markers. | Уходящая «А где мой прожектор?» — Прима «Вон тот, зелёный. „Выход“.» | Departing queen “Where’s my spotlight?” — Star “That green one. EXIT.” |
+| **9. R×R** · 17 · dense position (`screens/m-court-dense-rr-row.png`) and open file (`screens/m-modern-loose-rr-row.png`) | Keep their initial brace. At present the losing tower rises vertically as the hands part. Let two building inspectors rest a long brass level across their crowns. The taller one ducks a fraction, checks, then retracts a whole storey with a clunk. The level tips the other way. Both lean in to inspect it. The loser obediently ducks again, right out of sight. | Уходящая «Сколько снять?» — Инспектор «Чуточку. Этаж.» | Departing rook “How much off the top?” — Inspector “Just a trim. One floor.” |
+| **10. R×N** · 13 · edge of the board (`screens/m-modern-loose-rn-row.png`) | The outstretched arms go up. The horse remains almost upright until the exit. The rook stretches a strip of tailor’s tape tight. The knight very carefully plants the rim of its base on it and pivots at a right angle. Now the straight tape has an unmistakable chess knight’s bend. The rook tries to straighten it. The horse goes with it. | Ладья «Пройдите по прямой.» — Конь «На повороте подстрахуете?» | Rook “Walk a straight line.” — Knight “Give me a hand at the bend?” |
+
+The [quiet bishop](../ru-bishop-ring/NOTES.md) already owns a gold halo and a listening tube. A familiar object can establish his vanity and his curiosity before either opponent gets involved. Keep the N×B ring low enough to fit in the flying knight shot. In B×B show the flare of the horn in profile before aiming it at us. B×R needs a plain dark hose and a bright round chest piece so the medical exam reads differently. On a crowded rank let the rim of the defender’s base rock in place. Keep any sideways follow-through over the vacated square.
+
+## What I would keep
+
+| Pair | Decision |
+| --- | --- |
+| P×P and P×Q (`screens/p.png`), bottom two rows | Protect the palm the first pawn cannot quite believe in. Protect the other pawn studying the queen and stealing her wave. The pause while the understudy watches is the whole difference between these two routines. |
+| B×P (`screens/m-modern-italian-row.png`) | The microphone comes out and the source tries to hide. The insincere turn to the public works even without dialogue (`screens/m-modern-italian-500.png`). Keep the microphone visible through the first dodge. This got as many original performances as N×P. |
+| Q×P (`screens/q.png`), second row, and R×P (`screens/r.png`), first row | One pawn gets a single petal and treats it as the whole bouquet. The other gets flattened like paperwork. Keep the two winners’ precise use of their hands. Land the stamp over the pawn’s top edge. In the gallery it hits empty board just to the side. |
+| N×N (`screens/n.png`), third row, and Q×R (`screens/q.png`), third row | The two cups give the suspended knight a reason to hover. The queen directing the whole building down with one finger is legible. Keep both. |
+| R×Q and Q×B (`screens/d-medieval-sheet-3.png`), first two rows | The rebuffed diva and the singer with a listener covering his ears have clear attitudes. Give the departing queen one outraged look over her shoulder. Hold the listener’s ear-covering pose until the last note. |
+| R×B (`screens/m-modern-loose-rb-row.png`) and B×Q (`screens/b.png`), third row of the latter | Keep the startled hop and the self-important singer. R×B would benefit from the offending bishop continuing to whisper through one corner of his hands. B×Q needs the bishop to lean in for an exclusive before the singer takes over. |
+| K×N, K×B, K×R and K×P (`screens/k.png`) | Keep the overshooting rider and the bishop screwing his secret shut. The two hiding scenes can wait. The king should actually take cover behind a pawn (`screens/m-modern-loose-kp-row.png`) or a tower (`screens/m-modern-loose-kr-row.png`). At present he stays alongside. These two drew nine originals combined. |
+
+## How late is too late?
+
+Eight late frames at phone size (`screens/ends.png`) show the problem. Across the top are the knight tipping and turning upside down in B×N, the horse turning broadside in P×N and the bishop turning to flee in B×B. Below are the queens’ two half-turns, the apex of the rook’s flight and the horse falling in R×N.
+
+| First readable pose | Authored time | Elapsed in slow motion | Defender scale |
+| --- | ---: | ---: | ---: |
+| Knight horizontal in B×N | 61.1% | 70.5% | 76% |
+| Knight upside down in B×N | 68.3% | 77.9% | 32% |
+| Horse turned 90° in P×N | 66.1% | 75.8% | 46% |
+| Horse leaning 60° in R×N | 66.8% | 76.5% | 41% |
+| Rook at apex in R×R | 64.4% | 74.0% | 59% |
+| Winning queen has turned halfway in Q×Q | 68.1% | 77.6% | 18% |
+
+Try putting the decisive picture around authored .49–.55. With the current slow clock that buys roughly 14% of the playback, or about 400 ms in a 2.9-second take. Let the observer respond during the first part of the exit. Fast play still needs a decisive silhouette on the contact frame. The [timing probe](.cache/cues.tsv) measures the uniform scale before any additional stretching. Its angles are local pose rotations. The screen views show what the camera makes of them.
+
+## Method and limits
+
+I read the sketch, editing and animation discussions in *Funny on Purpose*, the motive and voice discussions in *How to Write Funny Characters* and the subtext and misplaced concern discussions in *How to Write Funny*. I used three questions. Can a viewer see an ordinary job going wrong? Can the loser do something that only this character would do? Which concern can the last line reveal while the picture supplies the rest?
+
+I reviewed the [earlier matchup findings](../critic-matchups/REPORT.md) and the previous camera, sightline and dialogue reviews. I watched the gallery strips without dialogue before checking [the choreography](../choreography/captures.ts). The six stacked sheets linked under “What I would keep” regroup the earlier Ebony gallery images. Each routine spans two rows of three samples at 18%, 34%, 50%, 65%, 77% and 87%. This pass covers the 25 originals outside P×R, Q×N, K×Q, N×R and N×Q.
+
+For the independent check I used Chromium and the local Vite server on 127.0.0.1. The [probe](review.mjs) reuses the legal positions and clock controls from the [sightline study](../critic-sight/live.js) with the current camera. It also plays four new opening lines through the chess engine. Each position starts from its own board state, with the first physical routine selected, the Russian UI, a White seat and zoom enabled. The random draw for a chance to speak was fixed. Counts in the bot sample measure routine selection, independent of caption delivery.
+
+I checked [49 board performances](.cache/runs.jsonl) at 29%, 50%, 60.2%, 66.7% and 72.1% and [nine late stills](.cache/late.jsonl). The contact sheets recenter each crop around the actors. Use the individual full frames to judge camera movement or board edges. Nearest [hand and head distances](.cache/gaps.tsv) are projected anchor centers and world positions. Meshes can touch before their centers meet.
+
+| Rows from top | Ebony, 390 × 844 | Modern, 390 × 844 | Medieval, 1280 × 840 |
+| --- | --- | --- | --- |
+| N×P, N×B, B×N, P×B | Phone (`screens/m-court-sheet-0.png`) | Phone (`screens/m-modern-sheet-0.png`) | Desktop (`screens/d-medieval-sheet-0.png`) |
+| P×N, B×P, B×B, Q×Q | Phone (`screens/m-court-sheet-1.png`) | Phone (`screens/m-modern-sheet-1.png`) | Desktop (`screens/d-medieval-sheet-1.png`) |
+| R×R, R×N, R×B, B×R | Phone (`screens/m-court-sheet-2.png`) | Phone (`screens/m-modern-sheet-2.png`) | Desktop (`screens/d-medieval-sheet-2.png`) |
+| R×Q, Q×B, K×P, K×R | Phone (`screens/m-court-sheet-3.png`) | Phone (`screens/m-modern-sheet-3.png`) | Desktop (`screens/d-medieval-sheet-3.png`) |
+
+The first two groups use the same openings across sets. For the last two groups Ebony mostly uses crowded positions while the human sets use more open positions. [Exact lines and occupancy](.cache/positions.json) are indexed by the name after the set in the filename. I assessed the physical joke in silent stills. Audio, frame pacing, physical phones, photos, flipped boards and the proposed gestures themselves remain untested in this pass.
+
+The [frequency probe](frequency.mjs) follows the seeds of the existing [balance simulation](../russian-comedy/balance.ts). It plays 80 standard and 40 Chess960 local bot games at depth two, stopping at 76 half-moves or a result. It counts 1,939 ordinary captures in 8,814 half-moves, excluding promotions and en passant. The [match log](.cache/games.json) records the routine drawn from each pair’s three available performances. These frequencies describe the local bots and may differ from human play.
+
+Run `sh work/critic-full-cast/run.sh` from the repository root to repeat the probes with the current game. The [timing script](cues.mjs), [contact sheet script](sheets.mjs) and [late frame and count summary](further.mjs) all write inside this folder. The gallery comparison uses the existing files from the previous review. No game files changed.

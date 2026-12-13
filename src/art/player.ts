@@ -112,7 +112,15 @@ export class Player implements Figure {
     this.root.add(this.shell)
   }
 
-  setPhoto(url?:string) {
+  takePhoto(url:string) {
+    if(this.url!==url)return
+    const detached=this.photo
+    this.photo=undefined
+    this.url=undefined
+    return detached?.removeFromParent()
+  }
+
+  setPhoto(url?:string,previous?:Cameo) {
     if(this.url===url)return
     this.url=url
     this.photo?.dispose()
@@ -121,7 +129,7 @@ export class Player implements Figure {
     this.dress.hat.rotation.x=url?-.19:0
     this.dress.hat.scale.z=url ? .953 : 1
     if(!url)return
-    this.photo=new Cameo(url,.169)
+    this.photo=previous?.fit(.169)??new Cameo(url,.169)
     this.photo.position.set(0,-.027,.197)
     this.photo.rotation.x=.07
     this.head.add(this.photo)

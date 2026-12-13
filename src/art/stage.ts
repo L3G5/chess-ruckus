@@ -153,7 +153,10 @@ export class Stage {
     const a=this.shotAngle=MathUtils.lerp(this.elevation,elevation,w)
     const b=this.heading=this.yaw+shortest(yaw-this.yaw)*w
     const d=MathUtils.lerp(this.distance,7.8,w)
-    const target=spot.clone().multiplyScalar(w)
+    // When the camera swings side-on at a corner, the piece can cross the
+    // frame edge halfway through the turn. Pan there just ahead of the zoom.
+    const corner=MathUtils.clamp((Math.hypot(spot.x,spot.z)-3.4)*.4,0,.51)
+    const target=spot.clone().multiplyScalar(w+corner*w*(1-w))
     camera.position.set(Math.sin(b)*Math.cos(a),Math.sin(a),Math.cos(b)*Math.cos(a)).multiplyScalar(d).add(target)
     camera.lookAt(target)
     camera.updateMatrixWorld(true)
@@ -250,7 +253,10 @@ export class Stage {
   put(piece:Piece, square:number, photos:Photos) {
     this.paint.reset()
     let actor=this.actors.get(piece.id)
+    const photo=photos.get(piece.id)
+    let previous
     if(actor&&(actor.model.piece.role!==piece.role||appearanceKey(actor.model.piece)!==appearanceKey(piece))) {
+      previous=photo?actor.model.takePhoto(photo):undefined
       actor.model.dispose()
       actor.model=this.make(piece)
       this.scene.add(actor.model.root)
@@ -261,7 +267,7 @@ export class Stage {
       this.scene.add(actor.model.root,actor.shadow)
     }
     actor.square=square
-    actor.model.setPhoto(photos.get(piece.id))
+    actor.model.setPhoto(photo,previous)
     return actor
   }
 

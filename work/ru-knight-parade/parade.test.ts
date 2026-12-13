@@ -44,7 +44,8 @@ function perform(variant:number,review:(at:ReturnType<typeof scene>,s:number)=>v
       assert.equal(snap.length,6)
       review(at,mirror(seed))
       assert.deepEqual(at(.451).matrices,snap)
-      for(const opt of [{special:'drop'},{captured:'r'},{reduced:true}] as const){
+      // A delivery, a capture with no prop of its own and reduced motion all clear the stage.
+      for(const opt of [{special:'drop'},{captured:'q'},{reduced:true}] as const){
         assert.deepEqual(at(.451,opt).matrices,[])
       }
       assert.deepEqual(at(1).matrices,[])

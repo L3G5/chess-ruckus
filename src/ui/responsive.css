@@ -453,7 +453,8 @@ body[data-style=festival] .tandem .player-data{padding:4px 7px}
   font-size:clamp(14px,2.24dvh,22px);padding:.36em .73em;min-height:3.46em;
   line-height:1.22;text-wrap:balance;text-align:center
 }
-#game #bubble.take strong{letter-spacing:.05em;margin:0;font-size:.76em;flex:none;max-width:32%;
+/* A percentage shrinks with the punchline and breaks even short names. */
+#game #bubble.take strong{letter-spacing:.05em;margin:0;font-size:.76em;flex:none;max-width:8em;
   border-right:1px solid #b1825077;padding-right:.7em}
 #game #bubble.take strong span{display:block;font-size:.86em;letter-spacing:.02em;white-space:normal}
 #game #bubble.take strong span::before{content:none}

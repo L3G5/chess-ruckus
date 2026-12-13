@@ -8,6 +8,10 @@ import {
   across, bronze, face, flat, gold, ink, leaf, make, PropFrame, reveal, ruby, sides, silk, straw,
   type Animate, type Builder, type Props,
 } from './frame'
+import {lastOrdersProps} from '../ru-last-orders/props'
+import {allAboardProps} from '../ru-handhold/props'
+import {speechPromotionTime} from '../ru-short-speech/marks'
+import {gagOrderProps} from '../ru-short-speech/props'
 import {autographProps} from '../ru-autograph/props'
 import { interludeProps } from '../ru-props'
 import { encores, microphone, stamp, wheel } from './captures'
@@ -498,6 +502,9 @@ const acts:Record<string,Builder> = {
 
 const captures:Record<string,Props>={
   nn:{lead:toast,partner:toast},
+  nr:lastOrdersProps,
+  np:allAboardProps,
+  pb:gagOrderProps,
   kq:autographProps,
   pn:{lead:wheel},
   bp:{lead:microphone},
@@ -532,8 +539,10 @@ export class StageProps {
   constructor(){ this.root.visible=false }
 
   update(spec:MoveSpec,t:number,actor:Figure,pose:Pose,style:SetStyle,victim=false,facing?:number) {
-    if(spec.reduced||spec.special||t<=0||t>=1) return this.clear()
     const pair=spec.captured && spec.role+spec.captured
+    const folding=spec.special==='promotion'&&pair==='pb'
+    if(spec.reduced||spec.special&&!folding||t<=0||t>=1) return this.clear()
+    if(folding&&(spec.encore||spec.interlude))spec={...spec,encore:false,interlude:false}
     const name=pair?(spec.interlude?'interlude:'+pair:spec.encore?'encore:'+pair:pair==='nn'?'Double toast':'capture:'+pair):moveName(spec)
     let act=this.cache.get(name)
     if(!act){
@@ -556,9 +565,9 @@ export class StageProps {
       return
     }
     this.root.visible=act.root.visible=true
-    const near=pair==='kq'&&!spec.encore&&!spec.interlude?spec.cameraSide:undefined
+    const near=(pair==='kq'||pair==='pb'||pair==='np'||pair==='nr')&&!spec.encore&&!spec.interlude?spec.cameraSide:undefined
     const side=near??spec.propSide??mirror(spec.seed)
-    const clock=pair?t:gestureTime(spec.seed,t)
+    const clock=folding?speechPromotionTime(t):pair?t:gestureTime(spec.seed,t)
     slot.cue.set(actor,pose,style,clock,victim?opposite(side):side,facing)
     slot.play?.(slot.cue,actor)
     if(act.play && act.mover?.cue.root.visible && act.victim?.cue.root.visible) {

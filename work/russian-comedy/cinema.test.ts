@@ -67,3 +67,15 @@ test('The second zucchini and pea stay full-size long enough for a second look',
     }
   }
 })
+
+test('A late hand covers the hiccup before the camera releases the last actor',()=>{
+  for(const speed of ['slow','normal'] as const){
+    const weight=(at:number)=>captureWeight(clockTime(at,speed==='slow'),false,speed)
+    assert.ok(weight(.833)>.72)
+    assert.ok(weight(.875)>.49)
+    assert.equal(weight(0),0)
+    assert.equal(weight(.5),1)
+    assert.equal(weight(1),0)
+    for(let tick=51;tick<=100;tick++)assert.ok(weight(tick/100)<=weight((tick-1)/100))
+  }
+})

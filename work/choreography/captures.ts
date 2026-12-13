@@ -8,6 +8,11 @@ import {
 import { retire, type Act, type Scene } from './duet'
 import { encores } from '../encore'
 import {autograph} from '../ru-autograph'
+import {lastOrders} from '../ru-last-orders'
+import {carriage} from '../ru-carriage'
+import {allAboard} from '../ru-handhold'
+import {hiccups} from '../ru-hiccups'
+import {gagOrder} from '../ru-short-speech'
 import {royalEscort} from '../ru-royal-dip'
 import {anybodyHome} from '../ru-door-knock'
 import { interludeActs } from '../ru-staging'
@@ -64,26 +69,7 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
         emote(p, 'shock', reply)
       }
     }],
-    b: ['Gag order', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        hand(p, s, offer, -.17, .204, .204, -.313, 'open')
-        both(p, meet + react * .48, -.181, .211, .224, -.42, 'open')
-        p.stretch += .114 * offer - .53 * ramp(t, .494, .562)
-        // One last syllable tries to escape.
-        p.stretch += .29 * accent(t, .565, .613, .656)
-        p.headPitch -= .39 * react
-        blink(p, accent(t, .466, .529, .6))
-        emote(p, 'oops', react)
-        retire(p, t, .587, .718)
-      } else {
-        p.lift += .212 * arc(t, .23, .547)
-        p.stretch += .153 * meet
-        hand(p, s, meet, -.138, .245, .343, -.14, 'open', .35)
-        hand(p, opposite(s), reply, -.227, .159, .219, .06, 'point')
-        p.headPitch += -.204 * meet + .293 * reply
-        emote(p, 'angry', meet + reply)
-      }
-    }],
+    b: gagOrder,
     r: anybodyHome,
     q: ['The understudy', ({ p, s, t, offer, meet, reply, react, victim }) => {
       // The pawn waits, studies the queen, then copies her curtain call.
@@ -112,26 +98,7 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     }],
   },
   n: {
-    p: ['All aboard', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      both(p, meet, -.123, victim ? .51 : -.154, .167, -.277, 'open')
-      p.headPitch += (victim ? -.476 : .32) * meet
-      emote(p, 'smile', meet)
-      if (victim) {
-        // Reaches the stirrup, hangs for a beat, loses grip.
-        p.stretch += .205 * meet
-        p.lift += .369 * arc(t, .389, .646)
-        p.roll -= .85 * s * ramp(t, .51, .655)
-        p.headYaw += s * .55 * react
-        both(p, react, .112, .191, .025, -1.021, 'open')
-        emote(p, 'scared', react)
-        retire(p, t, .557, .708, .483 * s)
-      } else {
-        p.pitch += .265 * meet - .304 * reply
-        p.roll += s * .274 * offer
-        both(p, reply, .131, .252, -.067, -.638, 'open')
-        emote(p, 'oops', reply)
-      }
-    }],
+    p: allAboard,
     n: ['Double toast', ({ p, s, t, offer, meet, reply, react, victim }) => {
       const clink = accent(t, .415, .468, .498) + accent(t, .499, .525, .575)
       const balance = beat(t, .271, .445, .537, .62)
@@ -180,47 +147,8 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
         emote(p, 'smug', reply)
       }
     }],
-    r: ['Last orders', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        // The barrier swings open just late enough to catch the horse.
-        const slam = accent(t, .183, .279, .381)
-        hand(p, s, offer + .568 * meet, .022, .347, .205, -.105, 'open', .278)
-        p.stretch -= .22 * slam
-        p.yaw += s * 1.66 * ramp(t, .481, .601)
-        p.roll += s * .432 * react
-        hand(p, opposite(s), react, .15, .086, .026, -1.56, 'point')
-        emote(p, 'angry', offer + meet + react)
-        retire(p, t, .562, .716, -.56 * s)
-      } else {
-        p.roll += s * (.519 * meet - .346 * reply)
-        p.side += s * .222 * meet
-        both(p, meet, .107, .153, -.066, -1.325, 'open')
-        p.headRoll -= s * .313 * meet
-        p.pitch -= .216 * reply
-        emote(p, 'oops', meet + reply)
-      }
-    }],
-    q: ['Royal carriage', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        // A gloved hand up. She tries to board facing the audience.
-        hand(p, s, meet, -.08, .528, .139, -.164, 'open')
-        hand(p, opposite(s), offer + .93 * react, .126, .314, .067, -.822, 'open')
-        p.aim *= 1 - react
-        p.headPitch -= .28 * meet
-        p.lift += .144 * arc(t, .504, .695)
-        p.roll -= .303 * s * react
-        emote(p, 'smug', offer + meet + react)
-        retire(p, t, .527, .672, .577 * s)
-      } else {
-        p.pitch += .249 * meet
-        p.headPitch += .253 * meet
-        p.yaw -= s * .482 * meet
-        hand(p, s, meet, -.143, -.163, .233, -.57)
-        hand(p, opposite(s), reply, .151, .213, .041, -1.108, 'open')
-        p.stretch += .154 * offer
-        emote(p, 'smile', reply)
-      }
-    }],
+    r: lastOrders,
+    q: carriage,
   },
   b: {
     p: ['Anonymous source', ({ p, s, t, meet, reply, react, victim }) => {
@@ -244,28 +172,7 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
         emote(p, 'smug', meet + reply)
       }
     }],
-    n: ['Loose lips', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        p.pitch -= .24 * offer
-        p.headPitch += .271 * meet
-        // The hiccup is powerful enough to send him heels over head.
-        const flip = ramp(t, .505, .742)
-        p.lift += .541 * arc(t, .505, .781)
-        p.pitch -= 3.71 * flip
-        both(p, react, .113, .121, -.031, -.932, 'open')
-        emote(p, 'shock', meet + react)
-        retire(p, t, .534, .775, .237 * s)
-      } else {
-        hand(p, s, offer, -.031, .316, .056, -.32, 'open')
-        p.headYaw = -.439 * s * offer
-        p.pitch -= .37 * meet
-        p.side -= s * .165 * meet
-        both(p, meet, .07, .311, .101, -.235, 'open')
-        hand(p, s, reply, -.22, .289, .216, -.16, 'open')
-        blink(p, meet)
-        emote(p, 'oops', meet + reply)
-      }
-    }],
+    n: hiccups,
     b: ['Two solemn vows', ({ p, s, t, offer, meet, reply, victim }) => {
       const whisper = victim ? offer : meet
       const listen = victim ? meet : offer

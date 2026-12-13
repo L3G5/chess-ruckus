@@ -27,6 +27,9 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  crease:[.058,.055],pagesShut:[.042,.042],
+  latch:[.024,.024],carousel:[.012,.011],cabHorn:[.066,.067],cabTurn:[.040,.039],
+  buckle:[.006,.006],leather:[.080,.101],fright:[.053,.052],lipTap:[.005,.005],
   knuckle:[.005,.005],gatePin:[.025,.025],heel:[.005,.005],tango:[.031,.031],
   nib:[.012,.012],cardFlip:[.084,.085],knock:[.005,.005],air:[.123,.131],
   redReed:[.045,.047], blueReed:[.054,.05], paperCurl:[.067,.064],
@@ -44,7 +47,7 @@ const attacks:Partial<Record<Sound,readonly [number,number]>>={
   fringe:[.045,.042], silkSnap:[.083,.083], gasp:[.034,.038],
   jack:[.07,.074], bolt:[.019,.019], fold:[.031,.031], terracotta:[.005,.005], helmet:[.005,.005],
   tarmac:[.13,.128], deny:[.068,.068], agree:[.067,.067], clipboard:[.066,.067],
-  glove:[.128,.113], hic:[.060,.042], paper:[.087,.067], whisper:[.061,.069], shutter:[.012,.013],
+  glove:[.128,.117], hic:[.060,.042], paper:[.087,.067], whisper:[.061,.069], shutter:[.012,.013],
 }
 
 export class Score {
@@ -55,7 +58,7 @@ export class Score {
   add(sound: Sound, t: number, gain: number, rate = 1, offset = 0, variation?: number) {
     if (!this.voices && isVoice(sound)) return
     const index = this.hits.length * 3 + 50
-    const spread = variation ?? (sound === 'string' || sound === 'tango' || sound.endsWith('Course') ? 0 : sound === 'glass' ? .03 : .064)
+    const spread = variation ?? (sound === 'string' || sound === 'tango' || sound === 'carousel' || sound.endsWith('Course') ? 0 : sound === 'glass' ? .03 : .064)
     this.hits.push({
       sound, at: clockTime(t, this.slow) * this.seconds, offset,
       take: random(this.seed, index) < .5 ? 0 : 1,
@@ -488,7 +491,9 @@ function capture(s: Score, spec: MoveSpec, victim: Victim, antics:boolean) {
   if (!doubleToast(spec)&&(!play||!antics)) s.add('knock', contactAt, pass ? .123 : .277, (pitch[role] + pitch[victim]) / 2, side)
   if (spec.special !== 'promotion') {
     const t = role === 'q' ? .864 : role === 'n' ? .749 : .795
-    s.land(role, t, 1.08)
+    // Leave room for the hiccup that jumps from the knight to the bishop.
+    const caughtHiccup=antics&&play&&role==='b'&&victim==='n'
+    s.land(role, t, caughtHiccup?.45:1.08)
   }
 }
 

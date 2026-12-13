@@ -130,7 +130,10 @@ export function promote(p: Pose, spec: MoveSpec, t: number) {
   const s = mirror(spec.seed)
   const height = { q: .224, n: .17, b: .311, r: .051 }[role]
   if (t < promotionAt) {
-    const prepare = beat(t, spec.captured ? .601 : .528, .646, .718, promotionAt)
+    // Keep both hands on the speech until its last fold.
+    const prepare = spec.captured === 'b'
+      ? beat(t, .679, .709, .718, promotionAt)
+      : beat(t, spec.captured ? .601 : .528, .646, .718, promotionAt)
     p.scale *= 1 - ramp(t, .677, promotionAt)
     p.lift += height * ramp(t, .646, promotionAt)
     switch (role) {

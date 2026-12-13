@@ -6,6 +6,7 @@ import {
 } from './motion'
 import { performRoutine, quietDuration } from './routines'
 import { take } from './captures'
+import { speechPromotionTime } from '../ru-short-speech/marks'
 import { promotionAt, promote, unpack } from '../ceremonies/arrivals'
 import { standingKing, standingRook } from '../ceremonies/castle'
 
@@ -89,7 +90,8 @@ export function sampleMove(spec: MoveSpec, t: number): Pose {
   else if (spec.special === 'promotion') {
     if (t < promotionAt) {
       const before = t / promotionAt
-      if (spec.captured) take(p, spec, t + .083 * ramp(t, .541, promotionAt))
+      if (spec.captured) take(p, spec, spec.captured === 'b'
+        ? speechPromotionTime(t) : t + .083 * ramp(t, .541, promotionAt))
       else performRoutine(p, spec, before)
     } else {
       p.advance = 1

@@ -37,7 +37,11 @@ test('a direct preview opens an isolated performance and copies only its clean l
   await button(dialog,'Copy link to this routine').click()
   await expect(dialog.locator('#clip-id')).toHaveText('Copied')
   const url=await page.evaluate(()=>navigator.clipboard.readText())
-  expect(new URL(url).search).toBe('?clip=nxn&set=medieval&take=1910&lang=en')
+  // Featured duets pin the chosen exchange even on their first reading.
+  // The clean link carries only the library parameters and this line number.
+  expect(new URL(url).search).toBe('?clip=nxn&set=medieval&take=1910&line=5&lang=en')
+  await expect(dialog.locator('#exchange')).toContainText('To those still standing!')
+  await expect(dialog.locator('#exchange')).toContainText('Do you know any?')
   expect(new URL(url).hash).toBe('')
   await page.keyboard.press('Escape')
   await expect(page.locator('body')).toHaveAttribute('data-style','court')
@@ -664,7 +668,7 @@ test('the library keeps a chosen line through comparisons and suggests a differe
   await expect(compare).toContainText('3/3')
   await page.keyboard.press('t')
   await expect(words).toHaveText(before)
-  await expect(button(dialog,'Next exchange')).toContainText('6/8')
+  await expect(button(dialog,'Next exchange')).toContainText('6/12')
   await button(dialog,'Search library').click()
   const query=dialog.locator('#query')
   await query.fill('Апчхи в эфире')

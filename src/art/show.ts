@@ -571,10 +571,17 @@ export class Show {
     const flying=spec.encore&&['br','bp','pb','qr','kp'].includes(spec.role+spec.captured)
     const frame=spec.interlude?storyBox[spec.role+spec.captured]:undefined
     focus.y+=frame?frame[0]:knight?1.14:flying?.96:.61
-    const weight=captureWeight(clock,spec.interlude&&spec.slow)
+    // The bishop catches a hiccup after landing. The knight checks his
+    // empty hand or points for one more spin. Keep those beats readable.
+    const late=this.options.antics&&!spec.encore&&!spec.interlude&&!spec.cheeky&&!spec.special&&
+      (spec.role==='b'&&spec.captured==='n'||spec.role==='n'&&(spec.captured==='q'||spec.captured==='r'))
+    const weight=captureWeight(clock,spec.interlude&&spec.slow,late?(spec.slow?'slow':'normal'):undefined)
     const height=Math.max(frame?Math.max(2.57,frame[1]+.4):knight?3.82:flying?3.54:3.12,
       (span+(frame?Math.max(1.95,frame[2]+.22):1.9))*Math.max(.75,stage.height/stage.width))
-    this.lens(focus,height,clip.angle!,weight,clip.dialogue?this.captionBand:0)
+    // The rook tips over on its base, then the pawn changes costume on
+    // the last rank. Keep both the falling wall and the new crown in shot.
+    const padding=move.promotion?.28:0
+    this.lens(focus,height+padding,clip.angle!,weight,clip.dialogue?this.captionBand:0)
   }
   private followReaction(shot:Cutaway,now:number){
     const t=normal((now-shot.start)/shot.duration)
