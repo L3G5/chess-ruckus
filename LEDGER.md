@@ -554,3 +554,9 @@ The [new pawn scenes](docs/fair.jpg) have eight [new sounds](work/ru-pair-foley/
 The three pawn encores passed 761 automated checks and 19 browser cases. The offline export played both boards. All 42 public files matched the build and all three sample links played the expected lines on a phone-sized browser.
 
 The slow-connection review reproduced two hard stops. A stalled script could leave a visible retry button unresponsive or a computer opponent thinking indefinitely. The [startup changes](work/first-move/NOTES.md) take taps immediately and include a short search in the main bundle for a worker that never starts. Eleven search and timing checks passed. Testing these against a server which deliberately cuts files in half.
+
+### 13 Dec, 12:14 UTC · Keep that one
+
+The retry and bot fixes passed 764 automated checks, 19 browser scenarios and the standalone launch. All 41 public files matched. A partial download held open by a local server produced a normal move after 4.7 seconds. One tap recovered an invitation while a second script was still downloading. Each of the three browser engines also handled separate failures of the board's startup files.
+
+A [star](docs/favorites.jpg) above the current scene saves the take and public credits for later. Two lines from one performance can sit next to each other and play back in sequence. A rematch and a language change kept Len's callback. [Five checks](work/saved-scenes/NOTES.md) cover the saved data, including every current reading with all four comedy settings. An extra browser check switches to a different set on a fresh visit. In a separate phone sweep, Firefox flagged tight piece buttons at 780 px. Reduced the padding and limited the icon size.

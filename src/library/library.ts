@@ -34,6 +34,7 @@ import { audition } from './rivals'
 import { billing, cleanLine, findClips, otherCasts, type GuestReading } from './find'
 import { variantStory } from './variants'
 import { inspired } from './inspired'
+import { canonical, excerpt, favorites, readingFor, sameTake, savedKey, type Bookmark } from './saved'
 import { previewLink, shareable, type Screening } from './links'
 
 const makeSeed=()=>Math.floor(Math.random()*0x7fffffff)
@@ -65,7 +66,11 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
           ${control('reset','Move3D','Reset preview camera')}
           ${control('enlarge','Maximize','Enlarge preview',false,'aria-keyshortcuts="F" aria-controls="preview" aria-expanded="false"')}
           <button data-film="watch" id="watch" hidden>${icon('Play',16)}Play scene</button>
+          <div class="ticket-tools">
           <button id="clip-id" data-film="link" aria-label="Copy link to this routine" title="Copy link to this routine"></button>
+          ${control('favorite','Star','Add to favorites',false,'aria-pressed="false"')}
+          </div>
+          <output class="film-notice" aria-live="polite"></output>
           </div>
           ${scriptPanel}
         </div>
@@ -109,7 +114,10 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
           <button data-shelf="finale">Finales</button>
         </div>
         ${control('front','Eye','Front row',true,'aria-pressed="false" hidden')}
-        ${control('search','Search','Search library',true,'aria-expanded="false"')}
+        <div class="shelf-actions">
+          ${control('saved','CircleStar','Favorites',true,'aria-controls="reel-list" aria-pressed="false"')}
+          ${control('search','Search','Search library',true,'aria-expanded="false"')}
+        </div>
         <div class="film-search" hidden>
           <input id="query" type="search" placeholder="Name, move, prop or line" autocomplete="off" maxlength="80" aria-label="Search library">
           ${control('clear','X','Close search')}
@@ -143,6 +151,10 @@ export class Library {
   private queue=false
   private poster=false
   private searching=false
+  private savedMode=false
+  private bookmarks:Bookmark[]=[]
+  private savedIndex=-1
+  private noticeTimer=0
   private front=false
   private matches=new Map<Clip,number>()
   private guests?:ReturnType<typeof otherCasts>
@@ -170,6 +182,7 @@ export class Library {
   private toolbar=bindText($('#modal'))
 
   constructor(private game:Programme,surface:Stage,turn?:Turn,screening?:Screening,part?:ReplayPart) {
+    favorites.refresh()
     const opts=game.options
     this.style=screening?.style??opts.style
     this.localizeControls()
@@ -221,6 +234,11 @@ export class Library {
       const button=(e.target as HTMLElement).closest('button')
       if(!button) return
       const {reel,actor,film,clip,shelf,line,ending}=button.dataset
+      if(button.dataset.saved!==undefined){
+        this.openBookmark(Number(button.dataset.saved))
+        this.host.parentElement!.scrollTop=0
+        return
+      }
       if(ending!==undefined)this.changeEnding(Number(ending))
       if(button.dataset.parts){
         const name=this.clip.solo??this.clip.personal
@@ -279,6 +297,12 @@ export class Library {
     }
     this.orbit()
     const {signal}=this.listeners
+    window.addEventListener('storage',e=>{
+      if(e.key!==savedKey&&e.key!==null)return
+      favorites.refresh()
+      if(this.savedMode)this.setProgramme()
+      else this.favoriteButton()
+    },{signal})
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause()},{signal})
     document.addEventListener('keydown',e=>{
       const tag=(e.target as HTMLElement).tagName
@@ -386,6 +410,7 @@ export class Library {
   private search(enabled:boolean) {
     this.endComparison()
     this.front=false
+    this.savedMode=false
     this.searching=enabled
     this.query.value=''
     this.setProgramme()
@@ -398,6 +423,7 @@ export class Library {
   }
   private browse(group:Category,role:Role,shelf:Shelf='long'){
     this.front=false
+    this.savedMode=false
     this.searching=false
     this.query.value=''
     const paired=group==='solos'&&!!this.clip.personal
@@ -405,6 +431,7 @@ export class Library {
   }
   private load(clip:Clip,turn?:Turn,seed=turn?.seed,poster=false,line?:number,pausedAt?:number,credits:Billing={},recording?:Recording){
     this.pause()
+    this.notice()
     if(turn&&turn!==this.recording?.turn||seed===undefined||seed!==this.seed)this.endComparison()
     this.recording=recording??(turn&&(clip.group==='captures'||clip.group==='moves')?{turn,clip}:undefined)
     // One ticket holder changes neighbours through the six scenes. Another
@@ -451,24 +478,108 @@ export class Library {
     }
   }
 
+  private notice(message=''){
+    clearTimeout(this.noticeTimer)
+    const output=$('.film-notice')
+    output.textContent=message
+    if(message)this.noticeTimer=window.setTimeout(()=>{output.textContent=''},1850)
+  }
+  private bookmark(){
+    if(!this.canShare())return
+    const ticket=this.ticket()
+    if(ticket.actionOnly)return
+    return canonical({id:this.clip.id,style:this.style,seed:this.seed>>>0,...ticket})
+  }
+  private favoriteButton(){
+    const take=this.bookmark()
+    const active=take&&favorites.has(take)
+    const button=$<HTMLButtonElement>('[data-film="favorite"]')
+    button.disabled=!take
+    button.setAttribute('aria-pressed',String(!!active))
+    button.setAttribute('aria-label',button.title=t(!take?'Private preview':active?'Remove from favorites':'Add to favorites'))
+    const filter=$('[data-film="saved"]')
+    const count=favorites.allowed(this.clips).length
+    const title=t('Favorites')+(count?' · '+count:'')
+    filter.setAttribute('aria-label',filter.title=this.savedMode?t('Back to library'):title)
+    filter.dataset.filled=String(count>0)
+    filter.querySelector('span')!.textContent=title
+    if(!this.savedMode)return
+    this.savedIndex=take?this.bookmarks.findIndex(b=>sameTake(b.take,take)):-1
+    for(const row of this.host.querySelectorAll<HTMLElement>('[data-saved]')){
+      row.setAttribute('aria-pressed',String(this.savedIndex===Number(row.dataset.saved)))
+    }
+    if(this.savedIndex<0&&this.queue)this.playMode()
+    this.revealSelection()
+  }
+  private openBookmark(index:number){
+    const entry=this.bookmarks[index]
+    if(!entry)return
+    this.endComparison()
+    const {take,clip}=entry
+    this.style=take.style
+    $<HTMLSelectElement>('#try-style').value=take.style
+    this.load(clip,undefined,take.seed,false,readingFor(entry,this.game.options),undefined,take)
+  }
+  private savedList(){
+    const list=$('#reel-list')
+    const follow=list.contains(document.activeElement)
+    const previous=this.bookmarks
+    const rows=this.bookmarks=favorites.allowed(this.clips)
+    this.matches.clear()
+    this.suggestion=undefined
+    for(const key of ['prev','next','queue']){
+      $<HTMLButtonElement>('[data-film="'+key+'"]').disabled=key==='queue'?rows.length<2:!rows.length
+    }
+    if(this.queue&&rows.length<2)this.playMode()
+    if(rows.length&&rows.length===this.list.length&&this.list.every((c,i)=>c===rows[i].clip)&&
+      rows.every((row,i)=>previous[i]?.take===row.take)&&list.querySelector('[data-saved]'))return
+    this.list=rows.map(b=>b.clip)
+    list.classList.remove('results')
+    const hidden=rows.length<favorites.size
+    const hint=(key:string)=>'<p class="no-clips" role="status">'+t(key)+'</p>'
+    const cards=rows.map((entry,i)=>{
+      const {clip,take}=entry
+      const first=this.game.options.frequency==='off'?undefined:excerpt(entry)
+      const name=clip.personal?this.storyTitle(clip.personal,take.style):t(clip.name)
+      const sub=t(sets[take.style])+(first?' · '+t(first):'')
+      return '<button data-saved="'+i+'"><span>'+icon(clip.role,17)+'</span><span>'+
+        escapeHTML(name)+'<small>'+escapeHTML(sub)+'</small></span></button>'
+    }).join('')
+    list.innerHTML=cards+(hidden?hint('Some favorites are hidden by your game settings.'):
+      !rows.length?hint('Tap the star above a scene to save it here.'):'')+
+      (favorites.temporary&&rows.length?hint('This tab only'):'')
+    if(follow)this.focusPlayback()
+  }
+
   private setProgramme(refreshLink=true){
     const {group,role}=this.clip
     const grouped=group==='captures'||group==='moves'||group==='rivals'||group==='solos'
     const selected=(key:string,val:string)=>this.host.querySelectorAll<HTMLElement>('[data-'+key+']').forEach(node=>
       node.setAttribute('aria-pressed',String(node.dataset[key]===val)))
-    selected('reel',group)
+    const hide=this.searching||this.savedMode
+    selected('reel',this.savedMode?'':group)
     selected('actor',role)
-    $('#reel-cast').hidden=this.searching||!grouped
-    $('#collection').hidden=this.searching||group!=='stories'
+    $('#reel-cast').hidden=hide||!grouped
+    $('#collection').hidden=hide||group!=='stories'
     selected('shelf',shelfOf(this.clip))
-    $('#parts').hidden=this.searching||group!=='solos'
+    $('#parts').hidden=hide||group!=='solos'
     selected('parts',this.clip.personal?'duet':'solo')
     const front=$('[data-film="front"]')
-    front.hidden=this.searching||group!=='antics'||!this.clips.some(c=>c.spectator)
+    front.hidden=hide||group!=='antics'||!this.clips.some(c=>c.spectator)
     front.setAttribute('aria-pressed',String(this.front))
+    $('.shelf-actions').hidden=this.searching
     $('[data-film="search"]').hidden=this.searching
     $('[data-film="search"]').setAttribute('aria-expanded',String(this.searching))
     $('.film-search').hidden=!this.searching
+    $('[data-film="saved"]').setAttribute('aria-pressed',String(this.savedMode))
+    const previous=$('#reel-list').classList.contains('saved-list')
+    $('#reel-list').classList.toggle('saved-list',this.savedMode)
+    if(this.savedMode){
+      this.savedList()
+      if(refreshLink)this.linkButton()
+      return
+    }
+    if(previous)this.list=[]
     const list=$('#reel-list')
     const options={...this.game.options,style:this.style}
     const results=this.searching?findClips(this.clips,this.query.value,options):undefined
@@ -521,7 +632,7 @@ export class Library {
   }
   private revealSelection(){
     const list=$('#reel-list')
-    const current=list.querySelector<HTMLButtonElement>('[data-clip="'+this.clip.id+'"]')
+    const current=list.querySelector<HTMLButtonElement>(this.savedMode?'[data-saved][aria-pressed="true"]':'[data-clip="'+this.clip.id+'"]')
     if(!current||this.expanded||document.activeElement===this.query)return
     // The opening dialog is scaled for a moment. Work in layout pixels so
     // the selected scene ends up fully in frame once that animation stops.
@@ -655,6 +766,7 @@ export class Library {
       copied?'Ход скопирован с другими репликами':'Скопировать ход с другими репликами'):
       t(button.disabled?'Private preview':copied?'Link copied':'Copy link to this routine')
     button.setAttribute('aria-label',button.title)
+    this.favoriteButton()
     if(copied) this.linkTimer=window.setTimeout(()=>this.linkButton(),1750)
   }
   private ticket():Billing & {line?:number,actionOnly?:boolean}{
@@ -785,6 +897,26 @@ export class Library {
     this.theatre.matchFraming(camera)
   }
   private command(command:string) {
+    if(command==='saved'){
+      this.endComparison()
+      this.playMode()
+      this.savedMode=!this.savedMode
+      this.front=false
+      favorites.refresh()
+      this.setProgramme()
+      return
+    }
+    if(command==='favorite'){
+      const take=this.bookmark()
+      if(!take)return
+      const added=favorites.toggle(take)
+      if(this.savedMode){
+        this.playMode()
+        this.setProgramme()
+      }else this.favoriteButton()
+      this.notice(added?t(favorites.temporary?'This tab only':'Saved in this browser'):t('Removed from favorites'))
+      return
+    }
     if(command==='sound'){
       this.game.command('sound')
       this.soundButton()
@@ -830,9 +962,11 @@ export class Library {
         return
       }
       if(!this.list.length)return
-      const current=this.list.indexOf(this.clip)
+      const current=this.savedMode?this.savedIndex:this.list.indexOf(this.clip)
       const idx=command==='prev'?Math.max(0,current)-1:current+1
-      this.load(this.list[(idx+this.list.length)%this.list.length])
+      const target=(idx+this.list.length)%this.list.length
+      if(this.savedMode)this.openBookmark(target)
+      else this.load(this.list[target])
     }
     if(command==='watch'){
       this.start()
@@ -916,8 +1050,11 @@ export class Library {
     if(command==='queue'){
       this.playMode(this.queue?undefined:'queue')
       if(!this.queue||!this.list.length)return
-      const index=this.list.indexOf(this.clip)
-      if(index<0||index===this.list.length-1)this.load(this.list[0])
+      const index=this.savedMode?this.savedIndex:this.list.indexOf(this.clip)
+      if(index<0||index===this.list.length-1){
+        if(this.savedMode)this.openBookmark(0)
+        else this.load(this.list[0])
+      }
       else if(!this.playing)this.start()
     }
   }
@@ -982,7 +1119,7 @@ export class Library {
       if(at>=1) {
         this.playing=false
         this.playButton()
-        if(this.queue&&this.list.at(-1)===this.clip)this.playMode()
+        if(this.queue&&(this.savedMode?this.savedIndex===this.list.length-1:this.list.at(-1)===this.clip))this.playMode()
         if(this.queue||this.loop){
           const timing=this.theatre.delivery
           const tail=timing?(timing.opening+timing.reply-timing.duration)/this.rate:0
@@ -1030,6 +1167,7 @@ export class Library {
     }
   }
   dispose(){
+    clearTimeout(this.noticeTimer)
     this.game.sound.stopPreview()
     clearTimeout(this.linkTimer)
     cancelAnimationFrame(this.clockId)

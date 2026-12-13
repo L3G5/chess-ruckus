@@ -3,7 +3,7 @@ import {
   ChessKing, ChessPawn, ChessKnight, ChessRook, ChessQueen, ChessBishop, CircleHelp,
   CirclePlay, Copy, Crown, Dices, Download, Drama, Eye, Flag, Grid2X2, Headphones,
   ImagePlus, List, ListVideo, Maximize, Minimize, Minus, Move3D, Pause, Play, Plus, Redo2,
-  RefreshCw, RotateCcw, RotateCw, ScrollText, Search, Settings, Shuffle, Sparkles, Speech,
+  RefreshCw, RotateCcw, RotateCw, ScrollText, Search, Settings, Shuffle, Sparkles, Speech, Star, CircleStar,
   Trash2, Undo2, Users, Volume2, VolumeX, X, ZoomIn, type IconNode,
 } from 'lucide'
 import type { Role } from '../../work/chess/types'
@@ -12,7 +12,7 @@ const icons = {
   ArrowLeft,ArrowLeftRight,ArrowRight,BookOpen,Boxes,Camera,Check,ChevronDown,ChevronLeft,CircleHelp,
   CirclePlay,Copy,Crown,Dices,Download,Drama,Eye,Flag,Grid2X2,Headphones,ImagePlus,List,ListVideo,
   Maximize,Minimize,Minus,Move3D,Pause,Play,Plus,Redo2,RefreshCw,RotateCcw,RotateCw,ScrollText,
-  Search,Settings,Shuffle,Sparkles,Speech,Trash2,Undo2,Users,Volume2,VolumeX,X,ZoomIn,
+  Search,Settings,Shuffle,Sparkles,Speech,Star,CircleStar,Trash2,Undo2,Users,Volume2,VolumeX,X,ZoomIn,
   k:ChessKing,p:ChessPawn,n:ChessKnight,r:ChessRook,q:ChessQueen,b:ChessBishop,
 }
 export type Icon = keyof typeof icons

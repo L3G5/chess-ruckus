@@ -30,6 +30,8 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 В разделе **Ходы** названия сценок стоят под взятиями. Откройте повтор, нажмите **Сравнить** или **T** и посмотрите [три варианта одного взятия](docs/compare.jpg). На паузе сохраняются положение камеры и момент действия. Кнопка **Вернуться к exd5** возвращает к репликам из партии.
 
+**[Избранное](docs/favorites.jpg)** хранит дубли в этом браузере. Нажмите на звёздочку над сценой и откройте звезду в кружке рядом с поиском. Можно сохранить две разные шутки для одного взятия, сменить язык и прочитать их в переводе. «Все подряд» запустит подборку. Чтобы убрать дубль, нажмите на закрашенную звёздочку.
+
 В **Ходы → Реплики** нажмите на любую строку диалога, чтобы увидеть сцену из своей партии. Номер хода подскажет, с чего начался разговор. Немую сценку можно открыть по названию прямо под ходом. В **Шалостях** выберите **Первый ряд**, чтобы посмотреть, [почему король больше не сдаёт корону в гардероб](https://l3g5.github.io/chess-ruckus/?clip=front-k&set=medieval&take=42&lang=ru).
 
 Звук на доске и в Библиотеке включается одной кнопкой с динамиком или клавишей **M** (русская **Ь**). Посмотрите [«В погоню за пробкой»](https://l3g5.github.io/chess-ruckus/?clip=n10&set=medieval&take=42&lang=ru) и послушайте, как конь её ловит. Если открыть историю ходов посреди взятия, а потом вернуться к доске, движение и звук продолжатся с той же секунды.
@@ -119,6 +121,8 @@ Classic and Chess960 take threefold repetition and fifty-move draws automaticall
 ## See what happened
 
 Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 555 entries by default, with four additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
+
+**[Favorites](docs/favorites.jpg)** keeps a take, its set and the selected lines in your browser. Tap the star above the scene. Open the circled star beside Search to play the list, newest first. Tap the filled star to remove that particular reading. Try keeping two different punchlines for the same capture and switching languages. Favorites use a studio board and published material. They leave out private previews, photos, invitations and game records. With browser storage blocked the list lasts until the page reloads.
 
 | Section | What to try |
 | --- | --- |
