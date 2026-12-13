@@ -1,0 +1,43 @@
+priority	scene	row	beat	lang	replacement
+1	entryCheckB	5	2	ru	От меня — да. Сумки сюда.
+1	entryCheckB	5	2	en	From me, yes. Bags stay here.
+1	crownBack	6	1	en	Where’d my top half go?!
+1	arrivalQ	6	1	en	What’s in fashion at court?
+1	arrivalQ	6	2	en	Queens. Worn on one shoulder.
+1	repeatQ	6	1	en	Are queens still in fashion?
+1	repeatQ	6	2	en	No. This year we wear kings.
+1	deliver	2	2	en	I’ve wallpapered it. Twice.
+1	repeatN	2	2	en	Hole in it. I’m at your knee.
+1	repeatB	5	2	en	I’ll hide in this puddle!
+1	repeatP	4	2	ru	Шаг назад! Не можешь? Служи!
+1	entryCheckN	4	2	ru	Четыре копыта! Хлопай за нас!
+1	entryCheckN	4	2	en	Four hooves! Clap for us!
+2	crownBack	5	1	ru	Как тебе служебная лестница?
+2	crownBack	5	1	en	How’s that career ladder?
+2	crownBack	5	2	ru	Вверх пешком. Вниз — в карман!
+2	crownBack	5	2	en	Up on foot. Down in a pocket.
+2	repeatB	6	2	ru	С ухом на лбу? Теперь могу.
+2	repeatB	6	2	en	With your ear up front? Sure!
+2	arrivalN	2	2	ru	Стойте! Штаны-то на мне!
+2	arrivalN	2	2	en	Wait! I’m in those pants!
+2	repeatN	1	2	ru	Смахнёте клевер со спины?
+2	repeatN	3	2	ru	До дворца. На углу потише.
+2	arrivalN	4	1	en	Who carved an L in my floor?!
+2	entryCheckN	1	1	en	A horse laugh? At your king?!
+2	repeatP	6	2	ru	Чайник. Он меня обожает.
+2	deliverAgain	7	2	en	Shh! A queen took my pawn!
+2	arrivalR	1	2	en	Shh! Baby’s teething on 3.
+2	repeatR	1	1	en	How’s that baby on floor 3?
+2	repeatN	6	1	ru	А постучать в калитку?
+2	repeatN	6	1	en	Next time, knock on the gate!
+2	repeatN	6	2	ru	Тук-тук… А где стена?
+2	entryCheckP	4	2	en	My cookie. Your check.
+2	entryCheckQ	4	2	en	Shh! They’re singing backup.
+2	arrivalQ	1	2	en	The mosquito went higher!
+3	deliver	1	2	en	They still have my saucepan?
+3	deliver	4	2	ru	Сказали, партия на всю жизнь.
+3	deliver	4	2	en	They said “a match for life.”
+3	deliver	6	1	en	Found keys in that pocket.
+3	deliver	7	2	en	Me. Tell them I’m fishing.
+3	deliver	8	2	ru	А в путёвке «тишина и море»!
+3	deliver	8	2	en	They said “peace by the sea.”

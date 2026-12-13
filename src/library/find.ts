@@ -4,6 +4,7 @@ import { partFor, personalTitle } from '../../work/russian-comedy/personal'
 import { dialogue, endings } from '../../work/russian-comedy/serials'
 import { stories } from '../../work/russian-comedy/stories'
 import { curtains, finaleReasons } from '../../work/russian-comedy/finales'
+import { isDelivery, previousVisit } from '../../work/russian-comedy/deliveries'
 import { specialPlays } from '../../work/russian-comedy/variants'
 import { plays } from '../../work/russian-comedy/trios'
 import { groups, scriptsFor, type Clip } from './catalogue'
@@ -48,9 +49,15 @@ function tags(clip:Clip) {
   }
   if(clip.serial)return 'stories three moves ending outcome serial recurring Russian три хода история финал истории сериал концовки'
   if(clip.sketch)return 'sketches stories anecdote anecdotes Russian skits байки истории русские анекдоты сценки'
+  if(isDelivery(clip.table)){
+    const cue=clip.table==='crownBack'?'promotion pawn demotion превращение пешка снова':
+      clip.table.startsWith('entryCheck')?'check шах':previousVisit(clip.table)?
+      'return repeat comeback опять возвращение снова':'first visit arrival встреча знакомство'
+    return 'bughouse drop pocket delivery reserve courier шведки шведские резерв передача курьер высадка за доской '+cue
+  }
   if(clip.table)return 'on the board banter реплики обмен разговоры за доской '+({
     castle:'castling рокировка',shuffle:'960 Chess960 рокировка',pass:'en passant взятие на проходе',mock:'mock queen передразнить',
-    rude:'cheeky gesture жест',deliver:'bughouse drop delivery резерв передача шведские',
+    rude:'cheeky gesture жест',
     check:'check шах',mate:'checkmate мат',repetition:'threefold repetition повторение',
     draw:'draw ничья',promotion:'promotion превращение',fork:'fork вилка',race:'last rank проходная',
     near:'pawns соседи пешки',reversal:'retreat назад',home:'return домой',
@@ -81,7 +88,7 @@ export type Result={clip:Clip,line?:number}
  * that exchange even if random selection would have picked another line. */
 export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   const normalized=fold(query)
-  if(/^[o0] [o0]( [o0])?$/.test(normalized)){
+  if(/^[oо0] [oо0]( [oо0])?$/.test(normalized)){
     const file=normalized.length===3?6:2
     return clips.filter(c=>c.castle?.[1]===file).map(clip=>({clip}))
   }
@@ -91,7 +98,10 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   if(['en passant','ep','e p','взятие на проходе','на проходе'].includes(normalized))
     return clips.filter(c=>c.special==='enPassant'||c.table==='pass').map(clip=>({clip}))
   const words=terms(query)
-  const pair=/^([a-zа-я]+?) *(?:x|х|takes|берет|бьет) *([a-zа-я]+)$/.exec(normalized)
+  // In Russian notation a colon between two pieces can mark a capture.
+  // Leave punctuation in free-form dialogue alone.
+  const notation=query.includes(':')?fold(query.trim().replace(/^([а-яёa-z]+)\s*:\s*([а-яёa-z]+)$/iu,'$1 x $2')):normalized
+  const pair=/^([a-zа-я]+?) *(?:x|х|takes|берет|бьет) *([a-zа-я]+)$/.exec(notation)
   const a=pair&&(pieceKey[pair[1]]??pair[1]),b=pair&&(pieceKey[pair[2]]??pair[2])
   const known=(s:string|null)=>s&&/^(?:[pnbrqk]|pawn|knight|bishop|rook|queen|king)$/.test(s)
   const exact:Result[]=[],quotes:Result[]=[],names:Result[]=[],headings:Result[]=[],results:Result[]=[]

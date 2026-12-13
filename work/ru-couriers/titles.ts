@@ -1,0 +1,20 @@
+// Russian and English titles, dropped role, king and whether they are teammates.
+export const courierTitles = {
+  arrivalP:    ['Пешка с пересадкой', 'Pawn in Transit', 'p', 'k', true],
+  repeatP:     ['Вот и знакомые!', 'Fancy Meeting You!', 'p', 'k', true],
+  arrivalN:    ['Вон уши летят!', 'Flying Ears', 'n', 'k', true],
+  repeatN:     ['Второй заезд', 'Another Lap', 'n', 'k', true],
+  arrivalB:    ['Вход под углом', 'A Tilted Landing', 'b', 'k', true],
+  repeatB:     ['Опять наискось', 'That Same Old Slant', 'b', 'k', true],
+  arrivalR:    ['Башня с доставкой', 'Castle Delivery', 'r', 'k', true],
+  repeatR:     ['Снова переезд', 'Moving Day Again', 'r', 'k', true],
+  arrivalQ:    ['Королевский визит', 'A Royal Visit', 'q', 'k', true],
+  repeatQ:     ['Меня ждали?', 'Expecting Me?', 'q', 'k', true],
+  deliverAgain:['А я к вам опять!', 'Me Again!', 'p', 'k', true],
+  crownBack:   ['Опять с пешки', 'Back to Pawn Size', 'p', 'k', true],
+  entryCheckP: ['Шах снизу', 'Check from Below', 'p', 'k', false],
+  entryCheckN: ['Шах с копыт', 'Check at a Gallop', 'n', 'k', false],
+  entryCheckB: ['Косой взгляд', 'Sideways Glance', 'b', 'k', false],
+  entryCheckR: ['Шах во всю улицу', 'Check Down the Street', 'r', 'k', false],
+  entryCheckQ: ['Без доклада!', 'No Appointment!', 'q', 'k', false],
+} as const

@@ -1,10 +1,12 @@
 import type { Role } from '../choreography/model'
 import type { Context } from './scenes'
 import { clubTitles } from '../ru-club/titles'
+import { courierTitles } from '../ru-couriers/titles'
 
-type Club=keyof typeof clubTitles
-type Situation=Context|Club
-const inClub=(key:Situation):key is Club=>Object.hasOwn(clubTitles,key)
+const cards={...clubTitles,...courierTitles}
+type Card=keyof typeof cards
+type Situation=Context|Card
+const onCard=(key:Situation):key is Card=>Object.hasOwn(cards,key)
 
 /** Choose test casts for geometric and photographic rehearsals. */
 const pairs: Record<Context,readonly [Role | '*', Role]> = {
@@ -15,8 +17,9 @@ const pairs: Record<Context,readonly [Role | '*', Role]> = {
 }
 
 export function pair(key: Situation, row: number, seed: number): [Role,Role] {
-  if(inClub(key)){
-    const [,,a,b]=clubTitles[key]
+  if(onCard(key)){
+    if(key==='deliverAgain')return pair('deliver',row,seed)
+    const [,,a,b]=cards[key]
     return [a,b]
   }
   const [a,b] = pairs[key]

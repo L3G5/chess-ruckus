@@ -1,3 +1,4 @@
+import { lostCrown } from '../game/couriers'
 import type { VariantId } from '../../work/russian-comedy/variants'
 import type { Move, Role } from '../../work/chess'
 import type { Turn } from '../game/match'
@@ -23,19 +24,10 @@ export function houseMove({from,to,rookFrom,rookTo}:Move):VariantId{
  * the move. These are separate from anything said on the clock. */
 export function variantStory(turns:readonly Turn[],turn:Turn,options:Pick<Options,'frequency'|'antics'>):VariantId|undefined {
   if(!options.antics||options.frequency==='off')return
-  const {piece,move}=turn.result
+  const {move}=turn.result
   if(move.castle&&turn.before.variant==='chess960')return houseMove(move)
   if(move.drop&&turn.before.variant==='bughouse'){
-    if(move.drop==='p'){
-      // Look up this individual pawn's latest trip at the time it landed.
-      // Earlier promotions and captures in the future do not count.
-      for(let i=turns.indexOf(turn)-1;i>=0;i--){
-        const capture=turns[i].result.captured
-        if(capture?.id!==piece.id)continue
-        if(capture.promoted)return 'postcard-again'
-        break
-      }
-    }
+    if(lostCrown(turns,turn))return 'postcard-again'
     return mail[move.drop]
   }
 }

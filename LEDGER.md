@@ -252,3 +252,11 @@ In the library, go to Cast and switch between Solos and With a friend. Each pers
 The [lobby playtest](work/critic-cast-lobby/REPORT.md) found a tip that could name the bots as your team. Your card now shows both human seats in two-against-bots, and names the right teammate for each of four players. The same invitation can open again in the current tab. A pending invite waits for you to finish editing a portrait.
 
 On one screen either reserve tray can now be active. Rotating the board turns the player names and trays with it. Passing the turn leaves them alone unless the board also turns. In [the two-pawn rehearsal](work/multiplayer/seats.mjs), White and Black both dropped a pawn from the other board. The pieces kept their names across undo, redo and manual camera changes. Shorter screens also exposed two narrow nameplates in the Festival set.
+
+### 13 Dec, 00:16 UTC · Give the two kings separate memories
+
+The [new drop repertoire](work/ru-couriers/index.ts) adds 104 short scenes to the original eight. A knight has an appointment with the barber. A rook brings the tenants. A queen learns what the court is wearing. Checking drops address the opposing king. When a promoted piece reappears as a pawn, its own king can notice the difference.
+
+The [rules rehearsal](work/critic-crossing/NOTES.md) compared 2,544 board snapshots with an independent implementation. A three-drop return can cross two different kings, so [the casting code](src/game/couriers.ts) follows the actual piece, role, board, king and script. An interrupted attempt can try again. In the same 40 games, appearances by the original generic delivery fell from 110 to 12. [Acting, feedback and results](work/russian-comedy/NOTES.md) include the timing of the 38 continuations.
+
+The library has 535 entries by default and four more with the extra gestures on. In Sketches, Bughouse has its own shelf. Return visit and First visit connect the matching rows. In the scoresheet the same buttons only connect real entries from this match. Cyrillic О-О-О and Л:Ф both work in search.

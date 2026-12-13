@@ -3,7 +3,9 @@ import { createPosition, fromFen, legalMoves, parseSquare as sq, play, transfer,
 import { Director,type Scene } from '../writers-room'
 import { defaults,type Options } from '../../src/game/options'
 import { Match } from '../../src/game/match'
-import type { Situation } from './stories'
+import { crossing, crownBack, entryCheck } from '../critic-crossing/fixtures'
+import { isDelivery, previousVisit, type Guest } from './deliveries'
+import { titles, type Situation } from './stories'
 
 /** Rehearsal blocks that use the same legal moves and actor IDs as play. */
 export function situation(key:Situation){
@@ -21,6 +23,19 @@ export function situation(key:Situation){
     move=steps.pop()!
     match=new Match(o,initial)
     for(const m of steps)match.push(0,m,43)
+  }
+  // The speaker must really have crossed the board boundary. Recreate the
+  // opening, and keep the final landing for the rehearsal itself.
+  if(isDelivery(key)&&key!=='deliver'){
+    o.variant='bughouse'
+    const guest=titles[key][2] as Guest
+    const route=key==='crownBack'?crownBack('n',0):
+      key.startsWith('entryCheck')?entryCheck(guest,0):crossing(guest,0)
+    const n='repeat' in route&&typeof route.repeat==='number'&&previousVisit(key)?route.repeat:route.first
+    initial=route.match.initial
+    match=new Match(o,initial)
+    for(const turn of route.match.turns.slice(0,n))match.push(turn.board,turn.result.move,turn.seed)
+    move=route.match.turns[n].result.move
   }
   switch(key){
     case 'castle': case 'shuffle': {
@@ -83,7 +98,10 @@ export function choices(key:Situation,o:Options=currentOptions(key)){
       draws.push(roll)
       return roll
     },o.style)
-    const scene=director.afterMove(before,result,match.turns.length+1,o,false,undefined,false,undefined,match.last(0)?.result.move)
+    // Let every script compete here. couriers.test also checks the exact
+    // row forced by a recorded first encounter in the real session.
+    const scene=director.afterMove(before,result,match.turns.length+1,o,false,undefined,false,undefined,
+      match.last(0)?.result.move,undefined,isDelivery(key)?{key}:undefined)
     size=draws.length
     if(scene?.exchange?.key===key)cases.set(scene.exchange.row,{scene,draws})
   }

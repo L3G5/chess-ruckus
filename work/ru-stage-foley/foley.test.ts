@@ -38,9 +38,9 @@ test('every turn keeps its speaker, every routine has an individual prop score',
         && Math.sign(h.offset) === (speaker ? 1 : -1) && notes.some(([s]) => s === h.sound)),id+' '+name)
     }
   }
-  assert.equal(shows.length,28 + 135 + 72)
+  assert.equal(shows.length,28 + 135 + 72 + 104)
   assert.equal(rhythms.size,shows.length)
-  assert.ok(textures.size >= 120)
+  assert.ok(textures.size >= 120 + 104)
 })
 
 test('the two companies have 64 distinct deliveries in the same role on stage', () => {

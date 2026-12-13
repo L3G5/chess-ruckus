@@ -27,6 +27,8 @@ import type { Stage } from '../art/stage'
 import { Theatre } from './theatre'
 import {bindText,either,label as translatedLabel,localeCode,localeTitle,russian,shortcutKey,t} from '../i18n'
 import { interval, posterPose } from './pace'
+import { nextVisit, previousVisit } from '../../work/russian-comedy/deliveries'
+import { linkedVisit } from '../game/couriers'
 import { audition } from './rivals'
 import { billing, cleanLine, findClips } from './find'
 import { variantStory } from './variants'
@@ -97,6 +99,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
           <button data-shelf="serial">In three moves</button>
           <button data-shelf="trio">Trios</button>
           <button data-shelf="variant">Variants</button>
+          <button data-shelf="delivery">Bughouse</button>
           <button data-shelf="finale">Finales</button>
         </div>
         ${control('search','Search','Search library',true,'aria-expanded="false"')}
@@ -472,8 +475,12 @@ export class Library {
       t(clip.solo?(lead.color==='w'?'White ':'Black ')+label.toLowerCase()+' · Board '+lead.id[0]:label)
     const compare=$<HTMLButtonElement>('[data-film="compare"]')
     const next=this.nextRoutine()
+    const visit=nextVisit(clip.table)?either('Return visit','Продолжение'):
+      previousVisit(clip.table)?either('First visit','Первый визит'):undefined
     compare.hidden=!next
-    compare.title=next?either('Switch to “'+next.name+'” at the same point when paused (T)',
+    compare.setAttribute('aria-label',visit??t('Compare routines'))
+    compare.innerHTML=icon(visit?'ArrowRight':'ArrowLeftRight',15)+escapeHTML(visit??t('Compare'))
+    compare.title=visit&&next?visit+' · '+t(next.name)+' (T)':next?either('Switch to “'+next.name+'” at the same point when paused (T)',
       'На паузе перейти к тому же моменту в сцене «'+t(next.name)+'» (T)'):''
     $('#film-link').hidden=true
     const after=$('#after-move')
@@ -493,6 +500,7 @@ export class Library {
         const variant=move?this.variantClip(turn):undefined
         if(response&&!clip.react)watch('reaction',t('Watch reaction')+(exchange||serial||play||variant?'':' · '+t(response.name)))
         if(exchange&&!clip.table&&!clip.personal)watch('exchange',t('Watch exchange'))
+        if(visit&&linkedVisit(this.game.match.turns,turn,this.game.options))watch('visit',visit)
         if(serial&&!clip.serial)watch('serial',t('Watch story'))
         if(variant)watch('variant',either('Sketch','Сценка')+' · '+t(variant.name))
         if(play)watch('sketch',either('Sketch','Сценка')+' · '+t(play.name))
@@ -640,6 +648,8 @@ export class Library {
   }
   private nextRoutine(){
     if(this.turn)return
+    const visit=nextVisit(this.clip.table)??previousVisit(this.clip.table)
+    if(visit)return this.find('bit-'+visit)
     const options=alternatives(this.clip,this.clips)
     if(options.length>1)return options[(options.indexOf(this.clip)+1)%options.length]
   }
@@ -664,7 +674,10 @@ export class Library {
       }
       const camera=this.theatre.framing
       const hold=!this.playing&&this.position<1
-      this.load(next,undefined,this.seed,this.poster,undefined,hold?this.position:undefined)
+      const visit=nextVisit(this.clip.table)??previousVisit(this.clip.table)
+      // Episode two gets the same script row and the same guests. Start a
+      // new conversation at the beginning even if the setup ended on pause.
+      this.load(next,undefined,this.seed,this.poster,visit?this.lineIndex:undefined,hold?(visit?0:this.position):undefined)
       this.theatre.matchFraming(camera)
     }
     if(command==='search'||command==='clear'){
@@ -720,11 +733,16 @@ export class Library {
       const clip=this.recordedExchange(this.turn)
       if(clip)this.load(clip,this.turn)
     }
+    if(command==='visit'&&this.turn){
+      const meeting=linkedVisit(this.game.match.turns,this.turn,this.game.options)
+      const clip=meeting&&this.recordedExchange(meeting)
+      if(clip)this.load(clip,meeting)
+    }
     if(command==='reaction'&&this.turn?.reaction){
       const clip=this.clip.react?clipFromTurn(this.turn,this.game.options,this.clips):this.find(this.turn.reaction)
       if(clip) this.load(clip,this.turn)
     }
-    if(['last-move','curtain','original','sketch','variant','serial','exchange','reaction'].includes(command))this.focusPlayback()
+    if(['last-move','curtain','original','sketch','variant','serial','exchange','visit','reaction'].includes(command))this.focusPlayback()
     if(command==='restart') {this.pause();this.seek(0);this.start()}
     if(command==='vary'){
       const count=this.clip.serial?3:scriptsFor(this.clip,{...this.game.options,style:this.style}).length

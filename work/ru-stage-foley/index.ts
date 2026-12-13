@@ -4,13 +4,14 @@ import { isVoice, type Sound } from '../foley/instruments'
 import { Score } from '../foley/score'
 import { personalLine } from '../foley/speech'
 import { clubSheets } from '../ru-club-foley'
+import { courierSheets } from '../ru-courier-foley'
 import { sketches } from './sketches'
 import { exchanges } from './exchanges'
 
 type Beats = readonly { start: number, duration: number, speaker: 0 | 1 }[]
 type Actor = { role: Role, name: string }
 type Cast = readonly [Actor, Actor]
-const acts = { ...exchanges, ...clubSheets }
+const acts = { ...exchanges, ...clubSheets, ...courierSheets }
 type Situation = keyof typeof acts
 
 // One unit is one line in the acting score. Position is relative to the stage

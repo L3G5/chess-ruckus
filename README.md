@@ -10,6 +10,12 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 Нажмите **RU** на доске или в библиотеке. Можно сменить язык во время игры, сохранив партию и текущий момент сцены. Переведены меню, справка, имена и реплики всех героев. В поиске работают оба языка. Попробуйте «Двойной тост», «ладья берёт ферзя» или RxQ. Настройки крепких выражений и пикантных шуток включаются отдельно.
 
+Для партии с друзьями откройте **Новая игра → Онлайн → Шведки**. Выберите **Четыре игрока** или **Двое против ботов**. Нажмите **Создать комнату**, затем **Скопировать ссылку**. Оставьте вкладку ведущего открытой. За одним экраном выберите **За одной доской**. Между досками можно переключаться нажатием на миниатюру или клавишей **B**.
+
+В **Библиотеке → Герои → В паре** выберите набор и исполнителя. [Муха на указе о жалованье](https://l3g5.github.io/chess-ruckus/?clip=who-dom&set=medieval&take=42&lang=ru) и [запись подкаста с Агнес](https://l3g5.github.io/chess-ruckus/?clip=who-agnes&set=modern&take=42&lang=ru) идут в разных труппах. В партии третья реплика может прозвучать через несколько ходов.
+
+В **Библиотеке → Сценки → Шведки** загляните [к парикмахеру](https://l3g5.github.io/chess-ruckus/?clip=bit-arrivalN&set=medieval&take=42&line=4&lang=ru). Нажмите **Продолжение** или **T**, чтобы узнать, кому достался второй бантик. В игре герой должен ещё раз попасть к тому же королю. В **Ходы → Реплики** можно пересмотреть обе встречи.
+
 В **Библиотеке → Сценки → За доской** фигуры замечают, что творится в партии. [Две пешки едут по одному билету](https://l3g5.github.io/chess-ruckus/?clip=bit-twins&lang=ru&take=42&line=0&set=medieval), а [связанный конь наматывает вёрсты](https://l3g5.github.io/chess-ruckus/?clip=bit-pin&lang=ru&take=42&line=3&set=modern). Во время игры можно выбирать следующую фигуру и читать ответ. Пропущенные шутки остаются в **Ходы → Реплики**.
 
 В **Библиотеке → Сценки → На троих** есть отдельные истории для шахмат Фишера и шведских шахмат. В **Библиотеке → Сценки → В три хода** у каждой истории три развязки. Выберите финал или нажмите **T**. Во время партии концовку определяет сама игра. В разделе **Ходы → Реплики** можно пересмотреть уже прозвучавшую часть истории.
@@ -44,13 +50,14 @@ Classic and Chess960 take threefold repetition and fifty-move draws automaticall
 
 ## See what happened
 
-Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 454 entries by default, with four additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
+Open **Move library** or press **L** to watch the cast perform in close-up without advancing the match. There are 535 entries by default, with four additional entries if you enable cheeky gestures. Pick a tab and use the arrows to step through a list.
 
 | Section | What to try |
 | --- | --- |
 | Captures | Each pairing has three clean scenes. Press **T** to compare them. Try [the first pancake](https://l3g5.github.io/chess-ruckus/?clip=nxp-story&set=medieval&take=42) or [Матрёшка](https://l3g5.github.io/chess-ruckus/?clip=qxq-story&set=modern&take=42&lang=ru). |
 | Sketches | Choose **Anecdotes** for 28 short plays. Start with [На бис](https://l3g5.github.io/chess-ruckus/?clip=a-curtain-call&lang=ru&set=medieval&take=42) or [Pas de Deux](https://l3g5.github.io/chess-ruckus/?clip=a-pas-de-deux&lang=en&set=modern&take=42). |
-| On the board | 207 exchanges across 28 situations. Of those, 192 are available with the default humor settings. Try [two pawns sharing a ticket](https://l3g5.github.io/chess-ruckus/?clip=bit-twins&set=medieval&take=42&line=0&lang=ru), [a pin](https://l3g5.github.io/chess-ruckus/?clip=bit-pin&set=modern&take=42&line=3&lang=en), [waiting for the king's reply](https://l3g5.github.io/chess-ruckus/?clip=bit-check&lang=ru&set=modern&take=42&line=0) or [a Bughouse delivery](https://l3g5.github.io/chess-ruckus/?clip=bit-deliver&lang=en&set=medieval&take=42&line=1). |
+| On the board | 199 exchanges across 27 situations. Of those, 184 are available with the default humor settings. Try [two pawns sharing a ticket](https://l3g5.github.io/chess-ruckus/?clip=bit-twins&set=medieval&take=42&line=0&lang=ru), [a pin](https://l3g5.github.io/chess-ruckus/?clip=bit-pin&set=modern&take=42&line=3&lang=en), [waiting for the king's reply](https://l3g5.github.io/chess-ruckus/?clip=bit-check&lang=ru&set=modern&take=42&line=0) or [a Bughouse delivery](https://l3g5.github.io/chess-ruckus/?clip=bit-deliver&lang=en&set=medieval&take=42&line=1). |
+| Bughouse | See 112 exchanges for drops, including 38 return visits. [A queen asks what’s in fashion](https://l3g5.github.io/chess-ruckus/?clip=bit-arrivalQ&set=modern&take=42&line=5&lang=en). **Return visit** or **T** picks up the same thread. When both encounters have played in a match, links in the record take you between them. |
 | Trios | Three actors share a stage in 12 plays, including three for Chess960 and three for Bughouse. Try [the train](https://l3g5.github.io/chess-ruckus/?clip=t-compartment&set=medieval&take=42&lang=ru), [Five More Minutes](https://l3g5.github.io/chess-ruckus/?clip=t-snooze&set=court&take=42&lang=en) or [Новость](https://l3g5.github.io/chess-ruckus/?clip=t-promotion&set=modern&take=42&lang=ru). |
 | In three moves | Under **Sketches**, choose one of 18 stories and press **T** or pick an ending. The story follows its actor in real games. The last line depends on the moves. Try [the pawn’s packed lunch](https://l3g5.github.io/chess-ruckus/?clip=s-salt&set=medieval&take=42&line=2&lang=en) or [Кеша и король](https://l3g5.github.io/chess-ruckus/?clip=s-parrot&set=modern&take=42&line=2&lang=ru). |
 | Variants | In **Sketches**, see six Bughouse arrivals and six Chess960 housewarmings. [Air Mail](https://l3g5.github.io/chess-ruckus/?clip=v-postcard-knight&set=modern&take=42&lang=en) ends with a delivery from above. In [The Night Shift](https://l3g5.github.io/chess-ruckus/?clip=v-house-swap&set=medieval&take=42&lang=en), the king and rook discover each other’s sleeping arrangements. |
@@ -58,7 +65,7 @@ Open **Move library** or press **L** to watch the cast perform in close-up witho
 | Moves | Every role has twelve routines, dealt once each before a repeat. Try [Acting manager](https://l3g5.github.io/chess-ruckus/?clip=p3&set=court&take=42) and [Borrowed swagger](https://l3g5.github.io/chess-ruckus/?clip=p10&set=modern&take=42). |
 | Antics | Try ten ways to miss a slap and ten ways to get caught copying the queen. Start with [the goalkeeper](https://l3g5.github.io/chess-ruckus/?clip=slap-keeper&set=modern&take=42&line=2&lang=en) or [the skating judge](https://l3g5.github.io/chess-ruckus/?clip=mock-marks&set=medieval&take=42&lang=en). This tab also has the reactions to check and mate. |
 | Rivals | Watch 68 conversations with a setup, a timed reply and two voices. |
-| Solos | Meet all 64 characters from both boards. Each has a bio and lines for an introduction, moving, taking a piece and being taken. The performers share some gestures. |
+| Cast | Meet all 64 characters. Choose **Solos** for introductions, moves, captures and exits. Choose **With a friend** for 192 sketches with a later comeback. [Pip is letting a flat](https://l3g5.github.io/chess-ruckus/?clip=who-pip&set=court&lang=en&take=42). Ebony and Fantasy share the court scripts. Medieval and 21st century each have a separate collection. |
 | Specials | Browse 18 scenes including en passant, four promotions, standard and Chess960 castling, the opening shuffle, reserve deliveries and drops. |
 
 ![A close-up in the move library](docs/library.webp)
@@ -75,7 +82,7 @@ Open **Move library** or press **L** to watch the cast perform in close-up witho
 
 ## Set the mood
 
-Choose from **Ebony**, **Medieval**, **21st century** and **Fantasy**. Open **Cast & photos** to read a piece’s bio or put a photo on its starting square. You can crop and zoom the photo. Photos follow each named character through Chess960 shuffles, promotion, capture and transfer. Photos stay in this tab. Refreshing the page clears the match and photos.
+Choose from **Ebony**, **Medieval**, **21st century** and **Fantasy**. Open **Cast & photos** to read a piece’s bio or put a photo on its starting square. You can crop and zoom the photo. **Watch sketch** previews it before you apply your choices. Photos follow each named character through Chess960 shuffles, promotion, capture and transfer. Photos stay in this tab. A reload clears the photos. Online rooms can restore the game in the same tab.
 
 Under **Settings → Game** or **New game → Comedy**, slow motion and auto-zoom on captures start on and work independently. Enable **Close-ups on other moves** to follow ordinary steps, castling, promotions and reserve drops. Enable **Close-ups on antics** for missed slaps and royal double takes. These two extra camera options start off. The camera returns to your previous angle and zoom. Select a piece or orbit to interrupt a reaction. Fast and Reduced skip the close-ups. A browser preference for reduced motion starts the game in Reduced.
 

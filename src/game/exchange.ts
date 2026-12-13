@@ -62,5 +62,7 @@ export function recordedAct(turn:Turn|undefined,settings:BanterSettings){
   const lines=audible(turn?.remarks,settings)
   if(lines.length!==2)return
   const script=shortScripts[act.key][act.row]
-  if(script?.line===lines[0].text&&script.reply===lines[1].text)return act
+  if(!script||script.line!==lines[0].text||script.reply!==lines[1].text)return
+  const order=script.lead==='actor'?[0,1]:[1,0]
+  if(lines.every((line,i)=>line.piece.id===act.cast[order[i]].id))return act
 }

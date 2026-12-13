@@ -8,6 +8,7 @@ import { friends, sketches, shortScripts, situations, stories, titles, type Situ
 import { partFor,type Character } from '../../work/russian-comedy/personal'
 import { excerptFor, serialSequence, series, type SerialId } from '../../work/russian-comedy/serials'
 import { curtains, type FinaleId } from '../../work/russian-comedy/finales'
+import { isDelivery } from '../../work/russian-comedy/deliveries'
 import { specialPlays, type VariantId } from '../../work/russian-comedy/variants'
 import type { Curtain } from '../game/finale'
 import { plays, trioCast, type TrioId } from '../../work/russian-comedy/trios'
@@ -52,8 +53,9 @@ export type Clip={
   specialPlay?:VariantId
   finale?:FinaleId
 }
-export type Shelf='long'|'short'|'serial'|'trio'|'variant'|'finale'
+export type Shelf='long'|'short'|'delivery'|'serial'|'trio'|'variant'|'finale'
 export function shelfOf(clip:Clip):Shelf{
+  if(isDelivery(clip.table))return 'delivery'
   return clip.specialPlay?'variant':clip.finale?'finale':clip.trio?'trio':clip.serial?'serial':clip.table?'short':'long'
 }
 type Extras=Partial<Omit<Clip,'id'|'name'|'group'|'role'>>

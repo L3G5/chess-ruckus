@@ -2,12 +2,15 @@ import { restPose, type Pose, type Side } from '../choreography/model'
 import { clamp, finish } from '../choreography/motion'
 import { clubBits } from '../ru-club'
 import { clubPose } from '../ru-club-acting'
+import { courierBits } from '../ru-couriers'
+import { courierPose, type Courier } from '../ru-courier-acting'
 import { liveBits } from '../ru-live'
 import { business } from './business'
 import { actDuet } from './duet'
 import { scenes, type Context } from './scenes'
 
 type Club=keyof typeof clubBits
+const isDelivery=(key:Context|Club|Courier):key is Courier=>Object.hasOwn(courierBits,key)
 const inClub=(key:Context|Club):key is Club=>Object.hasOwn(clubBits,key)
 
 /**
@@ -16,9 +19,10 @@ const inClub=(key:Context|Club):key is Club=>Object.hasOwn(clubBits,key)
  * Line 0 at t=1 and line 1 at t=0 produce identical poses, including the hands.
  */
 export function livePose(
-  key: Context|Club, exchange: number, actor: 0|1, line: 0|1,
+  key: Context|Club|Courier, exchange: number, actor: 0|1, line: 0|1,
   t: number, side: Side, seed: number,
 ): Pose {
+  if(isDelivery(key))return courierPose(key,exchange,actor,line,t,side,seed)
   if(inClub(key))return clubPose(key,exchange,actor,line,t,side,seed)
   const p = restPose()
   const row = Object.hasOwn(scenes,key) ? scenes[key][exchange] : undefined

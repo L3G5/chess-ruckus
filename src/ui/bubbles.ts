@@ -300,10 +300,10 @@ export function parcel(from:Show,to:Show,source:number,piece:Piece) {
   const stage=from.stage
   const origin=stage.where(source,.48)
   const start=from.canvas.getBoundingClientRect()
-  const lower=$('#my-pocket')
-  const end=to.mini?to.canvas.getBoundingClientRect():
-    (lower.dataset.color===piece.color?lower:$('#them-pocket')).getBoundingClientRect()
-  if(!(start.width&&end.width)) return
+  if(!start.width)return
+  const target=to.mini?to.canvas:$('#pockets > [data-color="'+piece.color+'"]')
+  const end=target.getBoundingClientRect()
+  if(!end.width)return
   const x=start.left+origin.x,y=start.top+origin.y
   const dx=end.left+end.width/2-x,dy=end.top+end.height/2-y
   const token=document.createElement('div')

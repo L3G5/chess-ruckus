@@ -3,6 +3,7 @@ import { clubPair } from './club'
 import { attacks, kingSquare } from '../chess/legal'
 import { partFor, type PersonalAct } from '../russian-comedy/personal'
 import { latest, dialogue, type Chapter } from '../russian-comedy/serials'
+import type { DeliveryCue } from '../russian-comedy/deliveries'
 import { shortScripts, type Situation } from '../russian-comedy/stories'
 import { companyFor, standIn, type Performer } from './cast'
 import { productionFor, type Era, type Production } from '../eras'
@@ -20,6 +21,7 @@ type Prompt = {
   other?: CastMember
   scripts: Script[]
   situation?: Situation
+  fixedRow?: number
   serial?: Chapter
   character?: PersonalAct
   /** Chance to speak at normal frequency if the cooldown has elapsed. */
@@ -94,7 +96,7 @@ export class Director {
 
   afterMove(before: Position, result: Played, ply: number, settings: BanterSettings,
             encore=false, draw?: (kind:'slap'|'mock')=>Stunt['variant'], interlude=false, serial?:Chapter, previous?:Move,
-            character?:PersonalAct): Scene | null {
+            character?:PersonalAct, delivery?:DeliveryCue): Scene | null {
     // On undo, forget cues and line history from the discarded future.
     if (ply <= this.ply) {
       this.spoke = this.acted = -Infinity
@@ -105,7 +107,7 @@ export class Director {
       this.missed = undefined
     }
     this.ply = ply
-    let prompt = this.choosePrompt(before, result, settings, encore, interlude, previous)
+    let prompt = this.choosePrompt(before, result, settings, encore, interlude, previous, delivery)
     if (serial && !prompt.stunt && !prompt.flirt && !result.status.over) {
       const { moment } = latest(serial)
       const line = dialogue(serial.id,moment)
@@ -186,7 +188,8 @@ export class Director {
     const exchange = prompt.situation && other ? shortScripts[prompt.situation] : undefined
     // Keep the entrance and exit of every repertoire in place. The same
     // draw and rating filters govern all the new material.
-    const pool = exchange ? [...scripts.slice(0,1), ...exchange, ...scripts.slice(1)] : scripts
+    const pool = exchange && prompt.fixedRow !== undefined ? exchange.slice(prompt.fixedRow,prompt.fixedRow+1) :
+      exchange ? [...scripts.slice(0,1), ...exchange, ...scripts.slice(1)] : scripts
     const allowed = pool.filter(script =>
       (!script.language || language) && (!script.cheeky || settings.cheeky) &&
       (other || (script.lead === 'actor' && !script.reply)) &&
@@ -212,7 +215,9 @@ export class Director {
     // The board may still decline a line or interrupt the move. Chapters
     // have their own history of accepted lines. Reserve this speaking slot
     // but leave the same chapter eligible the next time its actor moves.
-    if (prompt.serial || prompt.character) return scene
+    // A courier who found the stage occupied can finish the same joke
+    // on their next visit. Only a recorded return closes that episode.
+    if (prompt.serial || prompt.character || prompt.fixedRow!==undefined) return scene
     for (const line of scene.lines) {
       this.heard.add(line.text)
       this.tags.delete(line.speaker.id)
@@ -221,7 +226,7 @@ export class Director {
     return scene
   }
 
-  private choosePrompt(before: Position, result: Played, settings: BanterSettings, encore:boolean, interlude:boolean, previous?:Move): Prompt {
+  private choosePrompt(before: Position, result: Played, settings: BanterSettings, encore:boolean, interlude:boolean, previous?:Move, delivery?:DeliveryCue): Prompt {
     const { book, captures, flirt } = this.production
     const { position, move, status, captured } = result
     const piece = position.board[move.to]!
@@ -230,6 +235,12 @@ export class Director {
     const royal = (ours:boolean) => {
       const square = kingSquare(position,ours ? piece.color : position.turn)
       return {piece:position.board[square]!,square}
+    }
+
+    if (delivery && delivery.key!=='deliver' && move.drop && !status.over) {
+      const {key:situation,row:fixedRow}=delivery
+      const chance=fixedRow!==undefined||situation==='crownBack' ? .95 : status.check ? .68 : .75
+      return { actor, other: royal(!status.check), scripts: [], chance, situation, fixedRow }
     }
 
     if (status.over || status.check) {

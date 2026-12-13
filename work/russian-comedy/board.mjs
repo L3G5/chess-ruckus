@@ -52,7 +52,7 @@ try {
       window.scoreEvents.length=0
       // Stunt zero plays the original live exchange. The other nine
       // impersonations carry their own scripts, checked in yard-live.
-      game.perform(0,move,key==='mock'?0:42)
+      game.perform(0,move,key==='mock'?0:key==='deliver'?45:42)
       window.advance(game.main.finalTime-game.time+.1)
       const turn=game.match.turns.at(-1)
       const act=turn.scene?.exchange

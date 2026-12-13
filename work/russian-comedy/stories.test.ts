@@ -24,7 +24,7 @@ const forAll:Sequence[]=[
 ]
 
 test('every line can be read, sought and performed through a single bilingual clock',()=>{
-  assert.equal(forAll.length,276)
+  assert.equal(forAll.length,380)
   for(const seq of forAll){
     const poster=storyPoster(seq)
     assert.ok(poster>0&&poster<1)
@@ -49,7 +49,7 @@ test('28 anecdotes, 12 trios, 17 finales, 12 variant stories and all eligible ex
   assert.equal(clips.filter(c=>c.trio).length,12)
   assert.equal(clips.filter(c=>c.finale).length,17)
   assert.equal(clips.filter(c=>c.specialPlay).length,12)
-  assert.equal(clips.filter(c=>c.table).length,28)
+  assert.equal(clips.filter(c=>c.table).length,45)
   for(const c of clips){
     for(const name of [c.name,ru(c.name)]){
       assert.ok(name)
@@ -72,11 +72,11 @@ test('28 anecdotes, 12 trios, 17 finales, 12 variant stories and all eligible ex
 
 test('short scenes keep gestures separate from strong language, even following a shared link',()=>{
   const count=(opts:typeof o)=>availableClips(opts).filter(c=>c.table).reduce((n,c)=>n+scriptsFor(c,opts).length,0)
-  assert.equal(count(o),192)
-  assert.equal(count({...o,language:true}),198)
-  assert.equal(count({...o,cheeky:true}),200)
-  assert.equal(count(full),207)
-  assert.equal(count({...full,antics:false}),198)
+  assert.equal(count(o),296)
+  assert.equal(count({...o,language:true}),302)
+  assert.equal(count({...o,cheeky:true}),304)
+  assert.equal(count(full),311)
+  assert.equal(count({...full,antics:false}),302)
   for(const clip of clips.filter(c=>c.table)){
     const rows=scriptsFor(clip,full)
     for(const [i,speech] of rows.entries()){

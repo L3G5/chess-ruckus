@@ -3,6 +3,7 @@ import test from 'node:test'
 import { parseSquare as sq,play,fromFen } from '../chess'
 import { Director } from '../writers-room'
 import { excerpt } from '../foley/score'
+import { isDelivery } from './deliveries'
 import { clubBits } from '../ru-club'
 import { ru } from '../../src/i18n'
 import { record } from '../../src/game/remarks'
@@ -12,7 +13,7 @@ import { sequenceFor } from '../../src/library/stories'
 import { liveBits, shortScripts, situations } from './stories'
 import { choices, situation } from './positions'
 
-test('207 exchanges spring from legal positions, with the exact names, lines and pair in replay',()=>{
+test('311 exchanges spring from legal positions, with the exact names, lines and pair in replay',()=>{
   let count=0
   for(const key of situations){
     const {match,move,initial,o}=situation(key)
@@ -61,7 +62,7 @@ test('207 exchanges spring from legal positions, with the exact names, lines and
       if(key==='draw'||key==='repetition')assert.deepEqual(act.cast.map(p=>p.role),['k','k'])
     }
   }
-  assert.equal(count,207)
+  assert.equal(count,311)
 })
 
 test('a reply held by another move keeps its own music and a continuous pose',()=>{
@@ -102,7 +103,7 @@ test('forks need a second target and optional material observes the two switches
   for(const key of situations){
     const mild={...o,language:false,cheeky:false}
     const allowed=choices(key,mild)
-    assert.equal(allowed.size,key==='rude'?0:Object.hasOwn(clubBits,key)?6:8)
+    assert.equal(allowed.size,key==='rude'?0:isDelivery(key)?liveBits[key].length:Object.hasOwn(clubBits,key)?6:8)
     assert.ok([...allowed.values()].every(a=>!a.scene.language))
     assert.equal(choices(key,{...o,frequency:'off'}).size,0)
   }

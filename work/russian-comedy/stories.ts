@@ -4,6 +4,8 @@ import type { FinaleId } from './finales'
 import type { TrioId } from './trios'
 import { anecdotes } from '../anekdot'
 import { liveBits as originals } from '../ru-live'
+import { courierBits } from '../ru-couriers'
+import { courierTitles } from '../ru-couriers/titles'
 import { clubBits } from '../ru-club'
 import { clubTitles } from '../ru-club/titles'
 import type { Role } from '../chess'
@@ -12,7 +14,7 @@ import { dialogue, registerLines, type Exchange } from './pairs'
 
 export type Sketch=typeof anecdotes[number]
 export type StoryId=Sketch['id']
-export const liveBits={...originals,...clubBits}
+export const liveBits={...originals,...clubBits,...courierBits}
 export type Situation=keyof typeof liveBits
 export type Part=0|1
 export type Beat<Seat extends Part|2=Part>={speaker:Seat,ru:string,en:string,start:number,duration:number}
@@ -51,6 +53,7 @@ export const titles:Record<Situation,TitleCard>={
   reversal:   ['Задний ход','Backing Up','b','k',true],
   home:       ['Ну, как там за границей?','Home from Abroad','n','k',true],
   ...clubTitles,
+  ...courierTitles,
 }
 
 // Ease the audience in with three chess-specific gags, end with a quiet

@@ -1,4 +1,10 @@
-#collection{display:grid;gap:2px;flex:auto;min-width:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Seven collections and the search control share eight slots. Keep all
+   buttons in two rows on a phone and two columns in the side programme. */
+.film-tools:has(#collection:not([hidden])){display:grid;gap:2px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#collection{display:contents}
+#cinema #collection:not([hidden])~[data-film=search]{border-left:0;gap:4px;min-height:30px;padding-block:2px}
+#cinema #collection:not([hidden])~[data-film=search] span{display:inline;font-size:.88em}
+#cinema #collection:not([hidden])~[data-film=search] .icon{width:16px;height:16px}
 #collection button{padding:5px 4px;min-height:34px;line-height:1.12;
   border-radius:6px;font-size:.88em;font-weight:600;color:var(--faint)}
 #collection button[aria-pressed=true]{color:var(--bright);background:#f6cd7e23;box-shadow:inset 0 0 0 1px #c29c6188}
@@ -84,14 +90,22 @@
 /* Narrow sidebars have room for two columns. Keep search within reach. */
 @media(min-width:741px),
       (max-height:540px) and (max-width:740px) and (min-aspect-ratio:6/5){
-  #collection{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .film-tools:has(#collection:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
   #collection button{padding:3px 2px;font-size:clamp(11px,1.47vw,13px);min-height:31px}
 }
 @media(max-width:440px) and (max-aspect-ratio:6/5){
   #collection button{padding:3px 2px;font-size:clamp(11px,3.2vw,13px);min-height:31px}
 }
-@media(min-width:520px) and (max-width:740px) and (min-height:541px){
-  #collection{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-height:420px) and (min-aspect-ratio:6/5){
+  .film-tools:has(#collection:not([hidden])){row-gap:0;padding-block:2px}
+  #collection button{min-height:25px;padding-block:1px}
+  #cinema #collection:not([hidden])~[data-film=search]{min-height:25px}
+}
+@media(max-width:770px){
+  #cinema #collection:not([hidden])~[data-film=search] span{font-size:11px}
+}
+@media(max-width:340px){
+  #cinema #collection:not([hidden])~[data-film=search]{gap:3px}
 }
 @media(min-width:741px) and (min-height:541px) and (max-height:719px){
   .library:not(.enlarged) .film-heading{padding:5px 0}

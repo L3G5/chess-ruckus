@@ -66,7 +66,7 @@ export const liveBits = {
   ],
   deliver: [
     [0, 'Вам с той доски привет!', 'The other board says hello!', 'А кастрюлю так и не вернули?', 'Still got my good saucepan, then?'],
-    [1, 'Давно вы в кармане?', 'Been in that pocket long?', 'Я там уже обои переклеиваю.', 'I’m redecorating. Again.'],
+    [1, 'Давно вы в кармане?', 'Been in that pocket long?', 'Я там уже обои переклеиваю.', 'I’ve wallpapered it. Twice.'],
     [0, 'Во что играем?', 'What are we playing?', 'В прятки. Меня ищут.', 'Hide-and-seek. I’m hiding.'],
     [1, 'Куда вы с чемоданом?', 'What’s with the suitcase?', 'Мне обещали партию на всю жизнь.', 'They said it was a match for life.'],
     [1, 'Вы прямо с неба свалились!', 'You fell right out of the sky!', 'Могли бы и поймать.', 'You could’ve caught me.'],

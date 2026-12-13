@@ -5,6 +5,7 @@ import { clubTitles } from '../ru-club/titles'
 import { Director } from '../writers-room'
 import { Match } from '../../src/game/match'
 import { defaults } from '../../src/game/options'
+import { proposeDelivery } from '../../src/game/couriers'
 import { proposePersonal } from '../../src/game/personal'
 import { proposeChapter } from '../../src/game/serial'
 import { nextGag } from '../../src/game/reactions'
@@ -49,7 +50,8 @@ for(let game=1;game<=games;game++){
       const proposal=proposeChapter(match.turns,turn,opts)
       const scene=director.afterMove(turn.before,turn.result,i+1,opts,!!turn.encore,
         k=>nextGag(match.turns,k,turn.seed),turn.interlude,proposal,previous,
-        proposePersonal(match.turns,turn,opts,opts.style,p=>director.actor(p)))
+        proposePersonal(match.turns,turn,opts,opts.style,p=>director.actor(p)),
+        proposeDelivery(match.turns,turn,opts))
       data.turns++
       if(!scene)continue
       turn.scene=scene

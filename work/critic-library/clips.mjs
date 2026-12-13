@@ -15,6 +15,7 @@ await start(async p=>{
       const projected=new Matrix4(),point=new Vector3()
       const results={}
       const {sequenceFor}=await import('/src/library/stories.ts')
+      const {isDelivery}=await import('/work/russian-comedy/deliveries.ts')
       const {clubBits}=await import('/work/ru-club/index.ts')
       const render=s.paint.render.bind(s.paint)
       s.paint.render=()=>{}
@@ -22,7 +23,7 @@ await start(async p=>{
        if(large)t.enlarge(true)
        const samples=large?61:30
        for(const clip of l.clips) {
-         if(group&&(group==='club'?!Object.hasOwn(clubBits,clip.table):group==='interludes'?!clip.interlude:group==='variants'?!clip.specialPlay:group==='finales'?!clip.finale:clip.group!==group))continue
+         if(group&&(group==='couriers'?!isDelivery(clip.table):group==='club'?!Object.hasOwn(clubBits,clip.table):group==='interludes'?!clip.interlude:group==='variants'?!clip.specialPlay:group==='finales'?!clip.finale:clip.group!==group))continue
          t.load(clip,style,seed,undefined,sequenceFor(clip,{...game.options,style},seed,undefined,seed))
          for(let i=0;i<=samples;i++) {
            const tick=i/samples

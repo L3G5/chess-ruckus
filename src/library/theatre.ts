@@ -1,4 +1,5 @@
 import {atBeat,type Sequence} from '../../work/russian-comedy/stories'
+import { isDelivery } from '../../work/russian-comedy/deliveries'
 import { streetDuration, streetScene } from '../../work/russian-comedy/street'
 import { StoryStage } from './stories'
 import {storyBox} from '../../work/russian-comedy/frame'
@@ -188,7 +189,7 @@ export class Theatre {
       this.height=pawns?1.6:2.15
       this.span=1.14
       this.padding=pawns?1.55:1.76
-      if(sequence.personal&&style==='festival'&&[lead.role,partner?.role].includes('k')){
+      if((sequence.personal||isDelivery(sequence.table))&&style==='festival'&&[lead.role,partner?.role].includes('k')){
         // Leave room for the tallest crown when the king springs up.
         this.pivot.y+=.077
         this.height+=.154
