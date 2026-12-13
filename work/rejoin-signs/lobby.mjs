@@ -105,6 +105,10 @@ try{
   await shot(g,'first-ru-phone')
   await field(g).press('Enter')
   await waitSeat(g,'Bb')
+  await waiting(h,2)
+  assert.match(await h.locator('[data-chair=Bb] small').innerText(),/Guest 1 · Teammate/)
+  assert.doesNotMatch(await h.locator('dialog').innerText(),/Invite your teammate first/)
+  assert.match(await g.locator('[data-chair=Bb] small').innerText(),/Гость 1/)
   await g.reload()
   await waiting(h,1)
   await field(g).waitFor()
@@ -128,6 +132,15 @@ try{
   const all=[h,g,a,b]
   const swap=async(pending)=>Promise.all(all.map(p=>p.waitForFunction(s=>!!game.room?.frame?.swap===s&&!game.room.pending,pending)))
   await waiting(h,4)
+  const roster=async (page,numbers)=>{
+    const prefix=await page.locator('html').getAttribute('lang')==='ru'?'Гость ':'Guest '
+    for(const [seat,n] of Object.entries(numbers)){
+      const label=await page.locator('[data-chair='+seat+'] small').innerText()
+      assert.ok(label.includes(prefix+n),seat+' '+label)
+    }
+  }
+  const arrival={Bb:1,Ab:2,Bw:3}
+  for(const p of all)await roster(p,arrival)
   await readiness(h,'en',false)
   await click(g,'swap-Ab')
   await swap(true)
@@ -136,10 +149,17 @@ try{
   await h.setViewportSize(phone)
   await readiness(h,'ru',true)
   assert(await h.locator('.seat-change strong .icon').isVisible())
+  assert.deepEqual(await h.locator('.seat-change strong span small').allTextContents(),['Гость 1','Гость 2'])
+  const noCrush=await h.locator('.seat-change strong span').evaluateAll(els=>els.map(el=>{
+    const r=el.getBoundingClientRect(),who=el.firstElementChild.getBoundingClientRect()
+    return who.bottom<r.bottom-5&&r.left>=0&&r.right<=innerWidth
+  }))
+  assert.deepEqual(noCrush,[true,true])
   await shot(h,'pending-ru-phone')
   await a.locator('[data-do^=decline-]').click()
   await swap(false)
   await readiness(h,'ru',false)
+  for(const p of all)await roster(p,arrival)
   await shot(h,'declined-ru-phone')
   await click(g,'swap-Ab')
   await swap(true)
@@ -148,6 +168,7 @@ try{
   await waitSeat(g,'Ab')
   await waitSeat(a,'Bb')
   await readiness(h,'en',false)
+  for(const p of all)await roster(p,{Bb:2,Ab:1,Bw:3})
   await shot(h,'accepted-en-phone')
   await click(g,'swap-Bb')
   await swap(true)
@@ -156,6 +177,17 @@ try{
   await click(h,'launch')
   await Promise.all(all.map(p=>p.waitForFunction(()=>game.room.playing&&!game.menu.open&&!game.room.frame.swap)))
   await waitSeat(g,'Ab')
+  for(const p of [h,b]){
+    const role=p===h?'host':'guest'
+    await p.locator('nav [data-do=new]').click()
+    assert.match(await p.locator('dialog').innerText(),p===h?/ends the game for everyone/:/место сможет занять другой игрок/)
+    assert(await p.locator('footer [data-do=cancel]').evaluate(el=>el===document.activeElement))
+    await shot(p,role+'-new-phone')
+    if(p===h)await p.keyboard.press('Escape')
+    else await p.locator('footer [data-do=cancel]').click()
+    assert.ok(await p.evaluate(()=>game.room.playing&&!game.menu.open))
+  }
+  await waiting(h,4)
   console.log(engine,'Passed swap warning, decline, acceptance, seat exchange and launch while a swap was pending.')
   const stranger=await open('en',phone,address)
   await prompt(stranger,'en',false)
@@ -251,6 +283,11 @@ try{
   assert.match(await g.locator('#turn').textContent(),/Комната закрыта/)
   assert.match(await g.locator('#b-turn').textContent(),/Комната закрыта/)
   await shot(g,'closed-ru-phone')
+  await g.locator('nav [data-do=new]').click()
+  assert.match(await g.locator('dialog').innerText(),/можно сохранить запись партии/)
+  await click(g,'exit')
+  await g.locator('dialog [data-tab=match]').waitFor()
+  assert.ok(await g.evaluate(()=>!game.room))
   assert.deepEqual(failures,[])
   console.log(engine,'Passed host recovery, focus and read-only closure. No page errors.')
 }finally{

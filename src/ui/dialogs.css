@@ -260,3 +260,21 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 
 #scharnagl[aria-invalid=true]{border-color:#ed997c}
 #position-warning{margin-top:6px;color:#ffb79e}
+
+/* The seat list can scroll under the last confirmed move on each board. */
+.room-now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));
+  background:#130f0b80;border-block:1px solid #bb8d503d;flex:none;font-size:.92em;line-height:1.3}
+.room-now>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 10px;padding:.46em .6em}
+.room-now>div+div{box-shadow:0 -1px #bb8d5026}
+.room-now b{color:var(--faint);font-weight:600}
+.room-now span{font-variant-numeric:tabular-nums}
+.room-now strong{color:var(--bright);font-weight:600}
+.room-now .recent span,.room-now .recent b{color:var(--gold)}
+.room-now em{color:#ff998a;font-weight:700;font-style:normal}
+.room .seat-change>strong>span{flex:1;min-width:0;text-align:center}
+.room .seat-change>strong>span small{display:block;color:var(--gold)}
+@media(max-width:440px){
+  .room .seat-change>strong>span{font-size:.93em}
+  .room .room-seat [data-do^="swap-"]{max-width:42%;min-height:38px;line-height:1.16}
+  .room-now>div{padding:.3em .48em}
+}

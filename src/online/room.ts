@@ -4,6 +4,7 @@ import type {GameOptions} from '../game/options'
 import {newCode,roomMemory,token} from './invite'
 import {Table,optionsFor,rulesFor,validRules,humans,where,color,validEntry,type Frame,
   type Seat,type Decision,type Action,type Save} from './table'
+import { validGuestList } from '../../work/room-seats/guests'
 import { validSignals } from './signals'
 import {Transport,type Signal,type Link} from './transport'
 import {Nearby} from './nearby'
@@ -240,6 +241,7 @@ export class Room {
     const people=humans(f.rules)
     if(!people.includes(f.you)||!f.online.includes(f.you)||f.you===f.rules.host||
       ![...f.online,...f.held,...f.votes].every(who=>people.includes(who)))throw new Error('Invalid seat')
+    if(!validGuestList(f.guests,f.rules.host,[...f.online,...f.held]))throw new Error('Invalid guest list')
     if(f.swap&&(f.round||people.length!==4||!Number.isSafeInteger(f.swap.id)||f.swap.from===f.swap.to||
        ![f.swap.from,f.swap.to].every(s=>s!==f.rules.host&&people.includes(s))))throw new Error('Invalid seat change')
     if(f.signals!==undefined&&(f.rules.variant!=='bughouse'||!validSignals(f.signals)))throw new Error('Invalid request')

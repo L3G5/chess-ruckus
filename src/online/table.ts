@@ -1,3 +1,4 @@
+import {GuestLabels,type GuestList} from '../../work/room-seats/guests'
 import {opposite,type Color,type Move} from '../../work/chess'
 import { SignalsDesk, type Signals, type SignalAction } from './signals'
 import {Match,type BoardId} from '../game/match'
@@ -45,10 +46,11 @@ export type Swap={from:Seat,to:Seat,id:number}
 export type Frame={
   rules:Rules,round:number,you:Seat,online:Seat[],held:Seat[],votes:Seat[],
   swap?:Swap
+  guests?:GuestList
   signals?:Signals
   offset:number,events:RecordEntry[],resigned?:Seat,
 }
-export type Save={rules:Rules,round:number,members:[Seat,string][],events:RecordEntry[],resigned?:Seat}
+export type Save={rules:Rules,round:number,guests?:GuestList,members:[Seat,string][],events:RecordEntry[],resigned?:Seat}
 export function validEntry(e:RecordEntry){
   return e&&(e.board===0||e.board===1)&&Number.isSafeInteger(e.seed)&&!!e.move&&
     typeof e.move==='object'&&Number.isInteger(e.move.to)&&
@@ -62,6 +64,7 @@ function events(m:Match,offset:number){
  * add a legal drop on B, but must never invalidate B's simultaneous move. */
 export class Table {
   private members=new Map<Seat,string>()
+  private labels=new GuestLabels()
   readonly online=new Set<Seat>()
   private votes=new Set<Seat>()
   private signals=new SignalsDesk()
@@ -95,6 +98,7 @@ export class Table {
     const open=[ally,...this.people].find(s=>this.people.includes(s)&&!this.members.has(s))
     if(!open)return
     this.members.set(open,key)
+    this.labels.assign(key)
     this.online.add(open)
     return open
   }
@@ -104,6 +108,8 @@ export class Table {
     this.swap=undefined
     this.votes.delete(s)
     if(leaving||!this.round){
+      const member=this.members.get(s)
+      if(member)this.labels.forget(member)
       this.members.delete(s)
       this.signals.forget(s,partner(s))
     }
@@ -144,7 +150,9 @@ export class Table {
       case 'seat':{
         if(this.round||s===this.rules.host||!this.people.includes(action.seat)||this.members.has(action.seat))return 'unavailable'
         const key=this.members.get(s)!
-        this.depart(s,true)
+        // Sliding into a vacant seat before play keeps the guest's number.
+        this.members.delete(s)
+        this.online.delete(s)
         this.members.set(action.seat,key)
         this.online.add(action.seat)
         return 'ok'
@@ -187,15 +195,18 @@ export class Table {
     if(this.people.includes(who))return false
     return this.play(who,{type:'play',round:this.round,ply:this.match.moves(board).length,move})==='ok'
   }
+  private roster(){
+    return this.people.length===4?{guests:this.labels.publicList(this.members)}:{}
+  }
   snapshot(you:Seat,offset=0):Frame {
-    return {rules:this.rules,round:this.round,you,online:[...this.online],votes:[...this.votes],
+    return {rules:this.rules,round:this.round,...this.roster(),you,online:[...this.online],votes:[...this.votes],
       held:[...this.members.keys()].filter(s=>!this.online.has(s)),
       ...(this.swap?{swap:this.swap}:{}),
       ...(this.round&&this.match.bughouse&&!this.match.outcome?{signals:this.signals.for(you,partner(you))}:{}),
       offset,events:events(this.match,offset),resigned:this.resigned}
   }
   save():Save {
-    return {rules:this.rules,round:this.round,members:[...this.members],events:events(this.match,0),resigned:this.resigned}
+    return {rules:this.rules,round:this.round,...this.roster(),members:[...this.members],events:events(this.match,0),resigned:this.resigned}
   }
   static restore(saved:Save){
     const table=new Table(saved.rules)
@@ -203,7 +214,10 @@ export class Table {
     table.round=saved.round
     if(saved.round)table.match.options.round=saved.round
     for(const [s,key] of saved.members){
-      if(s!==table.rules.host&&table.people.includes(s)&&/^[a-z0-9]{20,48}$/.test(key))table.members.set(s,key)
+      if(s!==table.rules.host&&table.people.includes(s)&&/^[a-z0-9]{20,48}$/.test(key)){
+        table.members.set(s,key)
+        table.labels.assign(key,saved.guests?.[s])
+      }
     }
     for(const event of saved.events){
       if(!validEntry(event))throw new Error('Invalid record')

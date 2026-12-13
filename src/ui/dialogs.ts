@@ -13,6 +13,7 @@ import { variantStory } from '../library/variants'
 import { specialPlays } from '../../work/russian-comedy/variants'
 import { curtains } from '../../work/russian-comedy/finales'
 import {currentRecord,refreshRecord} from './record'
+import {showProgress} from '../../work/room-seats/progress'
 import {refreshReplay} from '../../work/room-replay'
 import {banter,silentTakes} from './banter'
 import type { Screening } from '../library/links'
@@ -22,8 +23,8 @@ import {guideRu} from '../i18n/guide'
 import { Room } from '../online/room'
 import { pretty } from '../online/invite'
 import { humans,type Seat,seats } from '../online/table'
-import {guestNote,outgoing} from './nearby'
-import { roomPanel, inviteLink, joinPrompt, roomNote } from './rooms'
+import {outgoing} from './nearby'
+import { roomPanel, inviteLink, joinPrompt, connectionNote } from './rooms'
 
 type Tab = [string,string,Icon]
 const castTab:Tab=['cast','Cast & photos','Drama']
@@ -70,6 +71,7 @@ export class Dialogs {
   private io=0
   private joining=false
   private wifi=false
+  private roomBody=''
   private invite=''
   private positionText?:string
 
@@ -147,7 +149,7 @@ export class Dialogs {
       const input=e.target as HTMLInputElement
       if(input.id==='pair-input'&&this.game.room)this.game.room.nearby.input=input.value
       if(input.id==='join-code'){
-        const before=joinPrompt(this.invite).wifi
+        const before=connectionNote(joinPrompt(this.invite))
         this.invite=input.value
         input.setCustomValidity('')
         $('#join-error',d).textContent=''
@@ -155,8 +157,8 @@ export class Dialogs {
         if(prompt.offer)input.value=pretty(prompt.code!)
         input.readOnly=prompt.offer
         $('#replace-code',d).hidden=!prompt.offer
-        if(before!==prompt.wifi){
-          $('.network-note',d).outerHTML=prompt.wifi?guestNote:roomNote
+        if(before!==connectionNote(prompt)){
+          $('.network-note',d).outerHTML=connectionNote(prompt)
           localize($('.network-note',d))
         }
         const tip=$('#join-tip',d)
@@ -225,6 +227,7 @@ export class Dialogs {
       return
     }
     if(this.library?.curtain&&this.game.match.outcome){this.click('result');return}
+    if(this.mode==='replace-room'){this.returnToGame();return}
     if(this.mode==='leaving'){this.showRoom();return}
     if(this.mode==='room'&&this.game.room){
       if(this.game.room.nearby.active)this.game.room.stopPairing()
@@ -258,6 +261,7 @@ export class Dialogs {
   }
   private close(){
     this.invite=''
+    this.roomBody=''
     this.releasePreview()
     this.bookmark=undefined
     this.casting=undefined
@@ -313,6 +317,19 @@ export class Dialogs {
     this.refreshRoom()
   }
 
+  changeGame(fromRoom=false){
+    const r=this.game.room
+    if(!r)return
+    this.mode=this.active=fromRoom?'leaving':'replace-room'
+    const title=fromRoom?(r.host?'End this room?':'Leave this room?'):'Start another game?'
+    const warning=r.problem==='closed'?'This room is closed. You can still save the moves before leaving.':
+      r.host?'This ends the game for everyone.':r.connected?'Your seat will open for another player.':
+      'This tab will forget your seat. Ask the host to open it for another player.'
+    const next=fromRoom?'':message('Leave to choose a new game, or cancel to go back.')
+    this.frame(title,message(warning)+next,cancel+mainButton(r.host?'End room':'Leave room','exit','X',danger))
+    this.dialog.querySelector<HTMLButtonElement>('footer [data-do=cancel]')?.focus({preventScroll:true})
+  }
+
   refreshRoom(){
     const r=this.game.room
     if(!r)return
@@ -338,7 +355,15 @@ export class Dialogs {
     const focus=this.dialog.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.do:undefined
     const previous=this.dialog.querySelector<HTMLElement>('.seat-change [data-do]')?.dataset.do
     const {body,actions}=roomPanel(r)
+    const progress=!r.nearby.active&&r.playing&&r.connected?r.record:undefined
+    const mark=progress?document.documentElement.lang+body+actions:''
+    if(progress&&mark===this.roomBody&&this.dialog.open&&this.dialog.querySelector('.room-now')){
+      showProgress(this.dialog,progress)
+      return
+    }
+    this.roomBody=mark
     this.frame(r.nearby.active?'Same Wi-Fi':r.host?'Your room':'Online room',body,actions)
+    if(progress)showProgress(this.dialog,progress)
     const next=this.dialog.querySelector<HTMLElement>('.pairing')
     if(next)next.dataset.key=key
     if(pairing?.dataset.step!==next?.dataset.step)$('.contents',this.dialog).scrollTop=0
@@ -473,7 +498,13 @@ export class Dialogs {
       this.frame(giveUpTitle(this.game),message(warning),cancel+mainButton('Resign','giveup','Flag',danger))
       return
     }
-    if(this.mode==='help') this.frame('How to play',russian()?guideRu:tips,mainButton('Back to game','cancel','ArrowLeft'))
+    if(this.mode==='help'){
+      this.frame('How to play',russian()?guideRu:tips,mainButton('Back to game','cancel','ArrowLeft'))
+      const game=$('.guide',this.dialog)
+      // Put the applicable rules before the much longer library notes.
+      const specific=game.querySelector('[data-rules="'+this.game.match.options.variant+'"]')
+      if(specific)game.prepend(specific)
+    }
   }
 
   private castBody() {
@@ -600,7 +631,7 @@ export class Dialogs {
       return
     }
     const r=g.room
-    if(r&&this.mode==='leaving'&&action==='exit'){
+    if(r&&(this.mode==='leaving'||this.mode==='replace-room')&&action==='exit'){
       this.returnToGame()
       g.leaveRoom()
       this.show('new')
@@ -627,12 +658,7 @@ export class Dialogs {
           this.returnToGame()
           g.leaveRoom()
           this.show('new')
-        }else{
-          this.mode=this.active='leaving'
-          const what=r.host?'This ends the game for everyone.':r.connected?'Your seat will open for another player.':
-            'This tab will forget your seat. Ask the host to open it for another player.'
-          this.frame(r.host?'End this room?':'Leave this room?',message(what),cancel+mainButton(r.host?'End room':'Leave room','exit','X',danger))
-        }
+        }else this.changeGame(true)
       }
       return
     }
@@ -720,7 +746,8 @@ export class Dialogs {
         button?.focus({preventScroll:true})
         return
       }
-      if(r&&action!=='moves')this.showRoom()
+      if(action==='new'&&r?.playing)this.changeGame()
+      else if(r&&action!=='moves')this.showRoom()
       else this.show(action)
     }
     if(action==='again') {

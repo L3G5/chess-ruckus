@@ -102,7 +102,7 @@ export class Session {
       // The dialog may already have removed the clicked button, for example
       // just after Undo. Its original event path still includes the modal.
       if(e.composedPath().includes($('#modal')))return
-      if(e.target===$('#other')&&!this.menu.open){this.command(this.match.local&&!this.hud.expanded?'switch':'expand');return}
+      if(e.target===$('#other')&&!this.menu.open){this.command(this.match.local?'switch':'expand');return}
       const button=(e.target as Element).closest<HTMLButtonElement>('button')
       if(!button||this.menu.open||button.closest('dialog')||button.disabled) return
       if(button.dataset.signal&&this.room?.frame){
@@ -195,6 +195,9 @@ export class Session {
       if(room.playing&&f&&room.record){
         const reassigned=this.round>0&&(this.match.view!==where(f.you)||this.match.options.side!==color(f.you))
         if(!this.round||this.round!==f.round||reassigned){
+          // A restored host has the board before the guests can return.
+          // Keep the reconnect actions in view until the host dismisses them.
+          const restoring=!this.round&&room.host&&!room.complete&&!room.record.outcome
           const previous=this.round?this.options:preferences
           const settings={...previous,...optionsFor(f.rules,f.you),round:f.round}
           const initial=startingBoards(settings)
@@ -212,6 +215,7 @@ export class Session {
           this.sound.cue('place')
           // The turn indicator already announces play. Keep the phone's
           // seat and colour visible during the first move.
+          if(restoring)this.menu.showRoom()
           if(reassigned)this.hud.notice('Seat changed. Check your new board and color.',5200)
         }
         this.lockstep()
@@ -701,6 +705,7 @@ export class Session {
       this.endingAt=0
     }
     const stage=this.main.stage
+    if(action==='new'&&this.room?.playing){this.menu.changeGame();return}
     if((action==='new'||action==='room')&&this.room){this.menu.showRoom();return}
     switch(action) {
       case 'locale':this.language();break

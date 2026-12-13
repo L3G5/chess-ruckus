@@ -1,4 +1,16 @@
 export const roomRu:Record<string,string>={
+  'Guest 1':'Гость 1','Guest 2':'Гость 2','Guest 3':'Гость 3',
+  'To castle, select the king, then its rook.':'Для рокировки выберите короля, затем нужную ладью.',
+  'Your teammate is here. Invite the other team.':'Напарник уже здесь. Пригласите соперников.',
+  'The next guest will take the open seat on your team.':'Следующий гость станет вашим напарником.',
+  'Send a fresh invitation to each missing guest. Ask them to paste it in their original tab, then paste their reply here.':
+    'Отправьте каждому, кто отключился, новое приглашение. Пусть гость вставит его в прежней вкладке, а вы вставьте сюда его ответ.',
+  'Keep this tab open. If you get disconnected, ask for a new Wi-Fi invitation and paste it here.':
+    'Не закрывайте вкладку. Если связь прервётся, попросите новое приглашение по Wi-Fi и вставьте его здесь.',
+  'Ask for a fresh Wi-Fi invitation and paste it in this tab. Send the new reply to the host.':
+    'Попросите новое приглашение по Wi-Fi и вставьте его в этой вкладке. Отправьте ведущему новый ответ.',
+  'All seats are taken. To return, use your original tab or ask the host to open your seat and send a new invitation.':
+    'Все места заняты. Вернитесь в прежнюю вкладку или попросите ведущего освободить ваше место и прислать новое приглашение.',
   'Change invitation':'Другое приглашение',
   'Keep this tab open and use the host’s Wi-Fi. Send your reply only to the person who invited you. Photos and comedy preferences stay on your device.':
     'Не закрывайте вкладку и подключитесь к той же сети Wi-Fi, что и ведущий. Отправьте ответ только ему. Фото и настройки юмора остаются у вас.',
@@ -113,6 +125,9 @@ export const roomRu:Record<string,string>={
   'Keep this tab open during play. Reload here to recover a disconnected match.':'Не закрывайте вкладку во время игры. При обрыве связи обновите эту страницу, чтобы вернуться в партию.',
   'End room':'Закрыть комнату','Leave room':'Выйти','Your room':'Ваша комната','Online room':'Сетевая игра',
   'End this room?':'Закрыть комнату?','Leave this room?':'Выйти из комнаты?',
+  'Start another game?':'Начать новую игру?',
+  'This room is closed. You can still save the moves before leaving.':'Комната закрыта. Перед выходом ещё можно сохранить запись партии.',
+  'Leave to choose a new game, or cancel to go back.':'Чтобы выбрать новую игру, выйдите из комнаты. Кнопка «Отмена» вернёт вас к доске.',
   'This ends the game for everyone.':'Игра закончится для всех.',
   'This tab will forget your seat. Ask the host to open it for another player.':
     'Эта вкладка забудет ваше место. Попросите ведущего освободить его для другого игрока.',

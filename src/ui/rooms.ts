@@ -1,9 +1,9 @@
 import {DIRECT_LIMIT,readDirect} from '../../work/room-direct'
-import {pairingPanel} from './nearby'
+import {guestNote,localNote,pairingPanel} from './nearby'
 import {button,escapeHTML,icon} from './icons'
 import {levelName,sideName,variantName} from '../game/options'
 import {invitation,pretty,readCode,roomMemory} from '../online/invite'
-import {color,humans,partner,seats,type Seat} from '../online/table'
+import {color,humans,partner,seats,type Frame,type Seat} from '../online/table'
 import type {Room,Problem} from '../online/room'
 
 export function inviteLink(code:string){
@@ -47,6 +47,10 @@ export function joinPanel({value,tip,resume,offer,code}:ReturnType<typeof joinPr
 export const roomNote='<p class="network-note">'+icon('Users',17)+
   '<span>Invite people you trust. Online play uses PeerJS to connect browsers. Keep this tab open. Photos and comedy preferences stay on your device.</span></p>'
 
+export function connectionNote(join:ReturnType<typeof joinPrompt>){
+  return join.wifi?(join.resume?localNote:guestNote):roomNote
+}
+
 export const issues:Record<Problem,string>={
   closed:'The host ended the room.',
   full:'All seats are taken. Ask the host to open a seat.',
@@ -59,6 +63,7 @@ export const issues:Record<Problem,string>={
 }
 export function roomMessage(r:Room){
   if(r.retrying)return r.signal==='unreachable'?'The service didn’t answer. Trying again…':'The connection dropped. Trying again…'
+  if(r.wifiOnly&&!r.host&&r.problem==='full')return 'All seats are taken. To return, use your original tab or ask the host to open your seat and send a new invitation.'
   if(r.problem)return issues[r.problem]
   if(!r.connected||r.host&&!r.complete){
     if(r.signal==='loading')return 'Loading online play…'
@@ -83,6 +88,13 @@ const action=(label:string,verb:string,off=false)=>'<button type="button" class=
 function seatName(s:Seat,two:boolean){
   return (two?'Board '+s[0]+' · ':'')+sideName[color(s)]
 }
+export const castleHint='To castle, select the king, then its rook.'
+
+function guest(f:Frame,s:Seat){
+  const n=f.guests?.[s]
+  return n?'Guest '+n:''
+}
+
 export function roomPanel(r:Room){
   const f=r.frame
   if(r.problem==='closed'){
@@ -109,7 +121,9 @@ export function roomPanel(r:Room){
   }
   if(r.wifiOnly&&r.problem==='duplicate')body.push('<div class="repair">'+button('Join another seat','Users','fresh','simple',true)+'</div>')
   if(pair&&!r.wifiOnly)body.push('<div class="wifi-choice">'+button(r.host?'Invite via Wi-Fi':'Use a Wi-Fi invitation','Users','pair','simple',true)+'</div>')
-  if(pair&&r.wifiOnly&&r.host)body.push('<p class="tip">Send each guest a separate invitation. Paste their reply here to connect.</p>')
+  if(pair&&r.wifiOnly&&r.host)body.push('<p class="tip">'+(f?.held.length?
+    'Send a fresh invitation to each missing guest. Ask them to paste it in their original tab, then paste their reply here.':
+    'Send each guest a separate invitation. Paste their reply here to connect.')+'</p>')
   // A guest can still read the last confirmed game while disconnected.
   // Occupancy and seat offers require a live link to the host.
   if(f&&r.connected){
@@ -128,14 +142,16 @@ export function roomPanel(r:Room){
       const choice=!r.playing&&!mine&&!r.host&&!occupied&&!held&&!bot
       const swap=two&&r.complete&&!bots&&!r.playing&&!mine&&!r.host&&!host&&!f.swap
       const release=held&&r.host
-      const label=mine&&host?'You · Host':status
+      const number=guest(f,s)
+      const label=mine&&host?'You · Host':number?
+        (mine?'You · ':'')+number+(held?' · Disconnected':''):status
       const tag=two&&!mine&&ally?' · Teammate':''
       const control=choice?'seat-'+s:swap?'swap-'+s:release?'release-'+s:''
       const step=choice?'Sit here':swap?'Swap seats':release?'Open seat':f.votes.includes(s)?'Ready':''
       return `<div class="room-seat ${mine?'self':''}" data-chair="${s}" data-team="${s==='Aw'||s==='Bb'?1:2}">
         ${icon('k',24)}
         <div><strong>${seatName(s,two)}</strong><small>${label}${tag}</small></div>
-        ${control?'<button data-do="'+control+'" aria-label="'+step+' · '+seatName(s,two)+'" class="simple" '+(r.pending?'disabled':'')+'>'+step+'</button>':
+        ${control?'<button data-do="'+control+'" aria-label="'+step+' · '+seatName(s,two)+(number?' · '+number:'')+'" class="simple" '+(r.pending?'disabled':'')+'>'+step+'</button>':
           step?'<b>'+step+'</b>':occupied?icon('Check',18):''}
       </div>`
     }).join('')+'</div>')
@@ -146,18 +162,28 @@ export function roomPanel(r:Room){
         const reply=to===f.you?action('Accept','accept-'+id,!!r.pending):''
         const cancel=to===f.you||from===f.you?
           button(from===f.you?'Cancel request':'Decline','X','decline-'+id,'simple',true):''
-        body.splice(2,0,'<div class="seat-change" role="status"><p>'+text+'</p><strong>'+seatName(from,true)+' '+
-          icon('ArrowLeftRight',16)+' '+seatName(to,true)+'</strong><div>'+cancel+reply+'</div></div>')
-      }else if(!r.complete&&r.host)body.splice(2,0,'<p class="tip">The first guest joins the host’s team. Invite your teammate first.</p>')
+        const place=(s:Seat)=>'<span>'+(guest(f,s)?'<small>'+guest(f,s)+'</small>':'')+seatName(s,true)+'</span>'
+        body.splice(2,0,'<div class="seat-change" role="status"><p>'+text+'</p><strong>'+place(from)+
+          icon('ArrowLeftRight',16)+place(to)+'</strong><div>'+cancel+reply+'</div></div>')
+      }else if(!r.complete&&r.host){
+        const team=f.online.includes(partner(rules.host))
+        const tip=f.online.length===1?'The first guest joins the host’s team. Invite your teammate first.':
+          team?'Your teammate is here. Invite the other team.':'The next guest will take the open seat on your team.'
+        body.splice(2,0,'<p class="tip">'+tip+'</p>')
+      }
       else if(r.complete&&!r.host)body.push('<p class="tip">Another guest must accept before your seats change.</p>')
     }
+    if(rules.variant==='chess960'&&!f.round)body.push('<p class="tip castle-hint">'+castleHint+'</p>')
     if(two)body.push('<div class="room-pair" role="group" aria-label="Your team">'+
       '<span><b>You</b><span>'+seatName(f.you,true)+'</span></span>'+
       '<span><b>Teammate</b><span>'+seatName(partner(f.you),true)+'</span></span></div>')
   }
   if(!r.wifiOnly)body.push('<input id="manual-link" type="text" readonly aria-label="Invitation link" hidden value="'+escapeHTML(inviteLink(r.code))+'">')
   if(r.wifiOnly&&r.mayRestore){
-    body.push('<p class="tip">Keep this tab open. After a reload, use a fresh invitation for each disconnected guest.</p>')
+    if(!r.host&&r.problem!=='full'&&r.problem!=='duplicate')body.push('<p class="tip">'+(r.connected?
+      'Keep this tab open. If you get disconnected, ask for a new Wi-Fi invitation and paste it here.':
+      'Ask for a fresh Wi-Fi invitation and paste it in this tab. Send the new reply to the host.')+'</p>')
+    else if(r.host&&!f?.held.length)body.push('<p class="tip">Keep this tab open. After a reload, use a fresh invitation for each disconnected guest.</p>')
     if(r.host&&f?.held.length)body.push('<p class="tip">If a player changes browsers, choose Open seat before sending another invitation.</p>')
   }else if(!r.host&&r.signal==='route'&&!r.retrying&&!r.connected){
     body.push('<p class="tip">Ask the host to reload their original tab and choose Resume as host. Then choose Reconnect here.</p>')

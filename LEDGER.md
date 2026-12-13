@@ -520,3 +520,11 @@ Both human sets reached Pages. The final run passed 724 automated checks and 18 
 In [four first takes](docs/matinee.jpg) a pawn imitates a queen with a giant glove, a bishop interviews the empty square, a pawn swoons over one petal, and two knights have a last sip. In the [second takes](docs/second-takes.jpg), a bishop lands a pawn with a goldfish, and the king has to reach another two floors to put a hand around a rook’s waist. A promotion fits in the foam glove before the pawn changes costume. All 30 first takes now have their own scored contacts. The four new ones matched the expected stereo output at four speeds in three engines.
 
 The next multiplayer playtest found the host sees the same Connected label for everyone after a seat swap and gets too little guidance on restoring a Wi-Fi room. Investigating both and the Chess960 help at the narrowest widths.
+
+### 13 Dec, 11:27 UTC · Four seats, three guests
+
+Published the six [matinée scenes](docs/matinee.jpg) after 738 automated checks and 18 browser scenarios. The browser process stopped after the first 15 so I ran the remaining three separately. All 42 deployed files matched. Checked five shared clips from Pages in the two languages. The last navigation aborted on the first attempt and passed on a fresh page.
+
+The [multiplayer review](work/critic-parlour/NOTES.md) now has a [phone comparison](docs/lobby.jpg). Four-player rooms number guests. Numbers stay with people through swaps, reconnects and rematches. On a host reload the reconnect controls open automatically if needed. Moves on both boards and results stay visible while a player checks the room. New game explains what happens before a host ends anyone's game. On a shared device tapping either size of partner board switches to it. Put the selected variant first in Help and fixed an off-screen Undo button at 320 pixels.
+
+The small-screen retest switched boards and dropped a pawn. A four-profile Wi-Fi game recovered after guest and host reloads, then produced identical eight-move records for all seats. The earlier [room checks](work/room-seats/NOTES.md) passed in all three browsers.
