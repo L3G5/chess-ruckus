@@ -1,6 +1,8 @@
+import { Vector3 } from 'three'
 import { accent, beat, clamp, ramp, wave } from '../choreography/motion'
 import { gold, make, sides } from '../props/frame'
-import { amber, assembly, cherry, ivory, walnut } from '../ru-props/helpers'
+import { amber, assembly, cherry, ivory, up, walnut } from '../ru-props/helpers'
+import { newspaperCues } from '../ru-variant-acting/postcards'
 import type { Build } from '../ru-sketch-props/marks-frame'
 
 export const paper:Build=root=>{
@@ -40,21 +42,46 @@ export const paper:Build=root=>{
     m.ball(amber,[-.23,.002,.018],[.012,.008,.007])
     m.ball('#fffbee',[-.087,-.097,.016],[.029,.041,.012])
   },'matte')
+  const red='#ef1334',stroke=.424
   const underline=make(sheet,m=>{
-    m.block('#ef1334',[.212,0,0],[.424,.017,.007],.002)
+    m.block(red,[stroke/2,0,0],[stroke,.017,.007],.002)
   })
   underline.name='Diagonal'
-  underline.position.set(-.477,.038,.036)
+  underline.position.set(-.477,.038,.02)
   underline.rotation.z=-.442
+  // Pivot about the nib. The bishop slides the pencil through his fingers
+  // to reach the egg without putting his arm over the other two pictures.
+  const pencil=make(root,m=>{
+    m.drum(red,[0,-.359,0],.018,.018,.54,undefined,6)
+    m.drum('#ffda97',[0,-.055,0],.006,.018,.07,undefined,6)
+    m.drum(red,[0,-.01,0],.002,.006,.021,undefined,6)
+    m.drum(gold,[0,-.639,0],.02,.02,.031)
+    m.drum(ink,[0,-.671,0],.018,.018,.034)
+  })
+  pencil.name='Red pencil'
+  const tip=new Vector3(),grip=new Vector3(),dir=new Vector3()
   return (t,a)=>{
     const rustle=accent(t,.18,.329,.568)
     const inspect=beat(t,4.011,4.272,4.741,4.995)
+    // A high grip on the two larger gloves keeps the masthead below the portrait.
     sheet.position.copy(a.inside)
-    sheet.position.z+=.026+(a.style==='festival'?.031:0)
+    sheet.position.x-=a.human?.033:.071
+    if(!a.human)sheet.position.y-=a.style==='court'?.063:.148-.025*inspect
+    sheet.position.z+=a.style==='festival'?.035:.015
     sheet.rotation.set(-.364+.124*rustle,-.068*inspect,.043*rustle-.029*inspect)
-    const trace=ramp(t,5.198,5.691)
-    underline.visible=trace>.002
-    underline.scale.x=trace
+    const {read,word,diagonal,path,repeat,boast}=newspaperCues(t)
+    underline.visible=diagonal>.002
+    underline.scale.x=diagonal
+    const trace=read+repeat
+    tip.set(stroke*path,0,.046*(1-repeat-word)).applyQuaternion(underline.quaternion)
+      .add(underline.position).applyQuaternion(sheet.quaternion).add(sheet.position)
+    grip.copy(a.outside)
+    grip.y-=(a.human?.043:.054)*trace
+    dir.subVectors(tip,grip)
+    const length=.509+(dir.length()-.509)*trace**4
+    tip.set(.019-.24*boast,1,.091).lerp(dir.normalize(),trace).setLength(length)
+    pencil.position.copy(grip).add(tip)
+    pencil.quaternion.setFromUnitVectors(up,tip.normalize())
   }
 }
 

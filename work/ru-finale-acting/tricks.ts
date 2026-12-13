@@ -211,16 +211,17 @@ const bed:Play=a=>{
     const tap=a.hit(2.137,2.24,2.36)+a.hit(2.37,2.49,2.588)+a.hit(2.628,2.74,2.859)
     const catchHim=a.on(3.722,4.063,4.261,4.486)
     const done=a.at(4.664,4.863)
-    a.x=.061*work+.046*size
-    a.z=-.431*bed
+    // Move up to the edge of the bed, then lean in for the second push.
+    a.x=.115*work+.046*size+.086*catchHim
+    a.z=-.247*bed+.109*catchHim
     a.look(.864-.434*work-.738*size,
       .168*order+.312*work+.091*tap-.117*rise+.181*size,-.235*rise+.159*done)
-    p.roll+=-.184*work-.147*catchHim+.091*done
+    p.roll+=-.184*work-.19*catchHim+.091*done
     p.stretch+=.137*order+.074*rise+.186*work+.061*bed
     p.pitch+=.156*work+.121*catchHim
     a.hand(1,order,.431,.488,.196,-2.397,'point')
     a.hand(-1,order,.278,.233,.057,-1.872,'fist')
-    a.touch(-1,span,-.301+.271*first,.872-.067*tap,.232,-.172)
+    a.touch(-1,span,-.301+.137*first,.872-.067*tap,.232,.155)
     a.touch(1,span,.014+.227*second,.851-.062*tap,.208,-.765)
     a.hand(-1,rise,.154,.515,.244,.783,'fist')
     a.touch(1,catchHim,.119-.141*flatten,1.137-.29*flatten,.213,-1.207)

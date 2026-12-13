@@ -272,3 +272,9 @@ A [Russian-language playtest](work/critic-russianplay/REPORT.md) found a silent 
 The five new reactions to check each have a separate mate ending. Some players put up a hand in class, someone else tries to disappear and the king has a cheat sheet. [The notes](work/russian-comedy/NOTES.md) cover acting, sound, 40 bilingual exchanges and the 120-game rehearsal. Search **вся доска** or **whole board** in the library. The 545 standard entries include all ten group scenes. Four other entries depend on optional grown-up gestures.
 
 The [four-player rehearsal](work/critic-friends/NOTES.md) also exposed a view bug when resigning on board B. Use the actual camera side for both reserves and clear the selection. [A retest](work/critic-friends/ending.mjs) in Chromium kept the correct labels and pieces through the result and a language change.
+
+### 13 Dec, 00:56 UTC · Do the glasses actually touch?
+
+The [visual review](work/critic-fidelity/REPORT.md) found a gap at the very moment the knights clink glasses. Match the rims in three dimensions, turn the faces toward the audience and take a wooden knock out of the [double toast](work/ru-toast/NOTES.md). The rehearsal covered 384 contacts. Ebony kept its existing grip.
+
+In [Hot Off the Press](work/ru-newspaper/REPORT.md) the bishop follows three pictures with a red pencil. Now the sleeve stays behind the newspaper. The pencil point and the red line meet. A sweep across four sets and eight takes found no unintended page contact in 19,232 poses. The [gesture rehearsal](work/ru-unfold/NOTES.md) separated the rooks’ cuffs on the way out of folded arms, kept the bishop’s smile visible as he polishes his halo, and shortened two reaches in the finales. Screens for all three reports can be regenerated locally with the scripts alongside them.

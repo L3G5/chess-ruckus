@@ -5,6 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
+import { doubleToast } from '../ru-toast'
 
 export type Cue = 'select' | 'place' | 'ui' | 'slap' | 'mock' | 'rude' | 'parcel' |
   'shuffle' | 'check' | 'mate' | 'win' | 'draw' | 'talk' |
@@ -167,7 +168,7 @@ const duets: Record<Role, Record<Victim, Phrase[]>> = {
   },
   n: {
     p: [['knock',.089,.169,.9], ['yap',.532,.138,1.21]],
-    n: [['glass',.468,.167], ['glass',.525,.124,1.167]],      // two bottles
+    n: [['glass',.468,.167], ['glass',.525,.124,1.167]],      // two taps of the rims
     b: [['glass',.221,.111], ['hum',.393,.116,1.32]],
     r: [['stamp',.279,.149], ['glass',.575,.097,.86]],
     q: [['string',.274,.071,1.5], ['glass',.529,.103,1.13]],
@@ -267,7 +268,8 @@ function capture(s: Score, spec: MoveSpec, victim: Victim) {
     score[role][victim].forEach(([sound, t, gain, rate], i) =>
       s.add(sound, t, gain, rate, i % 2 ? side : -side))
   }
-  s.add('knock', contactAt, pass ? .123 : .277, (pitch[role] + pitch[victim]) / 2, side)
+  // The two glass strikes frame a silent rebound. No wood meets here.
+  if (!doubleToast(spec)) s.add('knock', contactAt, pass ? .123 : .277, (pitch[role] + pitch[victim]) / 2, side)
   if (spec.special !== 'promotion') {
     const t = role === 'q' ? .864 : role === 'n' ? .749 : .795
     s.land(role, t, 1.08)

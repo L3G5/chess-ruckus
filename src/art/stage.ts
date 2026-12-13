@@ -15,6 +15,7 @@ import { appearanceKey } from '../../work/writers-room/cast'
 import { type Pose, type MoveSpec, restPose } from '../../work/choreography/model'
 import { StageProps } from '../../work/props'
 import { presentInstrument } from '../../work/ru-staging/knights'
+import { doubleToast, presentToast } from '../../work/ru-toast'
 import { sampleIdle } from '../../work/choreography/reactions'
 import { Table, boardY, footShadow } from './table'
 import { Puppet } from './puppet'
@@ -278,9 +279,16 @@ export class Stage {
     const lookUp=Math.min((this.poseView?.elevation??this.shotAngle)*.63,.9)
     const facing=this.poseView?.yaw??this.heading
     const acting=new Map<string,Frame>()
+    const toast=business && doubleToast(business.spec)
     for(const {model,square} of this.actors.values()){
       const sample=frame?.(model,square)
       if(!sample) continue
+      if(toast && (business.lead===model.piece.id||business.victim===model.piece.id)){
+        const victim=business.victim===model.piece.id
+        const pose=presentToast(sample.pose,business.t,sample.bearing??0,business.spec.seed,victim,this.style)
+        acting.set(model.piece.id,{...sample,pose})
+        continue
+      }
       const presentation=business?.lead===model.piece.id
         ?presentInstrument(business.spec,business.t,sample.pose,sample.bearing??0):undefined
       acting.set(model.piece.id,presentation?{...sample,...presentation}:sample)

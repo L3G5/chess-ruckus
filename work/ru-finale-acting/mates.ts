@@ -74,7 +74,7 @@ const blind:Play=a=>{
     a.both(crouch,.319,.251,-.055,-1.955,'fist')
     a.both(clamp,.381,.468,.149,-1.341)
     a.touch(-1,grip,-.47,.747+wriggle,.458,.173,'fist')
-    a.touch(1,grip,-.021,.737+wriggle,.399,-.331,'fist')
+    a.touch(1,grip,-.081,.737+wriggle,.443,-.331,'fist')
     a.both(flight,.432,.691,.117,-.693)
     a.both(clear,.214,.721,.303,-.248,'point')
     a.face('smile')
@@ -87,19 +87,20 @@ const blind:Play=a=>{
   const start=a.on(.913,1.412,4.242,4.682)
   const lift=a.hit(1.114,1.286,1.494)
   const open=a.hit(4.193,4.4,4.76)
-  a.x=-.153*start
-  a.z=-.195*start
+  // Step up beside the knight and bring the far shoulder over the hands.
+  a.x=-.215*start
+  a.z=-.027*start
   a.look(-.842+.76*pride+.701*sure+.459*clamp,-.215*pride-.097*sure+.203*free,.131*sure)
-  p.yaw-=.792*start
-  p.headYaw+=.451*start
-  p.pitch+=.195*start-.14*open
-  p.roll+=.058*start-.157*open
+  p.yaw-=.713*start
+  p.headYaw+=.372*start
+  p.pitch+=.227*start-.14*open
+  p.roll+=.159*start-.157*open
   p.stretch+=.155*pride+.036*clamp-.074*free
   a.heart(1,pride)
   a.hand(-1,crouch,.348,.62,.207,.126)
   a.both(lift,.371,.907,.238,-.38)
-  a.touch(-1,clamp,-.382,.859+wriggle,.437,-.093)
-  a.touch(1,clamp,-.152,.846+wriggle,.389,.535)
+  a.touch(-1,clamp,-.382,.811+wriggle,.356,-.093)
+  a.touch(1,clamp,-.152,.798+wriggle,.316,.535)
   a.both(open,.479,.771,.168,-.954)
   a.both(free,.138,.579,.251,.741)
   a.face('scared')

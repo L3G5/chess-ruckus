@@ -218,6 +218,13 @@ export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed
     // Keep the sweep of a long cross-body gesture in front of the face.
     const clearance=1-MathUtils.smoothstep(side*palm.x,.05,.25)
     palm.z=Math.max(palm.z,clearance*(.199+.1*MathUtils.smoothstep(palm.y,shoulder,shoulder+.18)))
+    if(role==='r'&&!lead){
+      // Slip the lower wrist out from under the folded arm before lifting.
+      // The arc vanishes both at rest and at the authored hand mark.
+      const unfold=4*relax*(1-relax)
+      palm.y=MathUtils.lerp(palm.y,.302,unfold)
+      palm.z=MathUtils.lerp(palm.z,.363,unfold)
+    }
     // The gesture controls the palm position. Project a down-and-out pole
     // onto the arm plane and use the cosine rule to place the elbow.
     axis.subVectors(palm,origin)

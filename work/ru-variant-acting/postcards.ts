@@ -1,4 +1,5 @@
 import type { Play } from '../ru-finale-acting/actor'
+import { accent, beat, ramp } from '../choreography/motion'
 
 // They wave at a third person in the gallery. The little messenger has to
 // interpret her signs, then wait for the king to understand one of them.
@@ -112,32 +113,41 @@ const bucket:Play=a=>{
   a.face('shock',awake)
 }
 
-// A bishop follows a diagonal line across the columns even while being
-// corrected. Keep the other hand steady so we can see the route twice.
+// Tap three pictures separately. After the correction, underline all three
+// in one very confident stroke. The pencil and the wrist share this clock.
+export function newspaperCues(t:number){
+  const read=beat(t,2.834,3.117,3.869,4.237)
+  const word=accent(t,3.082,3.18,3.291)+accent(t,3.333,3.44,3.559)+accent(t,3.612,3.73,3.845)
+  const diagonal=ramp(t,5.198,5.691)
+  const path=.5*(ramp(t,3.218,3.396)+ramp(t,3.483,3.668))-ramp(t,4.04,4.72)+diagonal
+  const repeat=beat(t,4.96,5.193,5.695,5.935)
+  const boast=beat(t,1.811,2.213,2.744,3.102)
+  return {read,word,diagonal,path,repeat,boast}
+}
+
 const paper:Play=a=>{
   const {i,p}=a
   const rustle=a.hit(.104,.333,.59)
   const see=a.on(.87,1.28,1.81,2.15)
-  const boast=a.on(1.811,2.213,2.744,3.102)
-  const read=a.on(2.834,3.117,3.869,4.237)
-  const word=a.hit(3.082,3.18,3.291)+a.hit(3.333,3.44,3.559)+a.hit(3.612,3.73,3.845)
-  const diagonal=a.at(5.21,5.69)
-  const path=.5*(a.at(3.218,3.396)+a.at(3.483,3.668))-a.at(4.04,4.72)+diagonal
+  const {read,word,diagonal,path,repeat,boast}=newspaperCues(a.t)
   const correct=a.on(3.96,4.286,4.788,5.121)
-  const repeat=a.on(4.96,5.193,5.718,5.93)
   if(i===0){
     const lean=a.hit(4.087,4.332,4.83)
     const front=a.at(5.714,5.923)
     a.look(.714-.584*see-.792*read+.304*path-.712*repeat-.803*front,
       .298+.089*rustle-.292*boast-.21*lean-.371*front,
       .147*see-.213*lean-.258*diagonal)
-    p.roll+=-.116*see+.091*lean-.145*diagonal
+    p.roll+=-.116*see+.091*lean+.059*path
     p.stretch+=.086*boast+.053*word-.093*lean
-    a.touch(1,1,-.069,.366+.033*rustle,.294,-.246,'fist')
+    a.touch(1,1,-.038-.045*path,.366+.033*rustle-.033*correct,
+      .294+.03*lean+.014*correct,-.246,'fist')
     const tracing=read+repeat
-    a.touch(-1,1,-.664+.392*path,.357-.158*path-.032*rustle+.076*tracing-.031*word,
-      .288+.119*tracing+.066*path,.113+.981*tracing,tracing>.38?'point':'fist')
-    a.hand(-1,boast,.279,.808,.145,-.193,'point')
+    // The elbow stays beside the page. Bring the pencil forward before
+    // crossing the margin, then lift its point clear on the way back.
+    a.touch(-1,1,-.932+(-.01+.188*path)*tracing,
+      .369+.266*boast-.042*rustle-(.093+.032*path)*tracing,
+      .29+(.229+.052*path+.11*(1-tracing))*tracing-.022*word,
+      .019-.242*boast+(.904+.373*path)*tracing,tracing>.66?'point':'fist')
     a.face('smile')
     a.face('smug',see+front)
     a.face('oops',correct)
@@ -157,7 +167,9 @@ const paper:Play=a=>{
   a.both(boast,.421,.721,.141,-.916)
   a.hand(-1,read,.167,.493,.302,.993,'fist')
   a.both(reel,.318,.756,.188,-.508)
-  a.touch(-1,correct,-.225+.052*scan,.59-.241*scan,.52,-1.901,'point')
+  // The king scans one column, then pulls his finger past the gripping hand.
+  a.touch(-1,correct,.037+.008*scan+.247*a.at(4.733,4.91),
+    .557-.225*scan,.523+.062*a.hit(4.77,4.9,5.1),-1.901,'point')
   a.both(shame,.253,.768,.16,.511)
   a.face('smile')
   a.face('smug',boast)

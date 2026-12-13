@@ -389,12 +389,16 @@ const bishop: Routine[] = [
     emote(p, 'shock', hold)
   }],
   ['Polish the halo', 800, ({ p, s, u, air, hold }) => {
-    hand(p, s, hold, -.293 + .216 * wave(u, 1.2), .694, .13 * wave(u, 1.2, .25), -.87, 'open')
+    // Rub a small oval at the temple. The fingers curl over the crown
+    // while the elbow stays out to the side of that satisfied smile.
+    const polish = wave(u, 1.2)
+    const rise = wave(u, 1.2, .25)
+    hand(p, s, hold, -.041 + .046 * polish, .672 + .04 * rise, .012 - .067 * polish, .893 - .29 * polish, 'open')
     p.advance = ramp(u, .241, .821)
     p.lift += .277 * beat(u, 0, .266, .775, 1)
-    p.roll = .169 * s * wave(u, 1.2) * air
+    p.roll = .169 * s * polish * air
     p.headPitch -= .319 * air
-    p.headYaw = s * .258 * wave(u, 1.2) * hold
+    p.headYaw = s * .258 * polish * hold
     emote(p, 'smile', hold)
   }],
   ['Procession', 793, ({ p, t, u, hold }) => {

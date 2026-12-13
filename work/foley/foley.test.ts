@@ -198,7 +198,10 @@ test('all 60 duets differ and align at contact even at fast speed', () => {
       if (captured === 'k') continue
       const spec = { role, captured, distance: 2, seed: 8, encore }
       const { hits } = scoreMove(spec, 453)
-      assert.ok(hits.some(h => h.sound === 'knock' && h.at === contactAt * .453))
+      if (role === 'n' && captured === 'n' && !encore) {
+        const taps = hits.filter(h => h.at > .4 * .453 && h.at < .6 * .453)
+        assert.deepEqual(taps.map(h => [h.sound, h.at]), [['glass', .468 * .453], ['glass', .525 * .453]])
+      } else assert.ok(hits.some(h => h.sound === 'knock' && h.at === contactAt * .453))
       exchanges.add(JSON.stringify(hits.slice(1,3).map(h => [h.sound,h.at,h.rate])))
     }
   }
