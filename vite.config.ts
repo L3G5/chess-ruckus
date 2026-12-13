@@ -13,8 +13,12 @@ export default defineConfig({
     transformIndexHtml: {
       order: 'post',
       handler(html) {
-        return html.replace(/<link rel="stylesheet" /g,
-          '<link rel="stylesheet" media="print" data-board-style fetchpriority="high" ')
+        const sources=Array.from(html.matchAll(/<link rel="modulepreload" [^>]*href="([^"]+)"/g),m=>m[1])
+        return html.replace('[/* board imports */]',JSON.stringify(sources))
+          .replace('<script type="module" crossorigin src=',
+          '<script type="module" crossorigin data-board-entry src=')
+          .replace(/<link rel="stylesheet" /g,
+            '<link rel="stylesheet" media="print" data-board-style fetchpriority="high" ')
       },
     },
   }],

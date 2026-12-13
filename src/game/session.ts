@@ -691,6 +691,7 @@ export class Session {
     this.voice.language()
     this.repaint()
     this.resize()
+    this.menu.livePreview()
   }
 
   command(action:string) {

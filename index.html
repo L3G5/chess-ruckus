@@ -31,8 +31,48 @@
         try{lang=localStorage.getItem('chess-ruckus-locale')}catch{}
       }
       root.lang=lang==='ru'||(lang!=='en'&&/^ru(?:-|$)/i.test(navigator.language))?'ru':'en'
+      // A failed import poisons its URL in this document's module map.
+      // Only the board's initial module tree may restart the page. Keep
+      // the entire original URL, including a not-yet-read room invitation.
+      const sources=[/* board imports */]
+      const failed=new Set()
+      let retry=true
+      try{
+        if(history.state?.ruckusBootRetry){
+          retry=false
+          const paths=history.state.files
+          history.replaceState(history.state.previous??null,'')
+          // Some engines keep a failed dependency even across reloads.
+          // Refresh just the failed paths when the engine names them.
+          const imports={}
+          for(const path of sources){
+            if(!paths?.length||paths.includes(path))imports[path]=path+'?retry='+Date.now()
+          }
+          if(Object.keys(imports).length){
+            const map=document.createElement('script')
+            map.type='importmap'
+            map.textContent=JSON.stringify({imports})
+            document.head.append(map)
+          }
+        }
+      }catch{ /* History and storage can be disabled in embedded browsers. */ }
+      function reloadGame(){
+        try{history.replaceState({ruckusBootRetry:true,files:[...failed],previous:history.state},'')}catch{return false}
+        location.reload()
+        return true
+      }
+      document.addEventListener('DOMContentLoaded',()=>{
+        const button=document.querySelector('#welcome button')
+        if(button)button.onclick=()=>{if(!failed.size||!reloadGame())location.reload()}
+      },{once:true})
       addEventListener('error',e=>{
         const file=e.target
+        if(document.getElementById('board'))return
+        if(file?.matches?.('link[rel=modulepreload]')){
+          const path=sources.find(p=>new URL(p,document.baseURI).href===file.href)
+          if(path)failed.add(path)
+          return
+        }
         // This sheet carries the embedded faces. Retry a transient failure
         // once, keeping the startup listener on the same element.
         if(file?.matches?.('link[data-board-style]')&&!file.dataset.retry){
@@ -42,6 +82,10 @@
           url.searchParams.set('retry','1')
           file.href=url.href
           return
+        }
+        if(file?.matches?.('script[data-board-entry]')&&retry){
+          retry=false
+          if(reloadGame())return
         }
         if(file?.matches?.('script[src],link[rel="stylesheet"]'))root.classList.add('load-error')
       },true)
@@ -56,7 +100,7 @@
       <div class="retry" role="alert">
         <p lang="en">The game couldn’t load. Check your connection and try again.</p>
         <p lang="ru">Не удалось загрузить игру. Проверьте соединение и попробуйте ещё раз.</p>
-        <button type="button" onclick="location.reload()"><span lang="en">Try again</span><span lang="ru">Попробовать ещё раз</span></button>
+        <button type="button"><span lang="en">Try again</span><span lang="ru">Попробовать ещё раз</span></button>
       </div>
       <noscript>
         <style>#welcome .wait{display:none}</style>

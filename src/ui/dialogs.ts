@@ -13,6 +13,7 @@ import { variantStory } from '../library/variants'
 import { specialPlays } from '../../work/russian-comedy/variants'
 import { curtains } from '../../work/russian-comedy/finales'
 import {currentRecord,refreshRecord} from './record'
+import {refreshReplay} from '../../work/room-replay'
 import {banter,silentTakes} from './banter'
 import type { Screening } from '../library/links'
 import type { Turn } from '../game/match'
@@ -315,6 +316,10 @@ export class Dialogs {
   refreshRoom(){
     const r=this.game.room
     if(!r)return
+    if(this.mode==='library'&&this.game.match.online){
+      this.livePreview()
+      return
+    }
     if(this.mode==='moves'&&this.game.match.online){
       this.updateRecord()
       return
@@ -420,6 +425,13 @@ export class Dialogs {
       this.preview.resize()
     }else this.preview=new Stage(slot,false,screening?.style??this.game.options.style)
     this.library=new Library(programme??this.game,this.preview,turn,screening,part)
+    this.livePreview()
+  }
+
+  livePreview(){
+    const {match,room}=this.game
+    if(room&&this.library&&this.open&&match.online)
+      refreshReplay(this.dialog,match,room.record,room.frame?.signals)
   }
 
   private recast(){
@@ -545,6 +557,14 @@ export class Dialogs {
 
   private click(action:string){
     const g=this.game
+    if(action==='live-return'&&this.library){
+      const room=this.dialog.querySelector<HTMLElement>('.live-return')?.dataset.target==='room'
+      const o=g.options
+      g.sound.configure(o.sound,o.volume,o)
+      if(room&&g.room)this.showRoom()
+      else this.returnToGame()
+      return
+    }
     if(action==='replace-code'){
       const field=$<HTMLInputElement>('#join-code',this.dialog)
       field.value=''

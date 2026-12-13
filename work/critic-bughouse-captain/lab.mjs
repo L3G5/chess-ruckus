@@ -87,8 +87,13 @@ export async function setup(p,lineup,side,direct=true) {
  await nav(p,'new')
  await field(p,'players',direct?'online':'local')
  if(direct)await field(p,'access','wifi')
- await field(p,'variant','bughouse')
- await field(p,'lineup',lineup)
+ if(lineup==='standard'||lineup==='chess960'){
+   await field(p,'variant',lineup)
+   if(lineup==='chess960')await p.locator('#scharnagl').fill('3')
+ }else{
+   await field(p,'variant','bughouse')
+   await field(p,'lineup',lineup)
+ }
  if(direct||lineup==='team')await field(p,'side',side)
  if(lineup==='team')await field(p,'level','casual')
  await field(p,'style','medieval')

@@ -231,3 +231,26 @@
   .library.enlarged .modal-head .close{height:32px}
   .library.enlarged .viewfinder{min-height:120px}
 }
+
+/* A partner can send a piece while a replay is paused. Use the existing
+   header, even on a phone where the close control usually floats. */
+.modal.library .modal-head.live-news{
+  position:relative;inset:auto;width:100%;height:auto;padding:5px 43px 5px 6px;min-height:47px
+}
+.library .live-news h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.modal.library .live-news .close{right:3px}
+.library .live-return{min-height:37px;max-width:100%;padding:5px 11px;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;gap:.65em;
+  border:1px solid #87bd9da8;background:#192e25;color:#f8eed0;line-height:1.23;font-size:.95em}
+.library .live-return:hover,.library .live-return:focus-visible{background:#254835;border-color:#b9e6b4}
+.library .live-return b{border-left:1px solid #93bea585;white-space:nowrap;padding-left:.65em;font-size:.91em;color:#bceecf}
+.library .live-return svg{color:#bceecf;flex:none}
+@media(max-width:480px){
+  .library .live-return{gap:6px;padding:4px 9px;font-size:14px}
+  .library .live-return b{padding-left:6px}
+}
+@media(max-height:480px){
+  .modal.library .modal-head.live-news{min-height:34px;padding-block:1px}
+  .library .live-return{min-height:32px;font-size:14px}
+  .modal.library.enlarged .live-news+.contents .film-heading{padding-inline:2px}
+}

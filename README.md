@@ -18,6 +18,8 @@ Play 3D chess with friends or against the computer. Every board has a cast of 32
 
 Если вы в одной сети, выберите **Новая игра → Онлайн → По Wi-Fi**. В обычной комнате есть кнопка **Пригласить по Wi-Fi**. Отправьте каждому гостю отдельное приглашение в личном сообщении. Гость открывает ссылку или вставляет текст в разделе **Войти по коду**, нажимает **Ответить ведущему** и сразу присылает ответ. Вставьте его в прежней вкладке и нажмите **Подключить**. Если связь прервётся, повторите обмен с новым приглашением. Лучше всего использовать Chrome на обоих устройствах. В гостевой сети прямое соединение иногда заблокировано.
 
+В сетевой партии во время повтора сверху появляются новые ходы, просьбы напарника и результат. В шведках надпись «B · Шах! · Пешка в резерве» останется на месте, даже если на соседней доске уже сделали следующий ход. Нажмите **К доске**, чтобы поставить пешку.
+
 В игре по сети можно оставить **Ходы** открытыми. Новые ходы выделяются золотым, результат сразу попадает в PGN или BPGN. Вернитесь к доске, чтобы увидеть, как всё произошло. Для игры рядом выберите **Новая игра → На одном устройстве**.
 
 В следующей партии у фигур свежие реплики. Пока вкладка открыта, при выборе шутки игра учитывает до 256 строк из каждой из трёх последних партий с разговорами. В Библиотеке можно пересматривать любимую сценку сколько угодно. После перезагрузки вкладки этот список исчезает.
@@ -77,6 +79,8 @@ The page opens on your turn as White. Pick a piece and a marked destination, or 
 **New game → Online** lets a host create a room for any game type. Copy the invite to a friend, or enter its code under **Join a room**. Choose **4 players** for two complete human teams, or **2 vs bots** to share a team with a friend. Each player sees their own board in front of them and the other one on the side. The host starts once everyone has a seat.
 
 Invite your teammate first. Once all four seats fill, guests can agree to swap seats before the host starts. **Team signals** is the speech button on the smaller board. Ask for a piece, ask your partner to wait, or answer their request. Each player sees signals in their own language. The host relays them between teammates. A piece request clears on delivery. “Wait” clears when either teammate moves. A red outline on the smaller board means check. The count in a busy reserve opens a list of all its pieces with their names and any local photos.
+
+During an online replay, watch the top of the library for moves, team requests, new reserve pieces and the result. A delivery stays visible even after the other board makes another move. Select **Back to board** to use the piece. If someone disconnects, **Room** opens the reconnect controls.
 
 Leave **Moves** open to follow the live record. New moves appear in gold while the board waits for you to come back. The PGN or BPGN includes the moves and result received from the host, even if the pieces have yet to perform them.
 

@@ -482,3 +482,11 @@ A [Bughouse rehearsal](work/critic-bughouse-captain/REPORT.md) completed the fou
 The delivery fix passed the clean tests and 18 browser cases. In a second rehearsal, three games covered the shared table, four online seats and two friends against bots. The four-player game completed 14 half-moves, the second online game 15. The participants’ records agreed. All 42 files matched Pages.
 
 An [adversarial playtest](work/critic-first-night/NOTES.md) found three consecutive silent pawn captures hard to tell apart. Now the high five sends a pawn flying, the winner of rock-paper-scissors unfolds a double shift and a queue jumper takes the whole velvet barrier along. [Twelve frames](docs/three-pawns.jpg) compare the three takes. The [stereo tests](work/ru-pair-foley/NOTES.md) checked the snap and two paper flicks against a stretched animation. Chrome and WebKit matched the expected playback, including 0.25×. A desktop screenshot caught the edge of a post under a caption with zoom disabled. The corrected version passed the phone and desktop views.
+
+### 13 Dec, 10:08 UTC · A notice during the replay and a missing script
+
+The three pawn takes reached Pages. The 42 deployed files matched the build. All five replay checks matched the offline stereo mix on Firefox. On a fresh public visit, the cast script returned HTTP 503. Another visit passed all five clips in Chrome. A single missing script could still strand somebody on the welcome page.
+
+The initial module now gets one automatic retry before play begins. A reload alone worked on Chromium and Firefox. WebKit remembered a missing dependency, so the retry uses a fresh path for a failed import. [Startup tests](work/qa/entry-retry.mjs) on all three engines passed with each of the ten initial scripts failed in turn. A persistent failure left the manual retry and an unread invitation intact. Errors after the board opens leave the game alone.
+
+A [header in the library](work/room-replay/NOTES.md) now shows the next move, an incoming piece, requests, the result or a reconnect action while the board is paused. The test initially expected the wrong team to win after A Black resigned. The display correctly gave B Black’s team the win. All four profiles exported the same record. Classic, Chess960 and two friends against bots also passed.
