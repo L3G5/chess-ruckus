@@ -15,9 +15,9 @@ The beats below use the shared action clock. Finished scores live in [second.ts]
 | nr | Drawbridge limbo | Tower raises the gate and gets the knight to limbo. The gate slams, the tower vanishes and the knight has the key. | B-flat hinge .333 .431, shoe .515, gate .581, cellar .667, key .854 | Seven planks on a hinge, gate, tower and brass key |
 | nq | Who’s the pony? | The knight conducts with a carrot. The queen high-kicks it into his mouth. | Boots .368 .444 .50, split .572, heel .63, bite .839 | Red boots, striped stockings, carrot |
 | bp | Fishing for compliments | The pawn bites. The bishop hauls it in and demonstrates the impossible size of the catch. | Line .474, wet fin .537 .618, pluck .843 | Rod, float and riverbank |
-| bn | Count backwards | Bishop swings a finger. Horse follows side to side, sleeps standing up, then sinks snoring. Bishop yawns too. | Tick .31, tock .49, snore .59 | Pocket watch |
-| bb | After you | Two polite bows escalate. Loser gets stuck face down. Winner sidesteps. | Two pitched creaks .29 .5, thunk .62 | |
-| br | Launch window | Bishop counts down, plugs ears. Whole tower launches like a rocket. Bishop peers up. | Tick .29 .4, rumble .47, rocket .52 | Exhaust puff |
+| bn | Count backwards | The bishop hypnotizes himself, snores and catches a ride on the pillow the knight threw at him. | Chain .212 .311, ten .407, snore .473 .839, pillow .626 .795 | Working clock, pillow, feather |
+| bb | After you | A bowing contest rings a desk bell. The guest lands on it face first. The winner gets the hat. | Ping .268 .395, thump .542, spring .580 .624, cap .795, ping .874 | Brass bell in three pieces |
+| br | Launch window | The newsboy throws a paper at the top floor. The top floor takes off. When the paper comes back, the story is already in print. | Offer .207, toss .398, liftoff .417, bonk .533, catch .672, open .752, encore .864 | A folded, illustrated newspaper |
 | bq | Allergic to royalty | Bishop winds up a sneeze. The blast sends queen tumbling backward. Bishop checks glove. | Inhale .32, sneeze .49, wind .56 | |
 | rp | Drill practice | Rook salutes. Pawn snaps to attention so hard it pogo sticks away, still saluting. | Stomp .48, twangs .52 .63 | |
 | rn | Parallel parking | Rook backs the horse into a tight space, then looks away. Horse reverses in a circle. | Reverse beeps .33 .48, tyre slide .58 | |
@@ -49,8 +49,9 @@ The camera-facing routines in [StageProps](../props/index.ts) use the near hand.
 | np | Victim, both fists | .13–.56 |
 | nb | Mover head to bishop’s upturned hat, then back to mover | Full .453, broken brim .598, fountain .621, catch .847 |
 | nq | Queen’s palm to mover’s downbeat to boot to mouth | Toss .218, catch .318, kick .572, crunch .839 |
-| bn | Mover lead, hanging below fist | .16–.575 |
-| br | Victim base | .486–.701 |
+| bn | Mover with watch and victim with pillow | Pillow leaves knight .533, takes weight at .626 |
+| bb | Bell in centre, dome springs onto the winner | Squash .542, release .58, catch .795 |
+| br | Paper from mover to victim base to both hands | Bonk .533, catch .672, open .752 |
 | rb | Victim head to mover lead palm | .53–.675 |
 | rr | Mover lead | .633–.853 |
 | rq | Both hands, gripped low | Roll at .29, pull back .443–.511 |

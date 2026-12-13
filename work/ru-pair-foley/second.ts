@@ -159,3 +159,41 @@ export function ponyShow(s:Score,side:number){
   s.accent('carrotTop',.774,.088,.89,-side)
   s.accent('carrotSnap',.839,.179,.93,-side)
 }
+
+export function pendulum(s:Score,side:number){
+  s.accent('glove',.155,.071,1.24,-side)
+  s.accent('escapement',.212,.161,1.12,-side)
+  s.accent('escapement',.311,.162,.81,-side)
+  s.accent('tenChime',.407,.093,1,0)
+  s.accent('noseFlute',.473,.157,1.15,-side)
+  s.accent('air',.533,.147,1.56,side)
+  s.accent('eiderdown',.626,.245,1.08,0)
+  s.accent('fringe',.707,.114,1.34,-side)
+  s.accent('eiderdown',.795,.188,.83,0)
+  s.accent('noseFlute',.839,.178,.9,side)
+}
+
+export function reception(s:Score,side:number){
+  s.accent('capRattle',.207,.121,.84,0)
+  s.accent('deskBell',.268,.121,1.11,side)
+  s.accent('deskBell',.395,.134,.882,-side)
+  s.accent('fringe',.457,.108,1.43,-side)
+  s.accent('mutedDome',.542,.23,.88,0)
+  s.accent('coilFlight',.58,.152,.96,0)
+  s.accent('capRattle',.624,.111,1.24,side)
+  s.accent('air',.702,.12,1.32,-side)
+  s.accent('capRattle',.795,.182,.94,-side)
+  s.accent('deskBell',.874,.097,1.49,-side)
+}
+
+export function newsstand(s:Score,side:number){
+  s.accent('rolledDaily',.207,.118,.89,-side)
+  s.accent('wool',.326,.092,1.48,-side)
+  s.accent('rolledDaily',.398,.182,1.38,0)
+  s.accent('liftoff',.417,.148,.86,side)
+  s.accent('paperBonk',.533,.203,1.19,side)
+  s.accent('air',.612,.075,1.65,0)
+  s.accent('paperBonk',.672,.112,.78,-side)
+  s.accent('broadsheet',.752,.162,1.17,-side)
+  s.accent('newsFlash',.864,.102,1.08,-side)
+}

@@ -1,3 +1,6 @@
+import {launchWindowProps} from '../ru-launch-window/props'
+import {afterYouProps} from '../ru-after-you/props'
+import {hypnosisProps} from '../ru-hypnosis/props'
 import {ponyParadeProps} from '../ru-pony-parade/props'
 import {splashZoneProps} from '../ru-splash-zone/props'
 import {drawbridgeProps} from '../ru-drawbridge/props'
@@ -21,75 +24,17 @@ import {
 import {payrollProps} from '../ru-payroll/props'
 
 export const encores:Record<string,Props>={
+  bb:afterYouProps,
   nn:flyingLessonProps, nr:drawbridgeProps, nq:ponyParadeProps,
   kr:twirlProps,
   bp:riverbankProps,
   pp:payrollProps,
   pn:sugarProps, pb:clockworkProps, pr:gatekeeperProps, pq:staffPhotoProps,
   np:marshallerProps, nb:splashZoneProps,
-  bn:{lead:watch}, br:{shared:exhaust},
+  bn:hypnosisProps, br:launchWindowProps,
   rb:{shared:change}, rr:{lead:bolt}, rq:{shared:carpet},
   qn:perfumeProps, qb:{lead:slate},
   kn:{lead:tooth}, kq:{lead:budget},
-}
-
-function watch(root:Group):Animate {
-  const chain=make(root,m=>{
-    for(let i=0;i<7;i++)m.ring(gold,[0,-i*.024,0],.017,.005,[0,i%2?.91:-.37,0],10)
-    m.ring(bronze,[0,-.183,0],.026,.007,flat)
-    m.drum(straw,[0,-.208,0],.019,.022,.037)
-  },'metal')
-  // A two-sided dial keeps the hypnotist's watch legible from both seats.
-  const casework=make(chain,m=>{
-    m.drum(gold,[0,0,0],.122,.122,.04,face,34)
-    for(const s of sides) {
-      m.ring(straw,[0,0,.021*s],.113,.012,flat,34)
-      m.ring(bronze,[0,0,.022*s],.1,.006,flat,34)
-    }
-  },'metal')
-  casework.position.y=-.332
-  make(casework,m=>{
-    m.drum('#fff7da',[0,0,0],.099,.099,.051,face)
-    for(const s of sides) {
-      for(let i=0;i<12;i++) {
-        const a=tau*i/12
-        m.block(ink,[-.084*Math.sin(a),.084*Math.cos(a),.026*s],[.007,i%3?.012:.021,.004],.002,[0,0,a])
-      }
-      m.tube(ink,[[-.041,.046,.029*s],[0,0,.03*s],[.068,.034,.029*s]],.007,6,2)
-      m.ball(ruby,[0,0,.033*s],.013)
-    }
-  },'matte')
-  return c=>{
-    const swing=wave(phase(c.t,.198,.596))
-    reveal(chain,beat(c.t,.105,.178,.539,.605))
-    c.grip(chain,c.s)
-    chain.position.z+=.079*chain.scale.z
-    chain.rotation.set(-.204,-.049,-c.roll+.443*c.s*swing)
-    casework.rotation.set(-.084,-1.1+.324*swing,0,'YXZ')
-  }
-}
-
-function exhaust(root:Group) {
-  // The tower leaves the smoke behind. Keeping the plumes on the board
-  // avoids compressing them with the disappearing actor's scale.
-  const puffs=Array.from({length:7},(_,i)=>make(root,m=>{
-    const r=i? .108:.145
-    m.ball('#d5cbba',[0,0,0],[r,.81*r,r])
-    m.ball('#fff5d3',[.58*r,.29*r,.1*r],.67*r)
-    m.ball('#f4ead9',[-.29*r,.35*r,-.45*r],.77*r)
-    m.ball('#fff4e9',[-.42*r,.37*r,.32*r],.68*r)
-  },'matte'))
-  return ({t}:PropFrame,b:PropFrame)=>{
-    puffs.forEach((puff,i)=>{
-      const u=phase(t,.482+.013*i,.637+.011*i)
-      const a=i*2.4, radius=i===0?0:.103+(.48-.034*i)*u
-      const y=Math.max(0,b.foot.y-b.floor)
-      const trail=i<3?.05+.145*u:Math.min(y,.072+y*(i-2)*.206)
-      puff.position.set(b.foot.x+radius*Math.sin(a),b.floor+trail,b.foot.z+radius*Math.cos(a))
-      puff.rotation.y=a+u*.61
-      reveal(puff,beat(u,0,.21,.582,1)*(1+.36*u))
-    })
-  }
 }
 
 function mint(m:Clay) {

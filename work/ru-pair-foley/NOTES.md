@@ -78,3 +78,9 @@ All 62 focused checks passed. The two line edits following the first run correct
 The knight has [two more numbers](../../docs/ponies.jpg). In [the splash](rain.ts), each bubble rings a little higher as it shrinks. The two cubes land differently, a heavy strike in the hat and a little clink in the hand. In [the parade](parade.ts), each boot lands in two parts. A plucked note under the brass marks the instant the heel catches the carrot. The last bite breaks the core first, the fine strands next.
 
 The [browser run](../russian-comedy/ponies-browser.mjs) matched both channels in Chromium, Firefox and WebKit. The four rates ran from a quarter speed to 1.5×. All four sets and both languages were covered. Both drawings of each sound have a separate measured attack. Across 2,016 stereo mixes the highest peak was 0.491 or less. The theatre framing check found zero cropped body bounds in 27,216 sampled poses and zero cropped endings at three extra aspect ratios.
+
+## The hotel desk
+
+Twenty-nine marks for [the three bishop acts](../../docs/bishops.jpg). In [the pillow ride](pillow.ts) a two-note chime interrupts the ticking. The bishop’s snore ends in a little whistle. [Two bishops at reception](concierge.ts) can ring the same button in two different keys. The third bow goes so low the actor’s face mutes the brass. The spring comes loose, and the last chime comes from the other hat. In [the newspaper](newsstand.ts) the pages keep hitting the tube as the paper tumbles through the air. Listen for a second, much smaller launch in the cartoon.
+
+The [browser check](../russian-comedy/bellhop-browser.mjs) samples both audio channels at ten-millisecond intervals across four speeds, both languages and all sets. Chromium, Firefox and WebKit agreed with the scores. All 2,160 offline combinations stayed below 0.501 peak. The fast captures still land each hit within six milliseconds of its gesture.

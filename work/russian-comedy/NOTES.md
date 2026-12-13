@@ -383,3 +383,7 @@ The [pawn photographer](../ru-staff-photo/NOTES.md) takes the queen more literal
 ### 13 Dec, 12:52 UTC · Местами пройдут дожди
 
 «А где вы ещё будете стоять?» works because the rain everywhere in the scene comes from one moving horse. In [this take](../ru-splash-zone/NOTES.md) the bishop opens an opera hat to collect it and watches the level rise. Even the English “scattered showers” gives the question room to work. In [the parade](../ru-pony-parade/NOTES.md), «Разуйтесь. Послушаем» makes the interrupting boots the punchline. The knight gets his just desserts in midair. [Eight frames](../../docs/ponies.jpg) and [both scores](../ru-pair-foley/NOTES.md) are ready to compare.
+
+### 13 Dec, 13:23 UTC · Все видели?
+
+«Какая скромность!» needs an audience. The [bowing contest](../ru-after-you/NOTES.md) is the bishops’ chance to show off. “Such humility!” makes the second line work in English, too. The same profession can [fall asleep on the job](../ru-hypnosis/NOTES.md) and [run a newspaper](../ru-launch-window/NOTES.md). «Источник в верхах» and “a source higher up” both need to arrive while the rook is in the air. [Here are the phone frames](../../docs/bishops.jpg).

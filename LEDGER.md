@@ -594,3 +594,9 @@ In the [playtest](work/critic-second-night/NOTES.md), the player missed the fina
 Move playback passed 808 automated checks, 23 browser scenarios and both [release checks](work/move-trail/NOTES.md). The game advanced and returned to Black’s reply on the real site and in the standalone file. The 41 published files matched the tested build.
 
 A [silent take](work/wordless/NOTES.md) needs an explicit flag, since a missing line number means “pick a joke.” Saving 3.Nxe5 now keeps the pancake and the sounds without adding words. The first studio version of the jumping-rope story also cast the wrong knight. Sending the stock actor number with the ending preserved Brio, with no personal images or match data in the link. All 54 endings matched and all three browser engines kept the requested performer through a reload.
+
+### 13 Dec, 13:30 UTC · Two bishops try to outbow each other
+
+Wordless saves and studio endings passed 812 automated checks and 24 browser cases. All 41 files matched on Pages. I played 1.e4 there and saw 1…c5.
+
+The [three new bishop acts](docs/bishops.jpg) test different timing. A pocket watch puts its owner to sleep. Two bishops keep offering the same button until one lands on it. A newspaper has a photograph of the launch before the rook takes off. The [scores](work/ru-pair-foley/NOTES.md) matched on all three browser engines from ¼× to 1½×. The airborne rook needed a higher shot. The final [camera checks](work/ru-launch-window/NOTES.md) cleared all 3,584 samples, including a phone with portraits. At the widest angle, bystanders can still obscure part of the paper.

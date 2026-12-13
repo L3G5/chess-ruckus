@@ -1,3 +1,6 @@
+import {launchWindow} from '../ru-launch-window'
+import {afterYou} from '../ru-after-you'
+import {hypnosis} from '../ru-hypnosis'
 import {ponyParade} from '../ru-pony-parade'
 import {splashZone} from '../ru-splash-zone'
 import {drawbridge} from '../ru-drawbridge'
@@ -41,92 +44,9 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
   },
   b: {
     p: riverbank,
-    n: ['Count backwards', ({ p, s, t, offer, reply, victim }) => {
-      const sway = wave(phase(t, .19, .588), 1)
-      if (victim) {
-        const sleep = ramp(t, .442, .54)
-        const snore = accent(t, .551, .598, .652)
-        p.headYaw -= s * .689 * sway
-        p.roll += s * (.253 * sway + .35 * sleep)
-        p.headPitch += .542 * sleep - .36 * snore
-        p.stretch -= .498 * ramp(t, .518, .666) - .182 * snore
-        hand(p, s, sleep, -.099, .234, .162, -.93, 'open')
-        hand(p, opposite(s), sleep, .008, -.113, -.079, -.44)
-        blink(p, sleep)
-        emote(p, 'smile', sleep)
-        retire(p, t, .585, .723, -.27 * s)
-      } else {
-        const watch = beat(t, .089, .181, .547, .632)
-        facePartner(p, watch)
-        hand(p, s, watch, -.181 + .249 * sway, .402, .226, -.132 + .401 * sway)
-        p.pitch -= .111 * watch
-        p.yaw += s * .293 * offer
-        p.headRoll -= s * .313 * sway
-        emote(p, 'smug', watch)
-        // It works on the hypnotist, too.
-        p.pitch -= .27 * reply
-        p.stretch += .234 * reply
-        hand(p, opposite(s), reply, -.189, .218, .213, -.537, 'open')
-        blink(p, reply)
-        emote(p, 'oops', reply)
-      }
-    }],
-    b: ['After you', ({ p, s, t, meet, reply, victim }) => {
-      facePartner(p, beat(t, .115, .29, .693, .793))
-      const bow = victim ? accent(t, .132, .279, .402) : accent(t, .249, .389, .503)
-      const again = victim ? ramp(t, .379, .588) : accent(t, .402, .492, .583)
-      hand(p, s, bow + .65 * again, .171, .114, .093, -1.37, 'open')
-      hand(p, opposite(s), bow + .61 * again, -.167, .01, .168, -1.32, 'open')
-      p.stretch -= .213 * bow + .165 * again
-      p.headPitch += .424 * bow + .257 * again
-      p.pitch += .15 * bow
-      emote(p, 'smile', bow + meet)
-      if (victim) {
-        // A third bow, turned clear of the partner, just keeps going.
-        p.yaw -= s * 1.489 * ramp(t, .334, .499)
-        p.pitch += 1.52 * again
-        p.lift += .158 * ramp(t, .458, .598)
-        p.headPitch -= .53 * again
-        blink(p, again)
-        emote(p, 'oops', again)
-        retire(p, t, .576, .715, -.247 * s)
-      } else {
-        p.pitch += .14 * again
-        p.side += s * .241 * beat(t, .299, .476, .64, .824)
-        p.roll += s * .365 * reply
-        p.yaw -= s * .97 * reply
-        p.headPitch += .408 * reply
-        hand(p, s, reply, -.018, .07, .177, -1.116, 'open')
-        emote(p, 'shock', reply)
-      }
-    }],
-    r: ['Launch window', ({ p, s, t, meet, reply, victim }) => {
-      const count = accent(t, .215, .295, .361) + accent(t, .356, .401, .463)
-      if (victim) {
-        const exhaust = ramp(t, .486, .72)
-        p.stretch += .124 * count - .321 * meet + .343 * ramp(t, .51, .598)
-        p.roll += s * .083 * wave(phase(t, .355, .523), 3)
-        p.lift += 2.034 * exhaust
-        both(p, meet + .92 * exhaust, -.063, -.099, -.038, -.086)
-        p.headPitch -= .473 * ramp(t, .308, .458)
-        emote(p, 'scared', meet)
-        emote(p, 'shock', exhaust)
-        retire(p, t, .574, .721)
-      } else {
-        hand(p, s, count, .04, .437, .103, -.406, 'point')
-        const ears = beat(t, .389, .479, .574, .738)
-        both(p, ears, -.024, .267, -.058, -.138, 'open')
-        p.stretch -= .372 * ears
-        p.roll -= s * .252 * ears
-        p.yaw -= s * .78 * ears
-        blink(p, ears)
-        p.pitch -= .443 * reply
-        p.headPitch -= .308 * reply
-        hand(p, opposite(s), reply, -.186, .461, .215, -1.17, 'open')
-        emote(p, 'scared', ears)
-        emote(p, 'shock', reply)
-      }
-    }],
+    n: hypnosis,
+    b:afterYou,
+    r: launchWindow,
     q: ['Allergic to royalty', ({ p, s, t, offer, meet, reply, victim }) => {
       const inhale = beat(t, .133, .351, .419, .489)
       const sneeze = accent(t, .413, .492, .635)

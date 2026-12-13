@@ -5,7 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
-import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow} from '../ru-pair-foley/second'
+import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand} from '../ru-pair-foley/second'
 import { duetScore } from '../ru-pair-foley'
 import { doubleToast } from '../ru-toast'
 
@@ -51,6 +51,19 @@ const attacks:Partial<Record<Sound,readonly [number,number]>>={
   redBoot:[.0072,.005],
   fanfare:[.0059,.006],
   carrotSnap:[.0054,.0052],
+  escapement:[.0053,.0053],
+  tenChime:[.0055,.0055],
+  noseFlute:[.0393,.0472],
+  eiderdown:[.0639,.0757],
+  deskBell:[.0163,.018],
+  mutedDome:[.0061,.0059],
+  coilFlight:[.0153,.0154],
+  capRattle:[.0057,.0057],
+  rolledDaily:[.0988,.098],
+  liftoff:[.0752,.147],
+  paperBonk:[.0121,.012],
+  broadsheet:[.0201,.005],
+  newsFlash:[.0057,.0057],
   crossWands:[.0053,.0051],launchPad:[.0055,.0185],atomizer:[.0172,.0167],noseful:[.0842,.0842],
   tautLine:[.0997,.1002],wetFin:[.0229,.0211],storey:[.0052,.0051],
   roundDoor:[.1929,.193],string:[.0067,.0067],
@@ -435,9 +448,9 @@ const encores: Record<Role,Record<Victim,Encore>> = {
   },
   b:{
     p:river,
-    n:[['knock',.295,.131,1.64],['knock',.474,.135,.97],['hum',.589,.128,.8]],
-    b:[['hinge',.224,.064,.92],['hinge',.44,.071,.77],['stamp',.64,.207,.94]],
-    r:[['reverse',.292,.068,1.09],['reverse',.398,.07,1.07],['stamp',.477,.157,.61],['air',.527,.183,.59],['ascend',.55,.066,.69]],
+    n:pendulum,
+    b:reception,
+    r:newsstand,
     q:[['gasp',.304,.14,.91],['yap',.476,.128,.87],['air',.49,.168,.77]],
   },
   r:{

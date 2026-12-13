@@ -521,7 +521,7 @@ function assemble(name:string, {lead,partner,shared}:Props) {
 }
 
 // Put the important detail on the side facing the current player.
-const nearEncores=new Set(['np','qn','pn','pr','pb','pq','nr','nb','nq'])
+const nearEncores=new Set(['np','qn','pn','pr','pb','pq','nr','nb','nq','bn','bb','br'])
 const nearProps=new Set(['qp','pq','rp','kq','kr','kb','rq','qb','rn','bq','pn','rr','qq','br','bb','nb','pb','np','nr'])
 
 /** One instance per stage. Sampling by clip time keeps seeking and slow motion deterministic. */
