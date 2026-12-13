@@ -213,7 +213,10 @@ export class Match {
   resultTitle() {
     const o=this.outcome
     if(!o?.winner)return 'Draw'
-    if(this.bothSides)return o.winner==='w'?'White wins':'Black wins'
+    if(this.bothSides){
+      const winner=o.winner==='w'?'White wins':'Black wins'
+      return this.bughouse?winner+' on '+(o.board?'B':'A'):winner
+    }
     if(o.winner===this.side(o.board))return this.bughouse&&(this.local||this.online)?'Your team wins!':'You win!'
     if(this.bughouse)return 'Rivals win'
     if(this.online)return 'Opponent wins'

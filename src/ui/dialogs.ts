@@ -12,6 +12,7 @@ import { curtainFor } from '../game/finale'
 import { variantStory } from '../library/variants'
 import { specialPlays } from '../../work/russian-comedy/variants'
 import { curtains } from '../../work/russian-comedy/finales'
+import {currentRecord,refreshRecord} from './record'
 import {banter,silentTakes} from './banter'
 import type { Screening } from '../library/links'
 import type { Turn } from '../game/match'
@@ -20,7 +21,7 @@ import {guideRu} from '../i18n/guide'
 import { Room } from '../online/room'
 import { readCode,pretty } from '../online/invite'
 import { humans,type Seat,seats } from '../online/table'
-import { roomPanel, inviteLink } from './rooms'
+import { roomPanel, inviteLink, joinPrompt } from './rooms'
 
 type Tab = [string,string,Icon]
 const castTab:Tab=['cast','Cast & photos','Drama']
@@ -135,7 +136,24 @@ export class Dialogs {
     })
     d.addEventListener('input',e=>{
       const input=e.target as HTMLInputElement
-      if(input.id==='join-code'){this.invite=input.value;input.setCustomValidity('');$('#join-error').textContent=''}
+      if(input.id==='join-code'){
+        this.invite=input.value
+        input.setCustomValidity('')
+        $('#join-error',d).textContent=''
+        const prompt=joinPrompt(this.invite)
+        const tip=$('#join-tip',d)
+        if(tip.textContent!==t(prompt.tip))tip.textContent=t(prompt.tip)
+        d.querySelector('[data-do=resume]')?.remove()
+        if(prompt.resume){
+          tip.insertAdjacentHTML('afterend',prompt.resume)
+          localize($('.join-box',d))
+        }
+        const apply=$('[data-do=apply]',d)
+        const label=t(prompt.label)
+        apply.setAttribute('aria-label',label)
+        apply.title=label
+        $('span',apply).textContent=label
+      }
       if(input.id==='scharnagl'){
         this.positionText=input.value
         if(this.checkPosition(input)){
@@ -282,6 +300,10 @@ export class Dialogs {
   refreshRoom(){
     const r=this.game.room
     if(!r)return
+    if(this.mode==='moves'&&this.game.match.online){
+      this.updateRecord()
+      return
+    }
     if(this.mode==='result'&&this.game.match.online){
       this.refreshRematch(r)
       return
@@ -385,13 +407,14 @@ export class Dialogs {
       const isNew=this.mode==='new',isSettings=this.mode==='settings'
       const title=isNew?'New game':isSettings?'Settings':'Meet the cast'
       const tabs:Tab[]=isNew?newTabs:isSettings?settingsTabs:[castTab,['sets','Pieces','n'],comedyTab]
-      const body=this.active==='match'?matchPanel(this.draft,this.randomSide,this.joining,this.invite):
+      const online=isNew&&this.draft.players==='online'
+      const join=online&&this.joining?joinPrompt(this.invite):undefined
+      const body=this.active==='match'?matchPanel(this.draft,this.randomSide,join):
         this.active==='sets'?wardrobes(this.draft):
         this.active==='settings'?settingsPanel(this.draft):
         this.active==='comedy'?comedyPanel(this.draft):this.castBody()
       const info=isNew&&this.game.match.turns.length>0&&!this.game.match.outcome?'<span class="caution">Starting replaces this game.</span>':''
-      const online=isNew&&this.draft.players==='online'
-      const label=online?(this.joining?'Join room':'Create room'):isNew?'Start game':'Apply'
+      const label=online?(join?.label??'Create room'):isNew?'Start game':'Apply'
       this.frame(title,body,info+cancel+mainButton(label,'apply',online?'Users':isNew?'Play':'Check'),tabs)
       const field=this.dialog.querySelector<HTMLInputElement>('#scharnagl')
       if(field&&this.positionText!==undefined){
@@ -683,8 +706,16 @@ export class Dialogs {
     if(m.online&&g.room)this.refreshRematch(g.room)
   }
 
+  private updateRecord(){
+    const {match,room}=this.game
+    const latest=currentRecord(match,room?.record)
+    const o=latest.outcome
+    const reason=o?.reason==='resign'?(o.winner==='w'?'Black resigned':'White resigned'):o?reasons[o.reason]:''
+    refreshRecord(this.dialog,this.active,match,latest,reason?t(reason)+' · '+t(latest.resultTitle()):'')
+  }
+
   private download() {
-    const game=this.game.match
+    const game=currentRecord(this.game.match,this.game.room?.record)
     const url=URL.createObjectURL(new Blob([game.exportMoves()],{type:'text/plain'}))
     const a=document.createElement('a')
     a.href=url
@@ -724,13 +755,15 @@ export class Dialogs {
         const response=reaction?extra('reaction',t('Watch reaction'),reaction):''
         rows[slot]+=show||response?'<div class="double-bill">'+replay+response+show+'</div>':replay
       })
-      body=rows.length?'<div class="history-heading"><span>White</span><span>Black</span></div><div class="history-list">'+rows.map(row=>'<div>'+row+'</div>').join('')+'</div>':
-        message('The first move is still up for grabs.')
+      body=rows.length?'':message('The first move is still up for grabs.')
+      if(rows.length||match.online)body+='<div class="history-heading"'+(rows.length?'':' hidden')+'><span>White</span><span>Black</span></div>'+
+        '<div class="history-list">'+rows.map(row=>'<div>'+row+'</div>').join('')+'</div>'
     }
     this.frame('Game record',body,
       (match.canUndo?button('Undo','Undo2','undo','simple',true):'')+(match.canRedo?button('Redo','Redo2','redo','simple',true):'')+
-      (match.turns.length?button(match.bughouse?'Save BPGN':'Save PGN','Download','download','simple',true):'')+
+      (match.online||match.turns.length?button(match.bughouse?'Save BPGN':'Save PGN','Download','download','simple',true):'')+
       mainButton('Back','cancel','ArrowLeft'),tabs)
+    if(match.online)this.updateRecord()
     const el=$('.contents',this.dialog)
     el.scrollTop=el.scrollHeight
   }

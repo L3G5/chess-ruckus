@@ -109,7 +109,7 @@ export class Table {
     }
   }
   private start(){
-    this.match=new Match(optionsFor(this.rules,this.rules.host))
+    this.match=new Match({...optionsFor(this.rules,this.rules.host),round:this.round+1})
     this.resigned=undefined
     this.votes.clear()
     this.signals.reset()
@@ -201,6 +201,7 @@ export class Table {
     const table=new Table(saved.rules)
     if(!Number.isSafeInteger(saved.round)||saved.round<0)throw new Error('Invalid round')
     table.round=saved.round
+    if(saved.round)table.match.options.round=saved.round
     for(const [s,key] of saved.members){
       if(s!==table.rules.host&&table.people.includes(s)&&/^[a-z0-9]{20,48}$/.test(key))table.members.set(s,key)
     }

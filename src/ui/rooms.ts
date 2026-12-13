@@ -9,15 +9,27 @@ export function inviteLink(code:string){
   return invitation(base,code,document.documentElement.lang)
 }
 
-export function joinPanel(value:string){
+export function joinPrompt(value:string){
   const code=readCode(value)
   const restore=code&&roomMemory(code,'host')
+  // Guest memory can predate the first successful connection.
+  const returning=code&&!restore&&roomMemory(code,'guest')
+  return {
+    value,
+    label:returning?'Rejoin room':'Join room',
+    tip:returning?'This tab remembers the room. Try to return to your seat, even if the room is full.':
+      'The host chooses the game and the teams. You can pick an open seat in the room.',
+    resume:restore?button('Resume as host','RotateCcw','resume','action gold',true):'',
+  }
+}
+
+export function joinPanel({value,tip,resume}:ReturnType<typeof joinPrompt>){
   return `<div class="join-box">
     <label for="join-code">Room code or invitation link</label>
-    <input id="join-code" value="${escapeHTML(value)}" placeholder="XXXXX-XXXXX-XXXXX" type="text" maxlength="1024" autocapitalize="characters" spellcheck="false" autocomplete="off">
+    <input id="join-code" aria-describedby="join-tip" value="${escapeHTML(value)}" placeholder="XXXXX-XXXXX-XXXXX" type="text" maxlength="1024" autocapitalize="characters" spellcheck="false" autocomplete="off">
     <small id="join-error" role="status"></small>
-    <p class="tip">The host chooses the game and the teams. You can pick an open seat in the room.</p>
-    ${restore?button('Resume as host','RotateCcw','resume','action gold',true):''}
+    <p class="tip" id="join-tip" role="status">${tip}</p>
+    ${resume}
     </div>`
 }
 
@@ -47,6 +59,7 @@ export function roomMessage(r:Room){
   }
   if(!r.frame)return 'Connecting to the host…'
   if(r.record?.outcome)return 'Game over. A rematch starts when everybody agrees.'
+  if(r.host&&r.frame.swap)return 'Starting now cancels the seat swap request.'
   if(r.complete)return r.playing?'All players connected.':r.host?'All seats filled. Ready to start.':'All seats filled. Waiting for the host.'
   if(r.playing)return 'Game paused until all players return.'
   return 'Waiting for players…'

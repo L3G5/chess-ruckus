@@ -4,7 +4,7 @@ import { type Options, type SetStyle, levelName, roleName, sideName, variantName
 import type { Photos } from '../art/stage'
 import { button, escapeHTML, icon, type Icon } from './icons'
 import { thumb } from './portraits'
-import { joinPanel, roomNote } from './rooms'
+import { joinPanel, type joinPrompt, roomNote } from './rooms'
 import {pieceName} from '../i18n'
 
 export const sets: Record<SetStyle,string> = {court:'Ebony',medieval:'Medieval',modern:'21st century',festival:'Fantasy'}
@@ -42,7 +42,7 @@ export function wardrobes(o:Options) {
   ).join('')+'</div>')
 }
 
-export function matchPanel(o:Options,randomSide:boolean,join=false,code='') {
+export function matchPanel(o:Options,randomSide:boolean,join?:ReturnType<typeof joinPrompt>) {
   const friends=o.players==='local'||o.players==='online'
   const same=o.players==='local'
   const twoBoards=o.variant==='bughouse'
@@ -54,7 +54,7 @@ export function matchPanel(o:Options,randomSide:boolean,join=false,code='') {
     (same?'Take turns on this board.':'Invite someone to play against you.')
   const choose=field('Players',segmented('players',{cpu:'Computer',local:'Same device',online:'Online'},o.players??'cpu'))+
     (o.players==='online'?'<div class="link-mode">'+segmented('access',{host:'Host a game',join:'Join a room'},join?'join':'host')+'</div>':'')
-  if(o.players==='online'&&join)return choose+joinPanel(code)+roomNote+wardrobes(o)
+  if(o.players==='online'&&join)return choose+joinPanel(join)+roomNote+wardrobes(o)
   return choose+
     (friends&&twoBoards?field('Bughouse seats',segmented('lineup',{team:'2 vs bots',four:'4 players'},o.lineup??'team')):'')+
     field('Game type',segmented('variant',variantName,o.variant,variants)+

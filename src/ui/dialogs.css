@@ -147,6 +147,9 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 .fatal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
 .fatal h1{font-family:var(--title);color:var(--gold)}
 .fatal p{margin:1em}
+.record-news{font-size:.88em;line-height:1.35;color:var(--gold);text-align:center;padding:.54em .9em;
+  background:#f0ac4512;border-block:1px solid #bb8d5033;overflow-wrap:anywhere}
+.history-list .incoming{padding:7px 4px;color:var(--gold);gap:.55em}
 .history-list button{justify-content:flex-start;gap:.55em;padding:7px 4px;border-radius:5px}
 .history-list button:hover{background:#e4aa4d1c;color:var(--bright)}
 .history-list button .icon:last-child{opacity:.65}

@@ -3,6 +3,7 @@ export const roomRu:Record<string,string>={
   'Another guest must accept before your seats change.':'Чтобы поменяться местами, дождитесь согласия второго игрока.',
   'Swap seats':'Обмен','Swap seats with this player?':'Поменяться местами с этим игроком?',
   'Waiting for a reply':'Ждём ответа','Seat swap proposed':'Игроки обсуждают обмен местами',
+  'Starting now cancels the seat swap request.':'Если начать игру сейчас, запрос на обмен местами отменится.',
   'Accept':'Согласиться','Decline':'Отказаться','Cancel request':'Отменить просьбу',
   'Seat changed. Check your new board and color.':'Ваше место изменилось. Проверьте цвет и доску.',
   'Host a game':'Создать игру','Join a room':'Войти по коду','Join room':'Войти','Create room':'Создать комнату',
@@ -10,6 +11,9 @@ export const roomRu:Record<string,string>={
   'Your team':'Ваша команда',
   'Leave the current room to join another one.':'Выйдите из этой комнаты, чтобы перейти в другую.',
   'The host chooses the game and the teams. You can pick an open seat in the room.':'Ведущий выбирает правила и состав команд. В комнате можно занять свободное место.',
+  'Rejoin room':'Вернуться',
+  'This tab remembers the room. Try to return to your seat, even if the room is full.':
+    'Вкладка запомнила комнату. Попробуйте вернуться на своё место, даже если все места заняты.',
   'Resume as host':'Вернуться ведущим',
   'Invite people you trust. Online play uses PeerJS to connect browsers. Keep this tab open. Photos and comedy preferences stay on your device.':
     'Приглашайте тех, кому доверяете. Браузеры соединяются через PeerJS. Не закрывайте вкладку. Фото и настройки юмора остаются на вашем устройстве.',

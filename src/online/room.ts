@@ -198,7 +198,7 @@ export class Room {
     if(f.signals!==undefined&&(f.rules.variant!=='bughouse'||!validSignals(f.signals)))throw new Error('Invalid request')
     let match=this.record
     if(f.offset===0){
-      match=new Match(optionsFor(f.rules,f.you))
+      match=new Match({...optionsFor(f.rules,f.you),round:f.round})
     }else if(!match||f.offset!==match.turns.length||f.round!==this.frame?.round||f.you!==this.frame?.you){
       throw new Error('Missing moves')
     }

@@ -79,7 +79,7 @@ test('Checkmate on B wins both boards for White on B and Black on A',()=>{
   for(const [a,b] of [['e2','e4'],['e7','e5'],['d1','h5'],['b8','c6'],['f1','c4'],['g8','f6'],['h5','f7']])move(m,a,b)
   assert.equal(m.outcome?.board,1)
   assert.equal(m.outcome?.winner,'w')
-  assert.equal(m.resultTitle(),'White wins')
+  assert.equal(m.resultTitle(),'White wins on B')
   assert.match(m.exportMoves(),/0-1\n$/)
   assert.ok(m.switchBoard())
   assert.equal(m.playersTurn,false)

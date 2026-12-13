@@ -2,6 +2,7 @@ import {browser} from '../qa/browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
+const tabs=process.env.LOCAL_ROOM==='tabs'
 const base=process.env.LOCAL_ROOM?'http://127.0.0.1:5628/':'https://l3g5.github.io/chess-ruckus/'
 const here=fileURLToPath(new URL('.',import.meta.url))
 const screens=here+'screens/'
@@ -84,8 +85,14 @@ export async function room({variant='bughouse',lineup='four',side='w',lang='en',
    if(!bs.has(engine))bs.set(engine,await launch(engine))
    const b=bs.get(engine)
    const ru=i%2?lang==='en':lang==='ru'
-   const context=await b.newContext({locale:ru?'ru-RU':'en-US',reducedMotion:'reduce',viewport:sizes[i]||(i===1||i===2?phone:desk)})
+   const viewport=sizes[i]||(i===1||i===2?phone:desk)
+   const context=tabs&&i?ps[0].context():await b.newContext({locale:ru?'ru-RU':'en-US',reducedMotion:'reduce',viewport})
+   if(tabs&&!i){
+     await context.route(/^https?:/,r=>r.request().url().startsWith(base)?r.continue():r.abort())
+     await context.routeWebSocket(/^wss?:\/\/(?!127\.0\.0\.1:5628\/)/,s=>s.close())
+   }
    const p=ps[i]=await context.newPage()
+   if(tabs&&i)await p.setViewportSize(viewport)
    p.setDefaultTimeout(45000)
    p.setDefaultNavigationTimeout(180000)
    players.set(p,{test,name:'P'+(i+1),lang:ru?'ru':'en'})
@@ -98,11 +105,12 @@ export async function room({variant='bughouse',lineup='four',side='w',lang='en',
    const expected=players.get(p).lang
    if(await p.locator('html').getAttribute('lang')!==expected)await nav(p,'locale')
    assert.equal(await p.locator('html').getAttribute('lang'),expected)
-   log(name(p),engine,b.version(),expected,await p.locator('script[src]').first().getAttribute('src'))
+   log(name(p),b.browserType().name(),b.version(),expected,await p.locator('script[src]').first().getAttribute('src'))
    return p
  }
  try {
-   // Each player has a separate storage profile. No channel interception or test hooks.
+   // By default each player has an independent profile. The local tabs option
+   // isolates one browser from external requests and exercises BroadcastChannel.
    const h=await open(0)
    for(let i=1;i<n;i++)await open(i)
    await nav(h,'new')
@@ -115,7 +123,8 @@ export async function room({variant='bughouse',lineup='four',side='w',lang='en',
    if(variant==='chess960')await h.locator('#scharnagl').fill('3')
    await field(h,'side',side)
    await dlg(h,'apply')
-   await wait(h,'.room-status',/Waiting for players|Ждём игроков/)
+   if(tabs)await h.locator('.invite strong').waitFor()
+   else await wait(h,'.room-status',/Waiting for players|Ждём игроков/)
    const url=h.url()
    assert.equal(new URL(url).pathname,new URL(base).pathname)
    assert(new URL(url).hash.startsWith('#room='))

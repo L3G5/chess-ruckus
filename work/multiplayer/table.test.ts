@@ -40,6 +40,8 @@ test('Host is the only one who can start a full room, guest cannot start for the
   assert.equal(t.round,1)
   assert.equal(t.act('Ab',{type:'again',round:1}),'ok')
   assert.equal(t.round,2)
+  assert.match(t.match.exportMoves(),/\[Round "2"\]/)
+  assert.equal(Table.restore(t.save()).match.exportMoves(),t.match.exportMoves())
   assert.equal(t.match.turns.length,0)
   assert.equal(t.act('Aw',{type:'resign',round:1}),'stale')
 })

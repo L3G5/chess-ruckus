@@ -198,7 +198,9 @@ export class Session {
           }
           this.sound.unlock()
           this.sound.cue('place')
-          this.hud.notice(reassigned?'Seat changed. Check your new board and color.':'Game started',reassigned?5200:2400)
+          // The turn indicator already announces play. Keep the phone's
+          // seat and colour visible during the first move.
+          if(reassigned)this.hud.notice('Seat changed. Check your new board and color.',5200)
         }
         this.lockstep()
         this.repaint()

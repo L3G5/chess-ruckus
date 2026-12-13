@@ -230,7 +230,7 @@ export class Hud {
       :playing?'Moving…':action
     const prefix=match.bughouse&&(match.local||match.online)&&!outcome?(match.view?'B · ':'A · '):''
     const check=status.check&&!outcome&&!playing?t('Check!')+' ':''
-    turn.textContent=match.bughouse&&match.bothSides&&outcome?.winner?t(caption+' on '+(outcome.board?'B':'A')):prefix+check+t(caption)
+    turn.textContent=prefix+check+t(caption)
     turn.classList.toggle('warning',status.check&&!outcome)
     if(!playing)this.announce(match,t(caption))
     $('#last').hidden=!last
