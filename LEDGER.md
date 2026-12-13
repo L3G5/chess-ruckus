@@ -676,3 +676,11 @@ The phone release passed 980 checks and 26 browser scenarios. All 41 files match
 A [special-move playtest](work/promotion-touch/NOTES.md) caught a second click after a tap. It could close the promotion chooser or promote a black pawn to a rook without asking. Cancelling that extra click at the board kept the chooser open in all 21 trials. The new browser test covers both ranks and cancellation. Two complete openings in Chromium led to a chosen knight and bishop and a correct replay. Moving the poster to 88% also made the promoted piece visible in all four library previews.
 
 The wider test run also caught a race between an early reach for the g1 knight and a close-up after 1…e5. I forced that reply and the same two-pawn scene to reproduce the failure. Keeping the camera wide for one landing let the next drag play 2.Nf3. A second poster test now checks the slower capture clock too.
+
+The promotion release passed 981 automated checks and 27 browser scenarios. The single HTML copy opened with networking disabled, including both Bughouse opponents.
+
+### 13 Dec, 17:05 UTC · «Аист, все дома. Кроме дома.»
+
+The pawn, knight and bishop already carried their running jokes onto the board. A rook asking the stork for directions still made an unrelated entrance. We gave the remaining three roles [nine matching moves](work/ru-story-moves/NOTES.md) with 36 short readings in each language. The three new moves per role belong to recurring stories, so ordinary moves keep their twelve-turn rotation. The library now has 573 entries with the default settings.
+
+The first rehearsals exposed a flying map, a bandage that covered the king’s eyes and a rook reaching through its own door. Sampling the hands, portraits and props helped put the grips back together. We checked sequences going forwards and backwards, and played all nine stories with legal moves in three browsers. A [bilingual edit](work/critic-punchlines/REPORT.md) caught mismatched genders and jokes that gave away the surprise before it appeared.

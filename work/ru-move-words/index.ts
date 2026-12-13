@@ -1,3 +1,5 @@
+import {kingTerms} from '../ru-king-stories/lines'
+import {queenTerms} from '../ru-queen-stories/lines'
 // Four-letter prefixes work, so e.g. рупором covers рупор as well.
 // Check and mate use the same pairs of props.
 const train='чемодан билет suitcase ticket'
@@ -7,6 +9,8 @@ const photo='фотоаппарат вспышка заячьи уши flash rab
 const pancake='сковорода сковородка подбрасывает frying flip'
 
 export const moveWords:Record<string,string>={
+  ...queenTerms,
+  ...kingTerms,
   p0:'салютует отдаёт честь кивает salute nod',
   p1:'конвертом письмом сургуч envelope letter wax seal',
   p2:'бургером гамбургер бутерброд булка булочка burger sandwich bun',
@@ -68,6 +72,9 @@ export const moveWords:Record<string,string>={
   r9:'крутится вращение повороты spin',
   r10:'уровень уровнем строительный пузырёк пузырь spirit bubble',
   r11:'задний разворот reverse turn',
+  r12:'собака пёс мячик табличка сторож гав лает бросает подача ловит апорт охрана мяч dog ball catch sign racket fetch guard bark squeak',
+  r13:'аист летит крылья карта картой свёрток узелок доставка посылка курьер маршрут малыш stork beak wings flying baby bundle delivery parcel map route',
+  r14:'краска краской красит кисть след ладонь отпечаток пальцы дверь липнет прилипает paint brush wet sticky door board fingers handprints palm',
 
   q0:'театр опера маска маски маской масками комедия трагедия счастье грусть улыбка улыбку переворачивает theatre theater opera masks comedy tragedy happy crying grin upside down',
   q1:'машет рукой приветствие платок платком платочек платочком шаль шалью шёлк танец шарф шарфом waving greeting scarf shawl silk handkerchief dance',

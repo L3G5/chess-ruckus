@@ -427,3 +427,7 @@ These complete the thirty encores, one per legal pairing of roles. The existing 
 ### 13 Dec, 16:31 UTC · А барабанщика видно?
 
 [6.Фа4 and 8.e4 in a Russian game](../phone-comedy/NOTES.md) gave the audience a drum roll and a toy that wouldn't stay down. Both acts were easy to miss on a phone. Tightening the shot made the jokes visible. Timing the spoken and silent versions separately kept both pranks as short as before. We held the caption still for the replies about the pancake and the accordion.
+
+### 13 Dec, 17:05 UTC · «Дорогая я!» Дальше — личное.
+
+All six roles now start a recurring story with an entrance of their own. The [rook](../../docs/rook-stories.jpg) catches a ball in the very sign that forbids playing. The [queen](../../docs/queen-stories.jpg) checks the floor for crumbs before fainting. The [king](../../docs/king-stories.jpg) teaches a parrot to give orders and finds himself jumping to attention. The same props appear in the rest of each story. We tried the short jokes as standalone library sketches too. The [editor's notes](../critic-punchlines/REPORT.md) cover the details that had to change between languages, casts and moments in the action.

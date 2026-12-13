@@ -62,7 +62,7 @@ export const lines = {
     ['Всем по премии! Мы же не в эфире?', 'Bonuses for all! We’re off air, right?'],
   ],
   k10: [
-    ['Наберётся — выплесну обратно!', 'I’ll splash back when it’s full!'],
+    ['Обложил тучи налогом. Несите вёдра!', 'I taxed the clouds. Bring buckets!'],
     ['Кто обещал штиль? Подержи-ка.', 'Who promised calm weather? Hold this.'],
     ['Ещё три зонта, и ров полон.', 'Three more umbrellas and the moat’s full.'],
     ['Хорошо, что логотип с двух сторон.', 'Good thing the logo’s on both sides.'],

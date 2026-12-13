@@ -84,7 +84,7 @@ export const serials = [
   {
     id: 'stork', role: 'r', title: ['С доставкой на дом', 'Home Delivery'],
     setup:  ['Аист свил гнездо у меня на крыше. Зря.', 'A stork nested on my roof. Big mistake.', 'notice'],
-    middle: ['Я хожу, а аист всё адрес сверяет.', 'I move. The stork checks his map again.', 'laugh'],
+    middle: ['Что ни ход, то новый адрес. А он тут!', 'New address every move. There he is!', 'laugh'],
     move:   ['Ой, аист с узелком! Прибавим ходу!', 'The stork’s got a bundle! Step on it!', 'panic'],
     take:   ['Аист, у меня в заказе «новорождённый»!', 'Stork, I ordered a NEWBORN!', 'inspect'],
     taken:  ['Аист, в узелке ещё местечко есть?', 'Hey, stork! Room for one in that bundle?', 'offer'],
@@ -108,7 +108,7 @@ export const serials = [
   {
     id: 'disguise', role: 'q', title: ['Всем по секрету', 'An Open Secret'],
     setup:  ['Объявите погромче, я инкогнито.', 'Announce it louder. I’m incognito.', 'insist'],
-    middle: ['Не узнают. И это я ещё без маски!', 'No one knows me. The mask’s not even on!', 'freeze'],
+    middle: ['Маску сняла. Всё равно не узнают!', 'Mask’s off. Still no one recognizes me!', 'freeze'],
     move:   ['Иду инкогнито. Ну трудно, что ли, ахнуть?', 'I’m incognito. Would it kill you to gasp?', 'boast'],
     take:   ['Не узнаёте? А так? А если ближе?', 'Don’t recognize me? Now? How about NOW?', 'inspect'],
     taken:  ['Ах, всё-таки узнали! Сниму-ка маску.', 'You knew it was me! Off with the mask!', 'celebrate'],

@@ -5,7 +5,7 @@ import {Rehearsal,moments} from '../ru-serial-acting/rehearse'
 import {styles,studio} from './model'
 import {storyMoves} from './index'
 
-for(const role of ['p','b'] as const)test(role+' stories leave the portrait clear even at the end of a gesture',()=>studio(()=>{
+for(const role of ['p','n','b','r','q','k'] as const)test(role+' stories leave the portrait clear even at the end of a gesture',()=>studio(()=>{
   const theatre=new Rehearsal()
   try{
     for(const [id] of storyMoves[role])for(const part of moments(role))for(const style of styles){

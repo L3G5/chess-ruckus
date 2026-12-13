@@ -1,0 +1,15 @@
+*.png
+*.jpg
+*.webm
+*.mp4
+*.log
+*.json
+.cache
+screens
+
+# Local observation tools and additional game samples
+/compact.mjs
+/fast.mjs
+/inspect.mjs
+/look.mjs
+/metrics.mjs

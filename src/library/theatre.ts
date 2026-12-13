@@ -37,6 +37,7 @@ const moveFrames:Record<string,{padding?:number,rise?:number,height?:number}>={
   b2:{padding:2.65}, b3:{padding:2.65,rise:.19}, b7:{rise:.19},
   b8:{padding:1.83}, b9:{padding:1.98}, b11:{padding:2.25}, b13:{rise:.075}, b14:{rise:.096,padding:1.81},
   r0:{padding:1.73}, r1:{padding:1.98}, r2:{padding:1.73}, r6:{padding:1.73}, r8:{padding:1.98},
+  r12:{rise:.109,padding:1.94}, r13:{rise:.231,height:2.414},
   q0:{padding:1.98,rise:.19}, q1:{padding:1.73}, q2:{padding:1.98},
   q4:{padding:1.98,rise:.19}, q8:{rise:.19}, q11:{padding:1.73},
   k2:{padding:1.73,rise:.145}, k5:{height:2.24,padding:1.8,rise:.136},

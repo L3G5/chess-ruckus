@@ -1,3 +1,6 @@
+import {fetchBall,postRoute,freshPaint} from './yard'
+import {perch,heraldry,courtiers} from '../ru-king-stories/props'
+import {postbag,masquerade,faintingKit} from '../ru-queen-stories'
 import {carry,circus,decorate} from './window'
 import {Vector3} from 'three'
 import {TAU,accent,beat,opposite,ramp,wave} from '../choreography/motion'
@@ -119,6 +122,15 @@ const flyingCord:Builder=root=>{
 }
 
 export const storyProps:Record<string,Builder>={
+  'Coast is Clear':fetchBall,
+  'Change of Address':postRoute,
+  'The Clean Hand':freshPaint,
+  'Who’s Training Whom?':perch,
+  'Here, Kitty, Kitty!':heraldry,
+  'Do Stay Seated':courtiers,
+  'Just Two Words':postbag,
+  'Hush About the Crown':masquerade,
+  'Swoon to Go':faintingKit,
   'Trust the bubble':decorate,
   'No breakages':carry,
   'The trained moustache':circus,

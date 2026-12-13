@@ -50,7 +50,7 @@ export const lines = {
     ['Фух, камера мимо. Я на больничном!', 'Phew. Off camera. I called in sick!'],
   ],
   p8: [
-    ['В маленькой что, ещё одна большая?', 'Is there a big one in the little one?'],
+    ['Помогите! Да с маленькой же!', 'Give me a hand! With the LITTLE one!'],
     ['Большая для короля. Она пустая.', 'The big one’s for the king. It’s hollow.'],
     ['За синюю — корову. Прощай, сметана!', 'Lift the blue one, win a cow. Bye, butter!'],
     ['Прикройте синюю логотипом спонсора!', 'Hide the blue one behind the sponsor logo!'],

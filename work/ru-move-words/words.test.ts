@@ -54,10 +54,11 @@ test('search separates similar takes, pairs, and the two actors wearing sunglass
     ['ладья с уровнем ходы','r10'],['queen with flowers bow','q2'],['пешка даёт пять','pxp'],
     ['knight clink','nxn'],['ферзь с микрофоном','bxq'],['queen petal swoon','qxp'],
     ['слон гипноз','bxn-encore'],['queen clapperboard','qxb-encore'],['ложки','nxn-story'],
-    ['rook with a baby','rxq-story'],['маска вратаря','slap-keeper'],['sock puppet','mock-puppet'],
+    ['stork map','r13'],['маска вратаря','slap-keeper'],['sock puppet','mock-puppet'],
   ]){
     assert.deepEqual(ids(query),[id],query)
   }
+  assert.deepEqual(ids('rook with a baby'),['r13','rxq-story'])
   assert.deepEqual(ids('барабанная дробь'),['mock-drum','n8'])
   assert.deepEqual(ids('конь с бутылкой'),['n10','n11'])
   assert.deepEqual(ids('ферзь с цветами'),['q2','qxp'])

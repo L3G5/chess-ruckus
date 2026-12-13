@@ -30,7 +30,11 @@ const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
   ironClick:[.005,.0057],steamJet:[.0581,.083],saltShake:[.0403,.046],saltRain:[.009,.0085],crustCrunch:[.0343,.0361],pigeonCoo:[.1375,.1455],
+  peel:[.0962,.0962],aria:[.218,.2188],
   unroll:[.15,.1496],vial:[.0356,.0356],teaRim:[.0055,.0051],teaFoot:[.0055,.0057],combTeeth:[.118,.1641],circusHop:[.0946,.1003],
+  yardBark:[.076,.0914],ballValve:[.0051,.0051],placard:[.0051,.0053],billClack:[.005,.0052],mailWing:[.0896,.0881],bristles:[.1163,.0948],greenPrint:[.0125,.0169],
+  loveNotes:[.0983,.0975],noteSnap:[.008,.0077],silkToe:[.0054,.0054],maskBead:[.0063,.0062],crownSpring:[.0817,.0822],fanLace:[.068,.0722],cushionPuff:[.0508,.0625],
+  pollyCheck:[.0881,.0881],copyCheck:[.0877,.091],perchTap:[.0057,.0057],crestGrowl:[.1254,.0697],kittyCry:[.0961,.0974],yarnBat:[.0404,.0051],standUp:[.0052,.0051],sitDown:[.005,.0052],
   dialRun:[.024,.0466],iceCrack:[.0153,.0168],cordAir:[.1038,.1044],cordTwist:[.0053,.0054],
   sugarBite:[.0133,.0106],mittenPull:[.1865,.1706],soreThumb:[.0076,.0076],
   windKey:[.151,.151],alarmDome:[.0059,.0058],clapper:[.0052,.0051],jackRise:[.1477,.1477],gaugeThud:[.0052,.0052],
@@ -448,6 +452,31 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       }
       break
     case 'r':
+      if(v===12){
+        prop('yardBark',.178,.136,.997)
+        prop('ballValve',.246,.109,1.24)
+        prop('placard',.466,.182,.978)
+        prop('air',.581,.087,1.277)
+        prop('ballValve',.711,.165,.921)
+        prop('ballValve',.849,.096,1.133)
+        break
+      }
+      if(v===13){
+        prop('billClack',.172,.154,1.056)
+        prop('mailWing',.324,.148,.9)
+        prop('paper',.521,.163,1.261)
+        prop('mailWing',.725,.139,1.2)
+        prop('billClack',.828,.11,1.181)
+        break
+      }
+      if(v===14){
+        prop('bristles',.212,.133,.974)
+        prop('greenPrint',.387,.139,.898)
+        prop('greenPrint',.523,.127,1.173)
+        prop('greenPrint',.661,.136,.835)
+        prop('peel',.796,.159,1.32)
+        break
+      }
       if (v === 2) {
         if(!antics)stride(3)
         prop('terracotta',.151,.164,.86)
@@ -485,6 +514,32 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       }
       break
     case 'q':
+      if(v===12){
+        prop('waxFlick',.213,.16,1.26)
+        prop('loveNotes',.338,.143,.814)
+        prop('loveNotes',.559,.127,1.083)
+        prop('noteSnap',.738,.152,.98)
+        break
+      }
+      if(v===13){
+        prop('silkToe',.218,.12,.953)
+        prop('silkToe',.357,.13,1.172)
+        prop('maskBead',.464,.107,.887)
+        prop('maskBead',.632,.09,1.075)
+        prop('crownSpring',.707,.131,.933)
+        prop('silkToe',.841,.084,.85)
+        break
+      }
+      if(v===14){
+        prop('fanLace',.232,.156,1.426)
+        prop('air',.322,.093,1.317)
+        prop('fanLace',.433,.129,1.024)
+        prop('cushionPuff',.442,.105,1.14)
+        prop('cushionPuff',.679,.158,.838)
+        prop('aria',.739,.072,.975)
+        prop('maskBead',.827,.059,1.061)
+        break
+      }
       if (v === 0) {
         prop('comedy',.196,.069,1.04)
         prop('tragedy',.426,.074,.91)
@@ -527,6 +582,34 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
       }
       break
     case 'k':
+      if(v===12){
+        prop('pollyCheck',.209,.107,1.11)
+        prop('air',.343,.08,1.15)
+        prop('sitDown',.456,.158,.915)
+        prop('copyCheck',.537,.123,.963)
+        prop('mailWing',.678,.114,1.45)
+        prop('perchTap',.787,.151,1.03)
+        break
+      }
+      if(v===13){
+        prop('crestGrowl',.263,.173,.898)
+        prop('wool',.388,.142,1.126)
+        prop('kittyCry',.459,.105,1.015)
+        prop('yarnBat',.646,.149,1.22)
+        prop('placard',.815,.121,1.34)
+        break
+      }
+      if(v===14){
+        prop('gasp',.228,.121,.873)
+        prop('standUp',.307,.111,.762)
+        prop('standUp',.372,.113,.962)
+        prop('standUp',.437,.124,1.231)
+        prop('sitDown',.624,.122,1.468)
+        prop('sitDown',.665,.13,1.209)
+        prop('sitDown',.706,.123,.942)
+        prop('standUp',.827,.13,.669)
+        break
+      }
       if (v === 2 && antics) {
         prop('medal',.184,.128,1.34)
         prop('medal',.347,.14,.98)

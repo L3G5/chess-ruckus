@@ -38,7 +38,7 @@ export const lines = {
     ['Мокрый пол. А вот и табличка. Лежит.', 'Wet floor. There’s the sign. Face down.'],
   ],
   r6: [
-    ['Кому до дома? Могу отмотать.', 'How far to your place? I can unroll some.'],
+    ['Вам дорогу до дома? Сколько отрезать?', 'Need a road home? How many yards?'],
     ['На ночь дорогу заношу. Стащат.', 'I bring the road in at night. Thieves.'],
     ['До замка две версты. Вот обе.', 'Two miles to the castle. Here they are.'],
     ['Как к нам проехать? Дорогу сейчас вышлю.', 'Need directions? I’ll send you the road.'],

@@ -21,7 +21,7 @@ const scales:Routine={
     p.stretch+=.103*fly-.14*down+.092*cake
     p.face=setup?'smug':middle?'smile':move?'scared':take?'oops':last?'smug':'sad'
     arm(p,-1,-.247-.063*fly-.086*cake,.431+.149*fly-.039*cake,.219,-.562)
-    arm(p,1,.258-.135*hide,.377+.194*fly+.122*count-.184*hide+.073*eat,.162+.101*hide,
+    arm(p,1,.258-.135*hide+.04*eat,.377+.194*fly+.122*count-.184*hide+.057*eat,.162+.101*hide+.041*eat,
       -.509-1.65*hide,setup||move?'point':take?'fist':'open')
   },
   build(root){
@@ -151,8 +151,8 @@ const elastic:Routine={
     p.stretch+=.188*raise-.136*teeth+.107*catchFoot
     p.face=setup?'oops':middle?'shock':move?'smug':take?'angry':'scared'
     for(const s of sides){
-      arm(p,s,s*(.349+.05*ask+.006*teeth),
-        .308+.259*raise+.231*teeth+.051*ask*s+.106*hop-.067*catchFoot,.237,-s*.319,'fist')
+      arm(p,s,s*(.349+.05*ask+.006*teeth+.039*raise),
+        .308+.259*raise+.231*teeth+.051*ask*s+.106*hop-.067*catchFoot,.237+.029*raise,-s*.319,'fist')
     }
     blink(p,accent(t,.4,.463,.529))
   },

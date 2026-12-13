@@ -68,3 +68,21 @@ PHOTO=1 FRAMES=.44 node work/ru-serial-acting/stills.mjs iron,salt,crumbs,paper,
 ROLE=pb STEP=2 SEEDS=6,7,42,43,16,17 node --import tsx work/ru-story-moves/stationary.ts >work/ru-story-moves/.cache/poses.log
 node --import tsx work/ru-story-moves/trace.ts work/ru-story-moves/.cache/poses.log
 ```
+
+## «Играть в мяч запрещается»
+
+* The [rook](../../docs/rook-stories.jpg) goes to work as a goalkeeper, loses the way home and stops at a painted door. The sign tilts just in time to send the ball back. The stork reads the wrong side of a turning map. The knuckles find a fresh spot on every knock. [Both hands](touch.ts) and [the top edge](roofs.ts) have separate checks.
+* The [queen](../ru-queen-stories/NOTES.md) slips a letter to herself, discovers her spare crown and finds somewhere clean to faint. [Pictures](../../docs/queen-stories.jpg) include the moment the second crown pops up.
+* The [king](../ru-king-stories/NOTES.md) tries to give orders to a parrot, lures the lion off the royal arms and asks for a dentist. [Picture three](../../docs/king-stories.jpg) shows the cabinet rising when he opens his mouth.
+
+The nine moves bring the cast to fifteen entrances apiece. The four readings per move are for the library. In a game the speaker continues the existing story. None of these entrances adds another line or increases the rate of interruptions.
+
+The [sound checks](voices.test.ts) cover 35 contacts across four seeds and three durations. In [browser rehearsals](../russian-comedy/courtyard-browser.mjs), a Web Audio meter follows the music and effects as the preview speed changes. The [portrait checks](portraits.test.ts) use a substitute photo on all four sets. They also turned up a knight hiding its picture behind a glove. A low angle in a crowded position can still let a neighbour get between the camera and a small prop.
+
+```sh
+node --import tsx --test work/ru-story-moves/*.test.ts work/ru-king-stories/*.test.ts work/ru-queen-stories/*.test.ts
+STEP=5 ACTORS=0,7,56,63 WALKS=12,13,14 SEEDS=42,43,6 DETAIL=1 FILE=rook node --import tsx work/ru-story-moves/audit.ts
+node --import tsx work/ru-story-moves/rook-proof.mjs
+node --import tsx work/ru-story-moves/queen-proof.mjs
+node --import tsx work/ru-story-moves/king-proof.mjs
+```
