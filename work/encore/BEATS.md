@@ -21,9 +21,9 @@ The beats below use the shared action clock. Finished scores live in [second.ts]
 | bq | Allergic to royalty | One whiff of the rose sends the queen flying. The bishop inhales again. The flower ducks. | Sniff .304 .49, sneeze .514, wind .541, pluck .69, duck .887 | A red rose with a working stem |
 | rp | Drill practice | A saluting pawn fails to stop bouncing and becomes the pea inside the whistle. Now the coach has to jump. | Whistles .246 .421, bounce .368 .592, rattle .739, chirp .846 | Red whistle on a cord |
 | rn | Parallel parking | The knight reverses onto a traffic cone. One pirouette and the parking attendant catches the bug. | Reverse beeps .277 .357, bass .395 .721, bow .91 | A rubber traffic cone |
-| rb | Empty your pockets | Rook holds out palm. Bishop turns itself upside down and shakes. Rook counts on fingers. | Trinkets rattle .47, coins .57 .63 | Shower of coins |
-| rr | Flat-pack fortress | Rook gives complicated assembly directions. The other folds up like a concertina. Winner has a spare part. | Wood clicks .33 .47 .57, tiny ding .72 | Lone bolt in winner's lead hand |
-| rq | Red carpet inspection | Rook bends low and rolls out the carpet. Queen steps on it. Rook yanks it back. Queen goes feet first. | Roll .34, zip .49, bonk .61 | Red carpet |
+| rb | Empty your pockets | The bishop can pull three coins out of one ear. One more needs a much bigger ear. The rook covers both. | Pop .226, three pings .332 .376 .42, windfall .585, ear slaps .837 .866 | Three small coins and a very large one |
+| rr | Flat-pack fortress | The repairman removes a squeaky screw. The customer folds into a box, which squeaks again. | Screw .332 .435 .5, flaps .707, repeat squeak .867 | Wing screw and moving carton |
+| rq | Red carpet inspection | The queen steps onto the carpet. It tosses her overhead and bows to the rook’s applause. | Heel .359, takeoff .435, claps .565 .632, furl .695 | A carpet with embroidered eyes |
 | qp | An audience of one | Queen demands more applause. Pawn claps so fast it takes off like a bird, queen cups ear. | Claps .3 .44 .51 .58, flutter | |
 | qn | Eau de stable | Queen spritzes a sample. A horse desperate for air makes off with a daisy. | Spray .317 .439, sniff .347 .5, petals .535 .708 | Squeeze bulb and flower |
 | qb | Cut! | Queen snaps a clapperboard with her hands. Bishop freezes mid-report then falls in a deep delayed death scene. Queen calls for another take. | Sharp clack .5, descending strings .58 | Clapperboard |
@@ -55,9 +55,9 @@ The camera-facing routines in [StageProps](../props/index.ts) use the near hand.
 | bq | Queen to midair to bishop | Offer .219, catch .69, last sniff .846 |
 | rp | Pawn through the top of the whistle | Catch .719, rattle .739 |
 | rn | Rook plants cone for the knight | Put down .243, compress .428, vault .487 |
-| rb | Victim head to mover lead palm | .53–.675 |
-| rr | Mover lead | .633–.853 |
-| rq | Both hands, gripped low | Roll at .29, pull back .443–.511 |
+| rb | Bishop’s ear to palm, then the rook’s ear joins in | Pop .226, second ear .466, recoil .585 |
+| rr | Customer to repairman, carton at the destination | Grip .246, release .5, peek .657 |
+| rq | Rook to floor to independent performer | Open .346, bow .643, collect .729 |
 | qn | Mover lead, keep bottle clear of muzzle | .171–.78, mist .317 and .439 |
 | qb | Mover spare holds base, lead closes upper slate | .22–.57. Snap .5 |
 | kn | Mover lead | .511–.852 |

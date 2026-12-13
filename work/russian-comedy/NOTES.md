@@ -395,3 +395,7 @@ The [pawn photographer](../ru-staff-photo/NOTES.md) takes the queen more literal
 ### 13 Dec, 14:07 UTC · По шею! МНЕ по шею!
 
 For the knight on f3, let the third visit start with the return of the skipping rope. “How high?” needs the audience to see what went under the horse last time. He now clears the rope before asking for it at neck height. The [three knight moves](../ru-story-moves/NOTES.md) have their own twelve new Russian and English readings for the library. In a match, a returning character sticks to the actual chapter.
+
+### 13 Dec, 14:18 UTC · Вкрути обратно
+
+The repairman fixes a squeak. The customer’s reply «Вкрути обратно. Я потерплю!» tells us how much the repair cost. Save the last squeak for the [other rook](../ru-flatpack/NOTES.md). In [the magic trick](../ru-refund/NOTES.md), the second actor’s ears are perfectly safe until the fourth coin. The [flying carpet](../ru-carpet/NOTES.md) takes a bow while its passenger is still airborne. The question “Then why am I the one flying?!” needs the audience to see both at once. [Twelve frames from the three sketches](../../docs/rooks.jpg).

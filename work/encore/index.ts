@@ -1,3 +1,6 @@
+import {carpet} from '../ru-carpet'
+import {flatpack} from '../ru-flatpack'
+import {refund} from '../ru-refund'
 import {parking} from '../ru-parking'
 import {rollCall} from '../ru-roll-call'
 import {allergy} from '../ru-allergy'
@@ -55,95 +58,9 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
   r: {
     p:rollCall,
     n:parking,
-    b: ['Empty your pockets', ({ p, s, t, offer, meet, reply, victim }) => {
-      if (victim) {
-        const invert = ramp(t, .29, .536)
-        const rattle = wave(phase(t, .523, .694), 2)
-        facePartner(p, ramp(t, .142, .281))
-        p.roll += s * (Math.PI * invert + .169 * rattle)
-        p.lift += .246 * arc(t, .279, .558) + .315 * invert + .117 * Math.abs(rattle)
-        both(p, offer, .172, .157, .072, -1.129, 'open')
-        both(p, invert, .065, .307, .062, -.365, 'open')
-        p.stretch -= .124 * invert
-        emote(p, 'smile', offer)
-        emote(p, 'oops', invert)
-        retire(p, t, .59, .722, -.426 * s)
-      } else {
-        const palm = beat(t, .183, .365, .611, .706)
-        facePartner(p, palm)
-        hand(p, s, palm, -.148, -.038, .348, -1.332, 'open', .252)
-        hand(p, opposite(s), offer, .044, .291, .092, -.282, 'point')
-        p.headPitch += .369 * palm
-        p.stretch -= .204 * meet
-        p.pitch += .092 * palm
-        p.roll -= .196 * s * reply
-        hand(p, s, reply, -.154, .165, .197, -.86, 'open')
-        hand(p, opposite(s), reply, -.118, .238, .215, -.93, 'point')
-        p.headYaw += s * .537 * reply
-        emote(p, 'angry', palm)
-        emote(p, 'smug', reply)
-      }
-    }],
-    r: ['Flat-pack fortress', ({ p, s, t, offer, meet, reply, victim }) => {
-      const left = ramp(t, .231, .332)
-      const right = ramp(t, .369, .47)
-      const fold = ramp(t, .51, .589)
-      if (victim) {
-        p.roll += s * (.398 * left - .931 * right + .542 * fold)
-        facePartner(p, ramp(t, .268, .476))
-        p.yaw += s * 1.57 * right
-        p.stretch -= .112 * left + .154 * right + .265 * fold
-        p.lift += .145 * arc(t, .474, .579)
-        p.headRoll -= s * (.263 * left - .53 * right)
-        both(p, meet, .143, .116, .007, -1.421, 'open')
-        both(p, fold, -.176, .011, .19, -1.231)
-        emote(p, 'scared', left)
-        emote(p, 'oops', fold)
-        retire(p, t, .611, .741)
-      } else {
-        const turn = left - 2 * right + fold
-        p.yaw += s * .62 * turn
-        p.roll -= s * .23 * turn
-        hand(p, s, offer, .169, .234, .068, -1.384, 'point')
-        hand(p, opposite(s), meet, .169, .236, .068, -1.348, 'point')
-        // The part that was supposed to hold it all together.
-        hand(p, s, reply, -.113, .242, .243, -.147)
-        p.headPitch += .304 * reply
-        p.headRoll += .391 * s * reply
-        p.headYaw += .688 * s * reply
-        emote(p, 'smug', meet)
-        emote(p, 'shock', reply)
-      }
-    }],
-    q: ['Red carpet inspection', ({ p, s, t, offer, meet, reply, victim }) => {
-      const lay = beat(t, .125, .289, .443, .511)
-      const pull = beat(t, .443, .511, .595, .719)
-      facePartner(p, lay + pull)
-      if (victim) {
-        const trip = ramp(t, .483, .634)
-        p.headPitch -= .276 * offer
-        p.lift += .033 * trip + .145 * arc(t, .279, .471) + .416 * arc(t, .494, .719)
-        p.pitch -= 1.76 * trip
-        p.headPitch += .49 * trip
-        both(p, lay, .165, .063, .015, -1.381, 'open')
-        both(p, trip, .16, .41, .082, -.619, 'open')
-        p.roll += .217 * s * trip
-        emote(p, 'smug', lay)
-        emote(p, 'shock', trip)
-        retire(p, t, .549, .748, .316 * s)
-      } else {
-        both(p, lay, -.08, -.171, .275)
-        both(p, pull, -.108, .059, .169, -.517)
-        p.stretch -= .169 * lay
-        p.pitch += .126 * lay - .489 * pull
-        p.headPitch += .426 * lay + .219 * meet
-        p.lift += .17 * arc(t, .505, .667)
-        p.roll += .214 * s * reply
-        hand(p, s, reply, -.146, .332, .187, -.69, 'open')
-        emote(p, 'smile', lay)
-        emote(p, 'oops', pull + reply)
-      }
-    }],
+    b:refund,
+    r:flatpack,
+    q:carpet,
   },
   q: {
     p: ['An audience of one', ({ p, s, t, offer, meet, reply, victim }) => {

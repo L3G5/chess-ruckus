@@ -612,3 +612,9 @@ The three bishop scenes passed 836 automated checks and 24 browser scenarios. Th
 The sneeze, whistle and driving lesson passed 863 automated checks and 24 browser cases. All 41 published files matched. Each Russian link opened the right two lines, including «Другой левой» in the parking lesson.
 
 The [second playtest](work/critic-second-night/NOTES.md) had Brio return on skis with a story about a rope. He now jumps the rope on the way to f3. The [ice cream and scales](docs/knight-stories.jpg) get their own jumps too, each with different hand positions, its own path, new sounds and four readings. A photo used to stay in profile near the glove after the carved knight turned. The [geometry check](work/ru-story-moves/NOTES.md) cleared 72,000 poses during travel and 46,080 after landing. Chromium, Firefox and WebKit replayed the nine-move line, found the jumping knight and opened the story.
+
+### 13 Dec, 14:18 UTC · One screw left over
+
+The knight entrances passed 870 automated checks and 24 browser scenarios. The single-file build opened offline, two Bughouse engines answered and all 41 files matched on Pages. I opened the three Russian links there and checked the captions and 3D canvas.
+
+[The last three rook encores](docs/rooks.jpg) all let the object finish the joke. A giant coin makes the rook cover its ears. A loose screw costs an entire fortress. A red carpet bows before the queen can. The [new scores](work/ru-pair-foley/NOTES.md) passed in three browsers at four speeds after lowering the penny’s ring and the applause. No cropped bodies in 27,720 poses. A mitten briefly covered half the carpet’s eyes on a crowded phone. A small lift during the flight restored the sightline.

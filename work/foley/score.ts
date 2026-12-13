@@ -5,7 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
-import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand,roseGale,salute,streetBallet} from '../ru-pair-foley/second'
+import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand,roseGale,salute,streetBallet,parcelPost,windfall,flyingCarpet} from '../ru-pair-foley/second'
 import { duetScore } from '../ru-pair-foley'
 import { doubleToast } from '../ru-toast'
 
@@ -77,6 +77,20 @@ const attacks:Partial<Record<Sound,readonly [number,number]>>={
   ponyReverse:[.0151,.0171],
   waltzBass:[.0152,.016],
   waltzStrings:[.0097,.0088],
+  wingSqueal:[.1117,.1122],
+  looseWing:[.0055,.0057],
+  paperCavity:[.1148,.138],
+  foldFlaps:[.0453,.0396],
+  cartonSits:[.0135,.0137],
+  pocketPenny:[.0062,.0055],
+  coinGrow:[.1064,.1119],
+  giantPenny:[.0155,.0154],
+  coverEar:[.0336,.034],
+  velvetDrop:[.0478,.0488],
+  rugRoll:[.1341,.133],
+  heelClick:[.005,.005],
+  rugWave:[.0857,.0744],
+  loneClap:[.0107,.0076],
   crossWands:[.0053,.0051],launchPad:[.0055,.0185],atomizer:[.0172,.0167],noseful:[.0842,.0842],
   tautLine:[.0997,.1002],wetFin:[.0229,.0211],storey:[.0052,.0051],
   roundDoor:[.1929,.193],string:[.0067,.0067],
@@ -489,9 +503,9 @@ const encores: Record<Role,Record<Victim,Encore>> = {
   r:{
     p:salute,
     n:streetBallet,
-    b:[['reel',.381,.124,.75],['glass',.54,.106,1.61],['glass',.586,.095,1.45],['glass',.649,.089,1.29]],
-    r:[['knock',.33,.147,1.09],['knock',.467,.137,.87],['knock',.584,.169,.71],['glass',.721,.102,1.43]],
-    q:[['felt',.279,.151,.69],['reel',.453,.149,1.51],['wood',.623,.21,.85]],
+    b:windfall,
+    r:parcelPost,
+    q:flyingCarpet,
   },
   q:{
     p:[['glove',.251,.113,1.7],['knock',.432,.137,1.72],['glove',.48,.121,1.47],['paper',.567,.135,1.16]],

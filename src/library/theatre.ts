@@ -193,7 +193,7 @@ export class Theatre {
     }
     if(clip.encore) {
       // The winding key, rocket, fishing line and lifting act leave the board.
-      const lift:Record<string,number>={pb:.44,br:.64,bp:.35,rp:.16,qr:.4}
+      const lift:Record<string,number>={pb:.44,br:.64,bp:.35,rp:.16,qr:.4,rb:.2}
       const extra=lift[pair]??0
       this.pivot.y+=extra/2
       this.height+=extra

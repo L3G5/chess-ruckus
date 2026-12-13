@@ -1,3 +1,6 @@
+import {carpetProps} from '../ru-carpet/props'
+import {flatpackProps} from '../ru-flatpack/props'
+import {refundProps} from '../ru-refund/props'
 import {parkingProps} from '../ru-parking/props'
 import {rollCallProps} from '../ru-roll-call/props'
 import {allergyProps} from '../ru-allergy/props'
@@ -17,11 +20,11 @@ import {perfumeProps} from '../ru-perfume/props'
 import {twirlProps} from '../ru-twirl/props'
 import {riverbankProps} from '../ru-riverbank/props'
 import { ExtrudeGeometry, Group, Shape, Vector3 } from 'three'
-import { halfPi, tau, type Clay, type Point } from '../../src/art/sculpt'
-import { accent, arc, beat, opposite, phase, ramp, wave } from '../choreography/motion'
+import type {Clay} from '../../src/art/sculpt'
+import {beat,opposite,phase,wave} from '../choreography/motion'
 import {
-  across, bronze, face, flat, gold, ink, make, reveal, ruby, sides, silk, straw,
-  type Animate, type PropFrame, type Props,
+  bronze, face, flat, gold, make, reveal, sides, silk, straw,
+  type Animate, type Props,
 } from './frame'
 
 import {payrollProps} from '../ru-payroll/props'
@@ -38,7 +41,7 @@ export const encores:Record<string,Props>={
   pn:sugarProps, pb:clockworkProps, pr:gatekeeperProps, pq:staffPhotoProps,
   np:marshallerProps, nb:splashZoneProps,
   bn:hypnosisProps, br:launchWindowProps,
-  rb:{shared:change}, rr:{lead:bolt}, rq:{shared:carpet},
+  rb:refundProps, rr:flatpackProps, rq:carpetProps,
   qn:perfumeProps, qb:{lead:slate},
   kn:{lead:tooth}, kq:{lead:budget},
 }
@@ -51,100 +54,6 @@ function mint(m:Clay) {
     m.tube(bronze,[[-.036,.017,s*.018],[-.024,-.006,s*.018],[0,.022,s*.018],
       [.024,-.006,s*.018],[.036,.017,s*.018]],.007,5,6)
     m.block(bronze,[0,-.025,s*.018],[.062,.009,.007],.002)
-  }
-}
-
-function change(root:Group) {
-  const coins=Array.from({length:6},()=>make(root,mint,'metal'))
-  const palm=new Vector3()
-  return (a:PropFrame,b:PropFrame)=>{
-    const {t}=a
-    palm.copy(a.palm(a.s,.029,.048)).applyMatrix4(a.root.matrix)
-    palm.y+=.112
-    coins.forEach((coin,i)=>{
-      const start=.501+i*.017, angle=i*2.4
-      const u=phase(t,start,start+.092)
-      const v=phase(t,start+.092,start+.121)
-      coin.position.copy(b.head).lerp(palm,.17+.83*u)
-      coin.position.x+=Math.cos(angle)*(.062+.126*arc(u))
-      coin.position.z+=Math.sin(angle)*(.051+.092*arc(u))
-      coin.position.y+=.121*arc(u)+.049*arc(v)
-      coin.rotation.set(i+.21+4.29*u,angle+u*3,5*u)
-      reveal(coin,ramp(u,0,.29)*(1-ramp(v,.067,1))*(i%2?.75:.966))
-    })
-  }
-}
-
-function bolt(root:Group):Animate {
-  const steel='#abb6c1', bright='#dfe5e1'
-  const screw=make(root,m=>{
-    m.drum(steel,[0,.025,0],.04,.038,.255)
-    m.drum('#667584',[0,.116,0],.085,.076,.017)
-    m.drum(bright,[0,.158,0],.082,.084,.077,flat,6)
-    m.drum(steel,[0,.2,0],.076,.082,.009,flat,6)
-    m.drum('#303141',[0,.205,0],.042,.042,.005,flat,6)
-    const thread:Point[]=[]
-    for(let i=0;i<=48;i++){
-      const a=tau*i/8
-      thread.push([.043*Math.sin(a),-.104+i*.0043,.043*Math.cos(a)])
-    }
-    m.tube(bright,thread,.007,6,62)
-  })
-  return c=>{
-    const {s,t}=c
-    c.grip(screw,s)
-    screw.position.z+=c.plush?.043:.032
-    screw.rotation.set(.376,-s*.41,-s*.387)
-    reveal(screw,beat(t,.603,.694,.812,.888))
-  }
-}
-
-/** Rolling end, free span and the short fold lifted by the rook. This is
- * laid out relative to the actual hand height and queen's square, so it
- * follows file and rank captures at either end of the board. */
-function carpet(root:Group) {
-  const wine='#990628', red='#ce1130'
-  function hem(m:Clay) {
-    m.block(wine,[0,0,.5],[.58,.014,1.004],.004)
-    m.block(red,[0,.006,.5],[.503,.008,1],.003)
-    for(const s of sides) {
-      m.block(straw,[s*.267,.008,.5],[.021,.005,1],.002)
-      m.block('#faad39',[s*.227,.011,.5],[.008,.004,1],.001)
-    }
-  }
-  const fold=make(root,hem,'matte'), cloth=make(root,hem,'matte')
-  const rod=make(root,m=>{
-    m.drum(wine,[0,0,0],.032,.032,.596,across)
-    for(const s of sides)m.ball(gold,[s*.312,0,0],.036)
-  })
-  const roll=make(root,m=>{
-    m.drum(red,[0,0,0],.085,.085,.579,across)
-    for(const s of sides) {
-      m.drum(gold,[s*.267,0,0],.086,.086,.019,across)
-      m.drum(wine,[s*.291,0,0],.083,.083,.007,across)
-      m.ring('#ee5054',[s*.295,0,0],.058,.006,[0,halfPi,0])
-      m.drum(straw,[s*.298,0,0],.031,.031,.016,across)
-    }
-  })
-  return (a:PropFrame,b:PropFrame)=>{
-    const {t}=a
-    const lay=beat(t,.229,.393,.448,.525)
-    const deck=beat(t,.218,.308,.458,.536)
-    reveal(root,beat(t,.153,.259,.559,.657))
-    root.position.copy(a.between(.027,.012)).applyMatrix4(a.root.matrix)
-    const dx=b.foot.x-root.position.x,dz=b.foot.z-root.position.z
-    root.rotation.y=Math.atan2(dx,dz)
-    const length=.126+lay*Math.min(1.29,Math.hypot(dx,dz)+.307)
-    const corner=Math.min(.164,length*.74)
-    const height=(root.position.y-a.floor-.017)*deck
-    fold.rotation.x=Math.atan2(height,corner)
-    fold.scale.z=Math.hypot(corner,height)
-    cloth.position.set(0,-height,corner)
-    cloth.scale.z=length-corner
-    rod.rotation.x=-lay*5
-    roll.scale.y=roll.scale.z=1-.549*lay
-    roll.position.set(0,.078*roll.scale.y-height,length)
-    roll.rotation.x=lay*12
   }
 }
 

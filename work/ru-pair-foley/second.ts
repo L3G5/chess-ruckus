@@ -242,3 +242,47 @@ export function streetBallet(s:Score,side:number){
   s.accent('conePlop',.795,.124,.98,-side)
   s.accent('waltzStrings',.91,.102,2,-side)
 }
+
+export function parcelPost(s:Score,side:number){
+  s.accent('looseWing',.246,.093,1.13,0)
+  s.accent('wingSqueal',.332,.097,1.22,0)
+  s.accent('wingSqueal',.435,.138,.87,0)
+  s.accent('looseWing',.5,.17,.79,-side)
+  s.accent('paperCavity',.576,.167,.89,side)
+  s.accent('paperCavity',.624,.144,1.55,side)
+  s.accent('air',.657,.126,1.6,side)
+  s.accent('foldFlaps',.707,.168,1.18,side)
+  s.accent('cartonSits',.795,.156,.83,-side)
+  s.accent('wingSqueal',.867,.113,.684,-side)
+}
+
+export function windfall(s:Score,side:number){
+  s.accent('earPop',.226,.098,1.31,side)
+  s.accent('pocketPenny',.332,.126,.88,0)
+  s.accent('pocketPenny',.376,.12,1.12,0)
+  s.accent('pocketPenny',.42,.107,1.48,0)
+  s.accent('glove',.458,.118,1.56,-side)
+  s.accent('earPop',.466,.135,.76,-side)
+  s.accent('coinGrow',.536,.114,1.15,0)
+  s.accent('giantPenny',.585,.183,.85,side)
+  s.accent('felt',.607,.107,1.32,side)
+  s.accent('air',.658,.129,1.11,side)
+  s.accent('pocketPenny',.795,.091,.74,-side)
+  s.accent('coverEar',.837,.147,.97,-side)
+  s.accent('coverEar',.866,.157,1.47,-side)
+}
+
+export function flyingCarpet(s:Score,side:number){
+  s.accent('fringe',.164,.132,1.38,-side)
+  s.accent('velvetDrop',.227,.171,.97,-side)
+  s.accent('rugRoll',.304,.13,1.07,0)
+  s.accent('heelClick',.359,.157,1.17,side)
+  s.accent('rugWave',.435,.185,.92,0)
+  s.accent('air',.488,.135,1.26,side)
+  s.accent('earPop',.517,.138,1.68,0)
+  s.accent('loneClap',.565,.179,1.06,-side)
+  s.accent('loneClap',.632,.157,.89,-side)
+  s.accent('rugRoll',.695,.147,1.58,0)
+  s.accent('velvetDrop',.729,.128,1.35,-side)
+  s.accent('fringe',.883,.117,1.013,-side)
+}
