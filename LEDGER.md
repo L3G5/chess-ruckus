@@ -460,3 +460,13 @@ The theatre review found 14 late exchanges in 43 new pair readings in longer gam
 The six-capture update reached Pages. The public rehearsal eventually matched all six soundtracks, dialogue and searches. One earlier cold start received HTTP 503 for the CSS file containing the portraits. The page now retries that sheet once. A persistent failure offers a bilingual reload, preserving a Wi-Fi invitation until the app is ready to show it. [The delivery checks](work/qa/portrait-delivery.mjs) exercised early and late 503s, two failed requests, reload, private fragment removal, 192 previews and the large sheets in Chromium, Firefox and WebKit.
 
 The [text review](work/critic-table-talk/REPORT.md) found repeats across games. Added [short-lived history](work/ru-rematches/NOTES.md) and eight bilingual quips on a king's return. Among 210 game records at normal frequency, none of the consecutive pairs in the same sample and chess variant shared a line. Three pairs in the short, most talkative setting did. Browser rehearsals in all three engines confirmed that replay, undo, redo, a language switch and a different cast leave the right choices available.
+
+### 13 Dec, 09:30 UTC · The king’s secret
+
+The rematch and stylesheet release reached Pages. The 42-file comparison and all 192 miniature portraits passed with the high-resolution sheets held back.
+
+An [independent viewing](work/critic-final-pairs/REPORT.md) guided ten new capture performances. [The royal box](docs/the-royal-box.jpg) includes a folding ruler, an interview, two over-loud shushes and a bishop ringing in tune. [Four kings and a doorman](docs/royal-captures.jpg) give the king a place to store a secret, a roll-down hiding place, an unexpected lift and an attempt to hide behind a pawn. The rook’s [stamp](docs/timecard.jpg) now lands on the applicant and briefly picks it up.
+
+The [writers](work/ru-balcony/NOTES.md) added 60 Russian exchanges with English versions. All 30 first takes now have six readings per pair across the casts, with four to hear in any one set. The [sound rehearsal](work/ru-pair-foley/NOTES.md) passed 1,200 stereo mixes. The [camera checks](work/ru-angle/NOTES.md) caught a second pawn in front of the bishop’s microphone. Adjusting the spectator cue cleared the view in both the full game and crowded Bughouse.
+
+A separate first-time player review found two problems to follow up. A copied game replay can lose its line even when that line exists in the public script. Three consecutive pawn captures can also look surprisingly similar in a full game.

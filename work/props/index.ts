@@ -18,9 +18,16 @@ import {houseCallProps} from '../ru-wall-doctor/props'
 import {duellingProps} from '../ru-duelling/props'
 import {boundaryProps} from '../ru-level/props'
 import {steeringProps} from '../ru-instructor/props'
+import {micTurnProps} from '../ru-mic-turn/props'
+import {straightLineProps} from '../ru-folding-rule/props'
+import {tuningProps} from '../ru-tuning-fork/props'
+import {royalBoxProps} from '../ru-royal-box/props'
+import {preserveProps} from '../ru-pickles/props'
+import {blindProps} from '../ru-blind/props'
 import {autographProps} from '../ru-autograph/props'
 import { interludeProps } from '../ru-props'
-import { encores, microphone, stamp } from './captures'
+import {timecardProps} from '../ru-timecard/props'
+import { encores, microphone } from './captures'
 import { tutu, liftDoors } from '../ru-pawn-rush/props'
 import { unionRep, heavyweight } from '../ru-pawn-weight/props'
 import { freightLift, brickByBrick } from '../ru-rook-lift/props'
@@ -517,9 +524,15 @@ const captures:Record<string,Props>={
   qq:duellingProps,
   rr:boundaryProps,
   pn:steeringProps,
+  bq:micTurnProps,
+  rn:straightLineProps,
+  qb:tuningProps,
+  rq:royalBoxProps,
+  kb:preserveProps,
+  kr:blindProps,
   kq:autographProps,
   bp:{lead:microphone},
-  rp:{lead:stamp},
+  rp:timecardProps,
   qp:{lead:bouquet,shared:fallingPetal},
 }
 
@@ -541,6 +554,9 @@ function assemble(name:string, {lead,partner,shared}:Props) {
   if(shared)root.add(pair)
   return {root,mover,victim,pair,play:shared?.(pair)}
 }
+
+// Put the important detail on the side facing the current player.
+const nearProps=new Set(['rp','kq','kr','kb','rq','qb','rn','bq','pn','rr','qq','br','bb','nb','pb','np','nr'])
 
 /** One instance per stage. Sampling by clip time keeps seeking and slow motion deterministic. */
 export class StageProps {
@@ -576,7 +592,7 @@ export class StageProps {
       return
     }
     this.root.visible=act.root.visible=true
-    const near=(pair==='kq'||pair==='pn'||pair==='rr'||pair==='qq'||pair==='br'||pair==='bb'||pair==='nb'||pair==='pb'||pair==='np'||pair==='nr')&&!spec.encore&&!spec.interlude?spec.cameraSide:undefined
+    const near=pair&&nearProps.has(pair)&&!spec.encore&&!spec.interlude?spec.cameraSide:undefined
     const side=near??spec.propSide??mirror(spec.seed)
     const clock=quick?promotionGesture(t):pair?t:gestureTime(spec.seed,t)
     slot.cue.set(actor,pose,style,clock,victim?opposite(side):side,facing)

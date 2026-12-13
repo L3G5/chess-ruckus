@@ -1,5 +1,5 @@
 import {Hz,sample} from '../foley/instruments.ts'
-import {radioSounds} from './radio.ts'
+import {pairSounds} from './props.ts'
 
 // The peak of a 10 ms moving-energy window gives the audible instant
 // of impact. That is usually a few milliseconds after the sample starts.
@@ -13,6 +13,7 @@ function attack(data){
   }
   return Number(((frame-width*.5)/Hz).toFixed(4))
 }
-for(const sound of Object.keys(radioSounds)){
+const list=process.argv.slice(2)
+for(const sound of list.length?list:Object.keys(pairSounds)){
   console.log(sound+':['+[0,1].map(take=>attack(sample(sound,take))).join(',')+'],')
 }

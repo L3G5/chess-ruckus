@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["balcony.ts", "balcony.test.ts"]
+}

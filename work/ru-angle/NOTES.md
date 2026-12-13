@@ -50,3 +50,11 @@ node work/ru-angle/frequency.mjs
 The two actors can be in full view while their neighbour hides a steering wheel. For the first driving lesson, shared ear trumpet, stethoscope and autograph, project one extra mark between the actors when deciding whether a neighbour should lean aside. `camera.test.ts` covers the b8 spectator on a corner house call and the d1 spectator in the bishops’ conversation.
 
 In 624 matching board views, the number with over 25% of a prop hidden went from 8 to 0. Extra spectators went from 89 to 106. Frames with over half a hand blocked went from 17 to 13. The 390 × 844 run also had zero blocked props above threshold, 14 hands above threshold and no clipping above 1%. The next priority is the queen's conducting arm in Q×R. A separate promotion sweep of 1,152 wide and 1,152 close views found zero crops.
+
+### Keeping the microphone up
+
+The bishop now holds the microphone through the first of the source’s two frantic attempts to hide. Keeping it out longer put the capsule behind f7 in Bxg7 and behind g7 in a busy Bughouse Bxh7. In four views another pawn covered at least a quarter of the prop. A second sightline at .16 of the way from the bishop to the victim invites that one listener to lean aside. The [regression test](camera.test.ts) replays the legal Bxg7 sequence.
+
+Repeated the 624 shots at both 1366×768 and 390×844. With the same seven samples in each take, zero views lost over a quarter of a prop or a face. Six per size still lost over half a hand at one instant. No crop or subtitle cost over one percent. Each layout recruited 122 spectators across the 624 views, up from 118.
+
+The rule and stamp also share the [measurement routines](contact.ts) for sampled mesh crossings and actual portrait clearances.

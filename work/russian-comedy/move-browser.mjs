@@ -76,8 +76,17 @@ export function testMoves(title,list,queries){
       console.log(engine,mode||'dev',id,style,lang,rate,got.len+' frames, max RMS discrepancy',delta.toFixed(6))
     }
     await film('search')
-    for(const [q,id] of queries){
+    for(const [q,id,guest] of queries){
       await el('#query').fill(q)
+      if(guest){
+        const board=await el('body').getAttribute('data-style')
+        await film('suggest')
+        assert.equal(await el('#try-style').inputValue(),guest)
+        assert.equal(await el('#cinema').getAttribute('data-clip-id'),id)
+        assert.ok((await el('#exchange').textContent()).includes(q),q)
+        assert.equal(await el('body').getAttribute('data-style'),board)
+        continue
+      }
       const hit=el('#reel-list [data-clip]').first()
       await p.waitForFunction(value=>document.querySelector('#reel-list [data-clip]')?.dataset.clip===value,id)
       assert.equal(await hit.getAttribute('data-clip'),id,q)

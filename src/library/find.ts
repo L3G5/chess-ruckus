@@ -31,8 +31,10 @@ const plurals:Record<string,Role>={
 const afterNumber:Record<string,Role>={...plurals,коня:'n',слона:'b',ферзя:'q',короля:'k'}
 const familiar:Record<string,Role>={
   ...plurals,лошадь:'n',лошадка:'n',horse:'n',королева:'q',королеву:'q',
-  пешка:'p',пешку:'p',конь:'n',коня:'n',слон:'b',слона:'b',
-  ладья:'r',ладью:'r',ферзь:'q',ферзя:'q',король:'k',короля:'k',
+  пешка:'p',пешку:'p',пешкой:'p',пешке:'p',конь:'n',коня:'n',коню:'n',конем:'n',
+  слон:'b',слона:'b',слоном:'b',слону:'b',
+  ладья:'r',ладью:'r',ладьей:'r',ладье:'r',ферзь:'q',ферзя:'q',ферзем:'q',ферзю:'q',
+  королевой:'q',королеве:'q',король:'k',короля:'k',королем:'k',королю:'k',
 }
 const pieceKey:Record<string,string>={...familiar,п:'p',к:'n',с:'b',л:'r',ф:'q',кр:'k'}
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
@@ -165,7 +167,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   const roleIndex=counted?words.findIndex((word,i)=>i>0&&i<=3&&Object.hasOwn(afterNumber,word)):-1
   const same=roleIndex>0?afterNumber[words[roleIndex]]:undefined
   const many=Object.hasOwn(plurals,words[0])?plurals[words[0]]:undefined
-  const pairs:Result[]=[]
+  const pairs:Result[]=[],categories:Result[]=[]
   const required=same?words.filter((_,i)=>i>0&&i!==roleIndex):words
   const exact:Result[]=[],quotes:Result[]=[],names:Result[]=[],headings:Result[]=[],actions:Result[]=[],results:Result[]=[]
   for(const clip of clips){
@@ -194,7 +196,8 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     }
     if(same&&[clip.role,clip.partner,clip.third].filter(role=>role===same).length<2)continue
     const personal=clip.personal?personalTitle(clip.personal,options.style).join(' ')+' '+both(clip.friend!)+' ':''
-    const title=fold(personal+both(clip.name)+' '+both(groups[clip.group])+' '+both(billing(clip))+' '+tags(clip))
+    const printed=fold(personal+both(clip.name)+' '+both(groups[clip.group])+' '+both(billing(clip)))
+    const title=printed+' '+fold(tags(clip))
     if(clip.personal&&words.length>1&&words.every(w=>fold(both(clip.name)+' '+both(clip.friend!)).split(' ').includes(w))){
       names.push({clip})
       continue
@@ -203,12 +206,18 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
       names.push({clip})
       continue
     }
-    const remaining=required.filter(word=>!has(title,word)&&
-      !(familiar[word]&&[clip.role,clip.partner,clip.third].includes(familiar[word])))
+    const unfamiliar=required.filter(word=>!(Object.hasOwn(familiar,word)&&
+      [clip.role,clip.partner,clip.third].includes(familiar[word])))
+    const remaining=unfamiliar.filter(word=>!has(title,word))
     const hints=remaining.filter(w=>!connectors.has(w))
     if(many&&clip.role===many&&clip.partner===many&&(!hints.length||remembered(clip,hints)))pairs.push({clip})
-    else if(!remaining.length) headings.push({clip})
-    else if((!hints.length&&content.length>=2)||remembered(clip,hints)) actions.push({clip})
+    // A specific on-stage prop (a curtain held by the rook) comes
+    // before a general category like “curtain call” in compound queries.
+    else if(!remaining.length||(!hints.length&&content.length>=2)){
+      if(content.length>=2&&unfamiliar.some(w=>!connectors.has(w)&&!has(printed,w)))categories.push({clip})
+      else headings.push({clip})
+    }
+    else if(remembered(clip,hints)) actions.push({clip})
     else if(options.frequency!=='off') {
       if(clip.personal){
         const text=fold(partFor(clip.personal,options.style).flat().join(' '))
@@ -243,7 +252,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   // reader has typed or pasted the precise title from the programme.
   const spelled=(c:Clip)=>Number([c.name,ru(c.name)].includes(query.trim()))
   exact.sort((a,b)=>spelled(b.clip)-spelled(a.clip)||Number(!!b.clip.sketch)-Number(!!a.clip.sketch))
-  return [...exact,...names,...quotes,...pairs,...headings,...actions,...results]
+  return [...exact,...names,...quotes,...pairs,...headings,...actions,...categories,...results]
 }
 
 /** A shared URL may select a clean line even though another cast has a

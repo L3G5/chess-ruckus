@@ -335,3 +335,11 @@ A second reading found the late replies to checking captures, recurring lines ac
 ### 13 December, 08:49 UTC · Всем встать! Я за тапочками.
 
 The [independent reading](../critic-table-talk/REPORT.md) found frequent repeats between games. Added eight Russian and English lines to the king's return and tested a three-game history. The [comparison](../ru-rematches/NOTES.md) matched 90 longer games and 120 shorter ones across settings and casts. At ordinary speaking frequency 0 of 87 adjacent pairs of longer games shared a quote. The speech rate went from 25.5% to 25.3%. A king's order to stand, a warm throne and a pair of knocking knees play without forcing an exchange. The memory uses only accepted transcript strings and keeps all current stories eligible for an ending.
+
+### 13 December, 09:30 UTC · Умеете хранить тайны?
+
+The new [ten encounters](../ru-balcony/NOTES.md) bring six Russian-first exchanges each, all adapted into English. The king’s whispered secret goes into a jar for the winter. Even the bishop twists shut. The queen checks pitch with a tuning fork, the bishop with both ears. The knight shows a surveyor how a straight edge should look.
+
+[The music hall](../../docs/the-royal-box.jpg) and [the king’s troubles](../../docs/royal-captures.jpg) show both readings at phone dimensions. The [stamp](../ru-timecard/NOTES.md) lifts the whole pawn by its hat. Each first take now has a shared trio of exchanges and a fourth reading for the company on stage.
+
+In Chromium all four checking captures by the king retained the Russian opening and reply on the board and in the library. In WebKit all five soundtracks on the second sheet matched the local stereo mix. Both languages found the actions by their props.

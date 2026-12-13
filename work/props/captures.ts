@@ -28,33 +28,9 @@ export function microphone(root:Group):Animate {
   return c=>{
     const {t,s}=c
     c.grip(mic,s)
-    reveal(mic,beat(t,.094,.204,.52,.605))
+    reveal(mic,beat(t,.094,.204,.637,.701))
     mic.position.z+=.035
     mic.rotation.set(.92+.413*ramp(t,.211,.441),0,.157*s)
-  }
-}
-
-export function stamp(root:Group):Animate {
-  const wood=make(root,m=>{
-    m.lathe('#95411d',[[0,-.088],[.069,-.088],[.07,-.071],[.044,-.063],[.034,-.041],
-      [.032,.049],[.041,.083],[.068,.114],[.078,.136],[.067,.153],[.043,.163],[0,.166]])
-    m.block('#b75120',[0,-.105,0],[.299,.055,.164],.013)
-  },'wood')
-  make(wood,m=>{
-    m.ring(gold,[0,.09,0],.045,.007)
-    m.ring(bronze,[0,-.071,0],.069,.006)
-    m.block(straw,[0,-.121,0],[.302,.013,.167],.006)
-    m.block(ink,[0,-.146,0],[.283,.036,.15],.008)
-    m.block('#e81f32',[0,-.171,0],[.264,.021,.141],.006)
-    m.block('#e81f32',[0,.164,0],[.067,.015,.038],.006)
-  })
-  return c=>{
-    const {s,t}=c
-    const press=beat(t,.363,.479,.538,.621)
-    c.grip(wood,s)
-    wood.position.z+=.026-.074*press
-    wood.rotation.set(-c.pitch-.217*(1-press),-.717+.423*press,-c.roll-.156*s*(1-press))
-    reveal(wood,beat(t,.114,.228,.559,.665))
   }
 }
 

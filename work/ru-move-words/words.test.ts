@@ -45,10 +45,11 @@ test('a remembered pawn prop or action finds its own move without dialogue',()=>
 
 test('search separates similar takes, pairs, and the two actors wearing sunglasses',()=>{
   for(const [query,id] of [
+    ['штампом пропуск','rxp'],['pawn checkmark','rxp'],['king flying saddle','kxn'],
     ['пешка в очках','p10'],['king sunglasses','k4'],['конь с бокалом','n0'],
     ['knight cork foam','n10'],['bottle barrel roll','n11'],['слон с флажками','b9'],
     ['ладья с уровнем ходы','r10'],['queen with flowers bow','q2'],['пешка даёт пять','pxp'],
-    ['knight clink','nxn'],['слон с микрофоном','bxp'],['queen petal swoon','qxp'],
+    ['knight clink','nxn'],['ферзь с микрофоном','bxq'],['queen petal swoon','qxp'],
     ['слон гипноз','bxn-encore'],['queen clapperboard','qxb-encore'],['ложки','nxn-story'],
     ['rook with a baby','rxq-story'],['маска вратаря','slap-keeper'],['sock puppet','mock-puppet'],
   ]){
@@ -90,7 +91,7 @@ test('look up an actor by the object and what happened to it',()=>{
 
 test('a prop shared by a solo and a capture has both results, and the action distinguishes them',()=>{
   for(const [q,expected] of [
-    ['рупор',['p4','bxb']],['слон со слуховой трубкой',['b2','bxb']],
+    ['слон с микрофоном',['bxp','bxq']],['рупор',['p4','bxb']],['слон со слуховой трубкой',['b2','bxb']],
     ['bishop with an ear trumpet',['b2','bxb']],['нимб',['b3','nxb']],
     ['ладья с уровнем',['r10','rxr']],['слон с нимбом',['nxb','b3']],
     ['конь с нимбом',['nxb']],['инспектор уровень',['rxr']],['слон с фонендоскопом',['bxr']],
@@ -108,6 +109,14 @@ test('describe either actor or two of a kind in either language, in every cast',
         ['слоны шепчутся','bxb'],['две королевы','qxq'],['две ладьи','rxr'],['конь с шампанским','n10'],
         ['pawn knocks on door','pxr'],['two knights','nxn'],['два коня','nxn'],['два ферзя','qxq'],
         ['два слона','bxb'],['две королевы делят прожектор','qxq'],['two whispering bishops','bxb'],
+        ['ферзь с микрофоном','bxq'],['слон получает зарплату','bxq'],['queen interview','bxq'],
+        ['конь с линейкой','rxn'],['строго по линейке','rxn'],['линейка буквой г','rxn'],['knight folding ruler','rxn'],
+        ['ладья шикает на слона','rxb'],['bishop loud neighbours','rxb'],['ладья с креслом','rxq'],
+        ['royal box seat','rxq'],['слон с камертоном','qxb'],['queen tuning fork','qxb'],
+        ['ладья балкон','qxr'],['балкону не видно','qxr'],['rook sits','qxr'],
+        ['король за пешкой','kxp'],['король прячется за пешкой','kxp'],['pawn covering crown','kxp'],['конь подбрасывает короля','kxn'],
+        ['king overshoot','kxn'],['слон с банкой','kxb'],['секрет в банке','kxb'],['king pickle jar','kxb'],
+        ['король машет за шторой','kxr'],['rook curtain','kxr'],
         ['пешка висит','nxp'],['ферзь и конь танцуют','qxn'],
       ])assert.equal(findClips(all,query,options)[0]?.clip.id,id,style+' '+options.frequency+' '+query)
     }

@@ -16,6 +16,7 @@ import { type Pose, type MoveSpec, restPose } from '../../work/choreography/mode
 import { StageProps } from '../../work/props'
 import { presentProp } from '../../work/ru-staging/props'
 import { highFive,presentHighFive } from '../../work/ru-staging/highFive'
+import { fitCover } from '../../work/ru-crown-cover/fit'
 import { doubleToast, presentToast } from '../../work/ru-toast'
 import { sampleIdle } from '../../work/choreography/reactions'
 import { Table, boardY, footShadow } from './table'
@@ -333,6 +334,19 @@ export class Stage {
       shadow.position.set(at.x+.034,boardY+.005,at.z-.021)
       shadow.scale.setScalar(bodySize[model.piece.role]*pose.scale*Math.max(.32,1-pose.lift*.5))
       shadow.visible=model.root.visible
+    }
+    // A tilted crown moves with the camera. Both actors must be posed
+    // before the pawn can cup it accurately from either seat.
+    if(business?.victim&&business.spec.role==='k'&&business.spec.captured==='p'){
+      const {spec,t,lead,victim}=business
+      if(!spec.encore&&!spec.interlude&&!spec.reduced&&!spec.cheeky&&!spec.special){
+        const king=this.actors.get(lead)?.model,pawn=this.actors.get(victim)?.model
+        const other=acting.get(victim)
+        if(king&&pawn&&other&&acting.has(lead)){
+          const {x,z}=other.at
+          fitCover(spec,t,king,pawn,other,facing,lookUp+(x*Math.sin(facing)+z*Math.cos(facing))*.032)
+        }
+      }
     }
     return acting
   }

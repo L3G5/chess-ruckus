@@ -19,6 +19,17 @@ import {houseCall} from '../ru-wall-doctor'
 import {duelling} from '../ru-duelling'
 import {boundary} from '../ru-level'
 import {steering} from '../ru-instructor'
+import {micTurn} from '../ru-mic-turn'
+import {takeASeat} from '../ru-balcony-bow'
+import {straightLine} from '../ru-folding-rule'
+import {tuning} from '../ru-tuning-fork'
+import {royalBox} from '../ru-royal-box'
+import {shush} from '../ru-quiet'
+import {cover} from '../ru-crown-cover'
+import {giveALift} from '../ru-lift'
+import {preserve} from '../ru-pickles'
+import {blind} from '../ru-blind'
+import {timecard} from '../ru-timecard'
 import {royalEscort} from '../ru-royal-dip'
 import {anybodyHome} from '../ru-door-knock'
 import { interludeActs } from '../ru-staging'
@@ -138,110 +149,14 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     n: hiccups,
     b: gossip,
     r: houseCall,
-    q: ['An exclusive', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        p.headPitch -= .312 * meet
-        both(p, meet, .142, .255, .041, -1.093, 'open')
-        p.stretch += .14 * meet
-        // Keeps singing even during the exit glide.
-        p.lift += .58 * arc(t, .478, .724)
-        p.roll -= .52 * s * ramp(t, .486, .679)
-        p.pitch -= .23 * react
-        hand(p, opposite(s), react, -.123, .223, .192, -.356, 'open')
-        emote(p, 'smile', meet + react)
-        retire(p, t, .534, .738, .412 * s)
-      } else {
-        hand(p, s, meet, -.136, .284, .342, -.131, 'fist', .228)
-        hand(p, s, reply, -.207, .18, .231, -.287, 'fist')
-        p.roll += .189 * s * offer
-        p.headRoll = s * .193 * meet
-        p.headYaw = -.54 * s * reply
-        p.pitch -= .276 * reply
-        p.aim *= 1 - reply
-        emote(p, 'smug', reply)
-      }
-    }],
+    q: micTurn,
   },
   r: {
-    p: ['Timecard stamped', ({ p, s, t, offer, meet, reply, victim }) => {
-      const stamp = beat(t, .379, .485, .537, .652)
-      if (victim) {
-        hand(p, s, offer, -.104, .128, .236, -.967, 'open')
-        // The timecard goes flat, then skids away like a coin.
-        p.stretch -= .56 * ramp(t, .431, .506)
-        p.yaw += TAU * s * ramp(t, .536, .711)
-        p.headPitch -= .318 * meet
-        blink(p, stamp)
-        retire(p, t, .548, .692, -.643 * s)
-      } else {
-        const raise = beat(t, .114, .25, .363, .484)
-        hand(p, s, raise, .044, .464, .119)
-        hand(p, s, stamp, -.133, -.057, .342, -.18, 'fist', .288)
-        p.lift += .132 * arc(t, .201, .485)
-        p.stretch -= .207 * stamp
-        p.headPitch += .299 * stamp
-        hand(p, opposite(s), reply, .096, .168, .095, -1.39, 'point')
-      }
-    }],
-    n: ['Walk a straight line', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        const sway = wave(phase(t, .148, .552)) * .262
-        both(p, offer * .46 + meet, .195, .112, .012, -1.47, 'open')
-        p.roll += s * (sway + 1.24 * ramp(t, .518, .718))
-        p.lift += .029 * ramp(t, .537, .64)
-        p.side = -.216 * s * sway
-        p.headRoll -= s * (sway + .324 * react)
-        emote(p, 'oops', meet + react)
-        retire(p, t, .529, .777, -.207 * s)
-      } else {
-        hand(p, s, meet, -.122, -.021, .315, -.897, 'point', .129)
-        p.headPitch += .281 * meet
-        p.headRoll -= s * .389 * reply
-        emote(p, 'angry', offer + meet)
-        emote(p, 'sad', reply)
-      }
-    }],
-    b: ['Noise complaint', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        hand(p, s, offer, -.156, .203, .193, -.451, 'open')
-        both(p, meet, -.194, .129, .255, -.497, 'open')
-        // A startled hop. The mouth is still firmly shut on landing.
-        p.lift += .509 * arc(t, .487, .659)
-        p.stretch += .199 * react - .543 * ramp(t, .612, .654)
-        p.pitch -= .301 * react
-        p.yaw += s * 1.41 * ramp(t, .603, .729)
-        emote(p, 'oops', meet + react)
-        retire(p, t, .576, .732, .413 * s)
-      } else {
-        hand(p, s, meet, -.211, .229, .232, -.063, 'point', .225)
-        p.roll = .116 * s * meet
-        p.stretch += .181 * meet
-        p.headPitch -= .265 * react
-        both(p, reply, -.221, .037, .177, -1.33)
-        emote(p, 'angry', meet + reply)
-      }
-    }],
+    p: timecard,
+    n: straightLine,
+    b: shush,
     r: boundary,
-    q: ['Maximum occupancy', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        p.headPitch -= .33 * meet
-        hand(p, s, meet, -.168, .157, .202, -.536, 'open')
-        // Turns on a heel, looks back over one shoulder, flounces off.
-        p.yaw -= 2.63 * s * ramp(t, .482, .588)
-        p.headYaw += 1.04 * s * react
-        p.lift += .12 * arc(t, .593, .729)
-        hand(p, opposite(s), react, .116, .356, .025, -.416, 'open')
-        emote(p, 'shock', meet)
-        emote(p, 'angry', react)
-        retire(p, t, .581, .749, -.506 * s)
-      } else {
-        hand(p, s, offer, -.037, .361, .104, 0, 'open')
-        hand(p, s, meet, -.038, .216, .227, -.024, 'open', .298)
-        hand(p, opposite(s), meet + .648 * reply, .163, .176, .035, -1.446, 'point')
-        p.yaw += s * .623 * offer
-        p.headYaw -= s * .558 * reply
-      }
-    }],
+    q: royalBox,
   },
   q: {
     p: ['Bouquet for one', ({ p, s, t, offer, meet, reply, react, victim }) => {
@@ -270,134 +185,15 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
       }
     }],
     n: royalEscort,
-    b: ['Hold my note', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      const note = beat(t, .233, .481, .638, .789)
-      if (victim) {
-        both(p, note, -.053, .337, .054, -.079, 'open')
-        p.pitch -= .167 * meet
-        p.lift += .627 * ramp(t, .495, .719)
-        p.stretch += .341 * react
-        p.roll += .1 * s * wave(t, 11) * note
-        p.headRoll -= .203 * s * wave(t, 11) * note
-        blink(p, note)
-        emote(p, 'oops', react)
-        retire(p, t, .574, .754)
-      } else {
-        hand(p, s, offer, -.207, .156, .193, -.564, 'open')
-        both(p, note, .162, .361, .098, -.764, 'open')
-        p.stretch += .196 * note
-        p.headPitch -= .287 * note
-        p.aim *= 1 - .573 * note
-        emote(p, 'shock', note)
-        emote(p, 'smug', reply)
-      }
-    }],
-    r: ['Bring the house down', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      const down = beat(t, .393, .503, .599, .71)
-      if (victim) {
-        p.roll += .146 * wave(t, 5.33) * meet
-        p.stretch += .188 * meet - .745 * ramp(t, .439, .512)
-        p.stretch += .228 * arc(t, .512, .604)
-        p.lift += .144 * arc(t, .512, .604)
-        both(p, react, .177, .015, .014, -1.51, 'open')
-        emote(p, 'shock', meet + react)
-        retire(p, t, .59, .73)
-      } else {
-        hand(p, s, offer, .086, .43, .097, -.537, 'point')
-        hand(p, s, down, .052, -.054, .27, -2.166, 'point')
-        p.lift += .19 * arc(t, .11, .506)
-        p.pitch += .113 * down
-        p.headPitch += .237 * down
-        both(p, reply, .141, .176, .035, -.875, 'open')
-      }
-    }],
+    b: tuning,
+    r: takeASeat,
     q: duelling,
   },
   k: {
-    p: ['The royal shield', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      const hide = victim ? meet : offer
-      both(p, hide, -.142, .234, .253, -.384, 'open')
-      p.stretch -= .258 * hide
-      emote(p, 'scared', meet)
-      if (victim) {
-        // Pops above the frightened king, then tumbles out of sight.
-        p.lift += .724 * arc(t, .504, .762)
-        p.roll += s * 3.21 * ramp(t, .545, .729)
-        p.headPitch -= .327 * offer
-        both(p, react, .095, .188, .062, -1.023, 'open')
-        retire(p, t, .523, .713, -.168 * s)
-      } else {
-        p.pitch -= .227 * meet
-        p.headYaw -= .624 * s * meet
-        p.stretch -= .228 * react
-        blink(p, react)
-        hand(p, s, reply, .023, .306, .026, -.519, 'open')
-        emote(p, 'smug', reply)
-      }
-    }],
-    n: ['A lift, please', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        p.roll += s * (.224 * offer - .145 * meet)
-        p.pitch -= .181 * meet
-        p.stretch -= .306 * meet
-        p.headPitch += .31 * meet
-        p.stretch += .348 * react
-        p.lift += .294 * arc(t, .529, .691)
-        p.yaw -= s * .984 * react
-        emote(p, 'smile', meet)
-        emote(p, 'oops', react)
-        retire(p, t, .537, .734, -.521 * s)
-      } else {
-        hand(p, s, offer, .039, .423, .072, -.227, 'open')
-        both(p, meet, -.141, .102, .245, -.413)
-        // Overshoots the saddle entirely.
-        p.lift += .937 * arc(t, .497, .795)
-        p.roll += .385 * s * reply
-        p.pitch -= .246 * reply
-        both(p, reply, .168, .231, -.084, -1.15, 'open')
-        emote(p, 'oops', reply)
-      }
-    }],
-    b: ['Classified', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        p.headRoll = -.222 * s * offer
-        hand(p, s, meet, -.178, .197, .206, -.237, 'open')
-        // Seals up the story like the lid on a jar.
-        p.yaw += s * 4.52 * ramp(t, .512, .665)
-        p.stretch -= .411 * ramp(t, .515, .661)
-        both(p, react, -.163, .081, .139, -1.17)
-        emote(p, 'smug', meet)
-        retire(p, t, .593, .742)
-      } else {
-        both(p, meet, -.035, .403, .074, -.146, 'open')
-        p.headYaw = -.546 * s * meet
-        p.yaw += 1.43 * s * meet
-        p.stretch -= .138 * meet
-        blink(p, meet)
-        hand(p, s, reply, -.219, .251, .207, -.117, 'point')
-        emote(p, 'scared', meet)
-      }
-    }],
-    r: ['Panic room', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        both(p, meet, .159, .121, .02, -1.272, 'open')
-        p.stretch += .176 * offer
-        p.roll += .163 * s * meet
-        p.lift += .237 * arc(t, .484, .559) + .096 * arc(t, .559, .655)
-        p.side -= .166 * s * arc(t, .486, .617)
-        p.stretch -= .319 * accent(t, .527, .559, .599)
-        p.roll -= .392 * s * react
-        emote(p, 'shock', meet + react)
-        retire(p, t, .562, .739, .556 * s)
-      } else {
-        both(p, meet, -.067, .159, .248, -.231, 'open')
-        p.stretch -= .327 * meet
-        p.side += .198 * s * (offer - meet)
-        p.roll += .232 * s * (offer - meet)
-        p.headYaw = .637 * s * reply
-        emote(p, 'scared', meet + reply)
-      }
-    }],
+    p: cover,
+    n: giveALift,
+    b: preserve,
+    r: blind,
     q: autograph,
   },
 }

@@ -72,3 +72,13 @@ test('a neighbour can lean out of the way of a prop even when the actors are cle
   const gossip=camera(festival,{...bishops,interlude:false,encore:false},0)
   assert.deepEqual(gossip.audience,{id:'A:d1',square:3,side:-1})
 })
+
+test('the pawn on f7 leans aside while the microphone follows the first duck',()=>{
+  const moves='e2e3 h7h6 g2g4 b7b5 f1b5 b8a6 b5d7 d8d7 c2c4 c8b7 e1e2 a8c8 d2d3 h8h7 c1d2 d7d4 g1h3 d4f4 e3f4 b7h1 f2f3 a6b4 e2e3 b4d3 d2c3 c8d8 c3f6 d3f4 f6g7'
+  const bishop=line(moves.split(' ').map(m=>[parseSquare(m.slice(0,2)),parseSquare(m.slice(2))]))
+  assert.equal(bishop.result.san,'Bxg7')
+  for(const style of ['court','festival'] as const){
+    const shot=camera({...options,style},{...bishop,interlude:false,encore:false},Math.PI)
+    assert.deepEqual(shot.audience,{id:'A:f7',square:53,side:1})
+  }
+})

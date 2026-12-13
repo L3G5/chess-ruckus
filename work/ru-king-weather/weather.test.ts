@@ -73,7 +73,8 @@ test('Palms hold the cuff and crook. The sole lands three times and the canopy r
       assert.ok(frame(10,.507).rim>.27)
       assert.deepEqual(frame(10,.213),open)
       assert.deepEqual(frame(5,.256),tap)
-      for(const extra of [{special:'drop'},{captured:'r'},{reduced:true}] as const){
+      // The knight gives a prop-free lift. The rook brings a roller blind.
+      for(const extra of [{special:'drop'},{captured:'n'},{reduced:true}] as const){
         const patch={...take(seed,5,distance),...extra}
         const pose=sampleMove(patch,.5)
         assert.equal(presentProp(patch,.5,pose,bearing),undefined)

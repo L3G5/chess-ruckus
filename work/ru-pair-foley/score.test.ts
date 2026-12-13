@@ -8,6 +8,17 @@ import {pairSounds} from './props'
 
 type Mark=readonly [Sound,number]
 const marks:Record<string,readonly Mark[]>={
+  bq:[['micSwitch',.225],['fringe',.332],['glove',.414],['ruleJoint',.45],['micSwitch',.478],['micCover',.575],['wool',.672]],
+  rn:[['ruleJoint',.209],['ruleSnap',.278],['glove',.388],['ruleJoint',.435],['ruleSnap',.475],['ruleSnap',.604],['ruleSnap',.706]],
+  qr:[['fringe',.265],['silkSnap',.442],['balconyCreak',.474],['silkSnap',.609],['galleryDrop',.686]],
+  qb:[['glint',.212],['concertA',.355],['clericTwang',.371],['concertA',.493],['clericTwang',.509],['glove',.557],['wool',.65]],
+  rq:[['seatSpring',.278],['fringe',.493],['seatSpring',.565],['velvetSeat',.633],['seatSpring',.746]],
+  rb:[['gasp',.354],['hushBlast',.457],['hushBlast',.574],['glove',.626],['hushBlast',.708]],
+  kb:[['pickleJar',.252],['secret',.378],['pickleJar',.475],['lidTwist',.492],['sealingPing',.545],['lidTwist',.564],['glove',.66]],
+  kr:[['micSwitch',.222],['blindRoll',.319],['plinth',.33],['glint',.37],['micSwitch',.604],['blindSpring',.631],['fringe',.725]],
+  kn:[['leather',.202],['feltStep',.371],['buckleDown',.427],['grunt',.465],['heave',.508],['air',.62]],
+  kp:[['feltStep',.258],['feltStep',.375],['pleats',.487],['glove',.547],['crownSlip',.547],['glove',.638],['crownSlip',.711]],
+  rp:[['paper',.232],['fringe',.362],['timeClock',.459],['wetInk',.5],['buckleDown',.569],['inkPop',.605],['feltStep',.664]],
   pn:[['leather',.155],['indicator',.245],['indicator',.305],['leather',.415],['cabTurn',.515],['toot',.565],['freewheel',.642]],
   nb:[['glint',.186],['wool',.337],['twirl',.445],['haloClasp',.52],['haloClasp',.558],['glint',.625]],
   bb:[['secret',.312],['earPop',.389],['broadcast',.478],['broadcast',.523],['hornStop',.558],['glove',.664],['glove',.827]],

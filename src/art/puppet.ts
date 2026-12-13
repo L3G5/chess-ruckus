@@ -164,7 +164,8 @@ export class Puppet {
     const {role,color}=this.piece
     mesh.geometry=gloveGeometry(color,side,hand.gesture)
     mesh.position.set((role==='p'?.274:.3)*side+hand.x,(role==='p'?.306:.381)+hand.y,.097+hand.z)
-    mesh.rotation.z=hand.roll
+    mesh.rotation.set(0,0,hand.roll)
+    if(hand.cup)mesh.rotateY(side*hand.cup)
     mesh.scale.setScalar(hand.scale*(role==='p'?.87:1))
   }
 

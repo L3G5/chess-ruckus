@@ -24,6 +24,15 @@ const still:Record<string,number>={
   kp:.41,kn:.322,kb:.402,kr:.479,kq:.403,
 }
 
+// Elapsed time in the slowed first take. For example the ruler is
+// already folded on the answer and the hall is still on its feet.
+const captureStills:Record<string,number>={
+  pxn:.5,pxb:.239,pxr:.345,nxp:.475,nxb:.55,nxr:.451,nxq:.374,
+  rxp:.69,bxn:.721,bxb:.436,bxr:.608,bxq:.445,rxn:.55,rxb:.535,rxr:.594,rxq:.47,
+  qxn:.5,qxb:.535,qxr:.631,qxq:.67,
+  kxp:.604,kxn:.465,kxb:.5,kxr:.423,kxq:.408,
+}
+
 export function posterPose(clip:Clip) {
   if(clip.spectator)return .607
   if(typeof clip.ensemble==='string')return {
@@ -31,20 +40,7 @@ export function posterPose(clip:Clip) {
   }[clip.ensemble]
   if(clip.ensemble!==undefined)return [.46,.39,.53,.74,.54][clip.ensemble]
   if(clip.interlude)return still[clip.role+clip.partner]
-  if(clip.id==='nxb')return .55
-  if(clip.id==='bxb')return .436
-  if(clip.id==='bxr')return .608
-  if(clip.id==='qxq')return .67
-  if(clip.id==='rxr')return .594
-  if(clip.id==='pxn')return .50
-  if(clip.id==='pxr')return .345
-  if(clip.id==='pxb')return .239
-  if(clip.id==='nxp')return .475
-  if(clip.id==='nxr')return .451
-  if(clip.id==='nxq')return .374
-  if(clip.id==='bxn')return .721
-  if(clip.id==='qxn')return .5
-  if(clip.id==='kxq')return .408
+  if(clip.group==='captures'&&captureStills[clip.id])return captureStills[clip.id]
   if(clip.group==='moves')return poses[clip.role][clip.variant!]
   if(clip.duo)return .26
   if(clip.solo)return .32

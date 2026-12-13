@@ -193,6 +193,17 @@ test('unknown speakers use the stock voice and names only affect talk', () => {
 })
 
 test('all 60 duets differ and align at contact even at fast speed', () => {
+  const physical:Record<string,[string,number][]>={
+    kp:[['glove',.547],['crownSlip',.711]],rp:[['timeClock',.459],['inkPop',.605]],
+    kb:[['pickleJar',.475],['sealingPing',.545]],kn:[['feltStep',.371],['heave',.508]],
+    kr:[['blindRoll',.319],['blindSpring',.631]],
+    bq:[['micSwitch',.478],['micCover',.575]],rn:[['ruleSnap',.475],['ruleSnap',.604]],
+    rb:[['hushBlast',.457],['hushBlast',.574]],rq:[['seatSpring',.565],['velvetSeat',.633]],
+    qb:[['concertA',.493],['clericTwang',.509]],qr:[['balconyCreak',.474],['galleryDrop',.686]],
+    pn:[['cabTurn',.515],['toot',.565]],nb:[['haloClasp',.52],['haloClasp',.558]],
+    bb:[['broadcast',.478],['hornStop',.558]],br:[['gasp',.492],['stethoPop',.573]],
+    rr:[['floorFalls',.5],['levelBubble',.556]],qq:[['glint',.497],['footlight',.557]],
+  }
   const exchanges = new Set<string>()
   for (const role of roles) {
     for (const captured of roles) for (const encore of [false,true]) {
@@ -207,13 +218,8 @@ test('all 60 duets differ and align at contact even at fast speed', () => {
         assert.ok(hits.some(h=>h.sound==='cardFlip'&&h.at===.545*.453))
       } else if(!encore&&role==='n'&&captured==='p'){
         assert.ok(hits.some(h=>h.sound==='buckle'&&h.at===.512*.453))
-      } else if(!encore&&['pn','nb','bb','br','rr','qq'].includes(role+captured)){
-        const cues:Record<string,[string,number][]>={
-          pn:[['cabTurn',.515],['toot',.565]],nb:[['haloClasp',.52],['haloClasp',.558]],
-          bb:[['broadcast',.478],['hornStop',.558]],br:[['gasp',.492],['stethoPop',.573]],
-          rr:[['floorFalls',.5],['levelBubble',.556]],qq:[['glint',.497],['footlight',.557]],
-        }
-        for(const [sound,t] of cues[role+captured]){
+      } else if(!encore&&physical[role+captured]){
+        for(const [sound,t] of physical[role+captured]){
           assert.ok(hits.some(h=>h.sound===sound&&h.at===t*.453),sound)
         }
       } else {

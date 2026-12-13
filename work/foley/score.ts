@@ -27,6 +27,13 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  timeClock:[.0053,.0053],wetInk:[.0071,.007],inkPop:[.006,.0059],
+  pickleJar:[.0062,.0053],lidTwist:[.0272,.0313],sealingPing:[.0052,.0051],
+  blindRoll:[.2132,.2083],blindSpring:[.0195,.0342],buckleDown:[.0523,.0726],
+  heave:[.0325,.0335],crownSlip:[.0059,.0062],
+  micSwitch:[.0052,.0053],micCover:[.0053,.0109],ruleJoint:[.0365,.0368],ruleSnap:[.0054,.0054],
+  balconyCreak:[.1012,.0978],galleryDrop:[.0052,.0053],concertA:[.0063,.0051],clericTwang:[.0076,.0077],
+  seatSpring:[.0051,.005],velvetSeat:[.0305,.0244],hushBlast:[.025,.0192],
   indicator:[.005,.005],toot:[.0225,.0228],freewheel:[.0213,.0051],
   haloClasp:[.0053,.0053],secret:[.0465,.0488],broadcast:[.0128,.0153],hornStop:[.0053,.0053],
   tenant:[.0051,.005],stethoPop:[.0088,.0088],footlight:[.031,.031],exitChime:[.0061,.0061],
@@ -51,7 +58,7 @@ const attacks:Partial<Record<Sound,readonly [number,number]>>={
   fringe:[.045,.042], silkSnap:[.083,.083], gasp:[.034,.038],
   jack:[.07,.074], bolt:[.019,.019], fold:[.031,.031], terracotta:[.005,.005], helmet:[.005,.005],
   tarmac:[.13,.128], deny:[.068,.068], agree:[.067,.067], clipboard:[.066,.067],
-  glove:[.128,.117], hic:[.060,.042], paper:[.087,.067], whisper:[.061,.069], shutter:[.012,.013],
+  glove:[.128,.117], hic:[.060,.042], paper:[.0866,.0636], whisper:[.061,.069], shutter:[.012,.013],
 }
 
 export class Score {
@@ -62,7 +69,7 @@ export class Score {
   add(sound: Sound, t: number, gain: number, rate = 1, offset = 0, variation?: number) {
     if (!this.voices && isVoice(sound)) return
     const index = this.hits.length * 3 + 50
-    const spread = variation ?? (sound === 'string' || sound === 'tango' || sound === 'carousel' || sound.endsWith('Course') ? 0 : sound === 'glass' ? .03 : .064)
+    const spread = variation ?? (sound === 'string' || sound === 'concertA' || sound === 'tango' || sound === 'carousel' || sound.endsWith('Course') ? 0 : sound === 'glass' ? .03 : .064)
     this.hits.push({
       sound, at: clockTime(t, this.slow) * this.seconds, offset,
       take: random(this.seed, index) < .5 ? 0 : 1,

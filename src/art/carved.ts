@@ -177,7 +177,8 @@ export class Carved implements Figure {
     if(!mesh.visible) return
     mesh.geometry=glove(this.piece.color,side,p.gesture)
     mesh.position.set((radiusOf(this.piece.role)-.028)*side+p.x,.37+p.y,.1+p.z)
-    mesh.rotation.z=p.roll
+    mesh.rotation.set(0,0,p.roll)
+    if(p.cup)mesh.rotateY(side*p.cup)
     mesh.scale.setScalar(p.scale*power)
   }
 

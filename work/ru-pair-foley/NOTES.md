@@ -21,3 +21,11 @@ The full score check measures 384 stereo mixes. Peak amplitude was .485 and typi
 A double turn signal, a stubborn bulb horn, the noise of a heartbeat in a brick wall, a lamp cutting out, an amplified whisper and the bubble in a level give the second character a timing cue. The golden ring makes two different sounds as the fit changes. The [new instruments](radio.ts) are generated in the browser from the take seed. `node --import tsx work/ru-pair-foley/attacks.mjs` finds each instrument's loudest 10 ms window to line it up with the movement.
 
 The sweep across 672 stereo mixes reached a peak of 0.485. The [six library readings](../russian-comedy/radio-browser.mjs) compare both rendered channels with the computed score at four playback speeds. Chromium matched to within one part in a million in all six.
+
+## The final ten pairings and the stamp
+
+The [music hall](house.ts) uses separate notes for the queen’s tuning fork and the bishop’s answer. The audience hears two voices even if both performers keep quiet. The ruler has its own metal hinge and wood-on-wood snap. There is a switch for the reporter’s microphone, the muffled thud of a hand over it, a spring in the usher’s chair, a falling balcony and a conspicuously loud request for silence.
+
+In the [royal scenes](royal.ts), the glass rim rings just before the metal lid grips. A window blind unrolls and springs back with a different pattern of clicks. For the king’s ride the leather compresses under him, then a rising whistle follows him into the air. The pawn tries to cover a crown whose ornaments keep clinking. The [time clock](ink.ts) combines a heavy wooden knock with rubber, trapped air and a wet pop on release.
+
+The 25 scored pairings passed 1,200 stereo checks in four playback modes. Measured peak amplitude reached .491 at most. Running `node --import tsx work/ru-pair-foley/attacks.mjs paper` picked up a roughly three millisecond offset in one take of the paper sound, now corrected in the motion score.

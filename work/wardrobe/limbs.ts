@@ -178,6 +178,7 @@ export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed
     hand.rotateY(side*twist)
     hand.quaternion.slerp(restHand,relax)
     if(pose.grasp)hand.quaternion.slerp(overhand,pose.grasp)
+    if(pose.cup)hand.rotateY(side*pose.cup)
     wrist.copy(up).applyQuaternion(hand.quaternion).multiplyScalar(-.045*size).add(palm)
     stretch(upper,origin,elbow)
     stretch(lower,elbow,wrist)

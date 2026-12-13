@@ -22,6 +22,8 @@ export interface Glove {
   gesture: Gesture
   /** Blend into an overhand grasp of a horizontal handle, from 0 to 1. */
   grasp?: number
+  /** Twist around the length of the glove, in radians, to offer a palm. */
+  cup?: number
   /** Keep this elbow inside a crowded rank during a group gesture. */
   compact?: boolean
   /** Adjustment in squares for the shorter fingers and shallower human face. */

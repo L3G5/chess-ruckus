@@ -29,3 +29,9 @@ The [next six pairs](../ru-radio-six/NOTES.md) bring this collection to 20 pairs
 The review of 90 longer games found 14 of the 43 newly written capture exchanges beginning after check. A nonterminal checking capture can now accept a two-part conversation on approach and hand over to the group reaction on landing. The gate still needs the two actual participants, normal speed and slowed captures. Mate and terminal draws keep their own voices. Online Bughouse still releases its parcel promptly.
 
 Run `node --import tsx work/russian-comedy/duets-live.mjs check` for six legal examples. Both lines, their speech boxes and the check signal survive a visit to the replay, the public clip address and a language switch. The [contact test](../russian-comedy/cinema.test.ts) also covers the thirty pairings with check including a king revealing a rook. Run `node --import tsx work/ru-pair-lines/radio.mjs` for the [six phone sequences](../../docs/six-captures.jpg).
+
+### All thirty first takes
+
+The [last ten pairings](../ru-balcony/NOTES.md) add 60 original exchanges written in Russian and performed in both languages. In each pairing three play anywhere, one plays in Ebony or Fantasy, one in Medieval and one in the 21st century. That gives each pair six scripts, four available at once. Across the thirty first takes there are 180 distinct exchanges. The encores and stories keep their own dialogue.
+
+[The royal box](../../docs/the-royal-box.jpg) and [the king’s troubles](../../docs/royal-captures.jpg) use timed frames from the library. Run `node --import tsx work/ru-pair-lines/house.mjs` and `node --import tsx work/ru-pair-lines/royal.mjs` to make both sheets. For the same stamped pawn in four costumes see [the timecard](../../docs/timecard.jpg).

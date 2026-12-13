@@ -8,6 +8,8 @@ import {pairReadings} from './pairs.ts'
 
 const selection=process.argv[2]||'first'
 const groups={
+ house:[['bq','modern',0],['rn','medieval',0],['rb','festival',1],['rq','court',0],['qb','modern',0],['qr','medieval',1]],
+ royal:[['kp','modern',3],['kn','court',0],['kb','medieval',0],['kr','festival',0]],
  radio:[['nb','court',0],['bb','modern',1],['br','medieval',0],['qq','festival',0],['rr','court',0],['pn','modern',0]],
  rides:[['np','court',0],['nr','modern',1],['nq','medieval',0],['bn','modern',0],['pb','festival',0]],
  six:[['pp','court',0],['nn','medieval',1],['bp','modern',1],['rp','festival',0],['pq','court',2],['qp','modern',0]],
@@ -15,8 +17,8 @@ const groups={
   ['pr','court',0],['qn','medieval',2],['kq','modern',1],['pr','festival',3],
  ],
 }
-const checking=selection==='check'
-const tests=groups[checking?'radio':selection]
+const checking=selection==='check'||selection.startsWith('check-')
+const tests=groups[selection==='check'?'radio':selection.replace(/^check-/,'')]
 assert.ok(tests?.length,selection)
 process.argv.length=2
 await withReel('couples',async({p,url,el,film,view,snap,engine})=>{
