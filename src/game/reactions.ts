@@ -2,9 +2,9 @@ import type { Reaction, Role, Side } from '../../work/choreography/model'
 import { sampleReaction } from '../../work/choreography/reactions'
 import { sampleAside } from '../../work/double-acts'
 import { samplePratfall } from '../../work/pratfalls'
-import type { Stunt } from '../../work/writers-room'
-import type { TieClip } from '../../work/russian-comedy/ties'
-import type { GroupClip } from '../../work/russian-comedy/chorus'
+import type { Stunt,Scene } from '../../work/writers-room'
+import { tied,type TieClip } from '../../work/russian-comedy/ties'
+import { company,type GroupClip } from '../../work/russian-comedy/chorus'
 import type { Turn } from './match'
 
 import { street } from '../../work/ru-street'
@@ -42,6 +42,15 @@ export function nextGag(turns:Turn[],kind:Stunt['kind'],seed:number):Variation|u
 
 export function playedGag(stunt:Stunt) {
   return stunt.kind==='rude'?'rude':gags[stunt.kind][stunt.variant??0].id
+}
+
+/** The visible landing and an instant rejoin use the same reaction. */
+export function reactionFor(turn:Turn,scene?:Scene|null):PlayedReaction|undefined {
+  const {status}=turn.result
+  const mate=status.reason==='checkmate'
+  return turn.tie?tied(turn.tie).id:status.check?
+    turn.ensemble!==undefined?company(turn.ensemble,mate).id:mate?'mate':'alarm':
+    scene?.stunt?playedGag(scene.stunt):undefined
 }
 
 /** Both actors use the same variation clock in the live game and theatre. */

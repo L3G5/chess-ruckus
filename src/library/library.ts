@@ -49,7 +49,8 @@ const select=(id:string,name:string,items:Record<string,string>)=>
   '<select aria-label="'+name+'" id="'+id+'">'+Object.entries(items).map(([key,label])=>
     '<option value="'+key+'">'+label+'</option>').join('')+'</select>'
 
-export type Programme=Pick<Session,'options'|'match'|'photos'|'director'|'sound'|'language'> & {
+export type Programme=Pick<Session,'options'|'match'|'photos'|'sound'|'language'> & {
+  director:Director
   voice?:Pick<Session['voice'],'archive'>
   command(action:'sound'):void
 }

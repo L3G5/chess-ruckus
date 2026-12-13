@@ -35,15 +35,14 @@ import {
 import { ensemblePose, type EnsembleKind } from '../../work/ru-ensemble'
 import { scoreEnsemble } from '../../work/ru-ensemble-foley'
 import { tiePose } from '../../work/ru-tie-acting'
-import { tied,type GroupTake } from '../../work/russian-comedy/ties'
-import { company } from '../../work/russian-comedy/chorus'
+import type { GroupTake } from '../../work/russian-comedy/ties'
 import { personalPose } from '../../work/ru-personal-acting'
 import type { Scene, Stunt } from '../../work/writers-room/index'
 import type { Turn } from '../game/match'
 import type { TakeTiming } from '../game/capture'
 import { boardPose, type Performance } from '../game/exchange'
 import { excerpt } from '../../work/foley/score'
-import { performance as perform, playedGag, type Variation } from '../game/reactions'
+import { performance as perform, playedGag, reactionFor, type Variation } from '../game/reactions'
 import type { Options } from '../game/options'
 import type { Cue,Foley } from '../../work/foley/index'
 import type { Figure } from './carved'
@@ -410,9 +409,7 @@ export class Show {
     const take=turn.tie??turn.ensemble
     this.stage.sync(position,this.photos)
     if(this.options.antics&&!this.stage.reduced){
-      turn.reaction=turn.tie?tied(turn.tie).id:status.check?
-        turn.ensemble!==undefined?company(turn.ensemble,mate).id:mate?'mate':'alarm':
-        scene?.stunt?playedGag(scene.stunt):undefined
+      turn.reaction=reactionFor(turn,scene)
       if(!this.mini&&take!==undefined){
         const duration=reactionDuration(turn.tie?'draw':mate?'mate':'check')*(this.options.speed==='fast'?.71:1)
         const king=position.board[kingSquare(position,position.turn)]!

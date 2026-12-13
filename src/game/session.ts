@@ -1,14 +1,11 @@
 import { createBot, kingSquare, legalMoves, play, squareName, type Bot, type Move, type Position, type Piece } from '../../work/chess/index'
 import { RecentLines } from '../../work/writers-room/recent'
-import { Director, type Scene } from '../../work/writers-room/index'
+import type { Scene } from '../../work/writers-room/index'
+import { BoardDirector } from './direction'
 import { Foley } from '../../work/foley/index'
 import { movement, Show } from '../art/show'
 import { liveTake, type TakeTiming } from './capture'
-import { proposeDelivery } from './couriers'
-import { proposePersonal } from './personal'
-import { proposeChapter,stageStoryMove } from './serial'
 import { latest } from '../../work/russian-comedy/serials'
-import { nextGag } from './reactions'
 import { playAngle, shortest, type Photos } from '../art/stage'
 import { BoardInput } from '../ui/input'
 import { readSignal } from '../ui/team'
@@ -42,7 +39,7 @@ export class Session {
   readonly input:BoardInput
   readonly bots:[Bot,Bot]=[createBot(),createBot()]
   match!:Match
-  director!:Director
+  director!:BoardDirector
   private readonly recent=new RecentLines()
   options!:Options
   photos:Photos=new Map()
@@ -213,7 +210,11 @@ export class Session {
           this.menu.returnToGame()
           this.begin(settings,pictures,initial)
           if(room.record.turns.length||room.record.outcome){
-            for(const {board,result,seed} of room.record.turns)this.match.push(board,result.move,seed)
+            for(const {board,result,seed} of room.record.turns){
+              const turn=this.match.push(board,result.move,seed)
+              this.director.restore(this.match,turn,settings)
+            }
+            this.voice.restore(this.match.turns)
             this.match.outcome=room.record.outcome
             this.apply(settings,pictures,true)
             if(this.match.outcome)this.endingAt=this.time+400
@@ -295,7 +296,7 @@ export class Session {
   begin(options:Options,photos:Photos=new Map(),initial?:Position[]) {
     this.recent.finish(this.voice.spoken)
     this.match=new Match(options,initial)
-    this.director=new Director(this.match.initial,undefined,options.style,this.recent)
+    this.director=new BoardDirector(this.match,options,this.recent)
     this.voice.spoken.length=0
     this.apply(options,photos,true)
     this.input.startAs(this.match.movable)
@@ -315,11 +316,18 @@ export class Session {
     const pendingResult=!orient&&this.match.outcome&&!this.handledResult&&
       (this.endingAt||this.main.busy||this.partner?.busy)
     const switching=!orient&&this.switching
+    if(!orient&&this.match.online){
+      if(this.main.playing){
+        this.director.settle(this.match,this.main.playing,this.options)
+        this.voice.restore(this.match.turns)
+      }
+      if(this.partner?.playing)this.director.settle(this.match,this.partner.playing,this.options)
+    }
     this.resetTimeline()
     this.switching=switching
     if(pendingResult)this.endingAt=this.time+350
     if(this.options&&this.options.style!==options.style&&!orient) {
-      this.director=new Director(this.match.initial,undefined,options.style,this.recent)
+      this.director=new BoardDirector(this.match,options,this.recent)
     }
     this.options={...options}
     this.photos=new Map(photos)
@@ -516,7 +524,6 @@ export class Session {
     const home=board===this.match.view
     const show=home?this.main:this.partner
     if(!show||show.busy||this.match.outcome||this.disposed) return
-    const previous=this.match.last(board)?.result.move
     const turn=this.match.push(board,move,seed)
     this.jobs[board]=undefined
     if(move.drop){
@@ -533,22 +540,9 @@ export class Session {
       this.openingAt=0
       this.selection=null
       this.activeMoves.clear()
-      const acted=this.options.speed!=='reduced'&&this.options.antics
-      const at=this.match.local?this.match.turns.length:this.match.moves(board).length
-      scene=this.director.afterMove(turn.before,turn.result,at,this.options,{
-        encore:acted&&turn.encore,
-        draw:kind=>nextGag(this.match.turns,kind,turn.seed),
-        interlude:turn.interlude,
-        serial:proposeChapter(this.match.turns,turn,this.options,this.recent),
-        previous,
-        character:proposePersonal(this.match.turns,turn,this.options,this.options.style,p=>this.director.actor(p)),
-        delivery:proposeDelivery(this.match.turns,turn,this.options),
-        ensembleTake:acted?(turn.tie??((turn.seed>>>8)%3!==2?turn.ensemble:undefined)):undefined,
-        routine:acted?turn.routine:undefined,
-        actedCapture:acted&&!!turn.result.captured,
-      })
-      turn.scene=scene
-      if(acted)stageStoryMove(turn)
+      const direction=this.director.stage(this.match,turn,this.options)
+      const {at,acted}=direction
+      scene=direction.scene
       const offer=turn.result.captured&&liveTake(turn,movement(turn,this.options,scene,true),scene,this.options)
       if(offer){
         // This is the only offer for the take. A declined setup must not
@@ -700,7 +694,10 @@ export class Session {
     if(this.switching&&!this.main.busy&&!this.partner?.busy)this.switchBoard()
     if(this.openingAt&&now>=this.openingAt) {
       this.openingAt=0
-      if(!this.main.busy&&!this.match.outcome&&!this.selection) this.voice.say(this.director.opening(this.match.home,this.options),now,0)
+      if(!this.main.busy&&!this.match.outcome&&!this.selection){
+        const scene=this.match.online?this.director.greeting:this.director.opening(this.match.home,this.options)
+        this.voice.say(scene??null,now,0)
+      }
     }
     if(this.endingAt&&now>=this.endingAt) {
       this.endingAt=0

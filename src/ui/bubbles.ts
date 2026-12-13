@@ -65,7 +65,9 @@ export class Bubbles {
       important=true
     }
     if(!scene?.lines.length||this.options.frequency==='off') return []
-    if(!important&&(this.current||now<this.cooldown)) return []
+    // A room already spaces its script by moves. A local timer would
+    // erase different exchanges on two screens, especially after Skip.
+    if(!important&&this.options.players!=='online'&&(this.current||now<this.cooldown)) return []
     if(this.current)this.hide()
     this.suspended=undefined
     this.stars=scene.lines.map(l=>l.speaker.id)

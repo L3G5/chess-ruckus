@@ -68,7 +68,7 @@ export async function direct({variant,lineup,side,lang,test,engines,sizes,trade}
   const open=async(i)=>{
     const engine=engines[i]||'chromium'
     if(!browsers.has(engine))browsers.set(engine,await launch(engine))
-    const context=await browsers.get(engine).newContext({serviceWorkers:'block',reducedMotion:'reduce',viewport:sizes[i]||deskPhone[i]})
+    const context=await browsers.get(engine).newContext({serviceWorkers:'block',reducedMotion:process.env.DIRECT_ANIMATE?'no-preference':'reduce',viewport:sizes[i]||deskPhone[i]})
     await context.addInitScript(blocked=>{
       Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{
         if(blocked)throw Error('Clipboard disabled')
@@ -95,7 +95,7 @@ export async function direct({variant,lineup,side,lang,test,engines,sizes,trade}
     })
     const p=ps[i]=await context.newPage()
     const locale=(i%2?lang==='en':lang==='ru')?'ru':'en'
-    p.setDefaultTimeout(mode==='pages'?300000:35000)
+    p.setDefaultTimeout(mode==='pages'?600000:35000)
     p.on('pageerror',e=>errors.push(e.name))
     p.on('request',r=>{
       if(mode==='file'&&/^https?:/.test(r.url()))errors.push('network requested')
