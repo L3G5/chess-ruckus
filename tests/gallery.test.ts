@@ -158,3 +158,34 @@ test('every pawn stunt is addressed to the same side as the script',()=>{
     assert.equal(lead.color===partner?.color,clip.id!=='slap')
   }
 })
+
+test('people can remember an object without knowing the title and with talk switched off',()=>{
+  for(const frequency of ['normal','off'] as const){
+    const options={...opts,frequency}
+    const clips=availableClips(options)
+    const lookup=(s:string)=>findClips(clips,s,options)
+    for(const [id,queries] of Object.entries({
+      p4:['рупором','пешка с рупором','мегаф','pawn with a megaphone','pawn рупор'],
+      p5:['пешка в пачке','ballet','pawn in a tutu'],
+      p8:['kettlebells','пешка с гирями'],
+      p11:['пешка с дверями','pawn lift doors'],
+      p10:['пешка в очках'],
+      q6:['queen with a fan','ферзь с веером'],
+      q2:['queen with flowers','королева с цветами'],
+    })){
+      for(const query of queries)assert.equal(lookup(query)[0]?.clip.id,id,query)
+    }
+    assert.deepEqual(lookup('шах и мат'),lookup('мат'))
+    assert.deepEqual(lookup('check mate'),lookup('mate'))
+    for(const query of ['мат','mate','шах']){
+      const hits=lookup(query).map(r=>r.clip.id)
+      assert.ok(!hits.includes('draw-insufficient'))
+      assert.ok(!hits.includes('draw-stalemate'))
+      assert.ok(!hits.includes('castle960'))
+      assert.ok(hits.includes(query==='шах'?'alarm':'mate'))
+    }
+    const hits=lookup('пат').map(r=>r.clip.id)
+    assert.ok(hits.includes('draw-stalemate'))
+    assert.ok(!hits.includes('mock-yawn'))
+  }
+})

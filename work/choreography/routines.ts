@@ -1,3 +1,5 @@
+import { addressMeeting, liftWeights } from '../ru-pawn-weight/acting'
+import { rehearsal, elevator } from '../ru-pawn-rush/acting'
 import type { MoveSpec, Pose, Role, Side } from './model'
 import {
   TAU, accent, arc, beat, blink, both, clamp, ease, emote, gestureTime,
@@ -103,20 +105,15 @@ const pawn: Routine[] = [
     p.lift = .232 * arc(u, .394, 1)
     p.yaw = s * (.97 * shout - .493 * point)
     p.roll = s * (-.163 * shout + .156 * point)
-    hand(p, opposite(s), shout, -.19, .132, .163, -.42, 'open')
-    hand(p, s, point, .028, .154, .31, -.87, 'point', .32)
     emote(p, 'angry', hold)
+    addressMeeting(p, s, t, shout, point)
   }],
-  ['Dress rehearsal', 761, ({ p, s, u, air, land, recover }) => {
+  ['Dress rehearsal', 761, ({ p, s, t, u, air, land, recover }) => {
     p.advance = ramp(u, .114, .844)
     p.lift = .245 * air
     p.side = .177 * s * air
     p.yaw = s * TAU * ramp(u, .037, .974)
-    both(p, air, .123, .213, .015, -.42, 'open')
-    hand(p, s, land + .64 * recover, -.147, .364, .045, -.577)
-    p.headPitch -= .211 * land
-    emote(p, 'smug', air)
-    emote(p, 'oops', land)
+    rehearsal(p, s, t, air, land, recover)
   }],
   ['Double time', 624, ({ p, s, u, hold }) => {
     const run = u * (.62 + .38 * u)
@@ -141,13 +138,12 @@ const pawn: Routine[] = [
     emote(p, 'scared', sneak)
     emote(p, 'smile', relief)
   }],
-  ['Heavyweight tryouts', 703, ({ p, t, u, hold, land }) => {
+  ['Heavyweight tryouts', 703, ({ p, s, t, u, hold, land }) => {
     // A slow flex, then drag the whole weight along the felt.
     p.advance = ramp(u, .216, .834)
     p.stretch += .204 * hold - .16 * land
     p.pitch -= .264 * hold
-    both(p, hold, .064, .283, .012, .34, 'fist', .45)
-    p.headYaw = .377 * hold * wave(t, 1.25)
+    liftWeights(p, s, t, hold)
     emote(p, 'smug', hold)
     emote(p, 'oops', land)
   }],
@@ -185,16 +181,12 @@ const pawn: Routine[] = [
     emote(p, 'smug', hold)
     emote(p, 'oops', land)
   }],
-  ['Hold the elevator', 598, ({ p, t, u, hold, land }) => {
+  ['Hold the elevator', 598, ({ p, s, t, u, hold, land }) => {
     // Two steps in place. Only the final lunge makes the door.
     p.advance = .16 * ramp(u, 0, .65) + .84 * ramp(u, .631, 1)
     p.lift = .057 * skips(u, 3) + .185 * arc(u, 2 / 3, 1)
     p.pitch += .25 * hold + .203 * land
-    both(p, hold, -.059, .21, .328, -.364, 'open', .17)
-    p.stretch -= .142 * land
-    blink(p, accent(t, .701, .78, .835))
-    emote(p, 'scared', hold)
-    emote(p, 'oops', land)
+    elevator(p, s, t, hold, land)
   }],
 ]
 

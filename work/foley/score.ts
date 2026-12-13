@@ -26,6 +26,8 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  yap:[.070,.066], squawk:[.047,.046], pleats:[.086,.088], ribbon:[.005,.005],
+  teaBell:[.006,.006], ironDrop:[.006,.005], doorTrack:[.107,.125], liftChime:[.009,.009],
   glove:[.128,.113], hic:[.0455,.0454], paper:[.087,.067], whisper:[.061,.069], shutter:[.012,.013],
 }
 
@@ -96,14 +98,27 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
     case 'p':
       if (v === 1 || v === 3) stride(2)
       if (v === 2) stride(4)
-      if (v === 4) s.add('yap', .125, .148)
-      if (v === 5) rustle()
+      if (v === 4) {
+        prop('yap',.239,.139,1.03)
+        prop('squawk',.535,.066,1)
+      }
+      if (v === 5) {
+        if (!antics) rustle()
+        prop('pleats',.275,.116,1.08)
+        prop('ribbon',.402,.124,1.17)
+        prop('pleats',.63,.087,1.3)
+        prop('glove',.784,.12,1.41)
+      }
       if (v === 6) {
         s.land(role, .402, .4)
         s.land(role, .617, .38)
       }
       if (v === 7) s.add('felt', .28, .062, .8)
-      if (v === 8 || v === 9) s.add('glove', v === 9 ? .17 : .25, .15, 1.37)
+      if (v === 8 && antics) {
+        prop('teaBell',.325,.107,1.12)
+        prop('ironDrop',.719,.178,.94)
+      }
+      if (v === 8 && !antics || v === 9) s.add('glove', v === 9 ? .17 : .25, .15, 1.37)
       if (v === 10 || v === 11) stride(3)
       if (v === 1) prop('paper',.284,.135,1.08)
       if (v === 3) {
@@ -111,6 +126,12 @@ function walk(s: Score, spec: MoveSpec, antics: boolean) {
         prop('knock',.742,.096,1.53)
       }
       if (v === 10) prop('glove',.464,.144,1.38)
+      if (v === 11) {
+        prop('doorTrack',.208,.122,1.25)
+        prop('doorTrack',.499,.149,.89)
+        prop('knock',.542,.108,1.11)
+        prop('liftChime',.799,.18,1)
+      }
       break
     case 'n':
       s.add('knock', .08, .183, .91)

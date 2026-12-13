@@ -7,6 +7,7 @@ import { curtains, finaleReasons } from '../../work/russian-comedy/finales'
 import { isDelivery, previousVisit } from '../../work/russian-comedy/deliveries'
 import { specialPlays } from '../../work/russian-comedy/variants'
 import { plays } from '../../work/russian-comedy/trios'
+import { moveWords } from '../../work/ru-move-words'
 import { groups, scriptsFor, type Clip } from './catalogue'
 
 export function billing(clip:Clip){
@@ -24,6 +25,27 @@ const pieceKey:Record<string,string>={
   л:'r',ладья:'r',ладью:'r',ф:'q',ферзь:'q',ферзя:'q',королева:'q',королеву:'q',кр:'k',король:'k',
 }
 const terms=(query:string)=>fold(query).split(' ').filter(Boolean)
+
+// Include visible props and gestures even with dialogue off. Keep short
+// words exact so e.g. мат (mate) can't also match матрас (mattress).
+const cues=new Map(Object.entries(moveWords).map(([id,list])=>[id,terms(list)]))
+const connectors=new Set(['with','and','the','a','an','in','on','с','со','и','в','во','на'])
+// The rest of the search accepts fragments. These short rule names also
+// occur inside common unrelated words (шахматы, material, teammate).
+const ruleWords:Record<string,RegExp>={
+  'мат':/(^| )мат(а|у|ом|е|ы|ов)?( |$)/,
+  'шах':/(^| )шах(а|у|ом|е|и|ов)?( |$)/,
+  'пат':/(^| )пат(а|у|ом|е|ы|ов)?( |$)/,
+  mate:/(^| )(check)?mate[ds]?( |$)/,
+  check:/(^| )check(s|ed|ing)?( |$)/,
+  draw:/(^| )draw(s|n)?( |$)/,
+}
+const has=(text:string,w:string)=>Object.hasOwn(ruleWords,w)?ruleWords[w].test(text):text.includes(w)
+function remembered(clip:Clip,words:string[]){
+  const keys=cues.get(clip.id)
+  if(!keys)return false
+  return words.length>0&&words.every(w=>keys.some(key=>w.length>=4?key.startsWith(w):key===w))
+}
 
 function tags(clip:Clip) {
   if(clip.spectator)return 'front row spectator audience seats theatre first row первый ряд зрители зал театр партер'
@@ -119,14 +141,16 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
       c.sketch==='office-hours'||c.trio==='snooze'||c.specialPlay?.startsWith('house-')).map(clip=>({clip}))
   if(['en passant','ep','e p','взятие на проходе','на проходе'].includes(normalized))
     return clips.filter(c=>c.special==='enPassant'||c.table==='pass').map(clip=>({clip}))
-  const words=terms(query)
+  const words=terms(['шах и мат','шах мат'].includes(normalized)?'мат':
+    ['check and mate','check mate'].includes(normalized)?'mate':query)
+  const content=words.filter(w=>!connectors.has(w))
   // In Russian notation a colon between two pieces can mark a capture.
   // Leave punctuation in free-form dialogue alone.
   const notation=query.includes(':')?fold(query.trim().replace(/^([а-яёa-z]+)\s*:\s*([а-яёa-z]+)$/iu,'$1 x $2')):normalized
   const pair=/^([a-zа-я]+?) *(?:x|х|takes|берет|бьет) *([a-zа-я]+)$/.exec(notation)
   const a=pair&&(pieceKey[pair[1]]??pair[1]),b=pair&&(pieceKey[pair[2]]??pair[2])
   const known=(s:string|null)=>s&&/^(?:[pnbrqk]|pawn|knight|bishop|rook|queen|king)$/.test(s)
-  const exact:Result[]=[],quotes:Result[]=[],names:Result[]=[],headings:Result[]=[],results:Result[]=[]
+  const exact:Result[]=[],quotes:Result[]=[],names:Result[]=[],headings:Result[]=[],actions:Result[]=[],results:Result[]=[]
   for(const clip of clips){
     if(a&&b&&known(a)&&known(b)){
       if(clip.group==='captures'&&[clip.role,roleName[clip.role].toLowerCase()].includes(a)&&
@@ -161,12 +185,15 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
       names.push({clip})
       continue
     }
-    const remaining=words.filter(word=>!title.includes(word))
+    const remaining=words.filter(word=>!has(title,word)&&
+      !(word==='королева'&&[clip.role,clip.partner,clip.third].includes('q')))
+    const hints=remaining.filter(w=>!connectors.has(w))
     if(!remaining.length) headings.push({clip})
+    else if((!hints.length&&content.length>=2)||remembered(clip,hints)) actions.push({clip})
     else if(options.frequency!=='off') {
       if(clip.personal){
         const text=fold(partFor(clip.personal,options.style).flat().join(' '))
-        if(remaining.every(w=>text.includes(w)))results.push({clip})
+        if(remaining.every(w=>has(text,w)))results.push({clip})
         continue
       }
       if(clip.serial){
@@ -174,7 +201,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
         const shared=['setup','middle'].map(m=>both(dialogue(id,m as 'setup'|'middle')![1])).join(' ')
         const line=endings(id).findIndex(m=>{
           const text=fold(shared+' '+both(dialogue(id,m)![1]))
-          return remaining.every(word=>text.includes(word))
+          return remaining.every(word=>has(text,word))
         })
         if(line!==-1)results.push({clip,line})
         continue
@@ -183,12 +210,12 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
         const story=clip.specialPlay?specialPlays.get(clip.specialPlay)!:
           clip.finale?curtains.get(clip.finale)!:clip.trio?plays.get(clip.trio)!:stories.get(clip.sketch!)!
         const text=fold(story.lines.map(([,,ru,en])=>ru+' '+en).join(' '))
-        if(remaining.every(word=>text.includes(word)))results.push({clip})
+        if(remaining.every(word=>has(text,word)))results.push({clip})
         continue
       }
       const line=scriptsFor(clip,options).findIndex(s=>{
         const exchange=fold(both(s.line)+' '+both(s.reply??''))
-        return remaining.every(word=>exchange.includes(word))
+        return remaining.every(word=>has(exchange,word))
       })
       if(line!==-1)results.push({clip,line})
     }
@@ -197,7 +224,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
   // reader has typed or pasted the precise title from the programme.
   const spelled=(c:Clip)=>Number([c.name,ru(c.name)].includes(query.trim()))
   exact.sort((a,b)=>spelled(b.clip)-spelled(a.clip)||Number(!!b.clip.sketch)-Number(!!a.clip.sketch))
-  return [...exact,...names,...quotes,...headings,...results]
+  return [...exact,...names,...quotes,...headings,...actions,...results]
 }
 
 /** A shared URL may select a clean line even though another cast has a

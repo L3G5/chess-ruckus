@@ -273,3 +273,9 @@ The tipsy knight has an audience on both sides of the board. In the wide view fr
 A king helpfully paints a path to the door. It starts one square away. Use the two kings for the [four dead ends](../ru-ties/index.ts) even if a knight played the final move. Leave only the witnesses who were there. In a bare-king ending the only other actor is the moth.
 
 [The record](../ru-tie-props/record.ts) gave us a useful distinction. The machine can’t learn. The actors can. The scratch sounds the same three times and the crowd jumps early the last time. The [library player](ties-browser.mjs) can show all sixteen pairs of lines, and a [replay](ties-live.mjs) can switch costumes mid-sentence without changing the ending.
+
+### 13 December, 04:05 UTC · Из зала просят потише
+
+The megaphone is the [union rep’s](../ru-pawn-weight/acting.ts) whole audience. He points at the workers and forgets which way he’s holding it. The [dancer](../ru-pawn-rush/props.ts) keeps a straight face long enough to miss the departure of the bow. Keep the bell in the lift scene dignified. The doors are gone but the lift knows what floor this is.
+
+The [browser test](pawns-browser.mjs) reads the actual audio data at four different speeds, enlarges each move and searches by remembered objects. The Russian query `пешка с гирями` works in the English library too.

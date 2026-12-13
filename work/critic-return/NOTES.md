@@ -70,3 +70,7 @@ node work/critic-return/check.mjs isolated built four
 HOST_ENGINE=firefox GUEST_ENGINE=chromium RELOADS=2 node work/critic-return/check.mjs isolated built
 HOST_ENGINE=webkit GUEST_ENGINE=chromium node work/critic-return/check.mjs isolated built
 ```
+
+## Public build a353a5e
+
+On GitHub Pages, a Firefox guest returned to the Chromium host as B Black in 3.91 seconds after clicking Join. The other guests stayed connected. After two drops and two captures the same two reserve pawns had returned in their original order. All four BPGN exports agreed before refresh, after rejoining and after continuing. The host closed the room with zero remaining frames. Reproduce with `node work/critic-return/check.mjs isolated pages four` in four temporary profiles on one computer.

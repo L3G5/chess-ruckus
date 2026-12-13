@@ -155,7 +155,7 @@ export class Theatre {
     if(['n4','n6'].includes(clip.id)) this.pivot.y+=.08
     if(clip.special==='drop'||clip.id==='n10') this.pivot.y+=.15
     if(clip.id==='n10'||clip.id==='pass'||clip.id==='castle960'||clip.special==='drop') this.height+=.21
-    this.padding=['p2','p3','p10','q2','bxn','b9','qxn-flirt','r1'].includes(clip.id)?1.98:1.45
+    this.padding=['p2','p3','p10','p11','q2','bxn','b9','qxn-flirt','r1'].includes(clip.id)?1.98:1.45
     if(this.street){
       this.pivot.y=this.street.id==='snowball'?.75:.70
       this.height=2.17

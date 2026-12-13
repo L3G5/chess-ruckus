@@ -5,7 +5,7 @@ import type { Clip } from './catalogue'
 // Choose a point where the prop, action and expression read together.
 // A move stops here only after it has played through to the landing.
 const poses:Record<Role,readonly number[]>={
-  p:[.43,.36,.42,.30,.45,.38,.32,.50,.49,.38,.447,.61],
+  p:[.43,.36,.42,.30,.55,.731,.32,.50,.49,.38,.447,.63],
   n:[.44,.40,.50,.44,.55,.43,.48,.36,.43,.33,.50,.46],
   b:[.38,.48,.31,.52,.47,.51,.49,.48,.49,.45,.52,.48],
   r:[.48,.44,.35,.43,.46,.53,.43,.51,.43,.46,.50,.57],

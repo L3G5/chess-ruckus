@@ -1,6 +1,7 @@
 import { props as groupSounds } from '../ru-ensemble-foley/props'
 import { tieSounds } from '../ru-tie-foley/props'
-const props={...groupSounds,...tieSounds}
+import { pawnSounds } from '../ru-pawn-foley/props'
+const props={...groupSounds,...tieSounds,...pawnSounds}
 
 // Original short, mono performances. The mixer reuses these at different
 // pitches and positions. A second take of each keeps repeated contacts alive.

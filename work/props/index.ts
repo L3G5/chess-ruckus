@@ -10,6 +10,8 @@ import {
 } from './frame'
 import { interludeProps } from '../ru-props'
 import { encores, microphone, stamp, wheel } from './captures'
+import { tutu, liftDoors } from '../ru-pawn-rush/props'
+import { unionRep, heavyweight } from '../ru-pawn-weight/props'
 import { eyewear, manager, swagger } from './pawns'
 
 function toast(root:Group):Animate {
@@ -464,6 +466,8 @@ function disguise(root:Group):Animate {
 const acts:Record<string,Builder> = {
   'Filing a grievance':grievance, 'Lunch break':lunch,
   'Acting manager':manager, 'Borrowed swagger':swagger,
+  'Union rep':unionRep, 'Heavyweight tryouts':heavyweight,
+  'Dress rehearsal':tutu, 'Hold the elevator':liftDoors,
   'Collection plate':collection, 'Breaking news':semaphore,
   'Stop right there':halt, 'Level check':level,
   'Curtain call':flowers, 'Behind the fan':fan,

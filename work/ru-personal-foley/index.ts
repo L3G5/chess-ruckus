@@ -17,6 +17,7 @@ const books: Record<Era,Book> = {court,festival:court,medieval,modern}
 // A hard contact needs more peak level than a long note. Leave the foreground
 // free for the actual chess move, including when the other board is in play.
 const level:Record<Sound,number> = {
+  squawk:.046,pleats:.077,ribbon:.107,teaBell:.08,ironDrop:.129,doorTrack:.081,liftChime:.088,
   paintRoll:.108,peel:.099,stuckRecord:.085,breathPuff:.079,wick:.095,tinyWings:.082,
   bell:.079, bubble:.099, splash:.113, sizzle:.078, splat:.118,
   wood:.121, knock:.123, stamp:.137, cork:.132, glass:.067, string:.062,
@@ -28,6 +29,7 @@ const level:Record<Sound,number> = {
 }
 // In seconds, measured from the start of the sample at its natural pitch.
 const rise:Partial<Record<Sound,number>> = {
+  squawk:.047,pleats:.087,ribbon:.005,teaBell:.006,ironDrop:.006,doorTrack:.116,liftChime:.009,
   paintRoll:.133,peel:.092,stuckRecord:.17,breathPuff:.149,wick:.004,tinyWings:.02,
   glove:.115, felt:.078, paper:.092, air:.134, hinge:.115, skid:.103,
   ascend:.113, descend:.147, grunt:.084, chirp:.045, squeak:.074, hum:.1,
