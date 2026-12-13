@@ -81,7 +81,10 @@ await withReel('scoresheet',async({p,engine,el,film,click,snap,view,seek,url})=>
   for(const [i,preferences] of [{frequency:'off'},{antics:false}].entries()){
     await prepare(i?'house-king':'postcard-queen',i,preferences)
     assert.equal(await el(ticket).count(),0)
-    await click('.history-list button[data-replay]')
+    // Q@d4+ can still give a silent alarm when conversation is muted.
+    // With physical comedy off the extra performance must be absent.
+    assert.equal(await el('.history-list button[data-part=reaction]').count(),i?0:1)
+    await click('.history-list button[data-replay]:not([data-part])')
     assert.equal(await el('[data-film=variant]').count(),0)
     assert.ok(await el('#clip-name').isVisible())
   }

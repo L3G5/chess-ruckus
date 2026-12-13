@@ -25,6 +25,18 @@ export const roomRu:Record<string,string>={
   'Online play needs a browser with WebRTC. Tabs on this device can still connect.':'Для игры по сети нужен браузер с WebRTC. Вкладки на одном устройстве по-прежнему могут соединиться.',
   'Room not found. Check the code and make sure the host is online.':'Комната не найдена. Проверьте код и убедитесь, что ведущий в сети.',
   'Another tab is hosting this room. Close it before resuming.':'Эта комната открыта в другой вкладке. Сначала закройте её.',
+  'The connection dropped. Trying again…':'Нет соединения. Пробуем ещё раз…',
+  'This browser couldn’t connect to the host.':'Не удалось связаться с ведущим.',
+  'Ask the host to reload their original tab and choose Resume as host. Then choose Reconnect here.':
+    'Попросите ведущего обновить вкладку с игрой и нажать «Вернуться ведущим». Затем нажмите здесь «Подключиться снова».',
+  'If a guest can’t return, reload this tab and choose Resume as host. Then ask the guests to reconnect. Moves and seats are saved. Local photos are cleared.':
+    'Если игрок не может вернуться, обновите эту вкладку и нажмите «Вернуться ведущим». Затем попросите остальных подключиться снова. Ходы и места сохранятся, а ваши фото исчезнут.',
+  'Keep this tab open. This browser couldn’t save your place for a reload.':
+    'Не закрывайте и не обновляйте эту вкладку. Браузеру не удалось сохранить ваше место.',
+  'Switching browsers mid-game? Leave the room and ask the host to open your seat. Then use the same invitation.':
+    'Меняете браузер во время партии? Выйдите из комнаты и попросите ведущего освободить ваше место. Затем откройте то же приглашение.',
+  'If a player changes browsers, choose Open seat so they can rejoin with the same invitation.':
+    'Если игрок меняет браузер, нажмите «Освободить». Он сможет вернуться по той же ссылке.',
   'The connection service is unavailable. You can still use another tab in this browser.':'Сервис связи недоступен. Можно играть в соседних вкладках этого браузера.',
   'Opening the room…':'Открываем комнату…','Connecting to the host…':'Соединяемся с ведущим…',
   'Game over. A rematch starts when everybody agrees.':'Игра окончена. Реванш начнётся, когда все согласятся.',

@@ -1,0 +1,107 @@
+// In a four-player room, return the second of two identical-role pieces.
+import assert from 'node:assert/strict'
+import {room,log,all,val,nav,dlg,snap,wait,yours,theirs} from './players.mjs'
+import {play,compare,signal,signalSeen,cleanSignal} from './controls.mjs'
+const guest=process.argv.includes('webkit')?'webkit':'firefox'
+const engines=process.argv.includes('mixed')?['chromium',guest,guest==='webkit'?'firefox':'webkit','chromium']
+ :process.argv.includes(guest)?['chromium',guest]:[]
+const replace=process.argv.includes('replace')
+const test='pawns-'+(engines[1]||'chromium')+(replace?'-replace':'')
+const tokens=p=>p.locator('#my-pocket [data-drop]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label').split(', ').at(-1)))
+await room({test,engines,replace},async({ps,Aw,Ab,Bw,Bb,fresh})=>{
+ await Promise.all([nav(Ab,'locale'),nav(Bw,'locale')])
+ await Promise.all([play(Aw,'e2','e4','e4'),play(Bw,'c2','c4','c4')])
+ await play(Ab,'d7','d5','d5')
+ await play(Aw,'e4','d5','exd5')
+ await play(Ab,'c7','c6','c6')
+ await play(Aw,'d5','c6','dxc6')
+ await Bb.locator('#tray-open').waitFor()
+ const names=await tokens(Bb)
+ log('B Black reserve before reload',names)
+ assert.equal(new Set(names).size,2)
+ log('Guest clicked reload')
+ const paused=wait(Aw,'#turn',/Paused/).then(()=>{log('Host shows Paused');return Date.now()})
+ await Bb.reload({waitUntil:'commit'})
+ await Bb.locator('#join-code').waitFor({timeout:180000})
+ log('Guest sees join form')
+ const pauseTime=await paused
+ log('Guest clicking Join room',Date.now()-pauseTime,'ms after host Paused')
+ await dlg(Bb,'apply')
+ async function rejoined(p,tries){
+   const retry=p.locator('dialog [data-do=retry]')
+   const returned=p.locator('#tray-open')
+   for(let i=0;i<=tries;i++){
+     const t=Date.now()
+     log('Joining',await p.locator('.room-status').allInnerTexts())
+     await retry.or(returned).first().waitFor()
+     if(await returned.isVisible()){
+       log('Returned after',Date.now()-t,'ms')
+       return true
+     }
+     log('Reconnect offered after',Date.now()-t,'ms',await val(p,'.room-status'))
+     if(i===tries)return false
+     log('Clicking Reconnect')
+     await retry.click()
+     await retry.waitFor({state:'hidden'})
+   }
+ }
+ const back=await rejoined(Bb,replace?0:2)
+ if(replace){
+   if(back)await nav(Bb,'room')
+   await dlg(Bb,'leave')
+   if(await Bb.locator('dialog [data-do=exit]').isVisible())await dlg(Bb,'exit')
+   await nav(Aw,'room')
+   if(!back)await dlg(Aw,'release-Bb')
+   await wait(Aw,'.room-seat[data-chair=Bb] small',/Open/)
+   log('B Black seat open, replacing with fresh context in the same browser')
+   await Aw.locator('dialog .close').click()
+   Bb=await fresh(Bb)
+   log('Fresh guest clicking Join room')
+   await dlg(Bb,'apply')
+   assert(await rejoined(Bb,1),'Fresh guest failed to rejoin')
+ }else{
+   assert(back,'Guest failed to rejoin')
+ }
+ await Bb.locator('#tray-open').waitFor()
+ await yours(Bb)
+ await yours(Ab)
+ await theirs(Aw)
+ assert.deepEqual(await tokens(Bb),names)
+ log('After B Black returned, the same two names are in the reserve',names)
+ await Bb.locator('#tray-open').click()
+ const second=Bb.locator('#reserve-card [data-pick="1"]')
+ await second.waitFor()
+ await snap(Bb,'second-pawn')
+ assert((await second.innerText()).includes(names[1]))
+ await second.click()
+ assert((await val(Bb,'#player h2')).includes(names[1]))
+ await play(Bb,'*','d5','P@d5')
+ assert.deepEqual(await tokens(Bb),[names[0]])
+ await signal(Ab,'p')
+ await signalSeen(Bw,/Partner asks · Pawn/)
+ await signal(Bw,'yes')
+ await signalSeen(Ab,/Пешка · Хорошо/)
+ await play(Bw,'c4','d5','cxd5')
+ await all([Ab,Bw],cleanSignal)
+ await Ab.locator('[data-drop="0"]').waitFor()
+ assert.deepEqual(await tokens(Ab),[names[1]])
+ log('Recaptured pawn reached A Black',await tokens(Ab))
+ await snap(Ab,'recaptured')
+ await play(Ab,'@0','d3','P@d3')
+ await play(Aw,'c2','d3','cxd3')
+ await Bb.locator('#tray-open').waitFor()
+ assert.deepEqual(await tokens(Bb),names)
+ log('Both pawns back in B Black reserve',await tokens(Bb))
+ await play(Bb,'e7','e5','e5')
+ await play(Bw,'f2','f3','f3')
+ await play(Bb,'a7','a6','a6')
+ await play(Bw,'g2','g4','g4')
+ await play(Bb,'d8','h4','Qh4#')
+ await all(ps,p=>p.locator('dialog.result[open]').waitFor())
+ const titles=await all(ps,p=>val(p,'#modal-title'))
+ log('Bughouse checkmate results',titles)
+ assert.deepEqual(titles,['Your team wins!','Ваша команда победила!','Победа соперников','Rivals win'])
+ await snap(Bb,'mate')
+ const bpgn=await compare(ps)
+ assert.match(bpgn,/4b\. Qh4# 1-0/)
+})

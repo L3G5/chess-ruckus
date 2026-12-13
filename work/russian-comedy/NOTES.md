@@ -245,3 +245,7 @@ Run `bash work/critic-dialogue/check.sh --current`. The 95 focused tests passed 
 A pawn at the theatre asks the rook to move diagonally. «Мне туда с пересадкой.» A king has previous experience of handing in his crown at the cloakroom. Keep these [six exchanges](../ru-spectator-reel/NOTES.md) in Antics. In a game, let the nearest blocking [spectator](../ru-spectators/NOTES.md) lean once, silently, if that would help us see a capture. Check both seats with real pieces [in the foreground](../ru-angle/NOTES.md).
 
 When the bishop takes the rook, the handle used to pass through a neighbour. Keep it tucked in until [the second knock](../ru-mop/NOTES.md). When the pawn brings the queen [a surplus zucchini](../ru-zucchini/NOTES.md), keep the passing hands lower and step aside. Both bits keep their original dialogue and sound cues.
+
+### 02:25 UTC · Ладушки and the missing pancake
+
+A player tried to watch the pancake dialogue again and tapped the reply. Another player chose a capture because the previous pawn's camera joke had finished late. Let the player [replay either line](../ru-replay/NOTES.md) under the title and the move that launched it. If the two pawns stayed quiet and just played «Ладушки», put the title below the move. Check both roles and the original timing when changing languages, undoing a move and reviewing board B.

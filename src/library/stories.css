@@ -59,9 +59,6 @@
 #cinema #after-move{display:flex;gap:4px 18px;justify-content:center;flex-wrap:wrap}
 #cinema #after-move button{gap:4px;min-height:32px}
 #cinema [data-film=lines]{gap:4px;font:600 .79em var(--body);font-variant-numeric:tabular-nums}
-.remarks .aside-play{flex:none;min-width:38px;min-height:38px;margin-left:auto;color:var(--gold);
-  border-radius:50%;background:#ffcd7512}
-.remarks .aside-play:hover{background:#ffcd7533}
 @media(max-width:740px),(max-height:540px){
   #cinema [data-film=lines]{flex-direction:column;gap:1px;min-width:30px;padding:0 3px}
   #cinema #after-move{column-gap:12px}

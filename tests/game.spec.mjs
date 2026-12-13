@@ -267,7 +267,7 @@ test('Classic accepts a move on the 3D board, replies and replays the same pair 
   await button(dialog, 'Redo').click()
   await expect(page.locator('#last')).toHaveText(last)
   await button(page, 'Moves').click()
-  await expect(dialog.locator('.history-list button')).toHaveText(['e4', reply])
+  await expect(dialog.locator('.history-list button:not([data-part])')).toHaveText(['e4', reply])
   const download = page.waitForEvent('download')
   await button(dialog, 'Save PGN').click()
   const file = await download
@@ -330,7 +330,7 @@ test('the result uses the mating move and one history click undoes just one loca
   await button(dialog,'Undo').click()
   await expect(page.locator('#last')).toHaveText(/g4$/)
   await button(page,'Moves').click()
-  await expect(dialog.locator('.history-list button')).toHaveText(['f3','e5','g4'])
+  await expect(dialog.locator('.history-list button:not([data-part])')).toHaveText(['f3','e5','g4'])
   await button(dialog,'Redo').click()
   await expect(page.locator('#last')).toHaveText(/Qh4#$/)
   await button(page,'Result').click()

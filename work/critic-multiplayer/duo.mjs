@@ -13,7 +13,7 @@ await lab(async({pages,add,join,launch})=>{
   await ready(g)
   await nav(g,'moves')
   await shot(g,'double-castle')
-  await g.locator('[data-replay="1"]').click()
+  await g.locator('[data-replay="1"]:not([data-part])').click()
   await g.locator('dialog.library').waitFor()
   await shot(g,'castle-replay')
   await nav(h,'resign')

@@ -11,7 +11,9 @@ await start(async p=>{
     if(u.origin!==local&&u.protocol!=='data:')remote.push(u.origin)
     if(r.method()!=='GET')uploads.push(r.method())
   })
-  await go(p,{cheeky:true,language:true,frequency:'often'})
+  // Avoid a nearer friend or a continuing story taking priority over the
+  // early-stride line. Keep e2 as the same named pawn with its photograph.
+  await go(p,{cheeky:true,language:true,frequency:'often'},['4k3/8/8/8/8/8/4P3/4K3 w - - 0 1'])
   await p.keyboard.press('c')
   await p.locator('#photo').setInputFiles({name:'dummy-private-image.png',mimeType:'image/png',buffer:fixture})
   await p.locator('[data-do=crop]').click()
@@ -26,7 +28,7 @@ await start(async p=>{
     game.voice.spoken.length=0
     game.director.ply=-1
     game.director.spoke=-Infinity
-    game.play(0,{from:12,to:28})
+    game.perform(0,{from:12,to:28},42)
     game.jobs=[]
     game.bots.forEach(b=>b.cancel())
   })
@@ -46,7 +48,7 @@ await start(async p=>{
     await p.locator('[data-tab=banter]').click()
     assert.equal(await p.evaluate(()=>document.querySelector('.remarks').textContent.includes(game.match.turns[0].remarks[0].text)),false)
     await p.locator('[data-tab=moves]').click()
-    await p.locator('[data-replay="0"]').click()
+    await p.locator('[data-replay="0"]:not([data-part])').click()
     await p.waitForSelector('#preview')
     const state=await p.evaluate(()=>{
       const l=game.menu.library,turn=game.match.turns[0],id=turn.result.piece.id
@@ -71,7 +73,7 @@ await start(async p=>{
   await p.locator('[data-do=remove]').click()
   await p.locator('[data-do=apply]').click()
   await p.keyboard.press('h')
-  await p.locator('[data-replay="0"]').click()
+  await p.locator('[data-replay="0"]:not([data-part])').click()
   const after=await p.evaluate(()=>{
     const l=game.menu.library,id=game.match.turns[0].result.piece.id
     return {photos:game.photos.size,replay:!!l.theatre.stage.actors.get(id).model.photo,lingering:document.querySelectorAll('img[src^="data:"]').length}

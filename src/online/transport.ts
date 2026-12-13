@@ -7,7 +7,7 @@ export interface Link {
   receive:(data:unknown)=>void
   ended:()=>void
 }
-export type Signal='connecting'|'cloud'|'tab'|'unreachable'|'missing'|'inuse'|'webRTC'
+export type Signal='connecting'|'cloud'|'tab'|'unreachable'|'missing'|'inuse'|'webRTC'|'route'
 type Hooks={linked:(link:Link)=>void,status:(s:Signal)=>void}
 type ChannelPacket={from:string,to?:string,type:'ping'|'available'|'hello'|'send'|'bye',data?:unknown,locked?:boolean}
 const noop=()=>{}
@@ -112,8 +112,12 @@ export class Transport {
     this.hooks.linked(link)
   }
 
-  private attach(c:DataConnection,peer:Peer){
-    let live=false
+  private attach(c:DataConnection,peer:Peer,failed?:()=>void){
+    // A failed negotiation can end before PeerJS emits open or close.
+    // Report that to the dialling guest without disturbing a live room.
+    let live=false,ended=false
+    const rtc=c.peerConnection
+    const state=()=>{if(rtc.connectionState==='failed')link.close()}
     const link:Link={
       receive:noop,ended:noop,
       send:data=>{
@@ -121,18 +125,22 @@ export class Transport {
         try{void Promise.resolve(c.send(data)).catch(()=>link.close())}catch{link.close()}
       },
       close:()=>{
+        if(ended)return
+        ended=true
+        rtc?.removeEventListener('connectionstatechange',state)
         const opened=this.remote.delete(link)
-        const wasLive=live
         live=false
-        if(wasLive||c.open)c.close()
+        c.close()
         if(opened)link.ended()
+        else if(!this.closed&&this.peer===peer&&!this.seen)failed?.()
       },
     }
+    rtc?.addEventListener('connectionstatechange',state)
     c.on('error',()=>link.close())
     c.on('close',()=>link.close())
     c.on('data',d=>{if(live)link.receive(d)})
     c.on('open',()=>{
-      if(this.closed||this.peer!==peer||(!this.host&&this.seen)){c.close();return}
+      if(ended||this.closed||this.peer!==peer||(!this.host&&this.seen)){c.close();return}
       this.seen=true
       live=true
       this.remote.add(link)
@@ -165,12 +173,15 @@ export class Transport {
       }
       this.hooks.status(issue)
     }
-    this.timer=window.setTimeout(()=>fail('unreachable'),20000)
+    // Only a signaling failure means the service is unavailable. Once a
+    // guest reaches the service, a timeout concerns the path to the host.
+    let dialling=false
+    this.timer=window.setTimeout(()=>fail(dialling?'route':'unreachable'),20000)
     try{
       const {Peer}=await import('peerjs')
       if(this.closed||this.epoch!==current)return
       const destination='chess-ruckus-v2-'+this.code.toLowerCase()
-      const peer=this.peer=new Peer(this.host?destination:'cr-guest-'+this.id,{secure:true,debug:0})
+      const peer=this.peer=new Peer(this.host?destination:'cr-guest-'+token(),{secure:true,debug:0})
       peer.on('open',()=>{
         if(peer!==this.peer)return
         window.clearTimeout(this.retry)
@@ -178,7 +189,8 @@ export class Transport {
           window.clearTimeout(this.timer)
           this.hooks.status('cloud')
         }else if(!this.seen){
-          this.attach(peer.connect(destination,{serialization:'binary',reliable:true}),peer)
+          dialling=true
+          this.attach(peer.connect(destination,{serialization:'binary',reliable:true}),peer,()=>fail('route'))
         }
       })
       peer.on('connection',c=>{

@@ -12,13 +12,10 @@ import { curtainFor } from '../game/finale'
 import { variantStory } from '../library/variants'
 import { specialPlays } from '../../work/russian-comedy/variants'
 import { curtains } from '../../work/russian-comedy/finales'
-import { recordedStory } from '../game/serial'
-import { series } from '../../work/russian-comedy/serials'
-import { recordedPersonal } from '../game/personal'
-import { recordedAct } from '../game/exchange'
+import {banter,silentTakes} from './banter'
 import type { Screening } from '../library/links'
 import type { Turn } from '../game/match'
-import {bindText,languages,localize,localeCode,localeTitle,otherLocale,pieceName,russian,t} from '../i18n'
+import {bindText,languages,localize,localeCode,localeTitle,otherLocale,russian,t} from '../i18n'
 import {guideRu} from '../i18n/guide'
 import { Room } from '../online/room'
 import { readCode,pretty } from '../online/invite'
@@ -696,37 +693,28 @@ export class Dialogs {
     let body=''
     if(this.active==='banter') {
       const remarks=voice.archive
-      const stages=new Map(match.turns.flatMap((turn,index)=>{
-        const story=recordedStory(turn,options)
-        const paired=options.antics&&turn.reaction&&(turn.scene?.stunt||turn.scene?.chorus)&&turn.remarks?.length
-        const part=story?'serial':recordedAct(turn,options)||recordedPersonal(turn,options)?'exchange':paired?'reaction':undefined
-        return part?[[turn.remarks![0],{index,part,story}] as const]:[]
-      }))
-      body='<div class="remarks">'+(remarks.length?remarks.map(s=>{
-        const show=stages.get(s)
-        const story=show?.story
-        const title=story?'<small>'+escapeHTML(t(series.get(story.id)!.title[1]))+' · '+story.steps.length+'</small>':''
-        const label=show?.part==='serial'?'Watch story':show?.part==='reaction'?'Watch reaction':'Watch exchange'
-        const replay=!show?'':'<button class="aside-play" data-replay="'+show.index+
-          '" data-part="'+show.part+'" title="'+label+'" aria-label="'+label+'">'+icon('CirclePlay',21)+'</button>'
-        return `<div>${thumb(s.piece,options.style,this.game.photos.get(s.piece.id))}<p><strong>${escapeHTML(t(s.name))} · ${pieceName(s.piece.color,s.piece.role)}</strong>${escapeHTML(s.text)}${title}</p>${replay}</div>`
-      }).join(''):message(options.frequency==='off'?'Piece chatter is off.':'No one’s said a word yet.'))+'</div>'
+      body='<div class="remarks voices">'+(remarks.length?banter(match.turns,remarks,options,this.game.photos):
+        message(options.frequency==='off'?'Piece chatter is off.':'No one’s said a word yet.'))+'</div>'
     } else {
       const board=this.active==='other'?1:0
       const list=match.moves(board)
       const rows:string[]=[]
+      const silent=silentTakes(options)
       list.forEach(({result,before},i)=>{
         const slot=before.fullmove-1
         if(!rows[slot]) rows[slot]='<small>'+before.fullmove+'.</small>'
         const at=match.turns.indexOf(list[i])
         const replay=`<button data-replay="${at}" aria-label="Replay ${escapeHTML(result.san)}" title="Replay ${roleName[result.piece.role]} to ${squareName(result.move.to)}">${icon(result.piece.role,17)}${escapeHTML(result.san)}${icon('CirclePlay',15)}</button>`
         const act=variantStory(match.turns,list[i],options)
-        if(act){
-          const title=escapeHTML(t(specialPlays.get(act)!.title[1]))
-          const label=(russian()?'Сценка':'Sketch')+' · '+title
-          rows[slot]+='<div class="double-bill">'+replay+'<button data-replay="'+at+'" data-part="variant" title="'+
-            label+'" aria-label="'+label+'">'+icon('Drama',16)+title+'</button></div>'
-        }else rows[slot]+=replay
+        const reaction=silent(list[i])
+        const extra=(part:'variant'|'reaction',label:string,title:string)=>{
+          const text=escapeHTML(label+' · '+title)
+          return '<button data-replay="'+at+'" data-part="'+part+'" title="'+text+'" aria-label="'+text+'">'+
+            icon('Drama',16)+escapeHTML(title)+'</button>'
+        }
+        const show=act?extra('variant',russian()?'Сценка':'Sketch',t(specialPlays.get(act)!.title[1])):''
+        const response=reaction?extra('reaction',t('Watch reaction'),reaction):''
+        rows[slot]+=show||response?'<div class="double-bill">'+replay+response+show+'</div>':replay
       })
       body=rows.length?'<div class="history-heading"><span>White</span><span>Black</span></div><div class="history-list">'+rows.map(row=>'<div>'+row+'</div>').join('')+'</div>':
         message('The first move is still up for grabs.')

@@ -24,9 +24,10 @@ await start(async p=>{
      game.voice.spoken.length=0
      const move=game.match.legal.find(m=>rules.play(game.match.home,m).san.startsWith(san))
      if(!move) throw Error('missing move '+san)
-     const push=game.match.push.bind(game.match)
-     game.match.push=(board,move)=>push(board,move,42+take)
-     game.play(0,move)
+     // Ten slap and imitation takes, six ensemble takes. Start both cycles
+     // at zero so this test still visits the original three gestures.
+     // With Nxd8, 30 also draws a capture eligible for the opt-in scene.
+     game.perform(0,move,30+take)
      game.jobs=[];game.bots.forEach(b=>b.cancel())
      game.time=game.main.finalTime+1
      game.main.tick(game.time)
@@ -36,13 +37,13 @@ await start(async p=>{
      return {lines:turn.remarks.map(s=>s.name+' '+s.text),seed:turn.seed,move:turn.result.move,stunt:stunt&&[stunt.actor.id,stunt.target.id],reaction:turn.reaction}
    },{san,take})
    const replay=async()=>{
-     await p.locator('[data-replay="0"]').click()
+     await p.locator('[data-replay="0"]:not([data-part])').click()
      await p.waitForSelector('#preview')
      return p.evaluate(()=>{
        const l=game.menu.library
        l.pause()
        l.seek(.5)
-       return {seed:l.seed,clip:l.clip.id,lines:[...document.querySelectorAll('#exchange p')].map(e=>e.textContent),reaction:!document.querySelector('#after-move').hidden}
+       return {seed:l.seed,clip:l.clip.id,lines:[...document.querySelectorAll('#exchange p')].map(e=>e.textContent),reaction:!!document.querySelector('#after-move:not([hidden]) [data-film=reaction]')}
      })
    }
    const r=await replay()

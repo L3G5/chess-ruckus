@@ -32,3 +32,7 @@ One outgoing request in each direction keeps the board clear. A request for a pi
 - `node work/critic-friends/signals.mjs` tests the four-person save on c6. Append `team` to play against bots. The four tabs ran with Chromium, Firefox and WebKit. Use `TOUCH=1` to test taps.
 - `node work/critic-friends/crowd.mjs` fills a phone reserve, opens it and picks a specific piece. `node work/critic-friends/swap.mjs` tests refusal, agreement, new seats and rematch votes.
 - `node work/multiplayer/online.mjs remote four` and `node work/multiplayer/online.mjs remote team` both passed over PeerJS using isolated Chromium profiles on this machine. A tab-only rehearsal missed a serialization failure. The first separate guest rejected a frame with null for a missing field. Snapshots now omit empty fields and `signals.test.ts` round-trips the binary format from the first join through the rematch.
+
+## Returning from another browser
+
+[The mixed-browser tests](../critic-publicroom/NOTES.md) include a Firefox guest that could play but could not reconnect. To preserve seats, the host refreshed the original tab and chose **Resume as host**. Then guests chose **Reconnect** or **Join room**. [The recovery checks](../ru-return/NOTES.md) cover the status text and the difference between a saved game and an out-of-date save. On a change of browser the host has to open the guest's seat. Reloading a tab clears the photos in that tab.

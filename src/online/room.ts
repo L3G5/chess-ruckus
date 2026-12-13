@@ -53,8 +53,12 @@ export class Room {
       status:s=>{
         if(this.closed)return
         this.signal=s
-        if(!table&&this.playing&&!this.uplink&&!this.problemLost&&
-          (s==='unreachable'||s==='missing'||s==='inuse'))this.autoRetry()
+        if(!table&&!this.uplink&&!this.problemLost){
+          // A returning tab has no frame until the host sends the record.
+          // Give a failed guest connection one fresh route even then.
+          if(s==='route')this.autoRetry(this.playing?3:1)
+          else if(this.playing&&(s==='unreachable'||s==='missing'||s==='inuse'))this.autoRetry()
+        }
         if(table&&s==='cloud'&&this.problem==='lost')this.problem=undefined
         this.changed()
       },
@@ -72,6 +76,7 @@ export class Room {
     this.pipe.start()
   }
   get host(){return !!this.table}
+  get retrying(){return !!this.reconnectAt}
   get connected(){return this.host||!!this.uplink&&!this.problemLost}
   get problemLost(){return this.problem==='closed'||this.problem==='lost'||this.problem==='invalid'||
     this.problem==='full'||this.problem==='duplicate'}
@@ -81,7 +86,12 @@ export class Room {
   }
   get playing(){return !!this.frame?.round}
   get blocked(){return !this.complete||!!this.pending}
-  get mayRestore(){return !!roomMemory(this.code,'host')}
+  get mayRestore(){
+    // A tab can run out of space after a successful save. Only suggest
+    // a refresh when the browser still holds the current position.
+    return this.table?roomMemory(this.code,'host')===JSON.stringify(this.table.save()):
+      roomMemory(this.code,'guest')===this.key
+  }
 
   private accept(link:Link){
     const t=this.table!
@@ -133,6 +143,7 @@ export class Room {
     if(this.closed||this.uplink){link.close();return}
     this.uplink=link
     window.clearTimeout(this.reconnectAt)
+    this.reconnectAt=0
     this.last=Date.now()
     link.ended=()=>{
       if(this.closed||link!==this.uplink)return
@@ -140,8 +151,8 @@ export class Room {
       this.pending=0
       if(this.problemLost)return
       this.problem='lost'
-      this.changed()
       this.autoRetry()
+      this.changed()
     }
     link.receive=(value)=>{
       if(this.closed||link!==this.uplink)return
@@ -280,13 +291,14 @@ export class Room {
     }
     if(this.uplink&&(now-this.last>95000||this.pending&&now-this.sentAt>18000))this.uplink.close()
   }
-  private autoRetry(){
-    window.clearTimeout(this.reconnectAt)
-    if(!this.host&&this.retry++<3)this.reconnectAt=window.setTimeout(()=>this.reconnect(),1500*this.retry)
+  private autoRetry(limit=3){
+    if(this.host||this.reconnectAt||this.retry>=limit)return
+    this.reconnectAt=window.setTimeout(()=>this.reconnect(),1500*++this.retry)
   }
   reconnect(fresh=false){
     if(this.closed)return
     window.clearTimeout(this.reconnectAt)
+    this.reconnectAt=0
     if(!this.host&&fresh){
       this.key=token()
       roomMemory(this.code,'guest',this.key)

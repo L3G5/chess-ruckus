@@ -35,11 +35,13 @@ export const issues:Record<Problem,string>={
   unavailable:'That seat or action is no longer available.',
 }
 export function roomMessage(r:Room){
+  if(r.retrying)return 'The connection dropped. Trying again…'
   if(r.problem)return issues[r.problem]
   if(!r.connected||r.host&&!r.complete){
     if(r.signal==='webRTC')return 'Online play needs a browser with WebRTC. Tabs on this device can still connect.'
     if(r.signal==='missing')return 'Room not found. Check the code and make sure the host is online.'
     if(r.signal==='inuse')return 'Another tab is hosting this room. Close it before resuming.'
+    if(r.signal==='route')return 'This browser couldn’t connect to the host.'
     if(r.signal==='unreachable')return 'The connection service is unavailable. You can still use another tab in this browser.'
     if(r.signal==='connecting')return r.host?'Opening the room…':'Connecting to the host…'
   }
@@ -65,7 +67,7 @@ export function roomPanel(r:Room){
   const body:string[]=[]
   body.push('<div class="invite"><div><small>Room code</small><strong>'+pretty(r.code)+'</strong></div>'+copy+'</div>')
   body.push('<p class="room-status" role="status">'+roomMessage(r)+'</p>')
-  if(!r.complete&&(r.problemLost||['unreachable','missing','webRTC','inuse'].includes(r.signal))){
+  if(!r.complete&&!r.retrying&&(r.problemLost||['unreachable','missing','webRTC','inuse','route'].includes(r.signal))){
     body.push('<div class="repair">'+button('Reconnect','RefreshCw','retry','action',true)+
       (r.problem==='duplicate'?button('Join another seat','Users','fresh','simple',true):'')+'</div>')
   }
@@ -113,7 +115,15 @@ export function roomPanel(r:Room){
       '<span><b>Teammate</b><span>'+seatName(partner(f.you),true)+'</span></span></div>')
   }
   body.push('<input id="manual-link" type="text" readonly aria-label="Invitation link" hidden value="'+escapeHTML(inviteLink(r.code))+'">')
-  body.push('<p class="tip">Keep this tab open during play. Reload here to recover a disconnected match.</p>')
+  if(!r.host&&r.signal==='route'&&!r.retrying&&!r.connected){
+    body.push('<p class="tip">Ask the host to reload their original tab and choose Resume as host. Then choose Reconnect here.</p>')
+    body.push('<p class="tip">Switching browsers mid-game? Leave the room and ask the host to open your seat. Then use the same invitation.</p>')
+  }else if(r.host&&f?.held.length){
+    if(r.mayRestore)body.push('<p class="tip">If a guest can’t return, reload this tab and choose Resume as host. Then ask the guests to reconnect. Moves and seats are saved. Local photos are cleared.</p>')
+    else body.push('<p class="tip">Keep this tab open. This browser couldn’t save your place for a reload.</p>')
+    body.push('<p class="tip">If a player changes browsers, choose Open seat so they can rejoin with the same invitation.</p>')
+  }else if(!r.mayRestore)body.push('<p class="tip">Keep this tab open. This browser couldn’t save your place for a reload.</p>')
+  else body.push('<p class="tip">Keep this tab open during play. Reload here to recover a disconnected match.</p>')
   let actions=button(r.host?'End room':'Leave room','X','leave','simple',true)
   if(r.playing){
     actions+=r.record?.outcome&&!f?.votes.includes(f.you)?action('Rematch','rematch',r.blocked):''
