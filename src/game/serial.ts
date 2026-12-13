@@ -1,6 +1,7 @@
 import { kingSquare, type Piece } from '../../work/chess'
 import { serials } from '../../work/ru-serials'
 import { dialogue, ended, latest, series, type Chapter, type Moment, type SerialId } from '../../work/russian-comedy/serials'
+import type { RecentLines } from '../../work/writers-room/recent'
 import type { BanterSettings } from '../../work/writers-room'
 import type { Turn } from './match'
 import { audible } from './remarks'
@@ -54,7 +55,7 @@ function draw(id:string,seed:number){
 /** The chess result chooses the ending. Announce an exit before sending an
  * actor across a Bughouse board, and never hand a half-told anecdote to a
  * promotion or a different piece wearing the same costume. */
-export function proposeChapter(turns:readonly Turn[],turn:Turn,settings:BanterSettings):Chapter|undefined{
+export function proposeChapter(turns:readonly Turn[],turn:Turn,settings:BanterSettings,recent?:RecentLines):Chapter|undefined{
   const {result:{piece,position,move,captured,status},seed}=turn
   if(settings.frequency==='off'||status.over||move.castle||move.drop||move.promotion)return
   const {active,told,actors,lastStart}=progress(turns,turn)
@@ -87,7 +88,9 @@ export function proposeChapter(turns:readonly Turn[],turn:Turn,settings:BanterSe
   // At most one active anecdote per side, with a few moves between starts.
   if(actors.has(piece.id)||turns.length-1-lastStart<6||
     [...active.values()].some(a=>a.part.actor.color===piece.color))return
-  const choices=serials.filter(s=>s.role===piece.role&&!told.has(s.id))
+  // Prefer a different anecdote from the same role on a rematch. A
+  // previous chapter on this board always keeps its own ending above.
+  const choices=serials.filter(s=>s.role===piece.role&&!told.has(s.id)&&!recent?.last({line:s.setup[1]}))
   if(!choices.length)return
   const choice=draw(piece.id,seed)
   if(choice%100>=54)return

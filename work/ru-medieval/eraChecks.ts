@@ -30,8 +30,8 @@ export function checkEra(era: 'medieval' | 'modern', catalog: Record<string,stri
       if (reply) entries.push(reply)
       if (callback) entries.push(callback)
     }
-    assert.equal(plays.length, 552)
-    assert.equal(entries.length, 1168)
+    assert.equal(plays.length, 560)
+    assert.equal(entries.length, 1176)
     assert.deepEqual(entries.filter(key => !text[key]), [])
     assert.deepEqual(Object.keys(catalog).filter(key => !entries.includes(key)), [])
     assert.equal(entries.length, new Set(entries.map(key => text[key])).size)

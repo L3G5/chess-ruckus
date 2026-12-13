@@ -1,4 +1,5 @@
 import { createBot, kingSquare, legalMoves, play, squareName, type Bot, type Move, type Position, type Piece } from '../../work/chess/index'
+import { RecentLines } from '../../work/writers-room/recent'
 import { Director, type Scene } from '../../work/writers-room/index'
 import { Foley } from '../../work/foley/index'
 import { movement, Show } from '../art/show'
@@ -42,6 +43,7 @@ export class Session {
   readonly bots:[Bot,Bot]=[createBot(),createBot()]
   match!:Match
   director!:Director
+  private readonly recent=new RecentLines()
   options!:Options
   photos:Photos=new Map()
   selection:Selection|null=null
@@ -280,8 +282,9 @@ export class Session {
   }
 
   begin(options:Options,photos:Photos=new Map(),initial?:Position[]) {
+    this.recent.finish(this.voice.spoken)
     this.match=new Match(options,initial)
-    this.director=new Director(this.match.initial,undefined,options.style)
+    this.director=new Director(this.match.initial,undefined,options.style,this.recent)
     this.voice.spoken.length=0
     this.apply(options,photos,true)
     this.input.startAs(this.match.movable)
@@ -305,7 +308,7 @@ export class Session {
     this.switching=switching
     if(pendingResult)this.endingAt=this.time+350
     if(this.options&&this.options.style!==options.style&&!orient) {
-      this.director=new Director(this.match.initial,undefined,options.style)
+      this.director=new Director(this.match.initial,undefined,options.style,this.recent)
     }
     this.options={...options}
     this.photos=new Map(photos)
@@ -513,7 +516,7 @@ export class Session {
         encore:acted&&turn.encore,
         draw:kind=>nextGag(this.match.turns,kind,turn.seed),
         interlude:turn.interlude,
-        serial:proposeChapter(this.match.turns,turn,this.options),
+        serial:proposeChapter(this.match.turns,turn,this.options,this.recent),
         previous,
         character:proposePersonal(this.match.turns,turn,this.options,this.options.style,p=>this.director.actor(p)),
         delivery:proposeDelivery(this.match.turns,turn,this.options),

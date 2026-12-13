@@ -13,7 +13,6 @@ import { readCode } from './online/invite'
 import {takeInvitation} from './online/nearby'
 
 async function start() {
-  const direct=takeInvitation()
   // The standalone build embeds its styles. The site starts with a
   // nonblocking sheet, and switches to it before measuring fonts or the board.
   const sheets=document.querySelectorAll<HTMLLinkElement>('link[data-board-style]')
@@ -27,6 +26,9 @@ async function start() {
     sheet.media='all'
   }))
   if(document.documentElement.classList.contains('load-error'))return
+  // A failed stylesheet can still need a full reload. Consume the private
+  // invitation only when the app can open it, before creating any UI.
+  const direct=takeInvitation()
   initLocale()
   // Board labels are drawn once on a canvas. Prime Latin coordinates along
   // with the UI, requesting one alphabet per call. WebKit can keep a mixed

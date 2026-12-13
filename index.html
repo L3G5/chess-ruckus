@@ -32,7 +32,18 @@
       }
       root.lang=lang==='ru'||(lang!=='en'&&/^ru(?:-|$)/i.test(navigator.language))?'ru':'en'
       addEventListener('error',e=>{
-        if(e.target?.matches?.('script[src],link[rel="stylesheet"]'))root.classList.add('load-error')
+        const file=e.target
+        // This sheet carries the embedded faces. Retry a transient failure
+        // once, keeping the startup listener on the same element.
+        if(file?.matches?.('link[data-board-style]')&&!file.dataset.retry){
+          e.stopPropagation()
+          file.dataset.retry='1'
+          const url=new URL(file.href)
+          url.searchParams.set('retry','1')
+          file.href=url.href
+          return
+        }
+        if(file?.matches?.('script[src],link[rel="stylesheet"]'))root.classList.add('load-error')
       },true)
     })()
   </script>

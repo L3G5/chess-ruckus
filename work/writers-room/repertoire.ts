@@ -153,7 +153,17 @@ export const returns: Record<Role, Script[]> = {
   b: [say('Sorry. You were saying?'), say('I left out the best bit.')],
   r: [say('I left the gate open.'), say('Double inspection. Standard procedure.')],
   q: [say('Somebody must have yelled encore.'), say('The applause was implied.')],
-  k: [say('We’ve seen enough of the provinces.'), say('Now where were we hiding?')],
+  k: [
+    say('We’ve seen enough of the provinces.'), say('Now where were we hiding?'),
+    say('The throne’s warm. Who sat here?'),
+    say('All rise! I forgot my slippers.'),
+    say('Are we alone? I’m scared again.'),
+    say('How was it without me? Stop laughing!'),
+    say('Who’s knocking? Oh. My knees.'),
+    say('You may stop not applauding.'),
+    say('Out and back. Where’s my travel pay?'),
+    say('They left the key. On the outside.'),
+  ],
 }
 
 export const earlyStride = [

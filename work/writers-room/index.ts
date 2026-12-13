@@ -1,4 +1,5 @@
 import type { Move, Piece, Position, Played, Square } from '../chess/index'
+import { RecentLines } from './recent'
 import { moveAsides } from '../ru-quiet-lines'
 import { clubPair } from './club'
 import { attacks, kingSquare } from '../chess/legal'
@@ -80,7 +81,8 @@ export class Director {
   private lastCapture?: string
   private missed?: { pair: string[], ply: number }
 
-  constructor(initial: Position | Position[], random: () => number = Math.random, private era: Era = 'court') {
+  constructor(initial: Position | Position[], random: () => number = Math.random, private era: Era = 'court',
+    private recent = new RecentLines()) {
     this.cast = companyFor(initial)
     for (const board of Array.isArray(initial) ? initial : [initial]) {
       const king = board.board[kingSquare(board,'w')]!.id
@@ -105,11 +107,14 @@ export class Director {
   opening(pos: Position, settings: BanterSettings): Scene | null {
     if (settings.frequency === 'off') return null
     if (settings.frequency === 'rare' && this.random() >= 0.4) return null
-    const actor = this.pick(ensemble(pos))
-    const scripts = this.production.book.openings[pos.variant][actor.piece.role] ?? []
-    const choices = pos.variant === 'standard'
-      ? [...scripts, say(this.actor(actor.piece).sample)]
-      : scripts
+    const cast=ensemble(pos)
+    const opening=(actor:CastMember)=>{
+      const scripts=this.production.book.openings[pos.variant][actor.piece.role]??[]
+      return pos.variant==='standard'?[...scripts,say(this.actor(actor.piece).sample)]:scripts
+    }
+    const pool=cast.filter(actor=>opening(actor).some(script=>!this.recent.last(script)))
+    const actor=this.pick(pool.length?pool:cast)
+    const choices=opening(actor)
     this.ply = 0
     return this.perform({ actor, scripts: choices, chance: 1 }, settings, true)
   }
@@ -166,10 +171,12 @@ export class Director {
       const near = result.position.board.findIndex(p=>p?.id===friend.id)
       if (square >= 0 && (character.returning || near >= 0)) {
         const [first,reply,tag] = partFor(character.name,character.era)
-        prompt = character.returning ?
-          {actor:{piece,square}, scripts:[say(tag[1])], character, chance:.79} :
-          {actor:{piece,square}, other:{piece:friend,square:near}, scripts:[say(first[1],reply[1])], character,
-            routine:prompt.routine, chance:.34}
+        if(character.returning||!this.recent.last({line:first[1],reply:reply[1]})){
+          prompt = character.returning ?
+            {actor:{piece,square}, scripts:[say(tag[1])], character, chance:.79} :
+            {actor:{piece,square}, other:{piece:friend,square:near}, scripts:[say(first[1],reply[1])], character,
+              routine:prompt.routine, chance:.34}
+        }
       }
     }
     const stunt = prompt.stunt
@@ -202,7 +209,7 @@ export class Director {
   private personal(actor: Piece, partner: Piece) {
     if (actor.promoted || partner.promoted) return
     const script = this.production.conversation(this.actor(actor).name, this.actor(partner).name)
-    if (script && !this.heard.has(script.line) && this.random() >= 0.35) return script
+    if (script && !this.heard.has(script.line) && !this.recent.last(script) && this.random() >= 0.35) return script
   }
 
   private perform(prompt: Prompt, settings: BanterSettings, finale: boolean): Scene | null {
@@ -228,9 +235,10 @@ export class Director {
       (!script.language || language) && (!script.cheeky || settings.cheeky) &&
       (other || (script.lead === 'actor' && !script.reply)) &&
       !this.heard.has(script.line) && !(script.reply && this.heard.has(script.reply))
-    const allowed=pool.filter(playable)
-    const asides=settings.antics?
-      (prompt.duet??moveAsides(actor.piece.role,prompt.routine,this.era)).filter(playable):[]
+    // Apply the audience's rating and the current game's repetition
+    // filters first. A fixed callback stays available even on a rematch.
+    const [allowed,asides]=this.recent.prefer(pool.filter(playable),settings.antics?
+      (prompt.duet??moveAsides(actor.piece.role,prompt.routine,this.era)).filter(playable):[])
     if(!allowed.length&&!asides.length)return silent
 
     // A new story and the visual joke compete for the same speaking

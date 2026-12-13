@@ -58,17 +58,47 @@ async function start(){
   held.done()
   await page.locator('#turn').waitFor()
   await page.close()
-  for(const type of ['index-*.js','*.css']){
+  for(const delay of [0,400]){
+    const p=await b.newPage(options)
+    errors(p)
+    const seen=[]
+    await p.route('**/assets/*.css*',async r=>{
+      const file=new URL(r.request().url())
+      seen.push(file.pathname+file.search)
+      if(seen.length>1)return r.continue()
+      if(delay)await new Promise(resolve=>setTimeout(resolve,delay))
+      return r.fulfill({status:503,contentType:'text/plain',body:'Try again'})
+    })
+    await p.goto(url+'?lang=ru',{waitUntil:'commit'})
+    await p.locator('#turn').waitFor()
+    assert.deepEqual(seen,[seen[0],seen[0]+'?retry=1'])
+    assert.equal(await p.locator('#turn').innerText(),'Ваш ход')
+    assert.equal(await p.evaluate(()=>document.documentElement.classList.contains('load-error')),false)
+    assert.equal(await p.locator('html').evaluate(el=>el.scrollWidth),360)
+    await p.close()
+  }
+  for(const type of ['index-*.js','*.css*']){
     const p=await b.newPage(options)
     const script=type.endsWith('js')
-    await p.route('**/assets/'+type,r=>r.abort())
-    await p.goto(url+(script?'?lang=en':'?lang=ru'),{waitUntil:'commit'})
+    let failures=0
+    await p.route('**/assets/'+type,r=>{failures++;return r.abort()})
+    await p.goto(url+(script?'?lang=en':'?lang=ru#direct=test-only'),{waitUntil:'commit'})
     const retry=p.locator('#welcome button')
     await retry.waitFor({timeout:7000})
     assert.equal(await retry.innerText(),script?'Try again':'Попробовать ещё раз')
+    if(!script){
+      assert.equal(failures,2)
+      assert.equal(await p.evaluate(()=>location.hash),'#direct=test-only')
+    }
     await show(p,script?'js-error':'style-error')
     await p.unroute('**/assets/'+type)
     await retry.click()
+    if(!script){
+      await p.locator('#join-error').waitFor()
+      assert.equal(await p.evaluate(()=>location.hash),'')
+      assert.ok((await p.locator('#join-error').innerText()).length>0)
+      await p.keyboard.press('Escape')
+    }
     await p.locator('#turn').waitFor()
     assert.equal(await p.locator('#turn').innerText(),script?'Your move':'Ваш ход')
     await p.close()
