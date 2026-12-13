@@ -20,7 +20,8 @@
     #welcome button{display:block;margin:18px auto;border-radius:8px;padding:10px 18px;
       background:#f1ce8b;color:#28170a;border:0;font:600 16px system-ui,sans-serif;cursor:pointer}
     html:lang(en) #welcome [lang=ru],html:lang(ru) #welcome [lang=en],
-    html:not(.load-error) #welcome .retry,.load-error #welcome .wait{display:none}
+    html:not(.load-error):not(.load-slow) #welcome .retry,.load-error #welcome .wait,
+    html:not(.load-error) #welcome .problem{display:none}
   </style>
   <script>
     // Keep this small enough to show the title while the modules are in flight.
@@ -61,10 +62,17 @@
         location.reload()
         return true
       }
-      document.addEventListener('DOMContentLoaded',()=>{
-        const button=document.querySelector('#welcome button')
-        if(button)button.onclick=()=>{if(!failed.size||!reloadGame())location.reload()}
-      },{once:true})
+      // A held module prevents DOMContentLoaded, even if the stylesheet has
+      // already failed twice. The visible button must work on the first tap.
+      document.addEventListener('click',event=>{
+        if(!event.target?.closest?.('#welcome button'))return
+        if(!failed.size||!reloadGame())location.reload()
+      })
+      // Never interrupt a slow but successful download. Keep the invitation
+      // or screening in the address bar until the game can actually use it.
+      setTimeout(()=>{
+        if(document.getElementById('welcome'))root.classList.add('load-slow')
+      },12000)
       addEventListener('error',e=>{
         const file=e.target
         if(document.getElementById('board'))return
@@ -98,8 +106,8 @@
       <strong>Chess Ruckus</strong>
       <p class="wait" role="status"><span lang="en">Setting up the board…</span><span lang="ru">Расставляем фигуры…</span></p>
       <div class="retry" role="alert">
-        <p lang="en">The game couldn’t load. Check your connection and try again.</p>
-        <p lang="ru">Не удалось загрузить игру. Проверьте соединение и попробуйте ещё раз.</p>
+        <p class="problem" lang="en">The game couldn’t load. Check your connection and try again.</p>
+        <p class="problem" lang="ru">Не удалось загрузить игру. Проверьте соединение и попробуйте ещё раз.</p>
         <button type="button"><span lang="en">Try again</span><span lang="ru">Попробовать ещё раз</span></button>
       </div>
       <noscript>

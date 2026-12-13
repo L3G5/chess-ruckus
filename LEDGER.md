@@ -548,3 +548,9 @@ Measured 27,216 preview poses in development. Average poster height increased fr
 The isolated comparison build improved the average height from 49% to 61% and the crop count from 62 to zero. The difference from the development figures comes from leaving out the three new acts. The build passed 749 automated checks, all 19 browser tests, the standalone launch and all 42 deployed file comparisons. A separate two-language screen test passed 28 layouts in each browser after a WebKit resize warning prompted a change to the timing.
 
 The [new pawn scenes](docs/fair.jpg) have eight [new sounds](work/ru-pair-foley/fair.ts). Wind the bishop to the left and then to the right and the pawn still inherits the alarm. The mitten stretches, snaps back and acquires two plasters. The height gauge catches a rook trying to stand back up. The 57 focused checks passed, with 1,776 sound mixes. All three browsers matched the score and found the new props in English and Russian.
+
+### 13 Dec, 12:04 UTC · Making the first move
+
+The three pawn encores passed 761 automated checks and 19 browser cases. The offline export played both boards. All 42 public files matched the build and all three sample links played the expected lines on a phone-sized browser.
+
+The slow-connection review reproduced two hard stops. A stalled script could leave a visible retry button unresponsive or a computer opponent thinking indefinitely. The [startup changes](work/first-move/NOTES.md) take taps immediately and include a short search in the main bundle for a worker that never starts. Eleven search and timing checks passed. Testing these against a server which deliberately cuts files in half.
