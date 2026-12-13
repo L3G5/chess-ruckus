@@ -3,8 +3,8 @@ import type { Color, Role } from '../../work/chess/types'
 import { type Clay, type Point, tau } from './sculpt'
 
 // Rows describe an elliptical cross section at a particular height.
-// The knight also shifts the center of each section along its spine.
-type Section = [y:number,halfWidth:number,halfDepth:number,offsetZ:number]
+// The knight shifts sections along its spine. The crown shades recessed rows.
+type Section = [y:number,halfWidth:number,halfDepth:number,offsetZ:number,light?:number]
 function surface(rows:Section[],cuts=28,crown=false) {
   const xyz:number[]=[],indices:number[]=[]
   for(let i=0;i<rows.length;i++) {
@@ -20,6 +20,10 @@ function surface(rows:Section[],cuts=28,crown=false) {
   }
   const g=new BufferGeometry()
   g.setAttribute('position',new Float32BufferAttribute(xyz,3))
+  if(rows.some(row=>row[4]!==undefined)) {
+    const light=rows.flatMap(row=>Array(cuts).fill(row[4]??1))
+    g.setAttribute('occlusion',new Float32BufferAttribute(light,1))
+  }
   g.setIndex(indices)
   g.computeVertexNormals()
   return g
@@ -88,37 +92,67 @@ export function goldwork(m:Clay,role:Role) {
 /** Carve the mitre from circular slices. Each slice is split about the
  * inclined kerf and has a flat cut wall. No decal or painted line. */
 function mitre(m:Clay,color:Color) {
-  const c=ivory[color]
+  const c=ivory[color], floor=-.023
   const rows: [number,number][]=[
-    [-.06,.163],[-.043,.178],[-.023,.188],[0,.19],[.018,.189],[.04,.184],[.07,.174],
+    [-.06,.163],[-.043,.178],[floor,.188],[0,.19],[.018,.189],[.04,.184],[.07,.174],
     [.095,.159],[.112,.147],[.133,.13],[.151,.112],[.173,.093],[.193,.075],[.22,.053],[.244,.036],[.25,.027],
   ]
   m.lathe(c.body,[[.147,-.135],[.116,-.129],[.122,-.111],[.142,-.086],[.163,-.06],[.176,-.044]])
   for (const side of [-1,1]) {
-    const xyz:number[]=[],idx:number[]=[], wall:number[]=[],caps:number[]=[]
+    const xyz:number[]=[],idx:number[]=[],wall:number[]=[],caps:number[]=[],light:number[]=[]
     const n=24
-    for(const [y,r] of rows) {
-      const x=y*.94-.03+side*(y<-.022?0:.019)
-      const cap=Math.acos(Math.min(1,Math.max(-1,side*x/r)))
-      const row=xyz.length/3
-      for(let i=0;i<=n;i++){
-        const angle=side*Math.PI/2-cap+2*cap*i/n
-        xyz.push(r*Math.sin(angle),y,r*Math.cos(angle))
-        if(row>0&&i>0) {
-          const j=row+i
-          idx.push(j-n-2,j-n-1,j-1,j-1,j-n-1,j)
+    const cut=(y:number)=>y*.94-.03+side*(y<=floor?0:.022)
+    // Each wall ends at a different point on the turned profile. Intersect
+    // the two straight segments, sampling once more near the rounded tip.
+    const beyond=rows.findIndex(([y,r])=>cut(y)>=r)
+    const [y0,r0]=rows[beyond-1],[y1,r1]=rows[beyond]
+    const t=(r0-cut(y0))/(r0-cut(y0)+cut(y1)-r1)
+    const at=(u:number):[number,number]=>[y0+(y1-y0)*u,r0+(r1-r0)*u]
+    const slices=rows.slice(), stop=beyond+1
+    slices.splice(beyond,0,at(.8*t),at(t))
+    for(let s=0;s<slices.length;s++) {
+      const [y,r]=slices[s]
+      const x=s<stop?cut(y):r
+      const half=Math.sqrt(r*r-x*x)
+      if(y>=floor&&s<=stop) {
+        const k=wall.length/3
+        const shade=.14+.6*((y-floor)/.2)**2
+        wall.push(x,y,-half*side)
+        light.push(shade)
+        if(k) caps.push(k-2,k-1,k)
+        if(s<stop) {
+          wall.push(x,y,half*side)
+          light.push(shade)
+          if(k) caps.push(k-1,k+1,k)
         }
       }
-      const k=wall.length/3
-      const half=Math.sqrt(Math.max(0,r*r-x*x))
-      wall.push(x,y,-half*side, x,y,half*side)
-      if(k) caps.push(k-2,k-1,k,k-1,k+1,k)
+      const row=xyz.length/3
+      // The short side closes in a fan. The long side continues as full rings.
+      if(s===stop&&side>0) {
+        xyz.push(r,y,0)
+        for(let i=row-n-1;i<row-1;i++)idx.push(i,i+1,row)
+        break
+      }
+      const cap=Math.acos(side*x/r)
+      for(let i=0;i<=n;i++){
+        const angle=side*Math.PI/2-cap+2*cap*i/n
+        if(!i||i===n) xyz.push(x,y,(i?-side:side)*half)
+        else xyz.push(r*Math.sin(angle),y,r*Math.cos(angle))
+        if(row>0&&i>0) {
+          const j=row+i
+          // The two arcs sweep in opposite directions as the cut closes.
+          // Mirror the diagonal to avoid folding the narrow faces at the lip.
+          if((i<=n/2)===(side<0))idx.push(j-n-2,j-n-1,j,j-n-2,j,j-1)
+          else idx.push(j-n-2,j-n-1,j-1,j-1,j-n-1,j)
+        }
+      }
     }
     for(const [data,index] of [[xyz,idx],[wall,caps]]) {
       const g=new BufferGeometry()
       g.setAttribute('position',new Float32BufferAttribute(data,3))
       g.setIndex(index)
       g.computeVertexNormals()
+      if(data===wall&&color==='w') g.setAttribute('occlusion',new Float32BufferAttribute(light,1))
       m.stamp(g,data===xyz?c.body:c.cove)
     }
   }
@@ -187,12 +221,17 @@ export function finial(m:Clay,role:Role,color:Color) {
     m.ring(c.cove,[0,-.034,0],.21,.008)
     m.ring(c.raised,[0,.012,0],.223,.009)
   } else {
-    m.lathe(c.body,[[.146,-.106],[.144,-.073],[.173,-.021],[.199,.014],[.204,.032],[.185,.054],[0,.064]])
+    // Keep the backing below the hollow. The lip stays bright while the
+    // inside of the crown and the foot of the central dome fall into shade.
+    m.lathe(c.body,[[.146,-.106],[.144,-.073],[.173,-.021],[.199,.014],[.137,.012]])
     m.stamp(surface([
       [-.044,.163,.163,0],[.022,.205,.205,0],[.058,.218,.218,0],[.075,.225,.225,0],
-      [.081,.217,.217,0],[.076,.201,.201,0],[.034,.173,.173,0],[.013,.153,.153,0],
+      [.081,.217,.217,0],[.076,.201,.201,0,.47],[.044,.184,.184,0,.135],[.044,.134,.134,0,.06],
     ],72,true),c.raised)
-    m.ball(c.body,[0,.052,0],[.151,.133,.151])
+    m.stamp(surface([
+      [.008,.144,.144,0,.12],[.052,.151,.151,0,.48],[.087,.146,.146,0,.83],[.12,.131,.131,0,.96],
+      [.146,.109,.109,0],[.163,.081,.081,0],[.18,.041,.041,0],
+    ],18),c.body)
     m.ball(c.body,[0,.2,0],.055)
   }
 }

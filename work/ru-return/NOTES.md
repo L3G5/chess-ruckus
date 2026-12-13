@@ -34,3 +34,7 @@ node work/ru-return/browser.mjs four
 The remote and mixed-browser checks use the usual public signaling service. The last two start a local Vite game with separate Chromium and Firefox clients. For a separate Firefox install set `RUCKUS_DRIVER` to its Playwright module and `RUCKUS_FIREFOX_EXECUTABLE` to the binary.
 
 For the smaller test use `node work/ru-return/health.mjs`, optionally with `FIREFOX` set to a Firefox executable. `HOST_RESET=1` reloads the host before rejoining, `HOST_RESET=pipe` reopens the room without reloading the document, and `REVERSE=1` exchanges browser roles. The earlier `ASK=1` experiment in `proposal.mjs` is confined to these two test tabs.
+
+## Published instructions
+
+I repeated the two recovery paths on Pages build `eaf22a8`. A Firefox guest got the Russian help after two failed connections. The Chromium host saw the English steps, resumed with the seat held, and the guest returned 3.5 seconds after clicking. Both downloaded identical PGN after two further moves. In four-player Bughouse, the host refreshed first and all three guests came back to the held seats in 2.9–3.6 seconds each. Both transfers kept their order and all four BPGNs agreed after the next two drops and captures. These were separate browser profiles sharing one network.

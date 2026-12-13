@@ -372,7 +372,7 @@ export class Hud {
         pieceName(piece.color,piece.role)+prep+squareName(move.to)
       parts.push(description)
       if(move.promotion)parts.push(either('Promotion','Превращение')+' — '+t(roleName[move.promotion]))
-      if(status.check)parts.push(status.over?either('Checkmate','Мат'):either('Check','Шах'))
+      if(status.check)parts.push(status.reason==='checkmate'?either('Checkmate','Мат'):either('Check','Шах'))
     }
     parts.push(state)
     const label=parts.join('. ')+'.'

@@ -30,7 +30,7 @@ export class Clay {
     const matrix = new Matrix4().compose(V(at), new Quaternion().setFromEuler(
       new Euler(...angle, 'YXZ')), V(size))
     const normalMatrix = new Matrix3().getNormalMatrix(matrix)
-    const { position, normal } = geometry.attributes
+    const { position, normal, occlusion } = geometry.attributes
     const offset = this.points.length / 3
     const point = new Vector3(), tint = new Color(paint)
     for (let i = 0; i < position.count; i++) {
@@ -40,6 +40,14 @@ export class Clay {
       this.normals.push(point.x, point.y, point.z)
       const light = 1 - shade * (.5 - point.y * .5)
       this.colors.push(tint.r * light, tint.g * light, tint.b * light)
+    }
+    // Bake the light reaching a recess into the existing vertex colors.
+    // Ordinary shapes keep the same path and the final mesh needs no extra attribute.
+    if (occlusion) for (let i = 0, j = offset * 3; i < position.count; i++, j += 3) {
+      const light = occlusion.getX(i)
+      this.colors[j] *= light
+      this.colors[j + 1] *= light
+      this.colors[j + 2] *= light
     }
     if (geometry.index) {
       const index = geometry.index.array

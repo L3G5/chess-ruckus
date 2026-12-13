@@ -194,7 +194,12 @@ export class Match {
     if(this.online)return false
     const next=this.future.pop()
     if(!next) return false
-    if(this.local)this.view=next[0].board
+    if(this.local) {
+      // Teammates can move in succession before either computer replies.
+      // Stay on the next human turn so a new bot reply cannot erase a pending redo.
+      const pending=this.future.at(-1)
+      this.view=pending&&!this.bothSides?pending[0].board:next[0].board
+    }
     this.turns.push(...next)
     this.available=this.positions.map(pos=>legalMoves(pos))
     const {board,result}=next.at(-1)!

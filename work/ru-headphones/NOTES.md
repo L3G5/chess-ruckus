@@ -1,0 +1,9 @@
+# Seeing the broadcaster in the back row
+
+A critic could barely distinguish the two black broadcasters from the people in front of them on a phone. The earlier costume change lightened the rims beside their ears, but the top of the headset still disappeared against their hair. I kept the two suit colors and the diagonal gold mark on the earpieces. A pale steel or ivory bow now sits above a lined cushion. It has the same contrasting edge from both seats.
+
+Three attempts used the same close-up, the camera behind the actors and the opening position. A rounded first pass added 9,344 triangles to the 798,408 across shadow and color passes. A lighter construction gave a broken highlight where a thin gold tube grazed the spring. The final version joins the bevels to the metal at shared points. It adds 1,088 triangles to that view (0.14%) and keeps the same 684 draw calls. This compares the opening at the same pose. The count can change with an expression or an idle gesture.
+
+Run `node work/ru-headphones/check.mjs` from the root. It uses the shared Playwright helper with Chromium by default, and also supports `RUCKUS_BROWSER=webkit` or `firefox`. The screenshots and scores under `screens/` and `*.log` are local diagnostics. To collect an earlier baseline without the contrast check pass `original`.
+
+The test measures mean brightness at eleven points on the headset relative to the nearby hair, in 8-bit sRGB units. At 320 and 390 CSS pixels in Chromium the two black bishops' arcs varied from 19 levels darker to 24 levels brighter than their hair, depending on seat and width. With the new band they were 76 to 133 levels brighter. Across the three browsers the worst case for black was 74 and for white it was 44. The test also covers a 1366-pixel board and the enlarged library. The test uses software rendering and emulated phone viewports.

@@ -117,3 +117,46 @@ test('Board B promotes an original B pawn without touching board A',()=>{
   assert.equal(m.home.board[sq('a8')]?.role,'n')
   assert.equal(m.positions[0],m.initial[0])
 })
+
+test('Two teammates can restore successive moves before either computer replies',()=>{
+  for(const side of ['w','b'] as const)for(const reverse of [true,false]){
+    const m=new Match({...defaults(),players:'local',variant:'bughouse',lineup:'team',side})
+    const [first,second]=side==='w'?[0,1] as const:[1,0] as const
+    // One CPU opens. Then both partners move before either CPU answers.
+    const push=(board:0|1,from:string,to:string,seed:number)=>m.push(board,{from:sq(from),to:sq(to)},seed)
+    push(second,'e2','e4',1)
+    const white=()=>push(first,'e2','e4',2)
+    const black=()=>push(second,'d7','d5',3)
+    if(reverse){black();white()}else{white();black()}
+    push(first,'c7','c5',4)
+    push(second,'e4','d5',5)
+    const saved=m.exportMoves()
+    const before=m.turns.slice()
+    assert.equal(m.positions[first].pockets.b[0].id,second===0?'A:d7':'B:d7')
+    assert.ok(m.undo())
+    assert.ok(m.undo())
+    assert.equal(m.turns.length,1)
+    assert.ok(m.redo())
+    assert.equal(m.turns.length,2)
+    assert.ok(m.canRedo)
+    assert.equal(m.view,reverse?first:second)
+    assert.ok(m.playersTurn)
+    assert.ok(m.redo())
+    assert.equal(m.canRedo,false)
+    assert.equal(m.exportMoves(),saved)
+    before.forEach((t,i)=>assert.equal(m.turns[i],t))
+  }
+})
+
+test('Four human players stay on the board they just restored',()=>{
+  const m=local()
+  move(m,'e2','e4')
+  m.switchBoard()
+  move(m,'d2','d4')
+  assert.ok(m.undo()&&m.undo()&&m.redo())
+  assert.equal(m.view,0)
+  assert.ok(m.canRedo)
+  assert.equal(m.last(0)?.result.san,'e4')
+  assert.ok(m.redo())
+  assert.equal(m.view,1)
+})

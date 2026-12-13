@@ -203,18 +203,26 @@ function mitre(m:Clay,f:Fit) {
 
 function reporter(m:Clay,f:Fit) {
   const { c }=f
-  const at=(i:number,j:number):Point=>{
-    const a=(j-12)*Math.PI/24
-    return [.174*Math.sin(a),.009+.217*Math.cos(a),.032*i-.06]
+  // A sprung metal bridge sits above the leather pad. In play the top of
+  // the arc is the best clue to the broadcaster's role, from either seat.
+  const steps=20
+  const arc=(j:number,rise:number,z:number):Point=>{
+    const a=(j/steps-.5)*2.88
+    return [(.174+rise)*Math.sin(a),.009+(.217+rise)*Math.cos(a),z-.028]
   }
-  panel(m,c.dark,3,24,at)
-  panel(m,c.dark,3,24,at,false,true)
-  for(const edge of [0,2]) m.tube(c.gold,Array.from({length:25},(_,j)=>at(edge,j)),.006,5,20,false)
+  const pad=[[0,-.034],[-.011,-.03],[-.011,.03],[0,.034]]
+  panel(m,c.dark,pad.length,steps,(i,j)=>arc(j,pad[i][0],pad[i][1]))
+  const bow=[[.006,-.028],[.009,0],[.006,.028]]
+  const trim=[[0,.034],[.003,.035],[.006,.028]]
+  panel(m,c.pearl,bow.length,steps,(i,j)=>arc(j,bow[i][0],bow[i][1]),false,true)
   for(const side of sides) {
-    m.drum(c.dark,[.159*side,.001,-.007],.078,.078,.04,[0,0,halfPi],20)
-    m.drum(c.trim,[.185*side,.001,-.007],.071,.071,.036,[0,0,halfPi],20)
-    m.drum(c.color,[.201*side,.001,-.007],.056,.056,.017,[0,0,halfPi],20)
-    m.block(c.gold,[side*.212,.001,-.007],[.009,.089,.015],.002,[.59,0,0])
+    panel(m,c.gold,trim.length,steps,(i,j)=>arc(j,trim[i][0],side*trim[i][1]),false,side<0)
+    const center:Point=[.16*side,.001,-.007]
+    const swivel:Point=[0,0,-side*halfPi]
+    m.lathe(c.dark,[[0,-.021],[.068,-.021],[.079,-.008],[.079,.008],[.07,.018]],center,swivel,18)
+    m.lathe(c.pearl,[[.072,.014],[.078,.017],[.076,.037],[.071,.043],[.055,.044]],center,swivel,20)
+    m.lathe(c.color,[[.061,.042],[.059,.049],[.042,.052],[0,.052]],center,swivel,20)
+    m.block(c.shine,[side*.213,.001,-.007],[.008,.089,.014],.003,[.59,0,0])
   }
   m.tube(c.dark,[[-.185,-.034,.012],[-.178,-.085,.055],[-.127,-.102,.13],
     [-.072,-.109,.165]],.007,7,9)

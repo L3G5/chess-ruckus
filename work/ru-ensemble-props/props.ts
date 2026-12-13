@@ -18,18 +18,23 @@ export function train(root:Group):Routine {
       m.block(gold,[s*.093,.018,.08],[.043,.043,.012],.005)
       m.block('#512827',[s*.093,.018,.086],[.024,.016,.005],.002)
       m.ball(gold,[s*.135,-.08,.048],[.025,.026,.022])
+      m.drum(ink,[s*.114,-.122,.012],.032,.032,.074,face,12)
+      m.drum(gold,[s*.114,-.122,.053],.014,.014,.009,face,10)
     }
     m.block('#fff0b0',[0,-.026,.079],[.097,.085,.008],.005,[0,0,-.2])
     m.drum(blue,[0,-.026,.084],.034,.034,.008,face,11)
     m.ball(ice,[-.009,-.016,.088],.011)
   })
+  // A shallow case can roll outside the plinth on a packed rank.
+  casework.geometry.scale(.93,.874,.552)
   casework.name='Overnight case'
   const waveGoodbye=make(casework,m=>{
     m.tube('#4b2141',[[0,0,0],[0,.065,0]],.023,7,3)
-    m.drum(cream,[0,.067,0],.045,.041,.039,undefined,12)
+    m.drum(blue,[0,.064,0],.048,.041,.042,undefined,12)
+    m.drum(gold,[0,.083,0],.049,.048,.009,undefined,12)
     m.ball(snow,[0,.112,0],[.059,.065,.035])
-    m.ball(snow,[-.054,.122,.012],[.022,.043,.02],[0,0,.59])
-    for(let i=-1;i<2;i++)m.ball(snow,[i*.039,.17-.013*Math.abs(i),0],[.021,.047,.022],[0,0,-.21*i])
+    m.ball(snow,[-.061,.123,.008],[.021,.043,.02],[0,0,.78])
+    for(let i=-1;i<2;i++)m.ball(snow,[i*.041,.172-.015*Math.abs(i),0],[.021,.047,.022],[0,0,-.31*i])
   })
   waveGoodbye.name='Farewell'
   const ticket=make(root,m=>{
@@ -49,13 +54,26 @@ export function train(root:Group):Routine {
   return (a,b,t,mate)=>{
     const bob=wave(t-.44,mate?6:4)*beat(t,.43,.535,.823,.963)
     const lift=arc(t,.364,.535)
-    const s=a.side
-    reveal(casework,beat(t,.19,.357,mate?.868:.79,.966))
-    casework.position.set(a.foot.x+s*.228,a.foot.y+.211+.129*lift+.021*bob,a.foot.z+.236)
-    casework.rotation.set(-.239,.36*s,s*(.149*lift-.076*bob),'YXZ')
-    reveal(waveGoodbye,beat(t,.359,.48,.838,.946))
-    waveGoodbye.position.set(.061*s,.09,.03)
-    waveGoodbye.rotation.z=.529*wave(t-.44,mate?4.7:3.2)-s*.094
+    // The bishop reaches across the aisle. Pass him on the other side,
+    // and take a shallower turn under the queen's and rook's elbows.
+    const s=a.role==='b'?-a.side:a.side
+    const show=beat(t,.19,.376,.739,.966)
+    const dash=ramp(t,.19,.44),ride=ramp(t,.44,.739),leave=ramp(t,mate?.81:.745,.966)
+    const shallow=a.role==='q'||a.role==='r'
+    const turn=(shallow?.34+.165*dash:.42+.36*dash)+.13*ride+.343*leave
+    const reach=.416+.06*(1-show)
+    // Clear the doors at the latch, then bounce over each rail joint.
+    const hop=arc(t,.336,.44)
+    const joint=arc(t,.69,.739)+.7*arc(t,.739,.778)+(mate?.45*arc(t,.778,.82):0)
+    reveal(casework,show)
+    casework.position.set(a.foot.x+s*reach*Math.sin(turn),
+      a.foot.y+.14*show+.015*hop+.021*joint,a.foot.z+reach*Math.cos(turn))
+    casework.rotation.set(-.293,s*turn,s*(.083*hop-.066*joint),'YXZ')
+    // Show the palm to the audience on the latch and the first wheel knock.
+    reveal(waveGoodbye,beat(t,.361,.459,.839,.928))
+    waveGoodbye.position.set(.063*s,.08,.029)
+    waveGoodbye.rotation.set(.35,-s*.4,-s*.30*wave(t-.44,4,.25),'XZY')
+    waveGoodbye.scale.x*=s
     reveal(ticket,beat(t,.036,.177,mate?.77:.749,.879))
     ticket.position.copy(b.trail)
     ticket.position.y-=.037+.018*ramp(t,.239,.395)

@@ -24,6 +24,8 @@ export interface Glove {
   grasp?: number
   /** Keep this elbow inside a crowded rank during a group gesture. */
   compact?: boolean
+  /** Adjustment in squares for the shorter fingers and shallower human face. */
+  humanOffset?: { y: number, z: number }
 }
 
 export interface Pose {

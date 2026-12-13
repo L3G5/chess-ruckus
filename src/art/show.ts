@@ -305,21 +305,23 @@ export class Show {
     this.motion=undefined
     const {turn,scene}=motion
     const {position,status}=turn.result
+    // A checking move can also draw by repetition, 50 moves or material.
+    const mate=status.reason==='checkmate'
     this.stage.sync(position,this.photos)
     if(this.options.antics&&!this.stage.reduced){
       turn.reaction=status.check?
-        turn.ensemble!==undefined?company(turn.ensemble,status.over).id:status.over?'mate':'alarm':
+        turn.ensemble!==undefined?company(turn.ensemble,mate).id:mate?'mate':'alarm':
         scene?.stunt?playedGag(scene.stunt):undefined
       if(!this.mini&&turn.ensemble!==undefined){
-        const duration=reactionDuration(status.over?'mate':'check')*(this.options.speed==='fast'?.71:1)
+        const duration=reactionDuration(mate?'mate':'check')*(this.options.speed==='fast'?.71:1)
         const king=position.board[kingSquare(position,position.turn)]!
-        const stop=this.sound.line(scoreEnsemble(turn.ensemble,status.over,turn.seed,duration),0)
-        this.company={take:turn.ensemble,mate:status.over,seed:turn.seed,actor:turn.result.piece.id,
+        const stop=this.sound.line(scoreEnsemble(turn.ensemble,mate,turn.seed,duration),0)
+        this.company={take:turn.ensemble,mate,seed:turn.seed,actor:turn.result.piece.id,
           king:king.id,start:now,duration,stop}
       }
     }
     if(status.check) {
-      this.crowd(position,now,p=>status.over?
+      this.crowd(position,now,p=>mate?
         p.color===position.turn?'mate':'cheer':
         p.color===position.turn?'alarm':'check',turn.ensemble)
     } else if(scene?.stunt&&!scene.exchange) this.stunt(scene.stunt,now,turn.seed)

@@ -151,17 +151,22 @@ const pawn: Routine[] = [
     emote(p, 'smug', hold)
     emote(p, 'oops', land)
   }],
-  ['Punching out', 647, ({ p, s, t, u, land, recover }) => {
+  ['Punching out', 647, ({ p, s, t, u, prep, land, recover }) => {
     const punch = accent(t, .142, .383, .69)
-    const inspect = beat(t, .608, .763, .816, .989)
+    const inspect = beat(t, .495, .746, .816, .989)
     p.advance = .886 * ramp(u, 0, .727) + .114 * ramp(u, .727, 1)
     p.lift = .452 * arc(u, 0, .727) + .076 * arc(u, .727, 1)
-    p.roll = .38 * s * punch
-    p.yaw = -.94 * s * punch
-    hand(p, s, punch, -.007, .541, .147, -.176, 'fist', .33)
-    hand(p, s, inspect, -.136, .141, .21, -.457, 'open')
-    p.headPitch += .213 * inspect
-    p.headYaw = .362 * s * inspect
+    // Wind the shoulder back, then throw the fist up beside the grin.
+    // The pawn notices the sore hand just before the second hop.
+    p.aim *= .25
+    p.roll = s * (.32 * punch - .085 * prep)
+    p.yaw = s * (.18 * prep - .32 * punch)
+    const swing = beat(t, .135, .235, .622, .735) + accent(t, .816, .918, .989)
+    hand(p, s, swing, .145, 0, 0)
+    hand(p, s, punch, -.05, .541, .147, -.176, 'fist', .07)
+    hand(p, s, inspect, -.056, .141, .346, -.457, 'open')
+    p.headPitch += .328 * inspect - .118 * punch
+    p.headYaw = s * (.138 * punch + .362 * inspect)
     emote(p, 'smug', punch)
     emote(p, 'oops', land + recover)
   }],
@@ -368,14 +373,22 @@ const bishop: Routine[] = [
     emote(p, 'smug', hold)
   }],
   ['Sealed lips', 691, ({ p, s, t, u, hold }) => {
-    const seal = beat(t, .084, .223, .587, .823)
-    // Zip from one cheek to the other before a single hurried slide.
+    const seal = beat(t, .094, .223, .587, .763)
+    const zip = .53 * ramp(t, .226, .363) + .47 * ramp(t, .437, .568)
+    // Zip the lips with the fingertip. Turn the wrist to finish the
+    // stroke without reaching the whole forearm past the far cheek.
     p.advance = ramp(u, .398, .946)
-    p.yaw = .647 * s * seal * (1 - 2 * ramp(t, .226, .568))
+    p.aim *= .35
+    p.yaw = .326 * s * seal * (1 - 2 * zip)
     p.stretch -= .164 * seal
     p.pitch -= .21 * arc(u, .398, .946)
-    hand(p, s, seal, -.147 - .327 * ramp(t, .226, .568), .205, .228, -.416, 'point')
-    p.headYaw = -.183 * s * hold
+    // Clear the portrait frame before the finger rises. Keep the hand
+    // forward until it drops below the chin, even on the larger gloves.
+    const reach = beat(t, .023, .178, .702, .883)
+    hand(p, s, reach, 0, 0, .41)
+    hand(p, s, seal, -.205 - .077 * zip, .176 + .006 * zip, 0, -.25 + .39 * zip, 'point')
+    if (reach) glove(p, s).humanOffset = { y: .041 * seal, z: -.179 * reach }
+    p.headYaw = .13 * s * seal * (2 * zip - 1)
     p.headPitch += .148 * hold
     emote(p, 'oops', hold)
   }],
@@ -389,16 +402,17 @@ const bishop: Routine[] = [
     emote(p, 'shock', hold)
   }],
   ['Polish the halo', 800, ({ p, s, u, air, hold }) => {
-    // Rub a small oval at the temple. The fingers curl over the crown
-    // while the elbow stays out to the side of that satisfied smile.
+    // Clear the earcup on the way up and down. Draw the oval beside the
+    // temple, rolling the fingertips in at the front of each stroke.
     const polish = wave(u, 1.2)
     const rise = wave(u, 1.2, .25)
-    hand(p, s, hold, -.041 + .046 * polish, .672 + .04 * rise, .012 - .067 * polish, .893 - .29 * polish, 'open')
+    const out = .068 + .027 * polish + .4 * (1 - hold)
+    hand(p, s, hold, out, .649 + .033 * rise, -.003 - .07 * polish, .77 - .1 * polish, 'open')
     p.advance = ramp(u, .241, .821)
     p.lift += .277 * beat(u, 0, .266, .775, 1)
     p.roll = .169 * s * polish * air
     p.headPitch -= .319 * air
-    p.headYaw = s * .258 * polish * hold
+    p.headYaw = s * .196 * polish * hold
     emote(p, 'smile', hold)
   }],
   ['Procession', 793, ({ p, t, u, hold }) => {

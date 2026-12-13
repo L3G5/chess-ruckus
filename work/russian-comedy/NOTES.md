@@ -249,3 +249,9 @@ When the bishop takes the rook, the handle used to pass through a neighbour. Kee
 ### 02:25 UTC · Ладушки and the missing pancake
 
 A player tried to watch the pancake dialogue again and tapped the reply. Another player chose a capture because the previous pawn's camera joke had finished late. Let the player [replay either line](../ru-replay/NOTES.md) under the title and the move that launched it. If the two pawns stayed quiet and just played «Ладушки», put the title below the move. Check both roles and the original timing when changing languages, undoing a move and reviewing board B.
+
+### 13 December, 02:53 UTC · Машет из окна
+
+The passenger has a ticket. The suitcase caught the train. At the click of the latch, the [bag rolls away and waves](../ru-luggage/NOTES.md). The visible palm matters most. In the enlarged Medieval mate it was 43% visible at the middle of the wave. Now it is 99%. The tiny board still asks more of the eye. Use [the enlarged library](https://l3g5.github.io/chess-ruckus/?clip=mate-train&set=medieval&take=42&line=0&lang=ru) to see why the king should have taken hand luggage.
+
+In «Ударная смена» the wind-up leaves the pawn's eyes visible. «Ни слова никому» puts the fingertip by the lips and «Начистить нимб» takes the long way around the bishop's new headphones. The [gesture tests](../ru-sleeves/NOTES.md) include the photo frame.

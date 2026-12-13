@@ -210,11 +210,12 @@ export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed
     mesh.quaternion.setFromUnitVectors(up,dir.normalize())
   }
   const poseHand=(pose:Glove)=>{
-    const {gesture,roll}=pose
-    const distance=Math.hypot(pose.x,pose.y,pose.z,roll*.19)
+    const {gesture,roll,humanOffset}=pose
+    const y=pose.y+(humanOffset?.y??0), z=pose.z+(humanOffset?.z??0)
+    const distance=Math.hypot(pose.x,y,z,roll*.19)
     const relax=1-MathUtils.smoothstep(distance,.014,.186)
     const size=scale*pose.scale*(1+(restScale-1)*relax)
-    palm.set(.31*side+pose.x,.37+pose.y,.10+pose.z).addScaledVector(restOffset,relax)
+    palm.set(.31*side+pose.x,.37+y,.10+z).addScaledVector(restOffset,relax)
     // Keep the sweep of a long cross-body gesture in front of the face.
     const clearance=1-MathUtils.smoothstep(side*palm.x,.05,.25)
     palm.z=Math.max(palm.z,clearance*(.199+.1*MathUtils.smoothstep(palm.y,shoulder,shoulder+.18)))
@@ -246,7 +247,7 @@ export function limb(body:Group, f:Fit, key:string, skin:string, side:Side, seed
     // A relaxed fist follows its forearm. The exposed palm turns to the
     // audience while pointed fingers follow the authored roll.
     dir.subVectors(palm,elbow).normalize()
-    const lift=Math.min(1,Math.max(0,pose.y*4))
+    const lift=Math.min(1,Math.max(0,y*4))
     const relaxed=gesture==='fist'
     const twist=relaxed?-1.59:gesture==='open'?-.16:gesture==='rude'?Math.PI:-.9
     hand.quaternion.setFromUnitVectors(up,dir)
