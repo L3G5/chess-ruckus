@@ -31,9 +31,9 @@ The beats below use the shared action clock. Finished scores live in [second.ts]
 | qq | Mirror rehearsal | Two synchronized poses. A wink goes unanswered. The reflection sneezes a pair of whiskers over the frame and onto the other queen. | Paired tines .216 .329, single .404, sneeze .517, wax .625 | [Gilt mirror](../ru-looking-glass/NOTES.md) |
 | kp | I dub thee | Three presses of the royal bellows. The new knight swells with pride until the king pulls out the medal. | Pedal .252 .352 .431, pin .465, valve .526, answering hiccup .903 | [Concertina, tube, inflated jacket and plug](../ru-inflation/NOTES.md) |
 | kn | Royal dentist | One crowned tooth fills an empty buttonhole. The king offers the other sleeve. The hussar obliges. | Pops .279 .519, catches .408 .628, glints .858 .916 | [Matching tooth cufflinks](../ru-cufflink/NOTES.md) |
-| kb | Hide and seek | King counts with eyes covered. Bishop hides behind its own hands. King peeks, bishop curls into a tiny ball. | Muffled ticks .27 .38, surprise chord .51 | |
+| kb | Hide and seek | The bishop hides under a desk. The king peeks. The desk jumps. In the last beat the king peeks out from underneath it. | Feet .313, blind .352, both peek .593, slam .641, jump .694, land .795 | [Royal desk with a velvet blind](../ru-counting/NOTES.md) |
 | kr | Wrong way round | The king accepts a dance, and the tower turns into a revolving door. | Sleeve .353, rising floors .459 .522, door .698 | Telescoping tower and door |
-| kq | The royal budget | Queen indicates a huge sum. King offers a tiny pinch. Queen flings hands up and storms away in two stomps. King hides his money. | Cash register .48, stomps .56 .66 | Coin on lead glove |
+| kq | The royal budget | The queen plays one note. The king takes the penny back. She slams down the lid. He enjoys the rest. | Toss .251, hammer .382, penny back .551, lid .596, snore .868 | [Penny, keyboard and note](../ru-budget/NOTES.md) |
 
 ## Prop handoffs
 
@@ -62,8 +62,9 @@ The camera-facing routines in [StageProps](../props/index.ts) use the near hand.
 | qp | Pawn, then queen | Catch the fixture .606, show it can fly .726 |
 | qb | Queen to bishop by the upper rail | Handoff .578, last snap .623 |
 | qr | Queen supports the rook in one hand and scrubs with the other | Lift .424, toss .652 |
-| kn | Mover lead | .511–.852 |
-| kq | Mover lead | .381–.747 |
+| kn | Hussar to left sleeve, then right | Catches .408 .628, glints .858 .916 |
+| kb | Bishop to desk to king | Curtain down .352 .641, up .451 .873 |
+| kq | King's hand to midair and back. The queen plays the moving white key. | Penny .251–.551, note .382–.596 |
 
 ## Staging and verification
 

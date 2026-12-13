@@ -110,3 +110,11 @@ Two working names were already taken. I kept the existing `matinee` sounds and `
 For the [mirror](reflection.ts), each of the first two music-box notes has an identical twin across the stereo field. The fifth note has no twin. That’s the wink. The sneeze blows the whiskers from right to left or the other way round depending on the camera. For the [royal tailor](molar.ts), a sleeve snaps before each tooth pops. The enamel hits the buttonhole before the clasp closes. A third pair of strokes comes from the [pedal](pump.ts). The squeal of air losing pressure changes pitch with the pawn’s attempts to steer.
 
 [The player](../russian-comedy/jewels-browser.mjs) matched the prepared score in both channels in Chromium, Firefox and WebKit. The full mix sweep covered 2,736 renders with a peak below .504 and RMS from .0087 to .0505. The new equality check will fail if random variation makes the queens audibly different before the wink.
+
+### A hiding place and one note
+
+In [hide and seek](../ru-counting/NOTES.md) the king counts with two little pops. The same pop, pitched up, gives away each peek. Four legs hit the floor in quick succession. The desk hops as the bishop whispers, the velvet blind drops and the same four legs come down around a different person. Listen to who gets the last pop. [Desk sounds](desk.ts) and [score](second.ts).
+
+[The royal budget](../ru-budget/NOTES.md) gets one piano key. The penny and the king’s string each have a sound. The rest of the budget goes on a snore. The [synthesized key](recital.ts) has three unison strings centred on 784 Hz and a short, noisy hammer strike. After the strike, the strings repeat a complete 125 ms waveform until the cover closes. A seek in the middle resumes from the elapsed sample. [Tests](../ru-resume-audio/audio.test.ts) measure the decay, pitch and release at four speeds with and without slowdown. The last 18 ms damp the note. Brief room reflections are allowed.
+
+The 2,832 stereo renders peaked at .5035 or below, with RMS from .0087 to .0505. The [browser test](../russian-comedy/curtain-browser.mjs) used six games of make-believe in two languages, all four sets and speeds from ¼ to 1½. Ten-millisecond bins in both channels matched the prepared audio to six decimal places in Chromium, Firefox and WebKit. [Eight frames from the two phone previews](../../docs/curtain.jpg).

@@ -153,9 +153,9 @@ export const moveWords:Record<string,string>={
   'qxq-encore':'зеркало отражение моргает подмигивает усы усами рамка чихает reflection blink winks moustache mustache whiskers frame sneeze',
   'kxp-encore':'надувается сдувается шарик насос качает меха клапан орден медаль посвист balloon deflate inflates pump bellows medal valve whistle',
   'kxn-encore':'зуб зубы коронка вырывает стоматолог запонки манжеты tooth teeth molar extraction crown cufflinks sleeves',
-  'kxb-encore':'закрывает глаза подсматривает eyes peeking',
+  'kxb-encore':'закрывает глаза подсматривает жульничает письменный стол столом портьера занавеска штора укрытие eyes peeking cheating desk table velvet curtain drapes',
   'kxr-encore':'вращается разворот танцуют этажи этаж балкон балконы кружит revolving spin dance floor balcony',
-  'kxq-encore':'монета монетка деньги прячет coin money',
+  'kxq-encore':'монета монетка деньги прячет пианино клавиша крышка нота выступление храпит спит coin money piano lid note key keyboard snores sleeping',
 
   'pxp-story':'очередь вклинивается верёвка бархатная ограждение канат канатом через перепрыгивает стойки часами карманные без очереди влезает queue cuts jumps rope velvet barrier stanchions posts pocket watch queueing',
   'pxn-story':'шапка ушанка ушанке глаза hat earflaps ushanka',

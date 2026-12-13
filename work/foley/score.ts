@@ -5,7 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
-import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand,roseGale,salute,streetBallet,parcelPost,windfall,flyingCarpet,applause,springClean,filmTake,vanity,dub,boutique} from '../ru-pair-foley/second'
+import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand,roseGale,salute,streetBallet,parcelPost,windfall,flyingCarpet,applause,springClean,filmTake,vanity,dub,boutique,hidingPlace,royalConcert} from '../ru-pair-foley/second'
 import { duetScore } from '../ru-pair-foley'
 import { doubleToast } from '../ru-toast'
 
@@ -18,6 +18,7 @@ type Hit = {
   at: number
   /** Seconds from a soft sound's onset to its audible accent. */
   attack?: number
+  sustain?: {until:Sound,start:number,period:number}
   gain: number
   rate: number
   offset: number
@@ -120,6 +121,15 @@ const attacks:Partial<Record<Sound,readonly [number,number]>>={
   toothPop:[.0249,.0235],
   royalCuff:[.0061,.0054],
   tinkly:[.0466,.079],
+  eyePop:[.0247,.0247],
+  deskFeet:[.0059,.0055],
+  velvetZip:[.064,.0808],
+  hideHum:[.1024,.125],
+  concertKey:[.0051,.0057],
+  royalCopper:[.0054,.0053],
+  purseString:[.0583,.0581],
+  fallboard:[.0052,.0055],
+  sleepyPurr:[.097,.1238],
   crossWands:[.0053,.0051],launchPad:[.0055,.0185],atomizer:[.0172,.0167],noseful:[.0842,.0842],
   tautLine:[.0997,.1002],wetFin:[.0229,.0211],storey:[.0052,.0051],
   roundDoor:[.1929,.193],string:[.0067,.0067],
@@ -170,7 +180,7 @@ export class Score {
   add(sound: Sound, t: number, gain: number, rate = 1, offset = 0, variation?: number) {
     if (!this.voices && isVoice(sound)) return
     const index = this.hits.length * 3 + 50
-    const tuned=sound==='string'||sound==='concertA'||sound==='hingeFlat'||sound==='ponyReverse'||
+    const tuned=sound==='string'||sound==='concertKey'||sound==='concertA'||sound==='hingeFlat'||sound==='ponyReverse'||
       sound.startsWith('waltz')||sound==='tango'||sound==='carousel'||sound.endsWith('Course')
     const spread=variation??(tuned?0:sound==='glass'?.03:.064)
     this.hits.push({
@@ -189,6 +199,14 @@ export class Score {
     const hit=this.hits[index]
     const lead=attacks[sound]
     if(hit && lead)hit.attack=lead[hit.take]/hit.rate
+  }
+
+  /** One attack, held until another audible event damps the note. The
+   * region in the source sample is in seconds, independent of tempo. */
+  hold(sound:Sound,t:number,gain:number,rate:number,offset:number,until:Sound,start:number,period:number){
+    const index=this.hits.length
+    this.accent(sound,t,gain,rate,offset)
+    if(this.hits[index])this.hits[index].sustain={until,start,period}
   }
 
   land(role: Role, t: number, force = 1, offset = 0) {
@@ -598,9 +616,9 @@ const encores: Record<Role,Record<Victim,Encore>> = {
   k:{
     p:dub,
     n:boutique,
-    b:[['knock',.266,.104,.74],['knock',.379,.117,.8],['string',.517,.081,1.25],['string',.546,.069,1.875]],
+    b:hidingPlace,
     r:ballroom,
-    q:[['ratchet',.389,.131,1.31],['glass',.481,.101,1.11],['stamp',.553,.193,1.12],['stamp',.66,.171,.98]],
+    q:royalConcert,
   },
 }
 

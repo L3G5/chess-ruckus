@@ -217,6 +217,8 @@ test('all 60 duets differ and align at contact even at fast speed', () => {
     'qq-encore':[['frameChime',.168],['whiskers',.457],['sneezePuff',.517],['waxFlick',.625],['whiskers',.911]],
     'kp-encore':[['airPump',.252],['rankPin',.465],['valvePop',.526],['airSquawk',.657],['airPump',.903]],
     'kn-encore':[['sleeveSnap',.155],['toothPop',.279],['royalCuff',.408],['royalCuff',.628],['tinkly',.858]],
+    'kb-encore':[['deskFeet',.313],['hideHum',.451],['eyePop',.498],['velvetZip',.641],['deskFeet',.795],['eyePop',.873]],
+    'kq-encore':[['royalCopper',.251],['concertKey',.382],['purseString',.481],['fallboard',.596],['sleepyPurr',.868]],
     'np-encore':[['crossWands',.404],['launchPad',.561],['knuckle',.847]],
     'qn-encore':[['atomizer',.317],['noseful',.5],['petals',.708]],
     'bp-encore':[['tautLine',.474],['wetFin',.618]],

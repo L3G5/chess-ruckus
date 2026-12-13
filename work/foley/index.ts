@@ -118,7 +118,15 @@ export class Foley {
     const cut=new Score(score.seed,durationMs/1000/rate)
     for(const hit of score.hits) {
       const beat=hit.at/score.seconds
-      if(beat>=from)cut.hits.push({...hit,at:(beat-from)*cut.seconds})
+      if(beat<from){
+        // A held piano key may still be down at the playhead. A negative
+        // start resumes its waveform without striking the hammer again.
+        const stop=hit.sustain?.until
+        if(!stop)continue
+        const end=score.hits.find(other=>other.sound===stop&&other.at>hit.at)
+        if(!end||end.at/score.seconds<=from)continue
+      }
+      cut.hits.push({...hit,at:(beat-from)*cut.seconds})
     }
     if(cut.hits.length)this.play(cut,0,'preview')
   }

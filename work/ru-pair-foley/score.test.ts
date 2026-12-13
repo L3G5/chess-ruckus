@@ -31,6 +31,8 @@ const marks:Record<string,readonly Mark[]>={
   'qq-encore':[['frameChime',.168],['copyNote',.216],['copyNote',.216],['copyNote',.329],['copyNote',.329],['copyNote',.404],['whiskers',.457],['sneezePuff',.517],['air',.571],['waxFlick',.625],['frameChime',.704],['fringe',.778],['whiskers',.911]],
   'kp-encore':[['pumpShoe',.163],['airPump',.252],['airPump',.352],['airPump',.431],['rankPin',.465],['valvePop',.526],['airSquawk',.583],['airSquawk',.657],['airSquawk',.723],['feltStep',.795],['airPump',.903]],
   'kn-encore':[['sleeveSnap',.155],['toothPop',.279],['air',.337],['royalCuff',.408],['sleeveSnap',.478],['toothPop',.519],['air',.573],['royalCuff',.628],['fringe',.709],['tinkly',.858],['tinkly',.916]],
+  'kb-encore':[['glove',.155],['eyePop',.19],['eyePop',.244],['deskFeet',.313],['velvetZip',.352],['deskFeet',.393],['hideHum',.451],['eyePop',.498],['glove',.539],['eyePop',.593],['velvetZip',.641],['air',.694],['deskFeet',.795],['velvetZip',.868],['eyePop',.873]],
+  'kq-encore':[['deskFeet',.163],['latch',.207],['royalCopper',.251],['glove',.343],['concertKey',.382],['purseString',.481],['royalCopper',.551],['fallboard',.596],['fringe',.667],['sleepyPurr',.868]],
   'np-encore':[['micSwitch',.158],['glove',.291],['crossWands',.404],['wind',.499],['velvetSeat',.541],['launchPad',.561],['launchPad',.646],['knuckle',.847]],
   'qn-encore':[['glass',.171],['atomizer',.317],['noseful',.347],['levelBubble',.389],['atomizer',.439],['noseful',.5],['petals',.535],['feltStep',.58],['feltStep',.655],['petals',.708]],
   'bp-encore':[['air',.244],['latch',.394],['tautLine',.474],['wetFin',.537],['wetFin',.618],['glove',.712],['string',.843]],

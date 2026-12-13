@@ -384,3 +384,34 @@ export function boutique(s:Score,side:number){
   s.accent('tinkly',.858,.088,.778,-side)
   s.accent('tinkly',.916,.081,1.171,side)
 }
+
+export function hidingPlace(s:Score,side:number){
+  s.accent('glove',.155,.108,.911,-side)
+  s.accent('eyePop',.19,.112,.754,-side)
+  s.accent('eyePop',.244,.102,.898,-side)
+  s.accent('deskFeet',.313,.172,1.11,side)
+  s.accent('velvetZip',.352,.089,1.168,side)
+  s.accent('deskFeet',.393,.137,1.39,side)
+  s.accent('hideHum',.451,.124,1.154,side)
+  s.accent('eyePop',.498,.128,1.504,-side)
+  s.accent('glove',.539,.097,1.19,-side)
+  s.accent('eyePop',.593,.116,1.781,side)
+  s.accent('velvetZip',.641,.127,.84,side)
+  s.accent('air',.694,.117,1.09,0)
+  s.accent('deskFeet',.795,.181,.884,-side)
+  s.accent('velvetZip',.868,.086,1.37,-side)
+  s.accent('eyePop',.873,.12,.785,-side)
+}
+
+export function royalConcert(s:Score,side:number){
+  s.accent('deskFeet',.163,.143,.929,0)
+  s.accent('latch',.207,.098,1.248,0)
+  s.accent('royalCopper',.251,.127,1.27,-side)
+  s.accent('glove',.343,.1,.917,-side)
+  s.hold('concertKey',.382,.161,1,side,'fallboard',.083,.125)
+  s.accent('purseString',.481,.089,1.37,0)
+  s.accent('royalCopper',.551,.077,.766,-side)
+  s.accent('fallboard',.596,.192,.922,side)
+  s.accent('fringe',.667,.085,1.069,side)
+  s.accent('sleepyPurr',.868,.129,.817,-side)
+}

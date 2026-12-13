@@ -415,3 +415,11 @@ On the road, a parcel of salt counts as a meal if you sprinkle it on the right h
 ### 13 Dec, 15:38 UTC · Пятый угол за счёт фирмы
 
 On a diagonal the builder hangs his wallpaper the only way he knows. «Швы сошлись. Мы с женой — нет». In English the seams are a match and the couple aren’t. In the next shop the bishop learns to serve tea upside down. With a moustache the size of a lapdog, «Левый ус, ко мне! Правый, сидеть!» becomes “Left tip, heel! Right tip, stay!” [Three shop windows](../../docs/bishop-stories.jpg) and [twelve pairs of readings](../ru-story-moves/lines.ts).
+
+### 13 Dec, 16:05 UTC · Не мешайте, я прячусь
+
+The bishop’s [secret broadcast](../ru-counting/NOTES.md) needed a hiding place with the right owner. The king is so good at finding it that the next time the curtain opens he’s sitting under his own desk. «Передаём из тайного убежища…» «Под нашим столом. Продолжайте.» The English king answers “Under our desk. Go on.” The hush and velvet zip have to work before either line appears.
+
+For [the recital](../ru-budget/NOTES.md), Russian has «Вам по карману пауза». English has the useful double meaning of “a rest”. One coin pays for one note, then the king changes his mind. We made the rest literal for both languages. He takes his penny back, puts his hands to his cheek and goes to sleep. The piano falls silent before the snore. [Eight small-screen frames](../../docs/curtain.jpg).
+
+These complete the thirty encores, one per legal pairing of roles. The existing openings, lines and story versions keep their identities. We played both new performances in three browsers and swept 28,728 poses at each of four aspect ratios and take combinations.

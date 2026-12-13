@@ -1,3 +1,5 @@
+import {budgetShot,isBudget} from '../../work/ru-budget/framing'
+import {countingShot,isCounting,countingWide,countingPath} from '../../work/ru-counting/framing'
 import {cufflinkShot,isCufflink} from '../../work/ru-cufflink/framing'
 import {inflationShot,isInflation} from '../../work/ru-inflation/framing'
 import {lookingGlassShot,isLookingGlass,lookingGlassPath} from '../../work/ru-looking-glass/framing'
@@ -507,7 +509,7 @@ export class Show {
   private spaceForJump(clip:Motion) {
     const {spec,turn:{result:{piece,move}}}=clip
     const {stage}=this
-    if(!this.mini&&move.from!==null&&(isOvation(spec)||isLifting(spec)||needsHeadroom(spec)||isCarpet(spec)||isInflation(spec)))return lessonRoom(stage,move.from,move.to)
+    if(!this.mini&&move.from!==null&&(isOvation(spec)||isLifting(spec)||needsHeadroom(spec)||isCarpet(spec)||isInflation(spec)||isCounting(spec)))return lessonRoom(stage,move.from,move.to)
     if(this.mini||spec.captured||spec.special||spec.role!=='n'||move.from===null||
         this.options.speed!=='normal'||stage.view.zoom!==1||
         Math.abs(stage.view.elevation-playAngle(stage.style))>1e-6)return 0
@@ -538,7 +540,7 @@ export class Show {
     }
     // Project the prop marks too. A hat or a tossed prize can travel
     // beyond either face, especially across a low, wide board.
-    const marks=isLookingGlass(spec)?lookingGlassPath:isOvation(spec)?ovationPath:isSplashZone(spec)?splashPath:[]
+    const marks=isCounting(spec)?countingPath:isLookingGlass(spec)?lookingGlassPath:isOvation(spec)?ovationPath:isSplashZone(spec)?splashPath:[]
     for(const [u,y,x=0,z=0] of marks){
       const at=center(move.from).lerp(center(move.to),u)
       at.x+=x;at.y+=y;at.z+=z
@@ -571,7 +573,7 @@ export class Show {
       const angle=sightline(stage,[victim,lead,contact,entrance],ignore,yaw,.60,'capture')
       if(this.options.antics){
         const {spec}=clip
-        const centre=isCufflink(spec)||isInflation(spec)||isLookingGlass(spec)||isSlate(spec)||isLifting(spec)||isOvation(spec)||isAfterYou(spec)||isRollCall(spec)||isAllergy(spec)||isParking(spec)||
+        const centre=isBudget(spec)||isCounting(spec)||isCufflink(spec)||isInflation(spec)||isLookingGlass(spec)||isSlate(spec)||isLifting(spec)||isOvation(spec)||isAfterYou(spec)||isRollCall(spec)||isAllergy(spec)||isParking(spec)||
           isRefund(spec)||isFlatpack(spec)||isCarpet(spec)
         const mark=centre ? .5 : !spec.interlude&&!spec.encore&&spec.captured ? propAt[spec.role+spec.captured] : undefined
         const extra=spectator(stage,lead,victim,ignore,angle,mark)
@@ -642,6 +644,8 @@ export class Show {
     else if(isLookingGlass(spec))this.lens(...lookingGlassShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
     else if(isInflation(spec))this.lens(...inflationShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
     else if(isCufflink(spec))this.lens(...cufflinkShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
+    else if(isCounting(spec))this.lens(...countingShot(focus,height,clip.angle!,clock,t,move.from!,move.to),clip.dialogue?this.captionBand:0)
+    else if(isBudget(spec))this.lens(...budgetShot(focus,height,clip.angle!,clock,t,move.from!,move.to),clip.dialogue?this.captionBand:0)
     else this.lens(focus,height+padding,clip.angle!,weight,clip.dialogue?this.captionBand:0)
   }
   private followReaction(shot:Cutaway,now:number){
@@ -685,7 +689,7 @@ export class Show {
       if(clip.zoom&&clock<1) this.track(clip,clock,t)
       else if(t<1) {
         clip.room??=this.spaceForJump(clip)
-        if(clip.room)this.stage.widen(clip.room*jumpWeight(t))
+        if(clip.room)this.stage.widen(isCounting(clip.spec)?countingWide(clip.room,t):clip.room*jumpWeight(t))
       }
       if(t>=1) this.finish(now,clip)
       else if(!clip.changed&&move.promotion&&t>=promotionAt) {

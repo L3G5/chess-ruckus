@@ -171,3 +171,49 @@ test('All moves sound distinct in the same take and every gesture mark follows i
     assert.equal(library.size,ordinaryMoves)
   }
 })
+
+test('a piano note holds pitch, survives a seek and cuts off as the lid shuts',()=>{
+  const rms=(data:Float32Array,begin:number,end:number)=>{
+    const lo=Math.round(Hz*begin),hi=Math.round(Hz*end)
+    let sum=0
+    for(let i=lo;i<hi;i++)sum+=data[i]**2
+    return Math.sqrt(sum/(hi-lo))
+  }
+  for(const seed of [42,43])for(const slow of [false,true])for(const rate of [.25,.5,1,1.5]){
+    const ms=4700
+    const score=scoreMove({role:'k',captured:'q',distance:1,seed,slow,encore:true},ms)
+    const key=score.hits.find(h=>h.sound==='concertKey')!
+    const lid=score.hits.find(h=>h.sound==='fallboard')!
+    const note=new Score(seed,score.seconds)
+    // Only the strings are audible. The silent lid still works as a damper.
+    note.hits.push(key,{...lid,gain:0})
+    assert.equal(key.rate,1)
+    const {f,starts}=rig()
+    const inspect=(from:number)=>{
+      f.preview(note,'k',ms,seed,from,rate)
+      return starts.at(-1)!.buffer.getChannelData(0)
+    }
+    const full=inspect(0)
+    const a=key.at/rate,b=lid.at/rate
+    assert.ok(rms(full,b-.055,b-.021)>.00045)
+    assert.ok(rms(full,b+.095,b+.155)<.00007)
+    // Adjacent 98-cycle passages in the unison G strings should correlate
+    // despite decay. Pitch changes and discontinuous loops break this.
+    const start=Math.round((a+.164)*Hz)
+    let xx=0,yy=0,xy=0
+    for(let i=0;i<Hz*.125;i++){
+      const x=full[start+i],y=full[start+i+Hz*.125]
+      xx+=x*x;yy+=y*y;xy+=x*y
+    }
+    assert.ok(xy/Math.sqrt(xx*yy)>.9995)
+    const seek=(a+b)*.5
+    const mid=inspect(seek*rate/score.seconds)
+    const after=b-seek
+    assert.ok(rms(mid,.015,.04)>.0005)
+    assert.ok(rms(mid,after-.055,after-.021)>.00045)
+    assert.ok(rms(mid,after+.095,after+.155)<.00007)
+    const count=starts.length
+    inspect((b+.02)*rate/score.seconds)
+    assert.equal(starts.length,count)
+  }
+})
