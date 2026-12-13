@@ -13,7 +13,7 @@ import { placeSpeech } from './placement'
 import { thumb } from './portraits'
 import { $ } from './icons'
 
-type Delivery={line:Line,duet:boolean,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter,capture?:TakeTiming,interval?:number}
+type Delivery={line:Line,duet:boolean,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter,capture?:TakeTiming,interval?:number,resumed?:boolean}
 
 function readingTime(line:Line){return 1420+Math.max(10,t(line.text).length)*40}
 
@@ -94,14 +94,23 @@ export class Bubbles {
 
   /** Leave the quip up through the computer's reply. A capture gets the
    * whole stage, with any unread time returned once the camera is back. */
-  avoid(move:Move,now:number) {
-    if(!this.current) return
+  avoid(move:Move,now:number,victim?:Piece) {
+    const active=this.current
+    if(!active) return
     this.el.classList.remove('docked')
     this.keepClear=[]
     this.pinned=false
     this.last=move
     this.placed=''
     if(this.show.tracking){
+      // A timed retort has already played through the exit. Don't bring
+      // it back for a flash, after another cut, or after its speaker goes.
+      // Keep both lines in the score, including the original speaker.
+      if(active.capture&&!active.remaining.length&&
+        (active.resumed||active.end-now<750||active.line.speaker.id===victim?.id)){
+        this.hide()
+        return
+      }
       this.suspended=now
       this.el.hidden=true
     }
@@ -282,6 +291,7 @@ export class Bubbles {
     if(!this.current) return
     if(this.suspended!==undefined){
       if(this.show.tracking) return
+      this.current.resumed=true
       this.current.end+=now-this.suspended
       this.suspended=undefined
       this.el.hidden=false

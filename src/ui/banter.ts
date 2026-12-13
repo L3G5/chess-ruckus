@@ -7,13 +7,29 @@ import {recordedStory} from '../game/serial'
 import {recordedPersonal} from '../game/personal'
 import {recordedAct} from '../game/exchange'
 import {personalTitle} from '../../work/russian-comedy/personal'
-import {availableClips,clipFromTurn} from '../library/catalogue'
+import {availableClips,clipFromTurn,type Clip} from '../library/catalogue'
 import type {ReplayPart} from '../library/library'
 import {either,pieceName,t} from '../i18n'
 import {escapeHTML,icon} from './icons'
 import {thumb} from './portraits'
 
 export type Conversation={lines:Remark[],index?:number,part?:ReplayPart,title?:string,step?:number,move?:string}
+
+/** Use the same performance for a line in the transcript and the shortcut
+ * from the opponent's reply. The original production determines its title. */
+export function recordedAside(turn:Turn,options:Options,find:(id:string)=>Clip|undefined){
+  const story=recordedStory(turn,options)
+  const personal=recordedPersonal(turn,options)
+  const act=recordedAct(turn,options)
+  const reaction=turn.reaction&&(turn.scene?.stunt||turn.scene?.chorus)&&audible(turn.remarks,options).length?turn.reaction:undefined
+  const id=story?'s-'+story.id:personal?'who-'+personal.name.toLowerCase():act?'bit-'+act.key:reaction
+  const clip=id?find(id):undefined
+  if(!clip)return
+  const part:ReplayPart=story?'serial':personal||act?'exchange':'reaction'
+  const [ru,en]=personal?personalTitle(personal.name,personal.era):[]
+  const title=ru&&en?either(en,ru):t(clip.name)
+  return {part,clip,title,step:story?.steps.length}
+}
 
 /** A reply may finish after another turn, even on the other board. Match
  * by the actual recorded lines. Unplayed proposals and a pre-game greeting
@@ -22,7 +38,7 @@ export function conversations(turns:Turn[],archive:Remark[],options:Options){
   const source=new Map<Remark,number>()
   turns.forEach((turn,index)=>turn.remarks?.forEach(line=>source.set(line,index)))
   const clips=availableClips(options)
-  const names=new Map(clips.map(c=>[c.id,c.name]))
+  const byId=new Map(clips.map(c=>[c.id,c]))
   const groups:Conversation[]=[]
   for(const line of archive){
     const index=source.get(line)
@@ -31,27 +47,13 @@ export function conversations(turns:Turn[],archive:Remark[],options:Options){
     if(last?.index===index){last.lines.push(line);continue}
     const turn=turns[index]
     const move=moveLabel(turn,options.variant==='bughouse')
-    const story=recordedStory(turn,options)
-    const personal=recordedPersonal(turn,options)
-    const act=recordedAct(turn,options)
+    const aside=recordedAside(turn,options,id=>byId.get(id))
     const item:Conversation={index,move,lines:[line]}
-    if(story){
-      item.part='serial'
-      item.title=t(names.get('s-'+story.id)!)
-      item.step=story.steps.length
-    }else if(personal){
-      const [ru,en]=personalTitle(personal.name,personal.era)
-      item.part='exchange'
-      item.title=either(en,ru)
-    }else if(act){
-      item.part='exchange'
-      item.title=t(names.get('bit-'+act.key)!)
-    }else if(turn.reaction&&names.has(turn.reaction)&&(turn.scene?.stunt||turn.scene?.chorus)){
-      item.part='reaction'
-      item.title=t(names.get(turn.reaction)!)
-    }else{
-      item.title=t(clipFromTurn(turn,options,clips).name)
-    }
+    if(aside){
+      item.part=aside.part
+      item.title=aside.title
+      if(aside.step)item.step=aside.step
+    }else item.title=t(clipFromTurn(turn,options,clips).name)
     groups.push(item)
   }
   return groups

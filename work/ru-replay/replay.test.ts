@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {conversations,silentTakes} from '../../src/ui/banter'
+import {conversations,silentTakes,recordedAside} from '../../src/ui/banter'
+import {availableClips} from '../../src/library/catalogue'
 import {audible} from '../../src/game/remarks'
 import {review} from './fixtures'
 
@@ -53,4 +54,23 @@ test('a silent prank appears in Moves only for the audience that has enabled it'
   assert.equal(silentTakes({...options,cheeky:true})({...turn,reaction:'rude'}),'The royal apology')
   assert.equal(silentTakes(options)({...turn,remarks:match.turns[4].remarks}),undefined)
   assert.equal(silentTakes(options)(match.turns[0]),undefined)
+})
+
+test('a shortcut to a performed reaction follows the same audience filters as Banter',()=>{
+  const {match,options}=review('pancake')
+  const turn=match.turns[1]
+  const aside=(changes={})=>{
+    const opts={...options,...changes}
+    return recordedAside(turn,opts,id=>availableClips(opts).find(c=>c.id===id))
+  }
+  assert.equal(aside(),undefined)
+  const [speaker]=match.turns[4].remarks!
+  turn.remarks=[{...speaker,piece:turn.result.piece,move:2}]
+  assert.equal(aside()?.part,'reaction')
+  assert.equal(aside()?.title,'Pat-a-Cake')
+  assert.equal(aside({antics:false}),undefined)
+  assert.equal(aside({frequency:'off'}),undefined)
+  turn.remarks[0].language=true
+  assert.equal(aside(),undefined)
+  assert.equal(aside({language:true})?.title,'Pat-a-Cake')
 })

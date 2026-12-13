@@ -564,7 +564,7 @@ export class Session {
       }
     }
     const duration=show.move(turn,scene,this.time,intro,timing)
-    if(home&&!timing)this.voice.avoid(move,this.time)
+    if(home&&!timing)this.voice.avoid(move,this.time,turn.result.captured)
     if(this.match.outcome) {
       this.selection=null
       this.activeMoves.clear()
@@ -611,8 +611,11 @@ export class Session {
     }
     const job=this.jobs[board]
     if(job&&home) {
-      const reading=turn.remarks?.length&&this.options.speed==='normal'?1050:0
-      job.readyAt=Math.max(job.readyAt,here.ends+20,this.time+reading)
+      // A timed capture starts talking during the approach. Its punchline
+      // may have only a few frames left when both pieces have landed.
+      const reading=turn.remarks?.length&&this.options.speed==='normal'?
+        Math.min(this.time+1050,this.voice.speechEnd):0
+      job.readyAt=Math.max(job.readyAt,here.ends+20,reading)
     }
     if(status.over&&!this.handledResult) {
       const won=status.winner===this.match.side(board)

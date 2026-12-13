@@ -293,6 +293,38 @@ test('Classic accepts a move on the 3D board, replies and replays the same pair 
   await expect(button(dialog, 'Replay e4')).toBeVisible()
 })
 
+test('a quick reply keeps the last move and links to the earlier recorded exchange',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.evaluate(async()=>{
+    const {legalMoves}=await import('/work/chess/index.ts')
+    game.begin({...game.options,speed:'normal',style:'court'},new Map())
+    game.openingAt=0
+    const draws=[0,0,.28]
+    game.director.random=()=>draws.shift()??.98
+    game.bots[0].choose=async pos=>legalMoves(pos).find(m=>m.from===57&&m.to===42)
+    game.perform(0,game.match.legal.find(m=>m.from===1&&m.to===16),42)
+  })
+  await expect(page.locator('#last')).toHaveText('1… Nc6')
+  await page.locator('#last').click()
+  const link=page.locator('[data-film=previous-story]')
+  const locale=page.locator('[data-film=locale]')
+  const label=page.locator('#billing')
+  await expect(label).toContainText('1… Nc6')
+  await expect(link).toHaveText('1. Na3 · Right on the Edge')
+  await locale.click()
+  await expect(link).toHaveText('1. Na3 · На краешке')
+  await link.click()
+  await expect(label).toContainText('1. Na3')
+  await expect(page.locator('#exchange')).toContainText('Можно за край одним глазком?')
+  await locale.click()
+  await expect(page.locator('#exchange')).toContainText('Here, kitty… Nope. Still there.')
+  await page.locator('[data-film=next]').click()
+  await expect(label).toContainText('1… Nc6')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#last')).toHaveText('1… Nc6')
+  expect(await page.evaluate(()=>game.match.turns.map(t=>t.result.san))).toEqual(['Na3','Nc6'])
+})
+
 test('the replay arrows stay in the real game and a chapter opens from the next reply',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   const all=await stageHistory(page)

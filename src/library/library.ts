@@ -23,6 +23,7 @@ import type { Session } from '../game/session'
 import type { Turn } from '../game/match'
 import { $, escapeHTML, icon, type Icon } from '../ui/icons'
 import { sets } from '../ui/panels'
+import { recordedAside } from '../ui/banter'
 import { alternatives, availableClips, clipFromTurn, firstReading, groups, linesFor, scriptsFor, shelfOf, roles, type Shelf, type Category, type Clip } from './catalogue'
 import type { Stage } from '../art/stage'
 import { Theatre } from './theatre'
@@ -406,12 +407,13 @@ export class Library {
     return run?this.find('s-'+run.id):undefined
   }
   // A short reply can replace the replay button before the speaker has
-  // finished. Link straight back to the chapter on the preceding move.
+  // finished. Link to that exchange on the same board.
   private previousStory(){
     if(!this.turn||this.clip.serial||this.clip.finale)return
     const turn=neighbors(this.game.match.turns,this.turn)?.prev
-    const clip=this.serialClip(turn)
-    if(clip&&turn)return {turn,clip}
+    if(!turn)return
+    const aside=recordedAside(turn,this.game.options,id=>this.find(id))
+    if(aside)return {turn,...aside}
   }
   private recordedExchange(turn?:Turn){
     const part=recordedPersonal(turn,this.game.options)
@@ -818,7 +820,7 @@ export class Library {
     if(this.studioTurn&&clip.serial&&!this.turn)watch('studio-back',
       either('Back to ','Вернуться к ')+moveLabel(this.studioTurn,this.game.match.bughouse))
     const lastStory=!serial&&steps.length<2&&this.previousStory()
-    if(lastStory)watch('previous-story',moveLabel(lastStory.turn,this.game.match.bughouse)+' · '+t(lastStory.clip.name))
+    if(lastStory)watch('previous-story',moveLabel(lastStory.turn,this.game.match.bughouse)+' · '+lastStory.title)
     if(this.curtain){
       const result=this.game.match.outcome
       const ending=result&&result.reason!=='resign'?this.game.match.last(result.board):undefined
