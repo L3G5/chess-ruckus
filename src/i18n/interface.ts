@@ -105,7 +105,7 @@ export const uiRu:Record<string,string>={
   'Drag to scrub. Use comma and period to step through the action.':'Перетащите ползунок. По кадрам — Б и Ю в русской раскладке, запятая и точка в английской.',
   'Loop':'Зациклить','Playback speed':'Скорость','Link to the routine':'Ссылка на сцену','Next exchange':'Другие реплики',
   'Preview piece set':'Набор для просмотра','Play list':'Все подряд','Another take':'Ещё дубль','Choose a piece':'Выберите фигуру',
-  'Search library':'Поиск','Name, move or line':'Имя, ход или реплика','Close search':'Скрыть поиск','Choose an animation':'Выберите сцену',
+  'Search library':'Поиск','Name, move, prop or line':'Имя, ход, предмет или фраза','Close search':'Скрыть поиск','Choose an animation':'Выберите сцену',
   'No scenes found':'Ничего не нашлось','Copy link':'Копировать ссылку','Copied':'Скопировано','Link copied':'Ссылка скопирована',
   'Private preview':'Личный просмотр','Game replay':'Повтор хода','Watch reaction':'Смотреть реакцию','Watch exchange':'Смотреть диалог',
   'Introduction':'Знакомство','Moving':'Ход','Capturing':'Взятие','Exit':'Уход',

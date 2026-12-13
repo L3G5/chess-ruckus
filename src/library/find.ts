@@ -242,3 +242,45 @@ export function cleanLine(clip:Clip,options:Options,index:number,seed:number){
   if(clip.group==='moves')return line
   return line===(seed>>>0)%clean.length?undefined:line
 }
+
+export type GuestReading = Result & {style:Options['style']}
+
+/** Only consulted after an empty search. Index exact titles and complete
+ * dialogue once per open library, using the player's allowed cast and rating.
+ * The player can try the suggested set without changing the board. */
+export function otherCasts(clips:readonly Clip[],options:Options){
+  const index=new Map<string,GuestReading[]>()
+  const add=(text:string,item:GuestReading)=>{
+    const key=fold(text)
+    const entries=index.get(key)
+    if(!entries)index.set(key,[item])
+    else if(!entries.some(e=>e.style===item.style))entries.push(item)
+  }
+  // Ebony and Fantasy play the same script.
+  for(const style of ['court','medieval','modern'] as const){
+    const opts={...options,style}
+    for(const clip of clips){
+      if(clip.personal){
+        const entry={clip,style}
+        for(const title of personalTitle(clip.personal,style))add(title,entry)
+        if(options.frequency!=='off'){
+          for(const pair of partFor(clip.personal,style))for(const text of pair)add(text,entry)
+        }
+        continue
+      }
+      if(options.frequency==='off'||clip.table||clip.spectator||clip.ensemble!==undefined)continue
+      scriptsFor(clip,opts).forEach(({line,reply},i)=>{
+        const entry={clip,style,line:i}
+        for(const text of [line,reply])if(text){
+          add(text,entry)
+          add(ru(text),entry)
+        }
+      })
+    }
+  }
+  return (query:string,current:Options['style'])=>{
+    const active=current==='festival'?'court':current
+    const hits=index.get(fold(query))
+    return hits?.some(e=>e.style===active)?undefined:hits?.[0]
+  }
+}

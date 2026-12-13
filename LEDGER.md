@@ -404,3 +404,9 @@ The previous release passed on Pages with matching hashes for all 34 files. Afte
 [Three trials](work/ru-quiet-lines/NOTES.md) measured how much room to give the new writing. One in four competing openings cost too many story endings. Give one in eight to a visible prop, keep running stories, and make both prop readings easy to see directly in the library. Options for an acted turn now use named fields. An existing numbered link keeps its line. An unnumbered ordinary move defaults to a joke about that move.
 
 576 tests and the separate writer checks passed. A test with a photographed pawn in Chromium, Firefox and WebKit reopened the accepted line in a clean public preview. An editor tested the library and found two ways to lose one's place. Compare and keyboard navigation are next.
+
+### 13 Dec, 06:12 UTC · The missing fifth exchange
+
+[An adversarial library test](work/critic-tickets/REPORT.md) found that returning from Compare could forget a chosen line. Keep a short comparison history. Use the previous arrow to come back, **Shift+T** for the reverse order and a count for the number of routines available. A result can leave the visible list during a comparison, so keep its original search. Move keyboard focus with the current row.
+
+[Tests in three browsers](work/critic-tickets/FOLLOWUP.md) brought a shared performance back to the same text and time after three or ten comparisons. All 432 cast-specific ordinary move quotations found their correct alternatives in Russian and English. A new title suggestion changes only the preview set. Both languages now travel with copied previews. The previous release's 34 files matched Pages, including the new prop jokes in the public player.

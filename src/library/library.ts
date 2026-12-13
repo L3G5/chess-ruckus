@@ -31,7 +31,7 @@ import { interval, posterPose } from './pace'
 import { nextVisit, previousVisit } from '../../work/russian-comedy/deliveries'
 import { linkedVisit } from '../game/couriers'
 import { audition } from './rivals'
-import { billing, cleanLine, findClips } from './find'
+import { billing, cleanLine, findClips, otherCasts, type GuestReading } from './find'
 import { variantStory } from './variants'
 import { inspired } from './inspired'
 import { previewLink, shareable, type Screening } from './links'
@@ -56,7 +56,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
         <header class="film-heading">
           ${control('prev','ChevronLeft','Previous animation')}
           <div><h3 id="clip-name"></h3><p><span id="billing"></span>
-            <button data-film="compare" aria-label="Compare routines" aria-keyshortcuts="T" hidden>${icon('ArrowLeftRight',15)}Compare</button></p></div>
+            <button data-film="compare" aria-label="Compare routines" aria-keyshortcuts="T Shift+T" hidden>${icon('ArrowLeftRight',15)}Compare</button></p></div>
           ${control('next','ArrowRight','Next animation')}
         </header>
         <div class="viewfinder">
@@ -109,7 +109,7 @@ export function libraryMarkup(fromHistory=false,fromBanter=false,fromResult=fals
         ${control('front','Eye','Front row',true,'aria-pressed="false" hidden')}
         ${control('search','Search','Search library',true,'aria-expanded="false"')}
         <div class="film-search" hidden>
-          <input id="query" type="search" placeholder="Name, move or line" autocomplete="off" maxlength="80" aria-label="Search library">
+          <input id="query" type="search" placeholder="Name, move, prop or line" autocomplete="off" maxlength="80" aria-label="Search library">
           ${control('clear','X','Close search')}
         </div>
         </div>
@@ -141,6 +141,10 @@ export class Library {
   private searching=false
   private front=false
   private matches=new Map<Clip,number>()
+  private guests?:ReturnType<typeof otherCasts>
+  private suggestion?:GuestReading
+  private comparisons=new Map<Clip,number>()
+  private back:Clip[]=[]
   private query=$<HTMLInputElement>('#query')
   private rate=1
   private clockId=0
@@ -192,7 +196,7 @@ export class Library {
       const at=this.position
       const camera=this.theatre.framing
       const continuing=!!this.theatre.sequence||!!this.theatre.street||this.clip.interlude
-        ||this.clip.encore||this.clip.spectator||this.clip.ensemble!==undefined||this.clip.group==='moves'
+        ||this.clip.encore||this.clip.spectator||this.clip.ensemble!==undefined||this.clip.group==='moves'||this.clip.group==='captures'
       this.load(this.clip,this.turn,this.seed,this.poster,continuing?this.lineIndex:undefined,paused||continuing?at:undefined)
       if(continuing){
         this.theatre.matchFraming(camera)
@@ -232,7 +236,9 @@ export class Library {
       if(reel) this.browse(reel as Category,this.clip.role)
       if(actor) this.browse(this.clip.group,actor as Role)
       if(clip){
-        this.load(this.find(clip))
+        const row=this.find(clip)
+        if(this.comparisons.has(row)&&row!==this.clip)this.compare(row)
+        else this.load(row)
         // A tap on a title at the bottom of a short screen can leave the
         // top row of controls scrolled behind the close button.
         if(!this.searching)this.host.parentElement!.scrollTop=0
@@ -249,6 +255,7 @@ export class Library {
       if(film) this.command(film)
     }
     this.query.oninput=()=>{
+      this.endComparison()
       this.playMode()
       this.setProgramme()
     }
@@ -279,7 +286,7 @@ export class Library {
         if(!e.repeat) this.command('enlarge')
       } else if(key==='t'){
         e.preventDefault()
-        this.command('compare')
+        this.command(e.shiftKey?'compare-back':'compare')
       } else if(key===','||key==='.'){
         e.preventDefault()
         this.pause()
@@ -371,6 +378,7 @@ export class Library {
   }
   private find(id:string){return this.clips.find(c=>c.id===id)!}
   private search(enabled:boolean) {
+    this.endComparison()
     this.front=false
     this.searching=enabled
     this.query.value=''
@@ -391,6 +399,7 @@ export class Library {
   }
   private load(clip:Clip,turn?:Turn,seed=turn?.seed,poster=false,line?:number,pausedAt?:number){
     this.pause()
+    if(turn||seed===undefined||seed!==this.seed)this.endComparison()
     // One ticket holder changes neighbours through the six scenes. Another
     // take can still recast the pawn by supplying a new seed explicitly.
     seed??=clip.spectator&&this.clip.spectator?this.seed:makeSeed()
@@ -453,6 +462,8 @@ export class Library {
     const list=$('#reel-list')
     const options={...this.game.options,style:this.style}
     const results=this.searching?findClips(this.clips,this.query.value,options):undefined
+    this.suggestion=results?.length===0&&this.query.value.trim()?
+      (this.guests??=otherCasts(this.clips,options))(this.query.value,this.style):undefined
     this.matches.clear()
     for(const item of results??[])if(item.line!==undefined)this.matches.set(item.clip,item.line)
     const entries=results?results.map(r=>r.clip):this.clips.filter(c=>c.group===group&&(!this.front||c.spectator)&&!!c.personal===!!this.clip.personal&&
@@ -464,7 +475,8 @@ export class Library {
       button.disabled=key==='queue'?entries.length<2:!entries.length
     }
     if(entries.some(clip=>clip.personal)&&list.dataset.production!==this.style)this.list=[]
-    if(this.searching!==list.classList.contains('results')||entries.length!==this.list.length||
+    const follow=list.contains(document.activeElement)
+    if(!entries.length||this.searching!==list.classList.contains('results')||entries.length!==this.list.length||
         entries.some((entry,i)=>entry!==this.list[i])){
       this.list=entries
       list.dataset.production=this.style
@@ -476,12 +488,26 @@ export class Library {
           clip.group==='captures'||clip.duo||clip.group==='stories'?billing(clip):''
         return '<button data-clip="'+clip.id+'"><span>'+marker+'</span><span>'+escapeHTML(t(clip.name))+
           (sub?'<small>'+escapeHTML(clip.personal?sub:translatedLabel(sub))+'</small>':'')+'</span></button>'
-      }).join('')||'<p class="no-clips">'+t('No scenes found')+'</p>'
+      }).join('')||this.emptyResult()
       list.scrollTop=0
     }
     if(refreshLink)this.linkButton()
     selected('clip',this.clip.id)
+    if(follow){
+      const row=list.querySelector<HTMLButtonElement>('[data-clip][aria-pressed="true"]')
+      if(row)row.focus({preventScroll:true})
+      else this.focusPlayback()
+    }
     this.revealSelection()
+  }
+  private emptyResult(){
+    const found=this.suggestion
+    if(!found)return '<p class="no-clips" role="status">'+t('No scenes found')+'</p>'
+    const style=t(sets[found.style])
+    const name=found.clip.personal?this.storyTitle(found.clip.personal,found.style):t(found.clip.name)
+    const label=either('Open in '+style,'Открыть в наборе «'+style+'»')
+    return '<div class="other-cast" role="status"><button data-film="suggest">'+icon('ArrowRight',17)+
+      '<span>'+escapeHTML(label)+'<small>'+escapeHTML(name)+'</small></span></button></div>'
   }
   private revealSelection(){
     const list=$('#reel-list')
@@ -490,8 +516,10 @@ export class Library {
     // The opening dialog is scaled for a moment. Work in layout pixels so
     // the selected scene ends up fully in frame once that animation stops.
     const top=current.offsetTop,bottom=top+current.offsetHeight
-    if(top<list.scrollTop+3)list.scrollTop=top-3
-    else if(bottom>list.scrollTop+list.clientHeight-3)list.scrollTop=bottom-list.clientHeight+3
+    // Include the focus outline and allow for fractional row heights.
+    const margin=Math.max(0,Math.min(9,(list.clientHeight-current.offsetHeight)/2))
+    if(top<list.scrollTop+margin)list.scrollTop=top-margin
+    else if(bottom>list.scrollTop+list.clientHeight-margin)list.scrollTop=bottom-list.clientHeight+margin
   }
 
   private storyTitle(name:Character,style=this.style){
@@ -510,12 +538,18 @@ export class Library {
       clip.personal?t(clip.personal)+either(' & ',' и ')+t(clip.friend!)+' · '+t(label):clip.specialPlay?t(clip.specialPlay.startsWith('house-')?'Chess960':'Bughouse')+' · '+t(label):
       t(clip.solo?(lead.color==='w'?'White ':'Black ')+label.toLowerCase()+' · Board '+lead.id[0]:label)
     const compare=$<HTMLButtonElement>('[data-film="compare"]')
-    const next=this.nextRoutine()
+    const family=this.family()
+    const next=this.nextRoutine(1,family)
+    const count=family.length>1?' '+(family.indexOf(clip)+1)+'/'+family.length:''
     const visit=nextVisit(clip.table)?either('Return visit','Продолжение'):
       previousVisit(clip.table)?either('First visit','Первый визит'):undefined
     compare.hidden=!next
     compare.setAttribute('aria-label',visit??t('Compare routines'))
-    compare.innerHTML=icon(visit?'ArrowRight':'ArrowLeftRight',15)+escapeHTML(visit??t('Compare'))
+    compare.innerHTML=icon(visit?'ArrowRight':'ArrowLeftRight',15)+escapeHTML(visit??t('Compare')+count)
+    compare.setAttribute('aria-description',next?count+' · '+either('Next act','Следующая сцена')+' · '+t(next.name):'')
+    const vary=$<HTMLButtonElement>('[data-film="vary"]')
+    vary.title=next?either('Another take of the same scene. Compare changes the action.',
+      'Ещё дубль этой сцены. «Сравнить» меняет действие.'):t('Another take')
     compare.title=visit&&next?visit+' · '+t(next.name)+' (T)':next?either('Switch to “'+next.name+'” at the same point when paused (T)',
       'На паузе перейти к тому же моменту в сцене «'+t(next.name)+'» (T)'):''
     $('#film-link').hidden=true
@@ -617,7 +651,7 @@ export class Library {
     const staged=!this.turn||this.clip.table||this.theatre.street||group
     const line=staged||reading>=0?cleanLine(this.clip,options,reading>=0?reading:this.lineIndex,this.seed):undefined
     const link=previewLink(location.href,this.clip,this.style,this.seed,line)
-    return link&&russian()?link+'&lang=ru':link
+    return link&&link+(russian()?'&lang=ru':'&lang=en')
   }
   private async copyLink(){
     const link=this.link()
@@ -696,12 +730,36 @@ export class Library {
     this.queue=mode==='queue'
     for(const key of ['loop','queue'])$('[data-film="'+key+'"]').setAttribute('aria-pressed',String(mode===key))
   }
-  private nextRoutine(){
+  private family(){
+    if(this.turn)return []
+    return this.clip.spectator?this.clips.filter(c=>c.spectator):alternatives(this.clip,this.clips)
+  }
+  private nextRoutine(step=1,options=this.family()){
     if(this.turn)return
     const visit=nextVisit(this.clip.table)??previousVisit(this.clip.table)
     if(visit)return this.find('bit-'+visit)
-    const options=this.clip.spectator?this.clips.filter(c=>c.spectator):alternatives(this.clip,this.clips)
-    if(options.length>1)return options[(options.indexOf(this.clip)+1)%options.length]
+    if(options.length>1)return options[(options.indexOf(this.clip)+options.length+step)%options.length]
+  }
+  private endComparison(){
+    this.comparisons.clear()
+    this.back=[]
+  }
+  private compare(next:Clip,returning=false){
+    if(this.queue)this.playMode()
+    const camera=this.theatre.framing
+    const hold=!this.playing&&this.position<1
+    const visit=nextVisit(this.clip.table)??previousVisit(this.clip.table)
+    // A comparison uses one cast and take. Remember a different reading
+    // for each routine, even on the way back through a filtered list.
+    this.comparisons.set(this.clip,this.lineIndex)
+    if(!returning){
+      const at=this.back.indexOf(next)
+      if(at<0)this.back.push(this.clip)
+      else this.back.length=at
+    }
+    const line=visit?this.lineIndex:this.comparisons.get(next)
+    this.load(next,undefined,this.seed,this.poster,line,hold?(visit?0:this.position):undefined)
+    this.theatre.matchFraming(camera)
   }
   private command(command:string) {
     if(command==='sound'){
@@ -719,34 +777,35 @@ export class Library {
       return
     }
     if(command==='dismiss')this.subtitles.close(true)
+    if(command==='suggest'&&this.suggestion){
+      const {style,clip,line}=this.suggestion
+      this.style=style
+      $<HTMLSelectElement>('#try-style').value=style
+      this.load(clip,undefined,undefined,false,line)
+      this.focusPlayback()
+      return
+    }
     if(command==='front'){
       this.playMode()
       this.front=!this.front
       if(this.front&&!this.clip.spectator)this.load(this.clips.find(c=>c.spectator)!)
       else this.setProgramme()
     }
-    if(command==='compare'){
-      if(this.clip.serial&&!this.turn){this.changeEnding((this.lineIndex+1)%3);return}
-      const next=this.nextRoutine()
-      if(!next)return
-      if(this.queue)this.playMode()
-      if(this.searching&&!this.list.includes(next)){
-        this.searching=false
-        this.query.value=''
-      }
-      const camera=this.theatre.framing
-      const hold=!this.playing&&this.position<1
-      const visit=nextVisit(this.clip.table)??previousVisit(this.clip.table)
-      // Episode two gets the same script row and the same guests. Start a
-      // new conversation at the beginning even if the setup ended on pause.
-      this.load(next,undefined,this.seed,this.poster,visit?this.lineIndex:undefined,hold?(visit?0:this.position):undefined)
-      this.theatre.matchFraming(camera)
+    if(command==='compare'||command==='compare-back'){
+      const step=command==='compare'?1:-1
+      if(this.clip.serial&&!this.turn){this.changeEnding((this.lineIndex+3+step)%3);return}
+      const next=this.nextRoutine(step)
+      if(next)this.compare(next)
     }
     if(command==='search'||command==='clear'){
       this.playMode()
       this.search(command==='search')
     }
     if(command==='prev'||command==='next') {
+      if(command==='prev'&&this.back.length){
+        this.compare(this.back.pop()!,true)
+        return
+      }
       if(!this.list.length)return
       const current=this.list.indexOf(this.clip)
       const idx=command==='prev'?Math.max(0,current)-1:current+1
@@ -811,7 +870,8 @@ export class Library {
       const count=this.clip.serial?3:scriptsFor(this.clip,options).length
       let seed=makeSeed()
       if(count>1&&firstReading(this.clip,options,seed)%count===this.lineIndex%count) seed=(seed+1)>>>0
-      this.load(this.clip,undefined,seed)
+      this.endComparison()
+      this.load(this.clip,undefined,seed,false,firstReading(this.clip,options,seed))
     }
     if(command==='reset'){
       this.theatre.load(this.clip,this.style,this.seed,this.turn,this.theatre.sequence)
