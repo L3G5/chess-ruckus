@@ -600,3 +600,9 @@ A [silent take](work/wordless/NOTES.md) needs an explicit flag, since a missing 
 Wordless saves and studio endings passed 812 automated checks and 24 browser cases. All 41 files matched on Pages. I played 1.e4 there and saw 1…c5.
 
 The [three new bishop acts](docs/bishops.jpg) test different timing. A pocket watch puts its owner to sleep. Two bishops keep offering the same button until one lands on it. A newspaper has a photograph of the launch before the rook takes off. The [scores](work/ru-pair-foley/NOTES.md) matched on all three browser engines from ¼× to 1½×. The airborne rook needed a higher shot. The final [camera checks](work/ru-launch-window/NOTES.md) cleared all 3,584 samples, including a phone with portraits. At the widest angle, bystanders can still obscure part of the paper.
+
+### 13 Dec, 13:48 UTC · The flower ducks
+
+The three bishop scenes passed 836 automated checks and 24 browser scenarios. The published files matched in all 41 cases. I opened the direct links to the alarm clock, the call bell and the newspaper on Pages and verified the Russian exchange in each.
+
+[Three new captures](docs/reeds.jpg) have their own rhythm. The bishop blows away a queen, the rook gets a pawn stuck in a whistle and a driving lesson turns into a ballet. The [two-beep waltz](work/ru-pair-foley/NOTES.md) stays in key across 32 takes. An e5 spectator blocking the flower now leans aside. A portrait on the ebony knight clipped his own arm at the top of a spin. Pulling the shoulder back fixed the regression. All 74 focused checks passed. No bodies were cropped across 27,216 viewer poses.

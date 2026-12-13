@@ -1,3 +1,6 @@
+import {isParking,parkingShot} from '../../work/ru-parking/framing'
+import {rollCallShot,isRollCall} from '../../work/ru-roll-call/framing'
+import {isAllergy} from '../../work/ru-allergy/framing'
 import {isLaunchWindow} from '../../work/ru-launch-window/framing'
 import {afterYouShot,isAfterYou} from '../../work/ru-after-you/framing'
 import {isPonyParade} from '../../work/ru-pony-parade/framing'
@@ -45,7 +48,7 @@ import { Stage, center, shortest, playAngle, type Frame, type Photos } from './s
 const propAt:Record<string,number>={pn:.4,bb:.4,kq:.4,br:.25,bp:.53}
 
 function needsHeadroom(spec:MoveSpec){
-  return isFlyingLesson(spec)||isSplashZone(spec)||isPonyParade(spec)||isLaunchWindow(spec)
+  return isFlyingLesson(spec)||isAllergy(spec)||isSplashZone(spec)||isPonyParade(spec)||isLaunchWindow(spec)
 }
 
 type Prank = {
@@ -549,7 +552,8 @@ export class Show {
       const angle=sightline(stage,[victim,lead,contact,entrance],ignore,yaw,.60,'capture')
       if(this.options.antics){
         const {spec}=clip
-        const mark=isAfterYou(spec)?.5:!spec.interlude&&!spec.encore&&spec.captured?propAt[spec.role+spec.captured]:undefined
+        const centre=isAfterYou(spec)||isRollCall(spec)||isAllergy(spec)||isParking(spec)
+        const mark=centre ? .5 : !spec.interlude&&!spec.encore&&spec.captured ? propAt[spec.role+spec.captured] : undefined
         const extra=spectator(stage,lead,victim,ignore,angle,mark)
         if(extra&&!this.bits.has(extra.id)&&this.solo?.chapter.actor.id!==extra.id)clip.audience=extra
       }
@@ -606,7 +610,9 @@ export class Show {
     // the last rank. Keep both the falling wall and the new crown in shot.
     const padding=move.promotion?.28:0
     if(needsHeadroom(spec))this.lens(...lessonShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
+    else if(isParking(spec))this.lens(...parkingShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
     else if(isAfterYou(spec))this.lens(...afterYouShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
+    else if(isRollCall(spec))this.lens(...rollCallShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
     else this.lens(focus,height+padding,clip.angle!,weight,clip.dialogue?this.captionBand:0)
   }
   private followReaction(shot:Cutaway,now:number){

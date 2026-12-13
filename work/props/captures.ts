@@ -1,3 +1,6 @@
+import {parkingProps} from '../ru-parking/props'
+import {rollCallProps} from '../ru-roll-call/props'
+import {allergyProps} from '../ru-allergy/props'
 import {launchWindowProps} from '../ru-launch-window/props'
 import {afterYouProps} from '../ru-after-you/props'
 import {hypnosisProps} from '../ru-hypnosis/props'
@@ -24,6 +27,9 @@ import {
 import {payrollProps} from '../ru-payroll/props'
 
 export const encores:Record<string,Props>={
+  rn:parkingProps,
+  rp:rollCallProps,
+  bq:allergyProps,
   bb:afterYouProps,
   nn:flyingLessonProps, nr:drawbridgeProps, nq:ponyParadeProps,
   kr:twirlProps,

@@ -84,3 +84,9 @@ The [browser run](../russian-comedy/ponies-browser.mjs) matched both channels in
 Twenty-nine marks for [the three bishop acts](../../docs/bishops.jpg). In [the pillow ride](pillow.ts) a two-note chime interrupts the ticking. The bishop’s snore ends in a little whistle. [Two bishops at reception](concierge.ts) can ring the same button in two different keys. The third bow goes so low the actor’s face mutes the brass. The spring comes loose, and the last chime comes from the other hat. In [the newspaper](newsstand.ts) the pages keep hitting the tube as the paper tumbles through the air. Listen for a second, much smaller launch in the cartoon.
 
 The [browser check](../russian-comedy/bellhop-browser.mjs) samples both audio channels at ten-millisecond intervals across four speeds, both languages and all sets. Chromium, Firefox and WebKit agreed with the scores. All 2,160 offline combinations stayed below 0.501 peak. The fast captures still land each hit within six milliseconds of its gesture.
+
+## Two beeps in A
+
+A [sneeze](rose.ts) interrupted by a squeak needs just a moment of relief before the second breath. The [coach’s whistle](whistle.ts) gives two identical calls in different keys. On the third, the captured pawn bouncing around inside interrupts the tone three times. The [waltz](valet.ts) starts with two reversing beeps in A. The traffic cone plays the bass line. The player on the ground tries to copy the knight in the air, racing through the same three beats in about half the time.
+
+The [browser check](../russian-comedy/reeds-browser.mjs) compared both channels of all three performances on Chromium, Firefox and WebKit. All four casts, both languages and rates from ¼× to 1½× were included. Searching in Russian and English found the new props. The 2,304 offline mixes peaked below 0.501. Thirty-two seeds held the pitches of both bars. [Twelve frames](../../docs/reeds.jpg) show why the whistle changes its tune.

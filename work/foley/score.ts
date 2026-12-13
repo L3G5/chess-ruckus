@@ -5,7 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
-import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand} from '../ru-pair-foley/second'
+import {payroll,river,ballroom,ground,perfume,treat,sermon,heightBar,portrait,airshow,limbo,rainstorm,ponyShow,pendulum,reception,newsstand,roseGale,salute,streetBallet} from '../ru-pair-foley/second'
 import { duetScore } from '../ru-pair-foley'
 import { doubleToast } from '../ru-toast'
 
@@ -64,6 +64,18 @@ const attacks:Partial<Record<Sound,readonly [number,number]>>={
   paperBonk:[.0121,.012],
   broadsheet:[.0201,.005],
   newsFlash:[.0057,.0057],
+  petalFlip:[.0085,.0085],
+  snivel:[.0915,.0806],
+  noseHold:[.0605,.0646],
+  ahChoo:[.0361,.0408],
+  drillCall:[.1065,.0997],
+  peaChatter:[.0051,.005],
+  peaChirp:[.0629,.0648],
+  rubberHeel:[.0131,.0131],
+  conePlop:[.0053,.0053],
+  ponyReverse:[.0151,.0171],
+  waltzBass:[.0152,.016],
+  waltzStrings:[.0097,.0088],
   crossWands:[.0053,.0051],launchPad:[.0055,.0185],atomizer:[.0172,.0167],noseful:[.0842,.0842],
   tautLine:[.0997,.1002],wetFin:[.0229,.0211],storey:[.0052,.0051],
   roundDoor:[.1929,.193],string:[.0067,.0067],
@@ -114,7 +126,9 @@ export class Score {
   add(sound: Sound, t: number, gain: number, rate = 1, offset = 0, variation?: number) {
     if (!this.voices && isVoice(sound)) return
     const index = this.hits.length * 3 + 50
-    const spread = variation ?? (sound === 'string' || sound === 'concertA' || sound === 'hingeFlat' || sound === 'tango' || sound === 'carousel' || sound.endsWith('Course') ? 0 : sound === 'glass' ? .03 : .064)
+    const tuned=sound==='string'||sound==='concertA'||sound==='hingeFlat'||sound==='ponyReverse'||
+      sound.startsWith('waltz')||sound==='tango'||sound==='carousel'||sound.endsWith('Course')
+    const spread=variation??(tuned?0:sound==='glass'?.03:.064)
     this.hits.push({
       sound, at: clockTime(t, this.slow) * this.seconds, offset,
       take: random(this.seed, index) < .5 ? 0 : 1,
@@ -451,11 +465,11 @@ const encores: Record<Role,Record<Victim,Encore>> = {
     n:pendulum,
     b:reception,
     r:newsstand,
-    q:[['gasp',.304,.14,.91],['yap',.476,.128,.87],['air',.49,.168,.77]],
+    q:roseGale,
   },
   r:{
-    p:[['stamp',.462,.164,1.05],['spring',.529,.084,1.53],['spring',.645,.059,1.17]],
-    n:[['reverse',.314,.081,1.36],['reverse',.463,.088,1.36],['skid',.556,.095,1.17]],
+    p:salute,
+    n:streetBallet,
     b:[['reel',.381,.124,.75],['glass',.54,.106,1.61],['glass',.586,.095,1.45],['glass',.649,.089,1.29]],
     r:[['knock',.33,.147,1.09],['knock',.467,.137,.87],['knock',.584,.169,.71],['glass',.721,.102,1.43]],
     q:[['felt',.279,.151,.69],['reel',.453,.149,1.51],['wood',.623,.21,.85]],

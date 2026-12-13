@@ -1,3 +1,6 @@
+import {parking} from '../ru-parking'
+import {rollCall} from '../ru-roll-call'
+import {allergy} from '../ru-allergy'
 import {launchWindow} from '../ru-launch-window'
 import {afterYou} from '../ru-after-you'
 import {hypnosis} from '../ru-hypnosis'
@@ -47,93 +50,11 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     n: hypnosis,
     b:afterYou,
     r: launchWindow,
-    q: ['Allergic to royalty', ({ p, s, t, offer, meet, reply, victim }) => {
-      const inhale = beat(t, .133, .351, .419, .489)
-      const sneeze = accent(t, .413, .492, .635)
-      if (victim) {
-        hand(p, s, offer, .093, .372, .049, -.446, 'open')
-        const blast = ramp(t, .487, .672)
-        p.stretch += .13 * inhale - .243 * sneeze
-        facePartner(p, ramp(t, .32, .451))
-        p.pitch -= .062 * inhale + 2.927 * blast
-        p.lift += .273 * arc(t, .492, .696) + .338 * blast
-        p.headPitch -= .291 * sneeze
-        both(p, blast, .181, .059, -.088, -1.291, 'open')
-        emote(p, 'smug', inhale)
-        emote(p, 'shock', meet + blast)
-        retire(p, t, .55, .736, .359 * s)
-      } else {
-        p.pitch += .118 * sneeze - .443 * inhale
-        p.stretch += .316 * inhale - .384 * sneeze
-        p.headPitch += .409 * sneeze
-        both(p, inhale, .153, .123, -.018, -.829, 'open')
-        hand(p, s, sneeze, -.181, .201, .235, -.597, 'open')
-        p.lift += .174 * arc(t, .496, .62)
-        blink(p, sneeze)
-        hand(p, s, reply, -.111, .127, .267, -1.371, 'open')
-        p.headPitch += .528 * reply
-        p.headYaw += s * .634 * reply
-        emote(p, 'scared', inhale)
-        emote(p, 'oops', sneeze + reply)
-      }
-    }],
+    q: allergy,
   },
   r: {
-    p: ['Drill practice', ({ p, s, t, offer, meet, reply, victim }) => {
-      const salute = victim ? ramp(t, .341, .465) : beat(t, .114, .219, .445, .531)
-      hand(p, s, salute, -.111, victim ? .36 : .427, .141, -1.094, 'open')
-      hand(p, opposite(s), salute, -.028, -.092, -.104)
-      p.stretch += .14 * salute
-      emote(p, 'angry', salute)
-      if (victim) {
-        const pogo = arc(t, .468, .606) + .519 * arc(t, .606, .732)
-        // Nothing, including the saluting hand, breaks ranks.
-        p.lift += .764 * pogo
-        p.stretch += .222 * pogo - .52 * accent(t, .576, .606, .644)
-        p.side -= s * .147 * pogo
-        p.yaw += 1.767 * s * ramp(t, .589, .729)
-        emote(p, 'oops', pogo)
-        retire(p, t, .584, .735, -.35 * s)
-      } else {
-        p.pitch -= .13 * offer
-        p.lift += .193 * arc(t, .247, .461)
-        p.stretch -= .294 * accent(t, .395, .481, .562)
-        p.headPitch -= .396 * meet
-        p.headPitch += .243 * reply
-        p.headYaw += .773 * s * reply
-        both(p, reply, -.13, .057, .182, -1.18)
-        emote(p, 'shock', meet)
-        emote(p, 'sad', reply)
-      }
-    }],
-    n: ['Parallel parking', ({ p, s, t, offer, meet, reply, victim }) => {
-      const back = accent(t, .21, .331, .409) + accent(t, .408, .479, .557)
-      if (victim) {
-        const turn = ramp(t, .157, .383)
-        p.pitch -= .237 * offer
-        facePartner(p, turn)
-        p.yaw += s * (Math.PI * turn + TAU * ramp(t, .483, .714))
-        p.headYaw -= 1.12 * s * turn
-        hand(p, s, turn, .047, .291, -.177, -.315, 'open')
-        hand(p, opposite(s), turn, -.103, .044, .266, -.59)
-        p.side += s * (.136 * back - .31 * wave(phase(t, .494, .698)))
-        p.roll -= s * .312 * ramp(t, .489, .571)
-        p.stretch -= .141 * back
-        emote(p, 'oops', turn)
-        retire(p, t, .542, .697, -.422 * s)
-      } else {
-        const stop = beat(t, .445, .513, .56, .665)
-        both(p, back, -.037, .197, .279, -.599, 'open')
-        both(p, stop, .083, .141, .13, -.335, 'open', .249)
-        p.side += s * .147 * back
-        p.headPitch += .324 * back
-        p.roll -= s * .163 * offer
-        p.yaw += s * 1.395 * reply
-        p.headYaw -= s * .619 * reply
-        emote(p, 'angry', meet)
-        emote(p, 'oops', reply)
-      }
-    }],
+    p:rollCall,
+    n:parking,
     b: ['Empty your pockets', ({ p, s, t, offer, meet, reply, victim }) => {
       if (victim) {
         const invert = ramp(t, .29, .536)

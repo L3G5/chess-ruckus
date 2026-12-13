@@ -18,9 +18,9 @@ The beats below use the shared action clock. Finished scores live in [second.ts]
 | bn | Count backwards | The bishop hypnotizes himself, snores and catches a ride on the pillow the knight threw at him. | Chain .212 .311, ten .407, snore .473 .839, pillow .626 .795 | Working clock, pillow, feather |
 | bb | After you | A bowing contest rings a desk bell. The guest lands on it face first. The winner gets the hat. | Ping .268 .395, thump .542, spring .580 .624, cap .795, ping .874 | Brass bell in three pieces |
 | br | Launch window | The newsboy throws a paper at the top floor. The top floor takes off. When the paper comes back, the story is already in print. | Offer .207, toss .398, liftoff .417, bonk .533, catch .672, open .752, encore .864 | A folded, illustrated newspaper |
-| bq | Allergic to royalty | Bishop winds up a sneeze. The blast sends queen tumbling backward. Bishop checks glove. | Inhale .32, sneeze .49, wind .56 | |
-| rp | Drill practice | Rook salutes. Pawn snaps to attention so hard it pogo sticks away, still saluting. | Stomp .48, twangs .52 .63 | |
-| rn | Parallel parking | Rook backs the horse into a tight space, then looks away. Horse reverses in a circle. | Reverse beeps .33 .48, tyre slide .58 | |
+| bq | Allergic to royalty | One whiff of the rose sends the queen flying. The bishop inhales again. The flower ducks. | Sniff .304 .49, sneeze .514, wind .541, pluck .69, duck .887 | A red rose with a working stem |
+| rp | Drill practice | A saluting pawn fails to stop bouncing and becomes the pea inside the whistle. Now the coach has to jump. | Whistles .246 .421, bounce .368 .592, rattle .739, chirp .846 | Red whistle on a cord |
+| rn | Parallel parking | The knight reverses onto a traffic cone. One pirouette and the parking attendant catches the bug. | Reverse beeps .277 .357, bass .395 .721, bow .91 | A rubber traffic cone |
 | rb | Empty your pockets | Rook holds out palm. Bishop turns itself upside down and shakes. Rook counts on fingers. | Trinkets rattle .47, coins .57 .63 | Shower of coins |
 | rr | Flat-pack fortress | Rook gives complicated assembly directions. The other folds up like a concertina. Winner has a spare part. | Wood clicks .33 .47 .57, tiny ding .72 | Lone bolt in winner's lead hand |
 | rq | Red carpet inspection | Rook bends low and rolls out the carpet. Queen steps on it. Rook yanks it back. Queen goes feet first. | Roll .34, zip .49, bonk .61 | Red carpet |
@@ -52,6 +52,9 @@ The camera-facing routines in [StageProps](../props/index.ts) use the near hand.
 | bn | Mover with watch and victim with pillow | Pillow leaves knight .533, takes weight at .626 |
 | bb | Bell in centre, dome springs onto the winner | Squash .542, release .58, catch .795 |
 | br | Paper from mover to victim base to both hands | Bonk .533, catch .672, open .752 |
+| bq | Queen to midair to bishop | Offer .219, catch .69, last sniff .846 |
+| rp | Pawn through the top of the whistle | Catch .719, rattle .739 |
+| rn | Rook plants cone for the knight | Put down .243, compress .428, vault .487 |
 | rb | Victim head to mover lead palm | .53–.675 |
 | rr | Mover lead | .633–.853 |
 | rq | Both hands, gripped low | Roll at .29, pull back .443–.511 |

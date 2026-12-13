@@ -197,3 +197,48 @@ export function newsstand(s:Score,side:number){
   s.accent('broadsheet',.752,.162,1.17,-side)
   s.accent('newsFlash',.864,.102,1.08,-side)
 }
+
+export function roseGale(s:Score,side:number){
+  s.accent('petalFlip',.219,.123,1.13,side)
+  s.accent('snivel',.304,.17,.87,-side)
+  s.accent('noseHold',.389,.109,.89,-side)
+  s.accent('air',.448,.119,1.03,-side)
+  s.accent('snivel',.49,.145,1.72,-side)
+  s.accent('ahChoo',.514,.268,.92,-side)
+  s.accent('air',.541,.212,.84,side)
+  s.accent('glass',.611,.108,1.12,side)
+  s.accent('petalFlip',.69,.116,.87,0)
+  s.accent('glove',.795,.125,.94,-side)
+  s.accent('snivel',.846,.119,1.33,-side)
+  s.accent('petalFlip',.887,.137,1.46,-side)
+}
+
+export function salute(s:Score,side:number){
+  s.accent('drillCall',.246,.085,.89,-side)
+  s.accent('rubberHeel',.368,.141,1.19,side)
+  s.accent('drillCall',.421,.104,1.15,-side)
+  s.accent('glove',.509,.132,1.51,side)
+  s.accent('rubberHeel',.592,.197,.86,side)
+  s.accent('air',.61,.108,1.31,side)
+  s.accent('latch',.719,.126,1.17,0)
+  s.accent('peaChatter',.739,.129,1.26,-side)
+  s.accent('rubberHeel',.795,.14,.71,-side)
+  s.accent('peaChirp',.846,.089,1.1,-side)
+  s.accent('rubberHeel',.924,.115,1.45,-side)
+}
+
+export function streetBallet(s:Score,side:number){
+  s.accent('conePlop',.243,.181,1.45,-side)
+  s.accent('ponyReverse',.277,.069,1,side)
+  s.accent('ponyReverse',.357,.078,1,side)
+  s.accent('waltzBass',.395,.142,1.4983,side)
+  s.accent('conePlop',.428,.198,.81,side)
+  s.accent('waltzStrings',.487,.108,.74915,side)
+  s.accent('air',.542,.144,1.37,side)
+  s.accent('waltzStrings',.609,.091,1.4983,side)
+  s.accent('waltzBass',.721,.118,1,-side)
+  s.accent('air',.746,.104,1.43,-side)
+  s.accent('waltzStrings',.795,.087,1,-side)
+  s.accent('conePlop',.795,.124,.98,-side)
+  s.accent('waltzStrings',.91,.102,2,-side)
+}

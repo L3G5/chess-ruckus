@@ -387,3 +387,7 @@ The [pawn photographer](../ru-staff-photo/NOTES.md) takes the queen more literal
 ### 13 Dec, 13:23 UTC · Все видели?
 
 «Какая скромность!» needs an audience. The [bowing contest](../ru-after-you/NOTES.md) is the bishops’ chance to show off. “Such humility!” makes the second line work in English, too. The same profession can [fall asleep on the job](../ru-hypnosis/NOTES.md) and [run a newspaper](../ru-launch-window/NOTES.md). «Источник в верхах» and “a source higher up” both need to arrive while the rook is in the air. [Here are the phone frames](../../docs/bishops.jpg).
+
+### 13 Dec, 13:45 UTC · Другой левой
+
+«Другой левой». «А у меня обе кончились». “Your other left.” “I’ve used both.” A [horse learning to park](../ru-parking/NOTES.md) has the right number of legs to make that complaint. His turn signal starts a waltz. In the [drill](../ru-roll-call/NOTES.md), «Подбородок!» comes a little late, as if the coach had a better chance of reaching the pupil’s chin while he was airborne. In [the sneeze](../ru-allergy/NOTES.md), the funniest reaction belongs to the flower. [Watch the beats](../../docs/reeds.jpg).

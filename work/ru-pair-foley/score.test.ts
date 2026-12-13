@@ -19,6 +19,9 @@ const marks:Record<string,readonly Mark[]>={
   'bn-encore':[['glove',.155],['escapement',.212],['escapement',.311],['tenChime',.407],['noseFlute',.473],['air',.533],['eiderdown',.626],['fringe',.707],['eiderdown',.795],['noseFlute',.839]],
   'bb-encore':[['capRattle',.207],['deskBell',.268],['deskBell',.395],['fringe',.457],['mutedDome',.542],['coilFlight',.58],['capRattle',.624],['air',.702],['capRattle',.795],['deskBell',.874]],
   'br-encore':[['rolledDaily',.207],['wool',.326],['rolledDaily',.398],['liftoff',.417],['paperBonk',.533],['air',.612],['paperBonk',.672],['broadsheet',.752],['newsFlash',.864]],
+  'bq-encore':[['petalFlip',.219],['snivel',.304],['noseHold',.389],['air',.448],['snivel',.49],['ahChoo',.514],['air',.541],['glass',.611],['petalFlip',.69],['glove',.795],['snivel',.846],['petalFlip',.887]],
+  'rp-encore':[['drillCall',.246],['rubberHeel',.368],['drillCall',.421],['glove',.509],['rubberHeel',.592],['air',.61],['latch',.719],['peaChatter',.739],['rubberHeel',.795],['peaChirp',.846],['rubberHeel',.924]],
+  'rn-encore':[['conePlop',.243],['ponyReverse',.277],['ponyReverse',.357],['waltzBass',.395],['conePlop',.428],['waltzStrings',.487],['air',.542],['waltzStrings',.609],['waltzBass',.721],['air',.746],['waltzStrings',.795],['conePlop',.795],['waltzStrings',.91]],
   'np-encore':[['micSwitch',.158],['glove',.291],['crossWands',.404],['wind',.499],['velvetSeat',.541],['launchPad',.561],['launchPad',.646],['knuckle',.847]],
   'qn-encore':[['glass',.171],['atomizer',.317],['noseful',.347],['levelBubble',.389],['atomizer',.439],['noseful',.5],['petals',.535],['feltStep',.58],['feltStep',.655],['petals',.708]],
   'bp-encore':[['air',.244],['latch',.394],['tautLine',.474],['wetFin',.537],['wetFin',.618],['glove',.712],['string',.843]],
@@ -190,5 +193,17 @@ test('the drawbridge really does creak in B flat, including the two seeded takes
   for(let i=0;i<16;i++){
     const hits=scoreMove(spec('nr-encore',i),3700).hits.filter(h=>h.sound==='hingeFlat')
     assert.deepEqual(hits.map(h=>h.rate),[1,1])
+  }
+})
+
+test('the reversing signal in A cues the two bars of the parking waltz in every take',()=>{
+  for(let seed=0;seed<32;seed++){
+    const hits=scoreMove(spec('rn-encore',seed),3700).hits
+    const beep=hits.filter(h=>h.sound==='ponyReverse').map(h=>h.rate)
+    assert.deepEqual(beep,[1,1])
+    const notes=hits.filter(h=>h.sound.startsWith('waltz'))
+    assert.deepEqual(notes.map(h=>h.rate),[1.4983,.74915,1.4983,1,1,2])
+    const rate=(start:number)=>notes[start+2].at-notes[start].at
+    assert.ok(rate(0)>rate(3))
   }
 })
