@@ -328,3 +328,11 @@ Repeatedly switching between Bughouse and Chess960 left an extra renderer attach
 A [rendering trial](work/ru-flow/NOTES.md) changed some edge pixels when I cut out the center of the moulding. I kept the wood and skipped just the pixels covered by squares. The middle of the Fantasy capture took 46.1 ms instead of 72.3 ms in the software renderer. The three browsers agreed with their reference frames in 1,368 comparisons. The [pawn high five](work/ru-staging/NOTES.md) now lands palm to palm in the two human casts as well as the carved ones.
 
 The opposing knight used to disappear just as his face changed. A [short rehearsal](src/art/jump.ts) measures the top of the moving mesh and its props before the first frame. Anchor the near edge and let the lens open only if the far jump needs it. In [1,392 launch and return trials](work/critic-cuts/land.mjs), 1,124 trajectories would have crossed the top edge. The new framing kept every sampled pose inside. All 32 manual controls and restoration checks passed.
+
+### 13 Dec, 03:45 UTC · Two kings at a loose end
+
+Let the way the game ended determine the last joke. The [two kings](work/ru-ties/NOTES.md) can argue over wet paint, a skipping record, an indestructible birthday candle or a wallet with one tenant. A [draw routine](work/russian-comedy/ties.ts) can play when the game ends. Most positions also keep a chance of a quieter ending. A draw delivered with check always gets the right draw scene when the performances are on. The optional longer finale stays available.
+
+Time the [actors](work/ru-tie-acting/NOTES.md), [objects](work/ru-tie-props/NOTES.md) and [sounds](work/ru-tie-foley/NOTES.md) together. Play all three identical skips, but let the entire cast anticipate the third one. The needle and the wick are small in the full-board view. The player offers a closer look and preserves the chosen joke during a change of cast. It also preserves the actual kings and surviving witnesses in a replay.
+
+[Four legal endings](work/russian-comedy/ties-live.mjs) led to the right pictures, lines and links in Chromium, Firefox and WebKit. The [player test](work/russian-comedy/ties-browser.mjs) covered the 16 new exchanges in both languages. Four seeds, all four sets and both zoom levels passed the framing check. The 96 stereo mixes finished cleanly.

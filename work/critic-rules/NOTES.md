@@ -38,3 +38,7 @@ node work/critic-rules/draws.mjs ru
 node --import tsx work/critic-rules/partner.mjs
 python3 -B work/critic-rules/castles.py | node --import tsx work/critic-rules/castles.mjs
 ```
+
+## Follow-up on a draw delivered with check
+
+With dedicated draw reactions, the first three positions now open their specific draw scenes and the last position still leads to mate. The public controls passed those four cases in both languages in Chromium, Firefox and WebKit. [The extra live trial](../russian-comedy/ties-live.mjs) checks the two kings and surviving cast in the player. [The library trial](../russian-comedy/ties-browser.mjs) checks all 16 exchanges and changing sets during a replay.

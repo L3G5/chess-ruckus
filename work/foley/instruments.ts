@@ -1,4 +1,6 @@
-import { props } from '../ru-ensemble-foley/props'
+import { props as groupSounds } from '../ru-ensemble-foley/props'
+import { tieSounds } from '../ru-tie-foley/props'
+const props={...groupSounds,...tieSounds}
 
 // Original short, mono performances. The mixer reuses these at different
 // pitches and positions. A second take of each keeps repeated contacts alive.

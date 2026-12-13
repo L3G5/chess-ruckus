@@ -92,5 +92,5 @@ test('other dialogue keeps its turn during a special check and the antics switch
   const play=new Director(initial,()=>0).afterMove(before,result,1,o,false,undefined,false,undefined,undefined,undefined,undefined,1)
   assert.ok(play&&!play.chorus)
   assert.ok(!availableClips({...o,antics:false}).some(c=>c.ensemble!==undefined))
-  assert.equal(availableClips({...o,frequency:'off'}).filter(c=>c.ensemble!==undefined).length,10)
+  assert.equal(availableClips({...o,frequency:'off'}).filter(c=>c.ensemble!==undefined).length,14)
 })

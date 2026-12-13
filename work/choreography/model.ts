@@ -9,7 +9,7 @@ export type Side = -1 | 1
 export type Special = 'castle' | 'castle960' | 'enPassant' | 'drop' | 'promotion'
 export type Reaction =
   | 'slap' | 'dodge' | 'mock' | 'rude' | 'glare'
-  | 'check' | 'alarm' | 'cheer' | 'mate'
+  | 'check' | 'alarm' | 'cheer' | 'mate' | 'draw'
   | 'shuffle' | 'parcel' | 'talk' | 'select'
 
 export interface Glove {

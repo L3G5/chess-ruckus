@@ -71,7 +71,7 @@ await withReel('chorus',async({p,engine,mode,el,film,click,snap,view,seek,url})=
   }
   await film('search')
   await el('#query').fill('вся доска')
-  assert.equal(await el('#reel-list [data-clip]').count(),10)
+  assert.equal(await el('#reel-list [data-clip]').count(),14)
   await el('#query').fill(chorusBits.train.mate[3][3])
   await click('[data-clip=mate-train]')
   assert.equal(await current(),'mate-train')

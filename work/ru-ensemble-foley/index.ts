@@ -1,5 +1,7 @@
 import type { Sound } from '../foley/instruments'
 import { Score } from '../foley/score'
+import type { GroupTake } from '../russian-comedy/ties'
+import { scoreTie } from '../ru-tie-foley'
 import { ensembleTakes } from '../ru-ensemble'
 
 // Set the accent on the shared gesture. The renderer starts soft brushes
@@ -11,8 +13,9 @@ const attack: Partial<Record<Sound, number>> = {
 
 /** One prop track for the whole board. The usual check or result cue
  * plays separately. Keep the held faces at the end of mate in silence. */
-export function scoreEnsemble(take: number, mate: boolean, seed: number, durationMs: number): Score {
+export function scoreEnsemble(take: GroupTake, mate: boolean, seed: number, durationMs: number): Score {
   const seconds = Number.isFinite(durationMs) ? Math.max(0, durationMs / 1000) : 0
+  if(typeof take==='string')return scoreTie(take,seed,seconds)
   const score = new Score(seed, seconds, false)
   const scene = ensembleTakes[take]
   if (!Number.isInteger(take) || !scene || !seconds) return score

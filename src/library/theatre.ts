@@ -74,7 +74,7 @@ export class Theatre {
   delivery?:TakeTiming
   /** Leave time for two lines in the library. The move on the real
    * board is never blocked for this longer reading. */
-  get groupDuration(){return this.clip.answer==='mate'?4480:3940}
+  get groupDuration(){return this.clip.react==='draw'?3440:this.clip.answer==='mate'?4480:3940}
   get duration(){
     if(this.delivery)return this.delivery.duration
     if(this.clip.spectator)return rowTiming.duration
@@ -118,8 +118,11 @@ export class Theatre {
     board[from]=lead
     if(partner) board[other]=partner
     if(this.actors.third)board[other+1]=this.actors.third
-    this.company=clip.ensemble===undefined?undefined:
-      supportingCast(turn?.result.position??this.initial[0],lead,partner!,seed)
+    // A lonely purse needs two bare kings. A reenactment always uses the
+    // actual survivors, including any last minor piece on either side.
+    const survivors=turn?.result.position??(clip.ensemble==='insufficient'?
+      {...this.initial[0],board}:this.initial[0])
+    this.company=clip.ensemble===undefined?undefined:supportingCast(survivors,lead,partner!,seed)
     stage.sync(this.company??{board},this.photos)
     const start=center(from),end=center(to)
     const direction=(spec.distance?end:center(other)).clone().sub(start)
@@ -243,7 +246,7 @@ export class Theatre {
       }
     }
     if(this.company){
-      const high=clip.ensemble===4||clip.ensemble===1
+      const high=clip.ensemble===4||clip.ensemble===1||clip.ensemble==='insufficient'
       this.pivot.set(0,this.company.wings?.70:high?.9:.75,this.company.wings?0:.53)
       this.angle=this.facing=0
       this.tilt=this.company.wings?.54:.35

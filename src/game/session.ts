@@ -500,7 +500,7 @@ export class Session {
         proposeChapter(this.match.turns,turn,this.options),previous,
         proposePersonal(this.match.turns,turn,this.options,this.options.style,p=>this.director.actor(p)),
         proposeDelivery(this.match.turns,turn,this.options),
-        acted&&(turn.seed>>>8)%3!==2?turn.ensemble:undefined)
+        acted?(turn.tie??((turn.seed>>>8)%3!==2?turn.ensemble:undefined)):undefined)
       turn.scene=scene
       const at=this.match.local?this.match.turns.length:this.match.moves(board).length
       const offer=turn.result.captured&&liveTake(turn,movement(turn,this.options,scene,true),scene,this.options)
@@ -570,7 +570,8 @@ export class Session {
     }
     if(status.over&&!this.handledResult) {
       const won=status.winner===this.match.side(board)
-      this.sound.cue(!status.winner?'draw':won?'win':'mate',piece.role)
+      const shown=home&&turn.tie&&this.options.antics&&this.options.speed!=='reduced'
+      if(!shown)this.sound.cue(!status.winner?'draw':won?'win':'mate',piece.role)
       this.endingAt=this.time+(this.options.speed==='reduced'?640:this.options.speed==='fast'?1350:2250)
       if(home&&turn.remarks?.length===2&&this.options.speed==='normal')
         this.endingAt=Math.max(this.endingAt,this.voice.speechEnd)

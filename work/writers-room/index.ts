@@ -7,6 +7,7 @@ import type { DeliveryCue } from '../russian-comedy/deliveries'
 import { shortScripts, type Situation } from '../russian-comedy/stories'
 import { companyFor, standIn, type Performer } from './cast'
 import { productionFor, type Era, type Production } from '../eras'
+import { tied,type GroupTake } from '../russian-comedy/ties'
 import { company } from '../russian-comedy/chorus'
 import { captureDialogue } from '../russian-comedy/pairs'
 import { encoreScripts } from '../encore-writing'
@@ -98,7 +99,7 @@ export class Director {
 
   afterMove(before: Position, result: Played, ply: number, settings: BanterSettings,
             encore=false, draw?: (kind:'slap'|'mock')=>Stunt['variant'], interlude=false, serial?:Chapter, previous?:Move,
-            character?:PersonalAct, delivery?:DeliveryCue, ensembleTake?:number): Scene | null {
+            character?:PersonalAct, delivery?:DeliveryCue, ensembleTake?:GroupTake): Scene | null {
     // On undo, forget cues and line history from the discarded future.
     if (ply <= this.ply) {
       this.spoke = this.acted = -Infinity
@@ -112,7 +113,12 @@ export class Director {
     let prompt = this.choosePrompt(before, result, settings, encore, interlude, previous, delivery)
     // Save special moves, forks and double checks for their own material.
     // Sometimes let the whole company motivate a line in an ordinary check.
-    if (ensembleTake !== undefined && (prompt.situation==='check'||prompt.situation==='mate')) {
+    if (typeof ensembleTake==='string' && result.status.reason===ensembleTake && prompt.other) {
+      // The last side's king holds the prop. Its counterpart answers,
+      // even when the move itself came from a different piece.
+      prompt={...prompt,actor:prompt.other,other:prompt.actor,situation:undefined,
+        scripts:tied(ensembleTake).scripts,chorus:true}
+    } else if (typeof ensembleTake==='number' && (prompt.situation==='check'||prompt.situation==='mate')) {
       const {scripts}=company(ensembleTake,prompt.situation==='mate')
       if(scripts.some(s=>!this.heard.has(s.line)&&!(s.reply&&this.heard.has(s.reply)))) {
         prompt={...prompt,situation:undefined,scripts,chorus:true}

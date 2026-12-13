@@ -5,7 +5,7 @@ import { sequenceFor, storyPoster, storySound } from './stories'
 import { scoreStreet } from '../../work/ru-street-foley'
 import { rowTiming } from '../../work/ru-spectator-reel'
 import { reading,streetDuration,streetScene } from '../../work/russian-comedy/street'
-import { atLine, shortScripts } from '../../work/russian-comedy/stories'
+import { atLine, schedule, shortScripts } from '../../work/russian-comedy/stories'
 import type { Role } from '../../work/chess'
 import { Director } from '../../work/writers-room'
 import { artRevision } from '../art/load'
@@ -26,7 +26,7 @@ import { sets } from '../ui/panels'
 import { alternatives, availableClips, clipFromTurn, groups, linesFor, scriptsFor, shelfOf, roles, type Shelf, type Category, type Clip } from './catalogue'
 import type { Stage } from '../art/stage'
 import { Theatre } from './theatre'
-import {bindText,either,label as translatedLabel,localeCode,localeTitle,russian,shortcutKey,t} from '../i18n'
+import {bindText,either,ru,label as translatedLabel,localeCode,localeTitle,russian,shortcutKey,t} from '../i18n'
 import { interval, posterPose } from './pace'
 import { nextVisit, previousVisit } from '../../work/russian-comedy/deliveries'
 import { linkedVisit } from '../game/couriers'
@@ -191,7 +191,8 @@ export class Library {
       const paused=!this.playing
       const at=this.position
       const camera=this.theatre.framing
-      const continuing=!!this.theatre.sequence||!!this.theatre.street||this.clip.interlude||this.clip.encore||this.clip.spectator
+      const continuing=!!this.theatre.sequence||!!this.theatre.street||this.clip.interlude
+        ||this.clip.encore||this.clip.spectator||this.clip.ensemble!==undefined
       this.load(this.clip,this.turn,this.seed,this.poster,continuing?this.lineIndex:undefined,paused||continuing?at:undefined)
       if(continuing){
         this.theatre.matchFraming(camera)
@@ -405,6 +406,11 @@ export class Library {
     this.lineIndex=line??this.matches.get(clip)??seed
     const prank=streetScene(clip.react,clip.gag)
     if(turn&&prank)this.lineIndex=reading(prank,turn.remarks?.[0]?.text)??seed
+    if(clip.ensemble!==undefined&&turn?.scene?.chorus&&turn.remarks?.length){
+      const heard=turn.remarks[0].text
+      const row=scriptsFor(clip,this.game.options).findIndex(s=>s.line===heard)
+      if(row!==-1)this.lineIndex=row
+    }
     const act=recordedAct(turn,this.game.options)
     if(act&&clip.table===act.key){
       this.lineIndex=scriptsFor(clip,this.game.options).indexOf(shortScripts[act.key][act.row])
@@ -601,7 +607,8 @@ export class Library {
   }
   private link(){
     if(!this.canShare())return
-    const line=this.turn&&!this.clip.table&&!this.theatre.street?undefined:cleanLine(this.clip,{...this.game.options,style:this.style},this.lineIndex,this.seed)
+    const group=this.clip.ensemble!==undefined&&this.turn?.scene?.chorus&&this.turn.remarks?.length
+    const line=this.turn&&!this.clip.table&&!this.theatre.street&&!group?undefined:cleanLine(this.clip,{...this.game.options,style:this.style},this.lineIndex,this.seed)
     const link=previewLink(location.href,this.clip,this.style,this.seed,line)
     return link&&russian()?link+'&lang=ru':link
   }
@@ -643,7 +650,10 @@ export class Library {
         text:line.text,name:clip.solo??clip.duo?.[line.partner?1:0]??director.actor(line.partner&&partner?partner:lead).name,
       }))
     const patter=$('.patter')
-    theatre.delivery=clip.spectator&&lines.length===2?rowTiming:clip.ensemble!==undefined&&lines.length===2?
+    const beats=clip.react==='draw'&&lines.length===2?schedule([[0,ru(lines[0].text),lines[0].text],
+      [1,ru(lines[1].text),lines[1].text]]):undefined
+    theatre.delivery=beats?{duration:beats.duration,opening:beats.beats[0].duration,reply:beats.beats[1].duration}:
+      clip.spectator&&lines.length===2?rowTiming:clip.ensemble!==undefined&&lines.length===2?
       {duration:theatre.groupDuration,opening:theatre.groupDuration/2,reply:theatre.groupDuration/2}:
       turn&&(turn.result.status.check||turn.result.status.over)?
       undefined:theatre.street&&lines.length===2?

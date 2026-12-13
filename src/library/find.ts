@@ -74,6 +74,15 @@ function tags(clip:Clip) {
   if(clip.react==='slap')return 'slap slapstick dodge miss пощечина оплеуха промах'
   if(clip.react==='mock')return 'mock mimic queen caught передразнить ферзь королева'
   if(clip.react==='rude')return 'rude gesture caught неприличный жест'
+  if(typeof clip.ensemble==='string'){
+    const tag={
+      stalemate:'валик краска пол маляр paint roller painting wet floor',
+      threefold:'пластинка заело игла танец пропуск record skip dance needle',
+      'fifty-move':'торт свечка юбилей пятьдесят cake birthday candle anniversary',
+      insufficient:'кошелёк моль мех деньги moth wallet purse money',
+    }[clip.ensemble]
+    return 'вся доска хор ансамбль труппа все ничья whole board ensemble chorus draw '+tag
+  }
   if(clip.ensemble!==undefined){
     const tag=[
       'поезд электричка метро станция train metro doors railway',

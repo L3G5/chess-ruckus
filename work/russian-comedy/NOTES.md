@@ -267,3 +267,9 @@ The missed slap needed more work. The glove could make its noise well before it 
 The first pawn stuck a hand out, the other pawn stuck a hand out, and they waved at a half-empty square. [Two short turns](../ru-staging/highFive.ts) put the hands together. Their faces are still visible when the palms meet. The camera can keep the jump and the false start. The [mesh checks](../critic-cuts/meet.mjs) follow the actual fingers and palms through a move and its replay.
 
 The tipsy knight has an audience on both sides of the board. In the wide view from the other end he used to go out of frame in the middle of the waltz. [Rehearse the arc](../../src/art/jump.ts) once, allow room for the head and the bottle, then land with the board back in its usual place.
+
+### 13 December, 03:45 UTC · А к дорожке как пройти?
+
+A king helpfully paints a path to the door. It starts one square away. Use the two kings for the [four dead ends](../ru-ties/index.ts) even if a knight played the final move. Leave only the witnesses who were there. In a bare-king ending the only other actor is the moth.
+
+[The record](../ru-tie-props/record.ts) gave us a useful distinction. The machine can’t learn. The actors can. The scratch sounds the same three times and the crowd jumps early the last time. The [library player](ties-browser.mjs) can show all sixteen pairs of lines, and a [replay](ties-live.mjs) can switch costumes mid-sentence without changing the ending.

@@ -1,4 +1,6 @@
 import type { Piece, Position, Role } from '../../work/chess'
+import type { GroupTake } from '../../work/russian-comedy/ties'
+import { tiePose } from '../../work/ru-tie-acting'
 import { ensemblePose } from '../../work/ru-ensemble'
 import type { SetStyle } from '../game/options'
 import { entrance } from '../art/show'
@@ -38,16 +40,17 @@ export function supportingCast(position:Position,lead:Piece,king:Piece,seed:numb
 }
 
 export function groupFrames(cast:ReturnType<typeof supportingCast>,lead:Piece,style:SetStyle,
-                           take:number,mate:boolean,t:number):FrameSource{
+                           take:GroupTake,mate:boolean,t:number):FrameSource{
   return model=>{
     const {piece,seed}=model
     const [x,z]=cast.places.get(piece.id)!
     const at=center(27)
     at.x=x
     at.z=z
-    const win=piece.color===lead.color
-    const reaction=win?(mate?'cheer':'check'):(mate?'mate':'alarm')
-    const pose=ensemblePose(reaction,piece.role,seed,t,take,style)
+    const first=piece.color===lead.color
+    const reaction=first?(mate?'cheer':'check'):(mate?'mate':'alarm')
+    const pose=typeof take==='string'?tiePose(take,piece.role,seed,t,first,style):
+      ensemblePose(reaction,piece.role,seed,t,take,style)
     return {pose,at,bearing:0,reveal:entrance(t)}
   }
 }

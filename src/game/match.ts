@@ -6,6 +6,7 @@ import type { GameOptions } from './options'
 import type { Scene } from '../../work/writers-room'
 import type { Remark } from './remarks'
 import type { PlayedReaction } from './reactions'
+import { chooseTie,type Tie } from '../../work/russian-comedy/ties'
 import { ensembleTakes } from '../../work/ru-ensemble'
 import { moveVariant, variantCount } from '../../work/choreography/routines'
 
@@ -20,6 +21,7 @@ export type Turn = {
   seed:number
   routine?:number
   ensemble?:number
+  tie?:Tie
   encore?:boolean
   interlude?:boolean
   scene?:Scene|null
@@ -168,6 +170,7 @@ export class Match {
     }
     const turn:Turn={board,before,result,positions,seed,
       ensemble:nextEnsemble(this.turns,board,result,seed),
+      tie:chooseTie(result.status,seed),
       routine:nextRoutine(this.turns,board,result,seed),...nextCapture(this.turns,board,result,seed)}
     this.turns.push(turn)
     this.available[board]=legalMoves(positions[board])

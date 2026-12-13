@@ -63,7 +63,8 @@ try {
     assert.equal(t.status.over,true)
     if(language==='ru')assert.match(t.live,mate?/Мат\. Победа белых\./:/Шах\. Ничья\./)
     else assert.match(t.live,mate?/Checkmate\. White wins\./:/Check\. Draw\./)
-    assert.match(t.reaction,mate?/^mate(?:-|$)/:/^alarm(?:-|$)/)
+    if(mate)assert.match(t.reaction,/^mate(?:-|$)/)
+    else assert.equal(t.reaction,'draw-'+t.outcome.reason)
     assert.match(t.line,mate?/#$/:/\+$/)
   }
 }finally{

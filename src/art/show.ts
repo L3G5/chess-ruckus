@@ -15,6 +15,8 @@ import {
 } from '../../work/choreography/index'
 import { ensemblePose, type EnsembleKind } from '../../work/ru-ensemble'
 import { scoreEnsemble } from '../../work/ru-ensemble-foley'
+import { tiePose } from '../../work/ru-tie-acting'
+import { tied,type GroupTake } from '../../work/russian-comedy/ties'
 import { company } from '../../work/russian-comedy/chorus'
 import { personalPose } from '../../work/ru-personal-acting'
 import type { Scene, Stunt } from '../../work/writers-room/index'
@@ -39,7 +41,7 @@ type Prank = {
 }
 type Solo = { chapter:Chapter,start:number,end:number }
 type Motion = { turn:Turn, waiting:boolean, start:number, duration:number, spec:MoveSpec, changed:boolean, scene:Scene|null, zoom:boolean, angle?:Angle, audience?:Audience, dialogue:boolean, room?:number|false }
-type Direction = { ensemble?:number, toward?:string, variant?:Variation, name?:string, stretch?:number }
+type Direction = { ensemble?:GroupTake, first?:boolean, toward?:string, variant?:Variation, name?:string, stretch?:number }
 type LinePart = { act:Performance['act'], seed:number, part:0|1, line:0|1|2, side:1|-1 }
 type Bit = Direction & { kind:Reaction, start:number, end:number, exchange?:LinePart }
 type Cutaway = { angle:Angle, from:number, to:number, start:number, duration:number }
@@ -86,7 +88,7 @@ export class Show {
   private motion?:Motion
   private solo?:Solo
   private prank?:Prank
-  private company?:{take:number,mate:boolean,seed:number,actor:string,king:string,start:number,duration:number,stop?:()=>void}
+  private company?:{take:GroupTake,mate:boolean,seed:number,actor:string,king:string,start:number,duration:number,stop?:()=>void}
   private props?:SerialProps
   private cutaway?:Cutaway
   private photos:Photos=new Map()
@@ -308,12 +310,12 @@ export class Show {
     this.gesture(target,kind==='slap'?'dodge':'glare',now,{toward:actor.id,stretch,variant})
     this.sound.cue(playedGag(stunt) as Cue,actor.role,this.pan(from),stretch)
   }
-  crowd(pos:Position,now:number,kind:(p:Piece)=>Reaction|undefined,ensemble?:number) {
+  crowd(pos:Position,now:number,kind:(p:Piece)=>Reaction|undefined,ensemble?:GroupTake) {
     if(!this.options.antics) return
     for(const piece of pos.board) {
       if(!piece) continue
       const reaction=kind(piece)
-      if(reaction) this.gesture(piece,reaction,now,{ensemble})
+      if(reaction) this.gesture(piece,reaction,now,{ensemble,first:piece.color!==pos.turn})
     }
   }
   private finish(now:number,motion:Motion){
@@ -323,20 +325,24 @@ export class Show {
     const {position,status}=turn.result
     // A checking move can also draw by repetition, 50 moves or material.
     const mate=status.reason==='checkmate'
+    const take=turn.tie??turn.ensemble
     this.stage.sync(position,this.photos)
     if(this.options.antics&&!this.stage.reduced){
-      turn.reaction=status.check?
+      turn.reaction=turn.tie?tied(turn.tie).id:status.check?
         turn.ensemble!==undefined?company(turn.ensemble,mate).id:mate?'mate':'alarm':
         scene?.stunt?playedGag(scene.stunt):undefined
-      if(!this.mini&&turn.ensemble!==undefined){
-        const duration=reactionDuration(mate?'mate':'check')*(this.options.speed==='fast'?.71:1)
+      if(!this.mini&&take!==undefined){
+        const duration=reactionDuration(turn.tie?'draw':mate?'mate':'check')*(this.options.speed==='fast'?.71:1)
         const king=position.board[kingSquare(position,position.turn)]!
-        const stop=this.sound.line(scoreEnsemble(turn.ensemble,mate,turn.seed,duration),0)
-        this.company={take:turn.ensemble,mate,seed:turn.seed,actor:turn.result.piece.id,
+        const lead=turn.tie?position.board[kingSquare(position,turn.result.piece.color)]!:turn.result.piece
+        const stop=this.sound.line(scoreEnsemble(take,mate,turn.seed,duration),0)
+        this.company={take,mate,seed:turn.seed,actor:lead.id,
           king:king.id,start:now,duration,stop}
       }
     }
-    if(status.check) {
+    if(turn.tie) {
+      this.crowd(position,now,()=>'draw',turn.tie)
+    } else if(status.check) {
       this.crowd(position,now,p=>mate?
         p.color===position.turn?'mate':'cheer':
         p.color===position.turn?'alarm':'check',turn.ensemble)
@@ -412,7 +418,9 @@ export class Show {
         }
         return {...boardPose(act.key,act.row,part,line===0?0:1,t,facing,seed),at:center(square),bearing}
       }
-      const pose=bit.ensemble!==undefined?
+      const pose=typeof bit.ensemble==='string'?
+        tiePose(bit.ensemble,model.piece.role,model.seed,t,!!bit.first,this.options.style):
+        bit.ensemble!==undefined?
         ensemblePose(bit.kind as EnsembleKind,model.piece.role,model.seed,t,bit.ensemble,this.options.style):
         perform(bit.kind,model.piece.role,model.seed,t,side,bit.variant,bit.name)
       return path(pose,square,square,this.stage.heading,entrance(t),toward)

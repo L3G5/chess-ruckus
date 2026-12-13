@@ -64,7 +64,7 @@ export function sampleIdle(role: Role, seed: number, seconds: number): Pose {
 
 const reactionMs: Record<Reaction, number> = {
   slap: 1500, dodge: 1500, mock: 1800, rude: 1800, glare: 1800,
-  check: 830, alarm: 830, cheer: 1430, mate: 1430,
+  check: 830, alarm: 830, cheer: 1430, mate: 1430, draw: 1800,
   shuffle: 1040, parcel: 820, talk: 930, select: 430,
 }
 
@@ -319,6 +319,12 @@ export function sampleReaction(kind: Reaction, role: Role, seed: number, t: numb
       break
     case 'check': case 'alarm': case 'cheer': case 'mate':
       ensemble(p, kind, role, seed, t)
+      break
+    case 'draw':
+      // A small mutual bow for a standalone reaction without a company.
+      p.pitch=.22*beat(t,.18,.43,.59,.85)
+      p.headPitch=.23*beat(t,.14,.36,.52,.80)
+      p.blink=beat(t,.28,.40,.47,.62)
       break
     case 'talk':
       delivery(p, role, t, s, 1)

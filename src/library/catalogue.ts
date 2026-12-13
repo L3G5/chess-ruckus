@@ -12,6 +12,7 @@ import { isDelivery } from '../../work/russian-comedy/deliveries'
 import { specialPlays, type VariantId } from '../../work/russian-comedy/variants'
 import type { Curtain } from '../game/finale'
 import { plays, trioCast, type TrioId } from '../../work/russian-comedy/trios'
+import { tied,ties,type GroupTake } from '../../work/russian-comedy/ties'
 import { chorus, company } from '../../work/russian-comedy/chorus'
 import { frontRow } from '../../work/ru-spectator-reel/lines'
 import { captureDialogue } from '../../work/russian-comedy/pairs'
@@ -43,7 +44,7 @@ export type Clip={
   personal?:Character
   friend?:string
   gag?:Variation
-  ensemble?:number
+  ensemble?:GroupTake
   spectator?:boolean
   react?:Reaction
   answer?:Reaction
@@ -103,6 +104,8 @@ export function catalogue(cheeky=false):Clip[] {
     show('antics',check.id,check.name,'n',{partner:'k',react:'check',answer:'alarm',ensemble:take})
   for(const {take,mate} of chorus)
     show('antics',mate.id,mate.name,'q',{partner:'k',react:'cheer',answer:'mate',ensemble:take})
+  for(const {key,id,name} of ties)
+    show('antics',id,name,'k',{partner:'k',react:'draw',answer:'draw',ensemble:key})
   const turns:Record<Role,string>={
     p:'The union meeting',n:'One for the road',b:'In confidence',
     r:'Measure twice',q:'An audience',k:'The royal address',
@@ -194,6 +197,7 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn, 
       const stunt=turn.scene?.stunt
       if(stunt) return {lead:stunt.actor,partner:stunt.target}
       const king=position.board[kingSquare(position,position.turn)]!
+      if(clip.react==='draw')return {lead:position.board[kingSquare(position,piece.color)]!,partner:king}
       const attacker=position.board[move.to]!
       return clip.react==='alarm'?{lead:king,partner:attacker}:{lead:attacker,partner:king}
     }
@@ -224,6 +228,7 @@ export function scriptsFor(clip:Clip,options:Options) {
   let pool:Script[]=[]
   if(clip.sketch||clip.serial||clip.personal||clip.trio||clip.finale||clip.specialPlay)return []
   if(clip.spectator)pool=frontRow[clip.role].scripts
+  else if(typeof clip.ensemble==='string')pool=tied(clip.ensemble).scripts
   else if(clip.ensemble!==undefined)pool=company(clip.ensemble,clip.react==='cheer').scripts
   else if(clip.table)pool=clip.table==='rude'&&(!options.antics||!options.cheeky)?[]:shortScripts[clip.table]
   else if(clip.duo) pool=[conversation(...clip.duo)!]
