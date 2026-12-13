@@ -55,7 +55,7 @@ for(const key of ['check','mate'] as const)test(key+' tour keeps the acting comp
     assert.equal(extras.places.size,end?6:4)
     for(const id of extras.places.keys())assert.ok(position.board.some(p=>p?.id===id))
     const calls=(director:Director,ply:number,mute=false)=>director.afterMove(before,result,ply,
-      {...o,frequency:mute?'off':'normal'},false,undefined,false,undefined,undefined,undefined,undefined,take)
+      {...o,frequency:mute?'off':'normal'},{ensembleTake:take})
     const companyRun=new Director(initial,()=>0)
     assert.equal(calls(new Director(initial,()=>0),1,true),null)
     for(const [n,[other,a,b,c,d]] of chorusBits[theme][key].entries()){
@@ -89,7 +89,7 @@ test('replays never borrow survivors from the other table or invent extras for a
 
 test('other dialogue keeps its turn during a special check and the antics switch hides group pieces',()=>{
   const {initial,before,result,o}=situation('fork')
-  const play=new Director(initial,()=>0).afterMove(before,result,1,o,false,undefined,false,undefined,undefined,undefined,undefined,1)
+  const play=new Director(initial,()=>0).afterMove(before,result,1,o,{ensembleTake:1})
   assert.ok(play&&!play.chorus)
   assert.ok(!availableClips({...o,antics:false}).some(c=>c.ensemble!==undefined))
   assert.equal(availableClips({...o,frequency:'off'}).filter(c=>c.ensemble!==undefined).length,14)

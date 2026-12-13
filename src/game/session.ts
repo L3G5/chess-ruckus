@@ -495,14 +495,19 @@ export class Session {
       this.selection=null
       this.activeMoves.clear()
       const acted=this.options.speed!=='reduced'&&this.options.antics
-      scene=this.director.afterMove(turn.before,turn.result,this.match.local?this.match.turns.length:this.match.moves(board).length,this.options,
-        acted&&turn.encore,kind=>nextGag(this.match.turns,kind,turn.seed),turn.interlude,
-        proposeChapter(this.match.turns,turn,this.options),previous,
-        proposePersonal(this.match.turns,turn,this.options,this.options.style,p=>this.director.actor(p)),
-        proposeDelivery(this.match.turns,turn,this.options),
-        acted?(turn.tie??((turn.seed>>>8)%3!==2?turn.ensemble:undefined)):undefined)
-      turn.scene=scene
       const at=this.match.local?this.match.turns.length:this.match.moves(board).length
+      scene=this.director.afterMove(turn.before,turn.result,at,this.options,{
+        encore:acted&&turn.encore,
+        draw:kind=>nextGag(this.match.turns,kind,turn.seed),
+        interlude:turn.interlude,
+        serial:proposeChapter(this.match.turns,turn,this.options),
+        previous,
+        character:proposePersonal(this.match.turns,turn,this.options,this.options.style,p=>this.director.actor(p)),
+        delivery:proposeDelivery(this.match.turns,turn,this.options),
+        ensembleTake:acted?(turn.tie??((turn.seed>>>8)%3!==2?turn.ensemble:undefined)):undefined,
+        routine:acted?turn.routine:undefined,
+      })
+      turn.scene=scene
       const offer=turn.result.captured&&liveTake(turn,movement(turn,this.options,scene,true),scene,this.options)
       if(offer){
         // This is the only offer for the take. A declined setup must not

@@ -100,8 +100,7 @@ export function choices(key:Situation,o:Options=currentOptions(key)){
     },o.style)
     // Let every script compete here. couriers.test also checks the exact
     // row forced by a recorded first encounter in the real session.
-    const scene=director.afterMove(before,result,match.turns.length+1,o,false,undefined,false,undefined,
-      match.last(0)?.result.move,undefined,isDelivery(key)?{key}:undefined)
+    const scene=director.afterMove(before,result,match.turns.length+1,o,{previous:match.last(0)?.result.move, delivery:isDelivery(key)?{key}:undefined})
     size=draws.length
     if(scene?.exchange?.key===key)cases.set(scene.exchange.row,{scene,draws})
   }

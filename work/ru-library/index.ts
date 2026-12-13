@@ -1,8 +1,10 @@
+import { moveTranslations } from '../ru-quiet-lines'
 import { labelsRu } from './labels'
 import { frontTranslations } from '../ru-spectator-reel/lines'
 
 export const libraryRu: Record<string, string> = {
   ...labelsRu,
+  ...moveTranslations,
   ...frontTranslations,
 
   // titles

@@ -1,0 +1,148 @@
+import type { Book } from '../ru-quiet-lines/model'
+
+export const lines = {
+  p0: [
+    ['Кивок от тряски. Я ещё думаю!', 'The bump made me nod. I’m still thinking!'],
+    ['Разрешите честь отдать в рассрочку?', 'May I salute in installments?'],
+    ['Мой поклон, сир! Ой. Опять памятник.', 'My respects, Sire! Oh. The statue again.'],
+    ['Шеф, привет! Как это лот мой?!', 'Hi, boss! What do you mean I won the bid?!'],
+  ],
+  p1: [
+    ['Жалоба на почту. Пешком надёжнее.', 'Complaint about the mail. Safer on foot.'],
+    ['Донос без подписи. Узнали по топоту.', 'Anonymous tip. They knew me by my stomp.'],
+    ['Подписались все. Кресты разные!', 'We all signed. No two Xs alike!'],
+    ['Премия! Ух, тяжёлая… А, это сургуч.', 'A hefty bonus! Oh. Just the sealing wax.'],
+  ],
+  p2: [
+    ['Булку с собой. Остальное здесь.', 'Top bun to go. The rest for here.'],
+    ['При дворе и котлета шапку снимает.', 'At court even a burger doffs its hat.'],
+    ['Прикрой мясо! Герцог учует!', 'Cover the meat! The duke’ll smell it!'],
+    ['Булка в кадре дольше меня.', 'The bun got more airtime than I did.'],
+  ],
+  p3: [
+    ['Лови! Я только на бумаге начальство!', 'Catch it! I’m only in charge on paper!'],
+    ['Повелеваю… В портфель. Ну пожалуйста.', 'I command you… Back in the bag. Please?'],
+    ['Вольная. Раньше меня сбежать норовит.', 'My freedom papers. Trying to escape first.'],
+    ['Заявление об уходе передумало.', 'My resignation’s having second thoughts.'],
+  ],
+  p4: [
+    ['Кто так орёт? Хотя всё верно.', 'Who’s yelling? Good point, though.'],
+    ['Слышно, ваше величество? Мне уже нет.', 'Can you hear me, Sire? I can’t.'],
+    ['Тише! У меня шлем ещё речь толкает.', 'Shh! My helmet’s still giving the speech.'],
+    ['Вот зачем меня на созвонах глушат!', 'So that’s why they mute me on calls!'],
+  ],
+  p5: [
+    ['Мам, ты права. Надо было пришить.', 'Mum, you were right. Should’ve sewn it on.'],
+    ['Корону тоже хочу на такой резинке!', 'I want my crown on elastic too!'],
+    ['К утру бант вернуть кобыле герцога.', 'The duke’s mare needs her bow by dawn.'],
+    ['И кто меня выиграл на корпоративе?', 'So who won me in the office raffle?'],
+  ],
+  p6: [
+    ['Ноги что-то знают. Я с ними!', 'My feet know something. I’m with them!'],
+    ['Король выбирает героя! Ходу!', 'The king’s picking a hero! Run!'],
+    ['Жалованье выдали гусём. Щиплется!', 'They paid me in goose. It bites!'],
+    ['На общем принтере моё резюме!', 'My résumé’s on the shared printer!'],
+  ],
+  p7: [
+    ['Не хлопайте! Я ж крадусь!', 'Hold the applause! I’m sneaking!'],
+    ['Тсс. У короля третий сон за утро.', 'Shh. His Majesty’s third nap this morning.'],
+    ['Пригнись. Подать с головы берут.', 'Duck. We’re taxed by the head.'],
+    ['Фух, камера мимо. Я на больничном!', 'Phew. Off camera. I called in sick!'],
+  ],
+  p8: [
+    ['В маленькой что, ещё одна большая?', 'Is there a big one in the little one?'],
+    ['Большая для короля. Она пустая.', 'The big one’s for the king. It’s hollow.'],
+    ['За синюю — корову. Прощай, сметана!', 'Lift the blue one, win a cow. Bye, butter!'],
+    ['Прикройте синюю логотипом спонсора!', 'Hide the blue one behind the sponsor logo!'],
+  ],
+  p9: [
+    ['Ай! А воздух-то сдачи дал!', 'Ow! The air hits back!'],
+    ['Именем короля! Ай… А боль-то моя!', 'In the king’s name! Ow. The pain’s mine.'],
+    ['Перстень съехал. На ладони герб!', 'My ring slipped. Got a crest on my palm!'],
+    ['Ой, пароль-то только эта рука знает!', 'Ow! Only that hand knows my password!'],
+  ],
+  p10: [
+    ['Приходится задирать нос. Очки сползают.', 'Nose in the air. Keeps my shades on.'],
+    ['Трость короля. Нахальство своё.', 'The king’s cane. The nerve’s all mine.'],
+    ['За грош — походка графа. За два — короля.', 'The count’s walk, a penny. The king’s, two.'],
+    ['Охрана мне честь отдала! Очки оставлю.', 'Security saluted! I’m keeping the shades.'],
+  ],
+  p11: [
+    ['На каком этаже двери оставить?', 'Which floor do I leave the doors on?'],
+    ['К королю теперь со своей дверью.', 'Seeing the king? Bring your own door.'],
+    ['Ворота взяли! Куда складывать?', 'We took the gates! Where do we stack them?'],
+    ['О, наши графики! План вверх, оклад вниз.', 'Our charts! Quotas up, pay down.'],
+  ],
+  n0: [
+    ['Кто ещё сухой? Подходи поближе!', 'Anyone still dry? Come closer!'],
+    ['За паркет дворца! Он уже выпил.', 'To the palace floor! It got a head start.'],
+    ['Оруженосец! Шлем подставь. Твоя доля!', 'Squire! Hold out your helm for your share!'],
+    ['Первый ряд, у вас билет с напитками!', 'Front row! Your ticket includes drinks!'],
+  ],
+  n1: [
+    ['Лыжи! Встречаемся внизу!', 'Skis! Meet me at the bottom!'],
+    ['Оба фланга прикрыты. По лыже на фланг!', 'Both flanks covered. One ski each!'],
+    ['Шпагат в латах! Собирайте заклёпки!', 'The splits in armor! Collect the rivets!'],
+    ['Телефоны боком! Лыжи не влезут!', 'Phones sideways! I need room for my skis!'],
+  ],
+  n2: [
+    ['Конечно, знаю дорогу. Обратную.', 'Of course I know the way. Back.'],
+    ['От монарха пятятся. Мы — галопом!', 'We back out of court. At a gallop!'],
+    ['Трактир всегда держу в поле зрения.', 'Always keep the tavern in sight.'],
+    ['Перемотка? У нас она вживую!', 'Rewind? We do that live!'],
+  ],
+  n3: [
+    ['Главное — споткнуться с разгона!', 'The trick is to trip at speed!'],
+    ['Придворный поклон. Чуть с запасом.', 'A courtly bow. I like to follow through.'],
+    ['Так вытряхивают кашу из шлема!', 'That’s how you get porridge out of a helm!'],
+    ['Зациклите. Я пока пообедаю.', 'Loop that. I’m off to lunch.'],
+  ],
+  n4: [
+    ['Вальс! Раз, два… На три убирайте ноги!', 'Waltz! One, two… Save your toes on three!'],
+    ['Весь двор у моих ног! Поднимите бедняг.', 'The court’s at my feet! Help them up.'],
+    ['Менестрелю яблоко! За паузу — два!', 'An apple for the minstrel! Two for a rest!'],
+    ['Теперь вальс назад! Кабель размотаем.', 'Now waltz back! Unwind the mic cord.'],
+  ],
+  n5: [
+    ['С дороги! Торможу объятиями!', 'Stand clear! I brake with hugs!'],
+    ['Сир, вам коня? Ловите!', 'Sire, need a horse? Catch!'],
+    ['Стог сюда! Потом объясню!', 'Haystack here! I’ll explain later!'],
+    ['Руки шире, бухгалтерия! Тимбилдинг!', 'Arms out, Accounting! Team building!'],
+  ],
+  n6: [
+    ['Икаю на заказ. Вам какого цвета?', 'I hiccup to order. Pick a color!'],
+    ['При дворе даже икота с фанфарами!', 'At court even hiccups get a fanfare!'],
+    ['К чему нам глашатай? Ещё медовухи!', 'Who needs a herald? More mead!'],
+    ['Проверка стерео. Обе щёки слышно?', 'Stereo check. Can you hear both cheeks?'],
+  ],
+  n7: [
+    ['Тихо! На виражах я досыпаю.', 'Shh! I catch up on sleep in the turns.'],
+    ['Вторую флягу! Для равновесия!', 'A second flask! To balance me out!'],
+    ['Одно стремя барон выиграл в кости.', 'The baron won one stirrup at dice.'],
+    ['Наклоните камеру. Вот, стою ровно!', 'Tilt the camera. See? Perfectly upright!'],
+  ],
+  n8: [
+    ['Последний удар по мне. Так в нотах.', 'Last beat’s on me. It’s in the score.'],
+    ['Извинитесь, барабан. При всём дворе!', 'Apologize, drum. In front of the court!'],
+    ['Кожа козлиная. До сих пор бодается!', 'Goatskin. That explains the headbutt.'],
+    ['Режиссёр, мне дублёра. На одну ноту.', 'Stunt double, please. Just for one note.'],
+  ],
+  n9: [
+    ['Петух местный. Ему с крыши виднее.', 'He’s local. Better view from the roof.'],
+    ['Он старше чином. По гребню видно.', 'He outranks me. You can tell by the comb.'],
+    ['Веди, петушок! До обеда ты главный.', 'Lead on, rooster! You’re boss till lunch.'],
+    ['У навигатора один адрес. Курятник.', 'My GPS knows one address. The henhouse.'],
+  ],
+  n10: [
+    ['Пробка учёная. Вернётся на свист!', 'Trained cork. Comes back when I whistle!'],
+    ['В чью корону попадёт, за того и пьём!', 'We toast whoever gets it in their crown!'],
+    ['Почтовая пробка! Голубь отдыхает.', 'Carrier cork! The pigeon’s on leave.'],
+    ['Камеру на пробку! Прямой эфир с люстры!', 'Cork cam! We’re live from the chandelier!'],
+  ],
+  n11: [
+    ['Хранить вертикально. Это про бутылку.', 'Store upright. That’s for the bottle.'],
+    ['Видите, вокруг чего вертится весь двор?', 'See what the whole court revolves around?'],
+    ['Бережно! Тут весь урожай аббатства!', 'Steady! That’s the abbey’s whole vintage!'],
+    ['У бутылки в контракте трюков нет.', 'No stunts in the bottle’s contract.'],
+  ],
+} satisfies Book<'p' | 'n'>

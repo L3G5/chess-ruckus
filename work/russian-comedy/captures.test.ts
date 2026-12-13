@@ -34,7 +34,7 @@ test('all 30 Russian captures play in a legal match and the replay preserves act
     for(const [i,[first,setup,setupEn,punch,punchEn]] of number.lines.entries()){
       const random=[0,(i+.125)/3]
       const director=new Director(match.initial,()=>random.shift()!)
-      const scene=director.afterMove(turn.before,turn.result,1,o,false,undefined,true)
+      const scene=director.afterMove(turn.before,turn.result,1,o,{interlude:true})
       assert.deepEqual(scene?.lines.map(l=>l.speaker.id),first?[partner!.id,lead.id]:[lead.id,partner!.id],key)
       assert.deepEqual(scene?.lines.map(l=>l.text),[setupEn,punchEn],key)
       assert.deepEqual(scene?.lines.map(l=>ru(l.text)),[setup,punch],key)
@@ -43,7 +43,7 @@ test('all 30 Russian captures play in a legal match and the replay preserves act
       assert.deepEqual(readScreening(shared),{id:act.id,style:o.style,seed:43,line:i})
     }
     const silent=new Director(match.initial,()=>0)
-    assert.equal(silent.afterMove(turn.before,turn.result,1,{...o,frequency:'off'},false,undefined,true),null)
+    assert.equal(silent.afterMove(turn.before,turn.result,1,{...o,frequency:'off'},{interlude:true}),null)
   }
 })
 

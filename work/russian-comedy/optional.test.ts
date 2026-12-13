@@ -30,7 +30,7 @@ test('strong language and suggestive banter are independently opt-in for every p
       for(const [i,item] of options.entries()){
         const draws=[0,(i+.5)/options.length]
         const cast=new Director(match.initial,()=>draws.shift()!)
-        const scene=cast.afterMove(turn.before,turn.result,1,opt,false,undefined,true)!
+        const scene=cast.afterMove(turn.before,turn.result,1,opt,{interlude:true})!
         assert.equal(!!scene.flirt,false)
         assert.equal(movement(turn,opt,scene).interlude,true)
         const spoken=scene.lines.map(row=>row.text)

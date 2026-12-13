@@ -31,7 +31,7 @@ for(const kind of ['slap','mock'] as const){
       for(const [k,[first,ru1,en1,ru2,en2]] of scene.lines.entries()){
         const values=[...Array(pawn?4:3).fill(0),(k+.12)/3]
         const dir=new Director(before,()=>values.shift()!)
-        const take=dir.afterMove(before,result,1,options,false,g=>nextGag([],g,43+i))!
+        const take=dir.afterMove(before,result,1,options,{draw:g=>nextGag([],g,43+i)})!
         const stunt=take.stunt!
         assert.equal(playedGag(stunt),clip.id)
         assert.equal(take.lines.length,2)

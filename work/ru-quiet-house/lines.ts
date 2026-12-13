@@ -1,0 +1,148 @@
+import type { Book } from '../ru-quiet-lines/model'
+
+export const lines = {
+  r0: [
+    ['Вниз! А груз? Груз-то я!', 'Going down! Wait! I’m the freight!'],
+    ['Подо мной этаж сдаётся. Срочно.', 'Floor for rent. Right under me. Hurry!'],
+    ['Сокольничий, подставь рукавицу!', 'Falconer! Hold out your glove!'],
+    ['Алло? Да, могу ещё повисеть.', 'Hello? Yes, I can hang on a bit longer.'],
+  ],
+  r1: [
+    ['С моей-то стороны знака нет.', 'There’s no sign on my side.'],
+    ['Трон не парковать. Даже на минутку!', 'No parking the throne. Even for a minute!'],
+    ['С тараном? Сперва постучите.', 'A battering ram? Knock first, please.'],
+    ['За пропуском? Пропуск покажите.', 'Here for a pass? Let’s see your pass.'],
+  ],
+  r2: [
+    ['Кирпич цел. А что тогда треснуло?', 'Brick’s fine. So what just cracked?'],
+    ['Сосед сверху опять ремонт затеял.', 'My upstairs neighbor’s renovating again.'],
+    ['Гилберт до крыши дослужился!', 'Gilbert got promoted to the roof!'],
+    ['На второй дубль закажем каски.', 'We’ll get hard hats for take two.'],
+  ],
+  r3: [
+    ['Кто унёс несущую стену?', 'Who walked off with the load-bearing wall?'],
+    ['Паркет на месте. Остальное украли.', 'Parquet’s intact. They stole the rest.'],
+    ['Бойницы внутрь. Это против кого?', 'Arrow slits face in. Who’s the enemy?'],
+    ['Где тут слепая зона? Я бутерброд доем.', 'Where’s the blind spot? I’ll finish lunch.'],
+  ],
+  r4: [
+    ['Все вошли? А рукав чей?', 'Everyone in? Then whose sleeve is that?'],
+    ['В короне только лёжа, государь!', 'Crown on? Lie down, Your Majesty.'],
+    ['Ворота заперты. Замок с какой стороны?', 'Gate’s shut. Which side’s the castle on?'],
+    ['А, вы из отдела кадров? Ой, не успели.', 'You’re with HR? Oops, just missed it.'],
+  ],
+  r5: [
+    ['Верните спичку под угол дома!', 'Put that matchstick back under the house!'],
+    ['Вот паркет! До трона одним толчком.', 'What a floor! One push to the throne.'],
+    ['Эй, на стене! Хором не чихать!', 'Up on the wall! No sneezing in unison!'],
+    ['Мокрый пол. А вот и табличка. Лежит.', 'Wet floor. There’s the sign. Face down.'],
+  ],
+  r6: [
+    ['Кому до дома? Могу отмотать.', 'How far to your place? I can unroll some.'],
+    ['На ночь дорогу заношу. Стащат.', 'I bring the road in at night. Thieves.'],
+    ['До замка две версты. Вот обе.', 'Two miles to the castle. Here they are.'],
+    ['Как к нам проехать? Дорогу сейчас вышлю.', 'Need directions? I’ll send you the road.'],
+  ],
+  r7: [
+    ['Тормоза в следующей посылке.', 'The brakes ship separately.'],
+    ['Дворец заказывали? Куда выгружать?', 'Palace delivery. Where do you want it?'],
+    ['Грамоту доставили. Конь ещё тормозит.', 'Scroll’s here. Horse is still braking.'],
+    ['Доставка до двери. Вмятину видите?', 'Delivered to your door. See the dent?'],
+  ],
+  r8: [
+    ['Мой отказ окончательный. Переверните.', 'My decision is final. Turn it over.'],
+    ['Нельзя! А, вы меня сменить!', 'No entry! Oh, you’re my relief!'],
+    ['Печать на пироге? Годится, проходи.', 'A seal on a pie? That’ll do. Come in.'],
+    ['В отпуск? Нет. За свой счёт? Конечно!', 'A vacation? No. Unpaid? Of course!'],
+  ],
+  r9: [
+    ['Здравствуйте. Всего доброго. Здрасьте?', 'Hello. Goodbye. Oh, hello again.'],
+    ['Ключ застрял. Повернём весь дом.', 'Key’s stuck. Turn the whole house.'],
+    ['С рыцаря грош. С коня — за каждую ногу.', 'A penny a knight. Horses pay by the leg.'],
+    ['План — сто гостей. Ещё три круга!', 'Target’s a hundred guests. Three laps left!'],
+  ],
+  r10: [
+    ['Дайте карандаш. Перенесу середину.', 'A pencil, please. I’ll move the middle.'],
+    ['Вся пыль сама в один угол. Удобно.', 'All the dust goes in one corner. Handy.'],
+    ['Так вот почему половина рва сухая!', 'So that’s why half the moat is dry!'],
+    ['Отсюда на кресле прямо к фуршету!', 'Ride your desk chair right to the buffet!'],
+  ],
+  r11: [
+    ['Задом ехать спокойней. Не видно куда.', 'Less scary in reverse. Can’t see a thing.'],
+    ['Я на месте. Дворец чуть назад!', 'I’m in position. Back up the palace!'],
+    ['Сторонись! У меня крепость на прицепе!', 'Watch it! I’ve got a castle in tow!'],
+    ['Парктроник сократили. Пи-пи-пи!', 'They laid off the parking sensor. Beep beep!'],
+  ],
+  q0: [
+    ['Обе в восторге. Одной я помогла.', 'Both delighted. One needed a little help.'],
+    ['Так я читаю плохие рецензии.', 'That’s how I read bad reviews.'],
+    ['Шут приуныл? За ноги его, милые!', 'A gloomy jester? Hold him by the ankles!'],
+    ['Поплачешь после рекламы, милая.', 'Save the tears for after the ads, dear.'],
+  ],
+  q1: [
+    ['Платочек дарю. Меня отпустите!', 'The scarf’s yours! Let go of me!'],
+    ['Духовые, дуйте на дирижёра!', 'Brass section, blow at the conductor!'],
+    ['Я просто махнула! Верните флот!', 'I only waved! Call the fleet back!'],
+    ['За такой ветер я беру каскадёрские!', 'I charge stunt rates for this much wind!'],
+  ],
+  q2: [
+    ['От тайного поклонника. Почерк мой.', 'A secret admirer. My handwriting.'],
+    ['Дирижёру вон тот лепесток!', 'That petal’s for the conductor!'],
+    ['Сняли осаду. И все розы с куста!', 'They lifted the siege. And my roses!'],
+    ['Снимите ценник! Ой, пять нулей? Оставьте.', 'Price tag off! Five zeros? Leave it.'],
+  ],
+  q3: [
+    ['Я вернулась! Шубы обратно на крючки!', 'I’m back! Hang those coats back up!'],
+    ['Я с этой сцены ухожу с шести лет.', 'I’ve been leaving this stage since age six.'],
+    ['Мост поднят. Придётся спеть ещё!', 'Drawbridge is up. I’ll have to sing again!'],
+    ['Чат просит повторить. Сам уход? Легко!', 'Chat wants a replay. Of my exit? Gladly!'],
+  ],
+  q4: [
+    ['Балкон! Вам с солью или сразу в глаз?', 'Balcony! Salted, or right in the eye?'],
+    ['Ни одно зёрнышко не усидело!', 'Not one kernel could stay seated!'],
+    ['Вот и засеяла полкоролевства!', 'That’s half the kingdom sown!'],
+    ['В замедленном повторе это фуршет.', 'In slow motion, that’s a buffet.'],
+  ],
+  q5: [
+    ['А сзади тоже купили билеты!', 'The people behind me paid too!'],
+    ['Маэстро, рояль за мной не вертите!', 'Maestro, you needn’t spin the piano too!'],
+    ['Луна, поспевай! Тебе же только светить!', 'Keep up, Moon! All you do is shine!'],
+    ['Сцена на больничном. Кручусь за двоих!', 'The stage is off sick. I spin for two!'],
+  ],
+  q6: [
+    ['Это я стесняюсь. Всем видно?', 'This is me being shy. Can everyone see?'],
+    ['Закрою веер — забуду слова.', 'If I close the fan, I forget the words.'],
+    ['Я муху гнала. Граф уже сватается!', 'I shooed a fly. The count proposed!'],
+    ['Читать по губам — по подписке.', 'Lip reading is for subscribers only.'],
+  ],
+  q7: [
+    ['Я моргаю. Вы снимайте в промежутках.', 'I’ll blink. You take photos in between.'],
+    ['На монету? Снимайте с обеих сторон!', 'A coin? Get both sides, darling!'],
+    ['Живописец, ты за зиму нос допишешь?', 'Painter, will my nose be done by spring?'],
+    ['Фото на пропуск? Ветер! Дым! Балет!', 'A badge photo? Wind! Smoke! Dancers!'],
+  ],
+  q8: [
+    ['Подержите люстру. Беру верхнее ля.', 'Hold the chandelier. Here comes a high A.'],
+    ['Оркестр, громче! Хочу вас заглушить!', 'Louder, orchestra! Let me drown you out!'],
+    ['Звонарь, дай хоть ноту спеть одной!', 'Bell ringer, let me sing one note alone!'],
+    ['Микрофон подальше. Ещё. За здание!', 'Move the mic back. Further. Outside!'],
+  ],
+  q9: [
+    ['Я этот беспорядок три часа наводила!', 'It took three hours to get this messy!'],
+    ['Маэстро, выньте палочку из моих волос!', 'Maestro, get your baton out of my hair!'],
+    ['По волоску на рыцаря! В очередь!', 'One hair per knight! Form a line!'],
+    ['Выключите ветер, шампунь не заплатил.', 'Cut the wind. The shampoo didn’t pay.'],
+  ],
+  q10: [
+    ['Я и спиной вижу, кто не хлопает.', 'Think I can’t see you not clapping?'],
+    ['Уйду незаметно. Маэстро, туш!', 'I’ll slip out quietly. Fanfare, maestro!'],
+    ['Пажи, передаём шлейф по цепочке!', 'Pages! Pass my train down the line!'],
+    ['А на спине у меня ещё один спонсор.', 'And one more sponsor on my back!'],
+  ],
+  q11: [
+    ['Четвёртая струна дрожит. Это я.', 'The fourth string’s still shaking. Me.'],
+    ['Струны я заглушила. А меня как?', 'I’ve muted the strings. How do I mute me?'],
+    ['Зима лютая. Пол-лютни ушло на дрова.', 'Cold winter. Half my lute was firewood.'],
+    ['Басы потише. Я уже плохо видна!', 'Less bass. I’m starting to blur!'],
+  ],
+} satisfies Book<'r' | 'q'>

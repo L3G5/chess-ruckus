@@ -161,7 +161,7 @@ export function findClips(clips:Clip[],query:string,options:Options):Result[]{
     }
     // A quoted reply wins over separate word matches elsewhere in the same
     // routine. This matters for short replies such as “Ой! И я!”.
-    const line=normalized&&(clip.table||clip.spectator)&&options.frequency!=='off'?scriptsFor(clip,options).findIndex(s=>
+    const line=normalized&&(clip.table||clip.spectator||clip.group==='moves')&&options.frequency!=='off'?scriptsFor(clip,options).findIndex(s=>
       [s.line,s.reply].some(text=>text&&[text,ru(text)].some(value=>fold(value)===normalized))):-1
     if(normalized&&clip.personal){
       const titles=personalTitle(clip.personal,options.style)
@@ -239,5 +239,6 @@ export function cleanLine(clip:Clip,options:Options,index:number,seed:number){
   if(!chosen||chosen.language||chosen.cheeky)return
   const clean=scripts.filter(s=>!s.language&&!s.cheeky)
   const line=clean.indexOf(chosen)
+  if(clip.group==='moves')return line
   return line===(seed>>>0)%clean.length?undefined:line
 }

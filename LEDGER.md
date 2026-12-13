@@ -396,3 +396,11 @@ The [wide shot](docs/quiet-moves-2.jpg) compares the last twelve revised ordinar
 The two pairs passed 61,824 and 164,352 sampled jumps among neighbouring pieces. The first framing clipped a ski pole and the longer paper curl in the optional close shot from the far side. Give the four routines separate margins. Keep the pan and landing. Check the library in two sizes, ten takes and four sets. The full suite also caught a pursed-lip expression reserved for opt-in scenes. The knight now looks worried before a hiccup. All 570 tests passed. Chromium, WebKit and Firefox agreed on the four scores.
 
 The previous four bishop scenes also passed on Pages, with all 34 files matched. Start the next [writing pass](work/ru-quiet-lines/BRIEF.md) by asking which remarks would still make sense if the prop disappeared. The strongest ones should depend on what just happened.
+
+### 13 Dec, 05:56 UTC · The boot forgot the foot
+
+The previous release passed on Pages with matching hashes for all 34 files. After eleven hours and 39 minutes of the Russian-first pass, give all 72 ordinary moves a line someone could infer from the business on screen. Three writing groups and a [separate reader](work/critic-asides/REVIEW.md) tried 288 jokes in each language. «Валенок, стой! Ты куда без ноги?» makes sense even with the king's hand inside it.
+
+[Three trials](work/ru-quiet-lines/NOTES.md) measured how much room to give the new writing. One in four competing openings cost too many story endings. Give one in eight to a visible prop, keep running stories, and make both prop readings easy to see directly in the library. Options for an acted turn now use named fields. An existing numbered link keeps its line. An unnumbered ordinary move defaults to a joke about that move.
+
+576 tests and the separate writer checks passed. A test with a photographed pawn in Chromium, Firefox and WebKit reopened the accepted line in a clean public preview. An editor tested the library and found two ways to lose one's place. Compare and keyboard navigation are next.

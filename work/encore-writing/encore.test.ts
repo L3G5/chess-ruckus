@@ -50,14 +50,14 @@ test('the director casts every encore in order, with opt-in ratings and mute', (
       const before = fromFen(`7k/7p/8/8/3${victim}4/${rank}/8/${back} w - - 0 1`)
       const result = play(before, { from: parseSquare(start), to: parseSquare('d4') })
       const muted = new Director(before, () => 0)
-      assert.equal(muted.afterMove(before, result, 1, { ...settings, frequency: 'off' }, true), null)
+      assert.equal(muted.afterMove(before, result, 1, { ...settings, frequency: 'off' },{encore:true}), null)
       for (const language of [false, true]) {
         const available = encoreScripts[role][victim].filter(s => language || !s.language)
         for (const [slot, s] of available.entries()) {
           // Pass the frequency check, then choose this exact script.
           const dice = [0, (slot + 0.5) / available.length]
           const director = new Director(before, () => dice.shift() ?? 0)
-          const scene = director.afterMove(before, result, 1, { ...settings, language }, true)
+          const scene = director.afterMove(before, result, 1, { ...settings, language },{encore:true})
           assert.deepEqual(scene?.lines.map(l => l.text), [s.line, s.reply])
           const speakers = [result.piece.id, result.captured!.id]
           assert.deepEqual(scene?.lines.map(l => l.speaker.id), s.lead === 'actor' ? speakers : speakers.reverse())

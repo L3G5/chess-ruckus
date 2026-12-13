@@ -38,7 +38,7 @@ test('The last mover’s king leads each drawn game and the same pair returns fo
       assert.equal(ru(name).endsWith(book.title[0]),true)
       const director=new Director([start],()=>0,style)
       for(const [i,[,a,b,c,d]] of book.lines.entries()){
-        const played=director.afterMove(before,result,i+1,options,false,undefined,false,undefined,undefined,undefined,undefined,key)
+        const played=director.afterMove(before,result,i+1,options,{ensembleTake:key})
         assert.ok(played?.chorus)
         assert.equal(played.exchange,undefined)
         assert.deepEqual(played.lines.map(line=>line.speaker.id),cast)

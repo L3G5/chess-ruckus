@@ -24,7 +24,7 @@ export function example(overrides:Partial<Options>={},accept=true){
     const actor=director.actor.bind(director)
     const chapter=proposeChapter(match.turns,turn,opts)
     const part=proposePersonal(match.turns,turn,opts,opts.style,actor)
-    turn.scene=director.afterMove(turn.before,turn.result,i+1,opts,false,undefined,false,chapter,previous,part)
+    turn.scene=director.afterMove(turn.before,turn.result,i+1,opts,{serial:chapter, previous, character:part})
     if(turn.scene&&(i!==0||accept))turn.remarks=record(turn.scene,i+1,actor)
   }
   return {opts,match,director}

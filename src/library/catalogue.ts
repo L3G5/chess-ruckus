@@ -3,6 +3,7 @@ import {
   captureName, moveName, moveVariant, variantCount,
   type MoveSpec, type Reaction, type Special,
 } from '../../work/choreography'
+import { moveAsides } from '../../work/ru-quiet-lines'
 import { productionFor } from '../../work/eras'
 import { friends, sketches, shortScripts, situations, stories, titles, type Situation, type StoryId } from '../../work/russian-comedy/stories'
 import { partFor,type Character } from '../../work/russian-comedy/personal'
@@ -252,8 +253,20 @@ export function scriptsFor(clip:Clip,options:Options) {
   else if(clip.react==='cheer') pool=book.mate
   else if(clip.react==='shuffle') pool=book.openings.chess960.k??[]
   else if(clip.react==='parcel') pool=book.transfer
+  else if(clip.group==='moves'){
+    // Keep the old line numbers intact on shared takes.
+    pool=[...book.moves[clip.role],...moveAsides(clip.role,clip.variant,options.style)]
+  }
   else pool=book.moves[clip.role]
   return pool.filter(s=>(!s.language||options.language)&&(!s.cheeky||options.cheeky)&&(clip.partner||(s.lead==='actor'&&!s.reply)))
+}
+
+/** Open ordinary moves with the common punchline or its period piece.
+ * A quotation, a saved line or an actual replay always takes precedence. */
+export function firstReading(clip:Clip,options:Options,seed:number){
+  if(clip.group!=='moves')return seed
+  const extra=moveAsides(clip.role,clip.variant,options.style).length
+  return extra?scriptsFor(clip,options).length-extra+(seed>>>0)%extra:seed
 }
 
 export function linesFor(clip:Clip,options:Options,seed:number) {

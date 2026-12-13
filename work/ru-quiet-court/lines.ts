@@ -1,0 +1,148 @@
+import type { Book } from '../ru-quiet-lines/model'
+
+export const lines = {
+  k0: [
+    ['Гости первыми. Где тут люк?', 'Guests first. Where’s that trapdoor?'],
+    ['Сперва бюст. Я у нас один.', 'My bust first. There’s only one of me.'],
+    ['Мост готов? Плотник, прошу!', 'Bridge finished? Carpenter, after you!'],
+    ['У кого полная страховка? Прошу.', 'Who’s fully insured? After you.'],
+  ],
+  k1: [
+    ['Охрана! Кто из нас кого потерял?', 'Guards! Which of us lost the other?'],
+    ['Мне послышалось «бывшее величество»?', 'Did I hear “Your Former Majesty”?'],
+    ['А куда это удрал наш пророк?', 'Where’s our prophet running off to?'],
+    ['Отвечу на всё! Где запасной выход?', 'Ask me anything! Where’s the fire exit?'],
+  ],
+  k2: [
+    ['Третья — за то, что ношу первые две.', 'The third’s for carrying the first two.'],
+    ['Нам бы с другого боку пару подвигов.', 'Now a few heroics on the other side.'],
+    ['Казна пуста? А это что звенит?', 'Empty treasury? What’s that jingling?'],
+    ['Вся команда тут. На обороте.', 'The whole team’s on here. On the back.'],
+  ],
+  k3: [
+    ['И чтоб мне тут пальцем не тыкали!', 'There’ll be no pointing on my watch!'],
+    ['Стража, расступись! На полпальца!', 'Guards, stand aside! Half an inch!'],
+    ['Торговцев вон! Пирожника верните!', 'Hawkers out! Bring back the pie man!'],
+    ['Всех на сцену! А кто за пультом?', 'Everyone onstage! Who’s doing sound?'],
+  ],
+  k4: [
+    ['Кто посмел меня не узнать?!', 'How dare you not recognize me?!'],
+    ['Поклонитесь, будто обознались.', 'Bow, then pretend it was a mistake.'],
+    ['Сличай с монетой. Там я без очков.', 'Check the coin. No glasses on that one.'],
+    ['Мой пропуск висит в холле. В раме.', 'My ID’s up in the lobby. In a frame.'],
+  ],
+  k5: [
+    ['Валенок, стой! Ты куда без ноги?', 'Halt, boot! You forgot my foot!'],
+    ['За храбрость жалую тебе пару!', 'Brave boot, I grant you a mate!'],
+    ['Кузнец, подкуй мне и вторую руку.', 'Blacksmith, shoe my other hand too.'],
+    ['Шагомер на руке. Рука, шагом марш!', 'Tracker’s on my wrist. Wrist, march!'],
+  ],
+  k6: [
+    ['Я за монархию обеими руками!', 'I vote for the monarchy. With both hands!'],
+    ['Уймись! Без меня ты подсвечник.', 'Stay! Without me you’re a candlestick.'],
+    ['Кто тут мерил корону в шлеме?', 'Who tried my crown on over a helmet?'],
+    ['Не спешите, вакансия закрылась.', 'Hold those résumés. The job’s taken.'],
+  ],
+  k7: [
+    ['Я убираю палец. Ты понял, где север?', 'I’ll let go. You know where north is?'],
+    ['Флюгер позвать! Пусть поучится.', 'Weather vane! Watch and learn.'],
+    ['Карту уже вышили? Распороть!', 'Map embroidered already? Unpick it!'],
+    ['Так и совет директоров голосует.', 'That’s how my board votes too.'],
+  ],
+  k8: [
+    ['Кто так топает? А, это сердце.', 'Who’s stomping? Ah. My heartbeat.'],
+    ['Оркестр, играйте про себя.', 'Orchestra, play it in your heads.'],
+    ['На цыпочках! Дозор разбудите.', 'Tiptoe! You’ll wake the night watch.'],
+    ['Тсс! В караоке ищут шефа.', 'Shh! They want the boss for karaoke.'],
+  ],
+  k9: [
+    ['Печать моя. А что я там велел?', 'That’s my seal. What did I decree?'],
+    ['Да здравствую я! А врач что сказал?', 'Long live me! What did the doctor say?'],
+    ['Всем по гусю! Рисовать умеешь?', 'A goose for everyone! Can you draw?'],
+    ['Всем по премии! Мы же не в эфире?', 'Bonuses for all! We’re off air, right?'],
+  ],
+  k10: [
+    ['Наберётся — выплесну обратно!', 'I’ll splash back when it’s full!'],
+    ['Кто обещал штиль? Подержи-ка.', 'Who promised calm weather? Hold this.'],
+    ['Ещё три зонта, и ров полон.', 'Three more umbrellas and the moat’s full.'],
+    ['Хорошо, что логотип с двух сторон.', 'Good thing the logo’s on both sides.'],
+  ],
+  k11: [
+    ['Я и в погоне всегда первый!', 'Even in a chase, I’m out in front!'],
+    ['Парадный портрет пишите со спины!', 'Paint my state portrait from behind!'],
+    ['Пусть конь догонит меня у ворот!', 'My horse can catch me at the gate!'],
+    ['Прокрутите назад — и я спешу на помощь!', 'Run it backwards. I’m rushing to help!'],
+  ],
+  b0: [
+    ['Только вам. Я всех по одному обхожу.', 'Just you. I’m telling everyone in turn.'],
+    ['Шёпотом. Эхо у нас поёт в хоре.', 'Whisper. Our echo sings in the choir.'],
+    ['Грош за тайну. За оба уха два.', 'A penny a secret. Two for both ears.'],
+    ['Шепчите. Я звук на максимум.', 'Go on, whisper. I’ll turn you right up.'],
+  ],
+  b1: [
+    ['Рот на замке. Ключ под ковриком.', 'My lips are locked. Key’s under the mat.'],
+    ['Паства читает по бровям.', 'My flock can read my eyebrows.'],
+    ['Молчу до петухов. Ку-ка-ре-ку!', 'Silent till cockcrow. Cock-a-doodle-do!'],
+    ['Я на беззвучном. Смотрите в чат.', 'I’m on mute. Check the chat.'],
+  ],
+  b2: [
+    ['Как это я шумно подслушиваю?', 'I’m eavesdropping too loudly?'],
+    ['Внизу молятся о потолке потолще.', 'They’re praying for a thicker ceiling.'],
+    ['А ведь клялись, что подкопа нет!', 'They swore there was no tunnel!'],
+    ['Нашёлся живой звук. Под сценой.', 'Found the live vocals. Under the stage.'],
+  ],
+  b3: [
+    ['Нимб чистый. Тряпку сжечь.', 'Halo’s clean. Burn the rag.'],
+    ['О, в нимбе видно, кто с кем пришёл.', 'My halo shows who came with whom.'],
+    ['Ещё грош — закручу в другую сторону.', 'Another penny and I’ll spin it backwards.'],
+    ['Эфир грузится. Я пока покручу.', 'Still buffering. I’ll spin it myself.'],
+  ],
+  b4: [
+    ['Дай мне терпения. Ну кто же, кто?!', 'Grant me patience. Well? Who was it?!'],
+    ['Прости их всех. Давай по алфавиту.', 'Forgive them all. In alphabetical order.'],
+    ['Храни от каменщика эту щёлку.', 'Save this crack from the mason, Lord.'],
+    ['Хоть бы микрофон забыли выключить!', 'Please let them leave the mic on!'],
+  ],
+  b5: [
+    ['Правду обойдём. А то коротко выйдет.', 'Let’s skirt the truth. Longer story.'],
+    ['Грех один на двоих. А версии две.', 'One sin between them. Two versions.'],
+    ['Барона потом. Сперва к кухарке!', 'The baron can wait. His cook first!'],
+    ['В эту камеру — слух. В ту — опровержение.', 'Rumor on camera one. Denial on two.'],
+  ],
+  b6: [
+    ['Дар анонимный? Глянем, кто побежит.', 'Anonymous? Let’s see who chases it.'],
+    ['Кто каялся в жадности? Ловите, ваша!', 'Who confessed to greed? Catch!'],
+    ['Стража! Годовое жалованье укатилось!', 'Guards! A year’s pay just rolled away!'],
+    ['Вторая, веди до кармана!', 'Camera two, follow it to the pocket.'],
+  ],
+  b7: [
+    ['Моя сплетня вернулась. С подробностями!', 'My own rumor’s back. With details!'],
+    ['Вижу, кто молится с открытыми глазами.', 'I see who prays with their eyes open.'],
+    ['Слух по кругу, следом шапка!', 'Pass the rumor round. Then the hat!'],
+    ['Круговая съёмка. За мной вас видно.', 'It’s a 360° shot. I see you back there!'],
+  ],
+  b8: [
+    ['И это ещё вполуха.', 'I’m only listening with half an ear.'],
+    ['Язык дал обет. Уши отказались.', 'My tongue took a vow. My ears declined.'],
+    ['Вяжите на вырост. Ярмарка скоро!', 'Knit it a size up. The fair’s coming!'],
+    ['Пошире кадр. Ухо не влезает.', 'Go wide. My ear won’t fit.'],
+  ],
+  b9: [
+    ['Секрет срочный, а голос сел!', 'I lost my voice. This secret can’t wait!'],
+    ['Хор, по взмаху! Только фамилию!', 'Choir, on my cue! Just the last name!'],
+    ['Соседний замок просит имя по буквам!', 'Next castle wants the name spelled out!'],
+    ['Для тех, кто смотрит с работы без звука.', 'For those watching on mute at work.'],
+  ],
+  b10: [
+    ['Кто просил не говорить? Вон тот.', 'Who asked me to keep quiet? That one.'],
+    ['Палец, а ну на исповедь!', 'Finger! Off to confession with you!'],
+    ['Герцога тут нет. Вон он, спросите.', 'The duke’s away. Ask him yourself!'],
+    ['Анонимный источник. Крупный план!', 'Anonymous source. Get a close-up!'],
+  ],
+  b11: [
+    ['Мне? Я выше этого. Ещё чуть-чуть.', 'For me? I’m above this. A little higher.'],
+    ['Вот теперь и на хорах шёпот слышно.', 'Now I can hear whispers in the choir loft.'],
+    ['Выше королевского? Тогда хватит.', 'Taller than the king’s? That’ll do.'],
+    ['Пьедестал под рекламу. Я в подарок.', 'Sponsor the pedestal and get me free!'],
+  ],
+} satisfies Book<'k'|'b'>

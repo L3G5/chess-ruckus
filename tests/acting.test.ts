@@ -55,7 +55,7 @@ test('ten gags per pair rotate in games and the selected script follows the perf
     const log:Turn[]=[]
     for(let i=0;i<30;i++) {
       const o={...options,style}
-      const scene=new Director(before,()=>0,style).afterMove(before,result,1,o,false,k=>nextGag(log,k,43))!
+      const scene=new Director(before,()=>0,style).afterMove(before,result,1,o,{draw:k=>nextGag(log,k,43)})!
       assert.equal(scene.stunt?.kind,kind)
       const reaction=playedGag(scene.stunt!)
       assert.notEqual(log.at(-1)?.reaction,reaction)

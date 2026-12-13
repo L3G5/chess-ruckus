@@ -21,7 +21,7 @@ function scene(id:SerialId,ending:Ending,accept=true){
   for(const [i,move] of moves.entries()){
     const turn=match.push(0,move,seeds[i])
     const part=proposeChapter(match.turns,turn,options)
-    const cast=director.afterMove(turn.before,turn.result,i+1,options,turn.encore,undefined,turn.interlude,part)
+    const cast=director.afterMove(turn.before,turn.result,i+1,options,{encore:turn.encore, interlude:turn.interlude, serial:part})
     turn.scene=cast
     turn.remarks=cast&&accept?record(cast,i+1,p=>director.actor(p)):[]
   }
@@ -35,7 +35,7 @@ test('a busy board can refuse a middle line and let that same actor try it again
   for(const [i,move] of moves.entries()){
     const turn=match.push(0,move,seeds[i])
     const part=proposeChapter(match.turns,turn,options)
-    const play=director.afterMove(turn.before,turn.result,i+1,options,turn.encore,undefined,turn.interlude,part)
+    const play=director.afterMove(turn.before,turn.result,i+1,options,{encore:turn.encore, interlude:turn.interlude, serial:part})
     turn.scene=play
     turn.remarks=play&&i!==2?record(play,i+1,p=>director.actor(p)):[]
     if(i===0)assert.equal(latest(recordedStory(turn,options)!).moment,'setup')

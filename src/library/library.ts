@@ -23,7 +23,7 @@ import type { Session } from '../game/session'
 import type { Turn } from '../game/match'
 import { $, escapeHTML, icon, type Icon } from '../ui/icons'
 import { sets } from '../ui/panels'
-import { alternatives, availableClips, clipFromTurn, groups, linesFor, scriptsFor, shelfOf, roles, type Shelf, type Category, type Clip } from './catalogue'
+import { alternatives, availableClips, clipFromTurn, firstReading, groups, linesFor, scriptsFor, shelfOf, roles, type Shelf, type Category, type Clip } from './catalogue'
 import type { Stage } from '../art/stage'
 import { Theatre } from './theatre'
 import {bindText,either,ru,label as translatedLabel,localeCode,localeTitle,russian,shortcutKey,t} from '../i18n'
@@ -192,7 +192,7 @@ export class Library {
       const at=this.position
       const camera=this.theatre.framing
       const continuing=!!this.theatre.sequence||!!this.theatre.street||this.clip.interlude
-        ||this.clip.encore||this.clip.spectator||this.clip.ensemble!==undefined
+        ||this.clip.encore||this.clip.spectator||this.clip.ensemble!==undefined||this.clip.group==='moves'
       this.load(this.clip,this.turn,this.seed,this.poster,continuing?this.lineIndex:undefined,paused||continuing?at:undefined)
       if(continuing){
         this.theatre.matchFraming(camera)
@@ -403,7 +403,8 @@ export class Library {
     this.host.dataset.clipId=clip.id
     this.subtitles.close()
     this.setProgramme(false)
-    this.lineIndex=line??this.matches.get(clip)??seed
+    const options={...this.game.options,style:this.style}
+    this.lineIndex=line??this.matches.get(clip)??firstReading(clip,options,seed)
     const prank=streetScene(clip.react,clip.gag)
     if(turn&&prank)this.lineIndex=reading(prank,turn.remarks?.[0]?.text)??seed
     if(clip.ensemble!==undefined&&turn?.scene?.chorus&&turn.remarks?.length){
@@ -416,7 +417,7 @@ export class Library {
       this.lineIndex=scriptsFor(clip,this.game.options).indexOf(shortScripts[act.key][act.row])
     }
     const saved=clip.serial?recordedStory(turn,this.game.options):undefined
-    const sequence=sequenceFor(clip,{...this.game.options,style:this.style},this.lineIndex,saved,seed,play)
+    const sequence=sequenceFor(clip,options,this.lineIndex,saved,seed,play)
     if(saved&&sequence)this.lineIndex=sequence.row
     this.linkButton()
     this.theatre.load(clip,this.style,seed,turn,sequence)
@@ -608,7 +609,13 @@ export class Library {
   private link(){
     if(!this.canShare())return
     const group=this.clip.ensemble!==undefined&&this.turn?.scene?.chorus&&this.turn.remarks?.length
-    const line=this.turn&&!this.clip.table&&!this.theatre.street&&!group?undefined:cleanLine(this.clip,{...this.game.options,style:this.style},this.lineIndex,this.seed)
+    const options={...this.game.options,style:this.style}
+    // If the live player heard a clean line from this exact move, copy
+    // just its public line index. Leave all match-specific dialogue out.
+    const reading=this.turn&&this.clip.group==='moves'?
+      scriptsFor(this.clip,options).findIndex(s=>s.line===this.turn?.remarks?.[0]?.text):-1
+    const staged=!this.turn||this.clip.table||this.theatre.street||group
+    const line=staged||reading>=0?cleanLine(this.clip,options,reading>=0?reading:this.lineIndex,this.seed):undefined
     const link=previewLink(location.href,this.clip,this.style,this.seed,line)
     return link&&russian()?link+'&lang=ru':link
   }
@@ -800,9 +807,10 @@ export class Library {
     if(['last-move','curtain','original','sketch','variant','serial','exchange','visit','reaction'].includes(command))this.focusPlayback()
     if(command==='restart') {this.pause();this.seek(0);this.start()}
     if(command==='vary'){
-      const count=this.clip.serial?3:scriptsFor(this.clip,{...this.game.options,style:this.style}).length
+      const options={...this.game.options,style:this.style}
+      const count=this.clip.serial?3:scriptsFor(this.clip,options).length
       let seed=makeSeed()
-      if(count>1&&seed%count===this.lineIndex%count) seed++
+      if(count>1&&firstReading(this.clip,options,seed)%count===this.lineIndex%count) seed=(seed+1)>>>0
       this.load(this.clip,undefined,seed)
     }
     if(command==='reset'){

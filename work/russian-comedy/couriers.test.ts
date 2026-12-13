@@ -31,15 +31,13 @@ function players(match:Match){
       const choices=Array.from({length:160},(_,j)=>{
         let calls=0
         const dryRun=new Director(match.initial,()=>calls++?(j+.5)/160:0)
-        return dryRun.afterMove(turn.before,turn.result,i+1,o,false,undefined,false,undefined,
-          undefined,undefined,proposal)?.exchange?.row
+        return dryRun.afterMove(turn.before,turn.result,i+1,o,{delivery:proposal})?.exchange?.row
       })
       const at=choices.indexOf(row)
       assert.notEqual(at,-1)
       roll=[0,(at+.5)/160]
     }else roll=[0,(row+.5)/pool]
-    const scene=turn.scene=cast.afterMove(turn.before,turn.result,i+1,o,false,undefined,false,
-      undefined,undefined,undefined,proposal)
+    const scene=turn.scene=cast.afterMove(turn.before,turn.result,i+1,o,{delivery:proposal})
     assert.ok(scene,key+' #'+row)
     turn.remarks=accept?record(scene,i+1,p=>cast.actor(p)):[]
     return {act:scene?.exchange,turn,proposal}

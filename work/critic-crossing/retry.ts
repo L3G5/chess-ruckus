@@ -12,8 +12,7 @@ for (const target of [1, 0] as const) for (const role of ['p', 'n', 'b', 'r', 'q
   for (const i of [first, repeat, retry]) {
     const turn = match.turns[i]
     const cue = proposeDelivery(match.turns, turn, opts)!
-    const scene = turn.scene = director.afterMove(turn.before, turn.result, i + 1, opts,
-      false, undefined, false, undefined, undefined, undefined, cue)
+    const scene = turn.scene = director.afterMove(turn.before, turn.result, i + 1, opts,{delivery:cue})
     // Emulate an occupied Bubbles.say() rejecting only the first repeat.
     turn.remarks = scene && i !== repeat ? record(scene, i + 1, p => director.actor(p)) : []
     const act = scene?.exchange

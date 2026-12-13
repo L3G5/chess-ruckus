@@ -303,3 +303,9 @@ The [ear trumpet](../ru-bishop-ring/NOTES.md) asks the floor twice. The second t
 ### 13 December, 05:35 UTC · Каждая лыжа сама за себя
 
 [Two left feet](../ru-knight-parade/NOTES.md) send the skis across each other. When the knight tries to recover, his feet go in opposite directions. The same gentleman plays a drumroll and finishes it with his face. The [hiccup](../ru-knight-hiccup/NOTES.md) has two exits. He can seal one with a hand, but the second blast escapes through the opposite cheek. The rooster makes one decisive turn on his perch and the parade obediently follows. The [new instruments](../ru-knight-foley/NOTES.md) follow each switch of direction. The library shows all four at quarter speed on request.
+
+### 13 December, 05:56 UTC · Кто так орёт?
+
+The megaphone wakes the pawn using it. «Кто так орёт? Хотя всё верно.» The [quiet-move scripts](../ru-quiet-lines/NOTES.md) use the props for all 72 walks. Each has a shared joke, then one for each of the three casts, 288 new Russian lines and their English adaptations. Compare the queen's harvest with her banquet on the same frame of the popcorn spill. All four sets support both languages.
+
+The first trial gave the new work only 23 chances in 120 games. The second lost too many endings to longer stories. Keeping seven out of eight new openings left 79 endings in the same games, with 77 prop jokes and 24.4% of half-moves offering dialogue. Through the library, quoted dialogue can select a particular reading. I also tested an accepted line from a live board, under a local portrait, with speech filters and the translation switch. The shared link reopens the same public line without including the photo or match.

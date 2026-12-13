@@ -1,5 +1,6 @@
 import {bestMove} from '../chess/search'
 import type {Move} from '../chess'
+import { moveTranslations } from '../ru-quiet-lines'
 import { clubPair } from '../writers-room/club'
 import { clubTitles } from '../ru-club/titles'
 import { Director } from '../writers-room'
@@ -16,7 +17,7 @@ const games=Number(process.argv[2]??72)
 const depth=Number(process.argv[3]??1)
 const makeSeed=(seed:number)=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 const freq=['off','rare','normal','often'] as const
-const totals=freq.map(()=>({turns:0,lines:0,scenes:0,personal:0,returns:0,runs:0,second:0,ended:0,long:0,exchanges:0,stunts:0}))
+const totals=freq.map(()=>({turns:0,lines:0,scenes:0,personal:0,returns:0,runs:0,second:0,ended:0,long:0,exchanges:0,stunts:0,asides:0}))
 const endings:Record<string,number>={}
 const leads:Record<string,number>={}
 const appearances:Record<string,number>={}
@@ -48,10 +49,16 @@ for(let game=1;game<=games;game++){
         if(possibility)club.get(possibility.situation)!.seen++
       }
       const proposal=proposeChapter(match.turns,turn,opts)
-      const scene=director.afterMove(turn.before,turn.result,i+1,opts,!!turn.encore,
-        k=>nextGag(match.turns,k,turn.seed),turn.interlude,proposal,previous,
-        proposePersonal(match.turns,turn,opts,opts.style,p=>director.actor(p)),
-        proposeDelivery(match.turns,turn,opts))
+      const scene=director.afterMove(turn.before,turn.result,i+1,opts,{
+        encore:!!turn.encore,
+        draw:k=>nextGag(match.turns,k,turn.seed),
+        interlude:turn.interlude,
+        serial:proposal,
+        previous,
+        character:proposePersonal(match.turns,turn,opts,opts.style,p=>director.actor(p)),
+        delivery:proposeDelivery(match.turns,turn,opts),
+        routine:turn.routine,
+      })
       data.turns++
       if(!scene)continue
       turn.scene=scene
@@ -61,6 +68,7 @@ for(let game=1;game<=games;game++){
       if(!turn.result.status.over&&i-last<[Infinity,5,3,1][index])throw Error('spacing violation')
       last=i
       data.scenes++
+      if(Object.hasOwn(moveTranslations,scene.lines[0].text))data.asides++
       data.lines+=scene.lines.length
       if(scene.personal){
         if(scene.personal.returning)data.returns++

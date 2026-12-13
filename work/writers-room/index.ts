@@ -1,4 +1,5 @@
 import type { Move, Piece, Position, Played, Square } from '../chess/index'
+import { moveAsides } from '../ru-quiet-lines'
 import { clubPair } from './club'
 import { attacks, kingSquare } from '../chess/legal'
 import { partFor, type PersonalAct } from '../russian-comedy/personal'
@@ -17,12 +18,26 @@ import type { Actor, BanterSettings, Scene, Stunt } from './types'
 
 export type { Actor, BanterSettings, Line, Scene, Stunt, TableAct } from './types'
 
+/** Candidates for a performance. A move often has only one of these. */
+export type Direction = {
+  routine?:number
+  encore?:boolean
+  draw?:(kind:'slap'|'mock')=>Stunt['variant']
+  interlude?:boolean
+  serial?:Chapter
+  previous?:Move
+  character?:PersonalAct
+  delivery?:DeliveryCue
+  ensembleTake?:GroupTake
+}
+
 type CastMember = { piece: Piece, square: Square }
 type Prompt = {
   chorus?: boolean
   actor: CastMember
   other?: CastMember
   scripts: Script[]
+  routine?:number
   situation?: Situation
   fixedRow?: number
   serial?: Chapter
@@ -97,9 +112,8 @@ export class Director {
     return this.perform({ actor, scripts: choices, chance: 1 }, settings, true)
   }
 
-  afterMove(before: Position, result: Played, ply: number, settings: BanterSettings,
-            encore=false, draw?: (kind:'slap'|'mock')=>Stunt['variant'], interlude=false, serial?:Chapter, previous?:Move,
-            character?:PersonalAct, delivery?:DeliveryCue, ensembleTake?:GroupTake): Scene | null {
+  afterMove(before: Position, result: Played, ply: number, settings: BanterSettings, direction:Direction={}): Scene | null {
+    const {draw,serial,character,ensembleTake}=direction
     // On undo, forget cues and line history from the discarded future.
     if (ply <= this.ply) {
       this.spoke = this.acted = -Infinity
@@ -110,7 +124,7 @@ export class Director {
       this.missed = undefined
     }
     this.ply = ply
-    let prompt = this.choosePrompt(before, result, settings, encore, interlude, previous, delivery)
+    let prompt = this.choosePrompt(before, result, settings, direction)
     // Save special moves, forks and double checks for their own material.
     // Sometimes let the whole company motivate a line in an ordinary check.
     if (typeof ensembleTake==='string' && result.status.reason===ensembleTake && prompt.other) {
@@ -135,7 +149,8 @@ export class Director {
       // Use a quiet entrance. Castling, rivalries, the last rank and a
       // promised callback all get priority over starting another anecdote.
       if (line && square>=0 && (!(start||waiting) || (!prompt.situation && prompt.chance<=.26))) {
-        prompt = {actor:{piece:member,square}, scripts:[say(line[1])], serial, chance:start?.25:waiting?.56:1}
+        prompt = {actor:{piece:member,square}, scripts:[say(line[1])], serial,
+          routine:start?prompt.routine:undefined, chance:start?.25:waiting?.56:1}
       }
     }
     // Reserve these for an ordinary lull. A gesture, problem on the board,
@@ -151,7 +166,8 @@ export class Director {
         const [first,reply,tag] = partFor(character.name,character.era)
         prompt = character.returning ?
           {actor:{piece,square}, scripts:[say(tag[1])], character, chance:.79} :
-          {actor:{piece,square}, other:{piece:friend,square:near}, scripts:[say(first[1],reply[1])], character, chance:.34}
+          {actor:{piece,square}, other:{piece:friend,square:near}, scripts:[say(first[1],reply[1])], character,
+            routine:prompt.routine, chance:.34}
       }
     }
     const stunt = prompt.stunt
@@ -206,20 +222,39 @@ export class Director {
     // draw and rating filters govern all the new material.
     const pool = exchange && prompt.fixedRow !== undefined ? exchange.slice(prompt.fixedRow,prompt.fixedRow+1) :
       exchange ? [...scripts.slice(0,1), ...exchange, ...scripts.slice(1)] : scripts
-    const allowed = pool.filter(script =>
+    const playable = (script:Script) =>
       (!script.language || language) && (!script.cheeky || settings.cheeky) &&
       (other || (script.lead === 'actor' && !script.reply)) &&
-      !this.heard.has(script.line) && !(script.reply && this.heard.has(script.reply)))
-    if (!allowed.length) return silent
+      !this.heard.has(script.line) && !(script.reply && this.heard.has(script.reply))
+    const allowed=pool.filter(playable)
+    const asides=settings.antics&&prompt.routine!==undefined?
+      moveAsides(actor.piece.role,prompt.routine,this.era).filter(playable):[]
+    if(!allowed.length&&!asides.length)return silent
 
-    const script = this.pick(allowed)
+    // A new story and the visual joke compete for the same speaking
+    // slot. A story already in progress keeps the floor. One draw still
+    // chooses the line, even if only one of these pools can play.
+    let script:Script
+    if(!asides.length)script=this.pick(allowed)
+    else if(!allowed.length)script=this.pick(asides)
+    else {
+      const roll=this.random()
+      if(prompt.serial||prompt.character){
+        // Keep seven of eight new openings. Both come with a single setup.
+        script=roll<7/8?allowed[0]:asides[Math.floor((8*roll-7)*asides.length)]
+      }else{
+        script=roll<2/3?asides[Math.floor(1.5*roll*asides.length)]:
+          allowed[Math.floor((3*roll-2)*allowed.length)]
+      }
+    }
+    const aside=asides.includes(script)
     const row = exchange?.indexOf(script) ?? -1
     if (row >= 0 && prompt.situation && other) {
       scene.exchange = { key: prompt.situation, row, cast: [actor.piece,other.piece] }
     }
     if (prompt.chorus) scene.chorus = true
-    if (prompt.serial) scene.serial = prompt.serial
-    if (prompt.character) scene.personal = prompt.character
+    if (!aside && prompt.serial) scene.serial = prompt.serial
+    if (!aside && prompt.character) scene.personal = prompt.character
     if (script.language) scene.language = true
     if (script.cheeky) scene.cheeky = true
     const [first, second] = script.lead === 'actor' ? [actor, other] : [other!, actor]
@@ -234,7 +269,7 @@ export class Director {
     // but leave the same chapter eligible the next time its actor moves.
     // A courier who found the stage occupied can finish the same joke
     // on their next visit. Only a recorded return closes that episode.
-    if (prompt.serial || prompt.character || prompt.fixedRow!==undefined) return scene
+    if (scene.serial || scene.personal || prompt.fixedRow!==undefined) return scene
     for (const line of scene.lines) {
       this.heard.add(line.text)
       this.tags.delete(line.speaker.id)
@@ -243,7 +278,8 @@ export class Director {
     return scene
   }
 
-  private choosePrompt(before: Position, result: Played, settings: BanterSettings, encore:boolean, interlude:boolean, previous?:Move, delivery?:DeliveryCue): Prompt {
+  private choosePrompt(before: Position, result: Played, settings: BanterSettings, direction:Direction): Prompt {
+    const {encore,interlude,previous,delivery,routine}=direction
     const { book, captures, flirt } = this.production
     const { position, move, status, captured } = result
     const piece = position.board[move.to]!
@@ -355,7 +391,7 @@ export class Director {
         return { actor, other: royal(false), scripts: book.atTheGate, chance: 0.72, situation: 'race' }
       }
       if (Math.abs(move.from - move.to) === 16 && this.random() < 0.45) {
-        return { actor, scripts: book.earlyStride, chance: 0.26 }
+        return { actor, scripts: book.earlyStride, routine, chance: 0.26 }
       }
     }
 
@@ -382,7 +418,7 @@ export class Director {
       const profile = this.performer(piece)
       scripts.push(say(profile.move), say(profile.sample))
     }
-    return { actor, scripts, chance: 0.15 }
+    return { actor, scripts, chance: 0.15, routine }
   }
 
   private sideBusiness(mover: CastMember, position: Position, settings: BanterSettings): Prompt | null {

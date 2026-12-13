@@ -16,7 +16,7 @@ test('All 90 slow capture exchanges change speakers at contact with both roles s
     for(let row=0;row<3;row++){
       const draws=[0,(row+.25)/3]
       const director=new Director(match.initial,()=>draws.shift()!)
-      const scene=director.afterMove(turn.before,turn.result,1,o,false,undefined,true)
+      const scene=director.afterMove(turn.before,turn.result,1,o,{interlude:true})
       const live=movement(turn,o,scene)
       const time=liveTake(turn,live,scene,o)
       assert.ok(time,clip.id)
@@ -34,7 +34,7 @@ test('All 90 slow capture exchanges change speakers at contact with both roles s
 
 test('A declined take cannot lengthen a fast move, another scene or an online Bughouse handover',()=>{
   const {turn,match}=exercise('p','q')
-  const scene=new Director(match.initial,()=>0).afterMove(turn.before,turn.result,1,o,false,undefined,true)!
+  const scene=new Director(match.initial,()=>0).afterMove(turn.before,turn.result,1,o,{interlude:true})!
   const spec=movement(turn,o,scene)
   for(const settings of [{antics:false},{frequency:'off' as const},{speed:'reduced' as const},
       {speed:'fast' as const},{slowCaptures:false},{variant:'bughouse' as const,players:'online' as const}]){
