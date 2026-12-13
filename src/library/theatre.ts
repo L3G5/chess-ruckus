@@ -68,7 +68,7 @@ export class Theatre {
   private padding=1.45
   private lens:ReturnType<typeof rehearse>
   private large=false
-  private get fitted(){return this.large||this.clip.group==='captures'||this.clip.group==='moves'}
+  private get fitted(){return this.large||this.clip.group==='captures'||this.clip.group==='moves'||this.clip.special==='drop'}
 
   constructor(target:HTMLCanvasElement|Stage,style:SetStyle,private initial:Position[],private photos:Photos,private curtain?:Curtain) {
     this.shared=target instanceof Stage
@@ -320,7 +320,8 @@ export class Theatre {
     if(this.fitted&&!this.lens){
       const approach=!!this.spec.captured&&!this.spec.special
       this.lens=rehearse(this.stage,this.pivot,this.facing,this.stage.poseView!.elevation,
-        time=>this.pose(time,true),this.span>1.25&&!this.clip.react,approach,this.clip.id==='pxp')
+        time=>this.pose(time,true),this.span>1.25&&!this.clip.react,approach,this.clip.id==='pxp',
+        this.clip.special==='drop'||(this.clip.group==='moves'&&this.clip.role==='n'))
     }
     this.pose(clock,false)
   }
@@ -372,7 +373,7 @@ export class Theatre {
       span=3
     }
     if(!measuring){
-      const shot=this.fitted&&this.lens?.(clock,stage.width/stage.height)
+      const shot=this.fitted&&this.lens?.(clock,stage.width/stage.height,this.angle,this.tilt)
       const height=shot?shot.height:Math.max(this.height,(span+this.padding)*stage.height/stage.width)
       stage.closeup(shot?shot.focus:focus,height/this.scale,this.tilt,this.angle)
     }

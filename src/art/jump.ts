@@ -6,7 +6,20 @@ import type {Figure} from './carved'
 
 /** Open the frame once, hold through the arc, then return to the original
  * board. A little more time on the way down lets the eye follow the landing. */
-export function jumpWeight(t:number){return beat(t,0,.235,.714,1)}
+export function jumpWeight(t:number,promotion=false){
+  // A promoted knight only leaves the ground after the cut at .78.
+  return promotion?beat(t,.406,.79,.888,1):beat(t,0,.235,.714,1)
+}
+
+// The pawn is still on stage when we choose this shot. Approximate the
+// highest point of the new figure by its projected height over the square.
+// The knight leans forward and the queen raises one hand at the back rank.
+export function promotionRoom(stage:Pick<Stage,'where'|'height'|'mini'>,to:number,role:NonNullable<MoveSpec['promotion']>){
+  if(role!=='n'&&role!=='q')return 0
+  const knight=stage.mini?2.79:2.51
+  const y=stage.where(to,role==='n'?knight:2.06).y
+  return Math.min(.105,Math.max(0,.007-y/stage.height))
+}
 
 /** Rehearse the moving figure just before the first real pose. A turn of
  * the head, a bottle or an inverted base can become the highest point.

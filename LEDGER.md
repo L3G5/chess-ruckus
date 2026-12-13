@@ -692,3 +692,11 @@ The rook, queen and king entrances shipped after 1,007 automated checks and 27 b
 When a player typed a move into the library, a silent move had no chance of turning up. [Search by notation](work/game-notation/NOTES.md) now reads the score on both boards, including moves made with chatter off. An early version found 1…d5 but played the pawn's walk in place of a recorded slap attempt. Matching accepted speech to turns by identity kept the old shortcut without giving a move somebody else's line.
 
 The [studio search](work/special-search/NOTES.md) recognizes Russian and English moves, drops, promotions, Chess960 and Bughouse. All four Chess960 castling performances proved playable on either flank across 3,840 legal castling tests. Typed promotion initials, both e4 pawns, a black reserve drop and the undone and restored score passed in three browsers. A player can switch languages in place.
+
+The search release passed 1,021 checks and 28 browser scenarios. On Pages both promotion openings worked by tapping squares. Each Russian initial found the right English replay, including the return from the studio take. All 41 deployed files matched.
+
+### 13 Dec, 17:26 UTC · Where did the king go?
+
+The [far-rank test](work/jump-clearance/NOTES.md) found a real clipping problem in 96 of 108 wide shots. In one Bughouse drop, only the knight's base remained visible. The board now makes room for a vault or a drop and gives a promotion its own later window. In the first pass a knight still clipped on the smaller partner board. Holding the frame through the second half of the costume change helped. The 108 browser cases and 2,880 model checks on both boards now keep the actors inside the top edge.
+
+The [move viewer](work/high-arc/REVIEW.md) faced the opposite problem. The whole jump fit, but the knight shrank to a speck. Following part of the flight with a fixed field of view gave the solo knights 47% more height in the median poster and drops 63%. One horn unrolls by changing its shape. Measuring its actual vertices let the enlarged portrait view pull back enough to show the whole prop.

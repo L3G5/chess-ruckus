@@ -51,7 +51,7 @@ import { sideView, sightline, spectator, type Angle, type Audience } from './fra
 import { spectatorPose } from '../../work/ru-spectators'
 import { mopSide, rap } from '../../work/ru-mop'
 import { headY } from './costumes'
-import { jumpRoom,jumpWeight } from './jump'
+import { jumpRoom,jumpWeight,promotionRoom } from './jump'
 import { Stage, center, shortest, playAngle, type Frame, type Photos } from './stage'
 
 // Fraction of the gap between actors occupied by a low prop. Tall
@@ -534,13 +534,18 @@ export class Show {
     const {spec,turn:{result:{piece,move}}}=clip
     const {stage}=this
     if(!this.mini&&move.from!==null&&(isOvation(spec)||isLifting(spec)||needsHeadroom(spec)||isCarpet(spec)||isInflation(spec)||isCounting(spec)))return lessonRoom(stage,move.from,move.to)
-    if(this.mini||spec.captured||spec.special||spec.role!=='n'||move.from===null||
-        this.options.speed!=='normal'||stage.view.zoom!==1||
-        Math.abs(stage.view.elevation-playAngle(stage.style))>1e-6)return 0
-    if(Math.min(stage.where(move.from,3.9).y,stage.where(move.to,3.9).y)>stage.height*.08)return 0
+    // The king vaults the rook even if one of them finishes in place.
+    // A reserve piece falls straight onto its only square.
+    const airborne=move.castle||move.drop||spec.role==='n'&&!spec.special&&!spec.captured
+    if(spec.reduced||!(airborne||spec.promotion))return 0
+    const {zoom,elevation}=stage.view
+    if(zoom!==1||Math.abs(elevation-playAngle(stage.style))>1e-6)return 0
+    if(spec.promotion)return promotionRoom(stage,move.to,spec.promotion)
+    if(Math.min(stage.where(move.from??move.to,3.9).y,stage.where(move.to,3.9).y)>stage.height*.08)return 0
     const actor=stage.actors.get(piece.id)?.model
     if(!actor)return 0
-    const room=jumpRoom(stage,actor,spec,t=>this.moving(actor,clip.start+t*clip.duration,clip)!,this.options.antics)
+    const withProps=this.options.antics&&!this.mini&&!spec.special
+    const room=jumpRoom(stage,actor,spec,t=>this.moving(actor,clip.start+t*clip.duration,clip)!,withProps)
     stage.afterRehearsal()
     return room
   }
@@ -713,7 +718,7 @@ export class Show {
       if(clip.zoom&&clock<1) this.track(clip,clock,t)
       else if(t<1) {
         clip.room??=this.spaceForJump(clip)
-        if(clip.room)this.stage.widen(isCounting(clip.spec)?countingWide(clip.room,t):clip.room*jumpWeight(t))
+        if(clip.room)this.stage.widen(isCounting(clip.spec)?countingWide(clip.room,t):clip.room*jumpWeight(t,!!clip.spec.promotion))
       }
       if(t>=1) this.finish(now,clip)
       else if(!clip.changed&&move.promotion&&t>=promotionAt) {
