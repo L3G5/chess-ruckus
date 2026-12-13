@@ -81,7 +81,7 @@ export function pocketTokens(list:Piece[],small=false) {
 
 export class Hud {
   private noticeTimer=0
-  private turnBoard=false
+  private nearBlack=false
   private identify:(piece:Piece)=>string=piece=>roleName[piece.role]
   private photos:Photos=new Map()
   private chrome:()=>void
@@ -100,7 +100,6 @@ export class Hud {
   }
   init(options:Options,identify:(piece:Piece)=>string,photos:Photos) {
     this.identify=identify
-    this.turnBoard=!!options.turnBoard
     this.photos=photos
     document.body.dataset.style=options.style
     const bug=options.variant==='bughouse'
@@ -146,10 +145,9 @@ export class Hud {
     control.innerHTML=icon(on?'Minimize':'Maximize')
   }
 
-  // Two shared reserves appear above and below the board. Keep the lower
-  // portrait with the player who can use the lower tray after each handoff.
-  private near(match:Match){
-    return match.bothSides&&(match.bughouse||this.turnBoard)?match.movable:match.side(match.view)
+  private near(match:Match):Color{
+    if(match.bothSides)return this.nearBlack?'b':'w'
+    return match.side(match.view)
   }
 
   private player(match:Match,side:Color) {
@@ -162,6 +160,7 @@ export class Hud {
     box.classList.toggle('active',match.home.turn===side&&!match.outcome)
     const name=shared?sideName[side]:isPlayer?(match.local&&match.view===1?'Teammate':'You'):
       human?'Opponent':side==='b'?'Oswald':'Edwin'
+    box.classList.toggle('teammate',name==='Teammate')
     box.classList.remove('picked')
     $('h2',box).textContent=t(name)
     $('p',box).textContent=label(shared?(match.bughouse?boardName:side==='w'?'Player 1':'Player 2'):
@@ -170,7 +169,8 @@ export class Hud {
     box.setAttribute('aria-label',t(name)+', '+t(shared&&match.bughouse?boardName:sideName[side]))
   }
 
-  update(match:Match,selection:Selection|null=null,playing=false) {
+  update(match:Match,selection:Selection|null=null,playing=false,nearBlack=false) {
+    this.nearBlack=nearBlack
     this.root.classList.toggle('shared',match.bothSides)
     this.player(match,'w')
     this.player(match,'b')
@@ -235,21 +235,34 @@ export class Hud {
       const color=c as Color
       return `<span>${t(match.bothSides?sideName[color]:color===ally?'Ally':'Rival')} ${pocketTokens(partner.pockets[color],true)||'—'}</span>`
     }).join('')
-    $('#them-pocket').innerHTML='<span>'+t(match.bothSides?sideName[opposite(side)]+' reserve':'Their reserve')+'</span>'+(pocketTokens(reserves[opposite(side)])||'<span>—</span>')
+    const lower=$('#my-pocket'),upper=$('#them-pocket')
+    const near=this.near(match)
+    lower.dataset.color=near
+    upper.dataset.color=opposite(near)
+    const pocket=side===near?lower:upper
+    const other=side===near?upper:lower
+    const prev=(document.activeElement as HTMLElement|null)?.dataset.drop
+    other.classList.remove('playable')
+    pocket.classList.add('playable')
+    other.innerHTML='<span>'+t(match.bothSides?sideName[opposite(side)]+' reserve':'Their reserve')+'</span>'+(pocketTokens(reserves[opposite(side)])||'<span>—</span>')
     const mine=reserves[side]
-    const pocket=$('#my-pocket')
     const html='<span>'+t(match.bothSides?sideName[side]+' reserve':'Your reserve')+'</span>'+(mine.length?mine.map((p,i)=>{
       const name=escapeHTML(t(this.identify(p))),photo=this.photos.get(p.id)
       const token=(photo?'<img alt="" src="'+escapeHTML(photo)+'">':'')+icon(p.role,22)
       const active=!!(selection&&'reserve' in selection&&p.id===selection.reserve.id)
       return `<button class="pocket-token" data-drop="${i}" title="${either('Drop ','Из резерва — ')}${t(roleName[p.role])} · ${name}" aria-label="${either('Drop ','Из резерва — ')}${t(roleName[p.role])} ${i+1}, ${name}" aria-pressed="${active}" ${!match.playersTurn||playing?'disabled':''}>${token}</button>`
     }).join(''):'<small>'+t('Waiting for a capture')+'</small>')
-    if(html!==this.pocketHTML){
-      const prev=(document.activeElement as HTMLElement|null)?.dataset.drop
+    if(html!==this.pocketHTML||this.activePocket!==pocket){
+      if(this.activePocket!==pocket){
+        this.activePocket=pocket
+        pocket.scrollLeft=0
+        other.scrollLeft=0
+      }
       pocket.innerHTML=this.pocketHTML=html
       if(prev!==undefined) pocket.querySelector<HTMLButtonElement>('[data-drop="'+prev+'"]')?.focus({preventScroll:true})
     }
   }
+  private activePocket?:HTMLElement
   private pocketHTML=''
 
   notice(message:string,ms=2400) {

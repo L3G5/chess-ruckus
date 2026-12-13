@@ -18,3 +18,9 @@ Refreshing the host tab preserves the latest position and the players' seat assi
 - `node work/multiplayer/local.mjs` tests shared-device play, including camera rotation, undo, transfer, dropping and small screens.
 - `node work/multiplayer/online.mjs` tests same-browser tabs while the public signaling service is blocked. Both host and guest reload midgame.
 - Append `remote` for isolated browser profiles with live WebRTC connections. Variants include `remote 960`, `remote recover`, `remote team` and `remote four`. These tests make temporary connections between their own browser profiles. The four-seat run plays simultaneous moves, delivers and drops a pawn, replaces one guest, checks the complete record and tests resignation and a rematch.
+
+## Board and seat labels
+
+`node work/multiplayer/invites.mjs` tries an invitation twice, opens another while Cast is in use and checks that an existing room keeps its address. It hosts as Black on A in both Bughouse lineups. Guests read their seat and their partner’s in both languages.
+
+`node work/multiplayer/seats.mjs` tests four hands on one device. Keep the camera still, turn it manually or rotate after a move. The closer tray belongs to the closer pieces. The controls belong to the side on turn. The last pass checks the teammate’s name across orientations and all four sets.

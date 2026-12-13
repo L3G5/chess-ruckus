@@ -493,3 +493,27 @@ body[data-style=festival] .tandem .player-data{padding:4px 7px}
   #game.tandem .person.picked h2{font-size:clamp(12px,calc((var(--rail) - 13px) / var(--letters) / .66),min(2.3vw,3.4dvh + 6px,27px))}
   #game.tandem #bubble.docked{padding-block:2px}
 }
+
+/* Either edge can be a working tray in a four-seat handoff. */
+@media(max-aspect-ratio:6/5) {
+  #game.shared #them-pocket.playable{max-width:calc(52vw - 2 * var(--pad));padding:3px 6px;gap:4px}
+  #game.shared #them-pocket.playable small{font-size:0}
+  #game.shared #them-pocket.playable small::after{content:'—';font-size:12px}
+}
+@media(max-aspect-ratio:6/5) and (max-width:500px) {
+  #game.tandem #player.teammate .player-data{max-width:calc(50vw - var(--pad) - min(14.8vw,8.55dvh) - 40px)}
+  #game.tandem #player.teammate h2{font:700 clamp(12px,3.42vw,15px)/1.15 Source,sans-serif}
+  body[data-style=festival] #game.tandem #player.teammate .player-data{padding-inline:3px}
+  #game.shared #them-pocket.playable{font-size:clamp(11px,3.18vw,13px)}
+}
+@media(max-width:345px) and (max-aspect-ratio:6/5) {
+  #game.tandem #player.teammate .player-data{max-width:calc(38vw - var(--pad) - 40px)}
+  body[data-style=festival] #game.tandem #player.teammate .player-data{padding-inline:2px}
+}
+@media(aspect-ratio > 6/5){
+  #game.tandem #player.teammate h2,#game.tandem #opponent h2{
+    font:700 clamp(12px,(var(--rail) - 17px) / 4.9,26px)/1.15 Source,sans-serif;white-space:nowrap}
+}
+@media(aspect-ratio > 6/5) and (max-width:690px) {
+  body[data-style=festival] #game.tandem .player-data{padding-inline:3px}
+}

@@ -246,3 +246,9 @@ A quiet move can now start one of [192 new personal scenes](work/russian-comedy/
 The [rehearsal](work/russian-comedy/personal-report.mjs) found named appearances beyond the opening in 107 of 120 games, up from 65. The first two lines of a scene play together. A later retort requires the original piece and an accepted first exchange. A capture or a promotion ends the opportunity. The record only gives away lines the audience got to hear. [Motion](work/ru-personal-acting/NOTES.md) and [sound](work/ru-personal-foley/NOTES.md) use the individual part and the production.
 
 In the library, go to Cast and switch between Solos and With a friend. Each person has one role as a guest as well as their own number. Searching for either name finds the pair. The [casting test](work/russian-comedy/casting-browser.mjs) also caught an unfinished photo crop disappearing during a language change. The same canvas now keeps the exact crop and zoom. A draft portrait can go onstage straight from setup and come back to the same seat, without starting the game.
+
+### 13 Dec, 00:00 UTC · Which seat is mine?
+
+The [lobby playtest](work/critic-cast-lobby/REPORT.md) found a tip that could name the bots as your team. Your card now shows both human seats in two-against-bots, and names the right teammate for each of four players. The same invitation can open again in the current tab. A pending invite waits for you to finish editing a portrait.
+
+On one screen either reserve tray can now be active. Rotating the board turns the player names and trays with it. Passing the turn leaves them alone unless the board also turns. In [the two-pawn rehearsal](work/multiplayer/seats.mjs), White and Black both dropped a pawn from the other board. The pieces kept their names across undo, redo and manual camera changes. Shorter screens also exposed two narrow nameplates in the Festival set.

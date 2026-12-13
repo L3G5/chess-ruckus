@@ -95,7 +95,9 @@ export function roomPanel(r:Room){
           step?'<b>'+step+'</b>':occupied?icon('Check',18):''}
       </div>`
     }).join('')+'</div>')
-    if(two)body.push('<p class="tip">White on A teams up with Black on B. The other two players form the second team.</p>')
+    if(two)body.push('<div class="room-pair" role="group" aria-label="Your team">'+
+      '<span><b>You</b><span>'+seatName(f.you,true)+'</span></span>'+
+      '<span><b>Teammate</b><span>'+seatName(partner(f.you),true)+'</span></span></div>')
   }
   body.push('<input id="manual-link" type="text" readonly aria-label="Invitation link" hidden value="'+escapeHTML(inviteLink(r.code))+'">')
   body.push('<p class="tip">Keep this tab open during play. Reload here to recover a disconnected match.</p>')

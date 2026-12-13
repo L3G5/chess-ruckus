@@ -296,11 +296,13 @@ export function endParcel(id:string){
   }
 }
 
-export function parcel(from:Show,to:Show,source:number,piece:Piece,ours:boolean) {
+export function parcel(from:Show,to:Show,source:number,piece:Piece) {
   const stage=from.stage
   const origin=stage.where(source,.48)
   const start=from.canvas.getBoundingClientRect()
-  const end=to.mini?to.canvas.getBoundingClientRect():$(ours?'#my-pocket':'#them-pocket').getBoundingClientRect()
+  const lower=$('#my-pocket')
+  const end=to.mini?to.canvas.getBoundingClientRect():
+    (lower.dataset.color===piece.color?lower:$('#them-pocket')).getBoundingClientRect()
   if(!(start.width&&end.width)) return
   const x=start.left+origin.x,y=start.top+origin.y
   const dx=end.left+end.width/2-x,dy=end.top+end.height/2-y

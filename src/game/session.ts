@@ -15,7 +15,7 @@ import { Bubbles, parcel, endParcel } from '../ui/bubbles'
 import { Dialogs } from '../ui/dialogs'
 import { Room } from '../online/room'
 import { color,optionsFor,where } from '../online/table'
-import { invitation } from '../online/invite'
+import { invitation, readCode } from '../online/invite'
 import { recastPhotos } from '../ui/portraits'
 import { issues } from '../ui/rooms'
 import {changeLocale,otherLocale,shortcutKey,t} from '../i18n'
@@ -103,6 +103,28 @@ export class Session {
           this.select(prev&&'reserve' in prev&&prev.reserve.id===piece.id?null:{reserve:piece})
           if(e.detail===0&&this.selection) this.main.canvas.focus({preventScroll:true})
         }
+      }
+    },{signal})
+    // Following a same-page invitation can change just the URL fragment.
+    // Keep an unfinished setup or photo editor intact until it is closed.
+    let pendingInvite=false
+    const present=()=>{
+      const code=readCode(location.hash)
+      pendingInvite=!!code&&this.menu.open&&!this.room
+      if(this.room){
+        this.roomAddress(this.room.code)
+        if(code&&code!==this.room.code)this.hud.notice('Leave the current room to join another one.')
+      }else if(code&&!pendingInvite)this.menu.invitation(code)
+    }
+    window.addEventListener('hashchange',present,{signal})
+    $('#modal').addEventListener('close',()=>{
+      if(this.menu.open||this.room)return
+      if(pendingInvite)present()
+      else if(readCode(location.hash)){
+        // Declining an invitation leaves the same URL ready for another try.
+        const url=new URL(location.href)
+        url.hash=''
+        try{history.replaceState(null,'',url.href)}catch{ /* Some file viewers pin their URL. */ }
       }
     },{signal})
     window.addEventListener('pagehide',e=>{if(!e.persisted)this.room?.close(false)},{signal})
@@ -331,8 +353,12 @@ export class Session {
     this.sound.cue('place')
   }
 
+  // A handoff changes who may play. Only a rotation changes which pieces
+  // are at the near edge. A cinematic close-up never changes stage.yaw.
+  private nearBlack=false
   private repaint() {
-    this.hud.update(this.match,this.selection,this.main.busy)
+    this.nearBlack=Math.cos(this.main.stage.yaw)<0
+    this.hud.update(this.match,this.selection,this.main.busy,this.nearBlack)
     this.marks()
     if(this.partner) {
       const status=this.match.status(this.match.away)
@@ -497,7 +523,7 @@ export class Session {
       const recipient=this.match.positions[otherBoard(board)]
       const royal=recipient.board[kingSquare(recipient,captured.color)]!
       if(this.options.antics) to.gesture(royal,'parcel',this.time+365)
-      if(this.options.speed!=='reduced') parcel(here,to,move.capture!,captured,captured.color===this.match.movable)
+      if(this.options.speed!=='reduced') parcel(here,to,move.capture!,captured)
       this.sound.cue('parcel',captured.role,home?.62:-.45)
     }
     if(home) {
@@ -578,6 +604,7 @@ export class Session {
       this.main.invalidate()
       if(t===1) this.tween=undefined
     }
+    if(this.match.bothSides&&this.nearBlack!==(Math.cos(this.main.stage.yaw)<0))this.repaint()
     this.main.tick(now)
     this.partner?.tick(now)
     this.voice.tick(now)

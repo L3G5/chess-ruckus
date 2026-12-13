@@ -2,6 +2,8 @@ export const roomRu:Record<string,string>={
   'Seat changed. Check your new board and color.':'Ваше место изменилось. Проверьте цвет и доску.',
   'Host a game':'Создать игру','Join a room':'Войти по коду','Join room':'Войти','Create room':'Создать комнату',
   'Room code or invitation link':'Код комнаты или ссылка-приглашение',
+  'Your team':'Ваша команда',
+  'Leave the current room to join another one.':'Выйдите из этой комнаты, чтобы перейти в другую.',
   'The host chooses the game and the teams. You can pick an open seat in the room.':'Ведущий выбирает правила и состав команд. В комнате можно занять свободное место.',
   'Resume as host':'Вернуться ведущим',
   'Invite people you trust. Online play uses PeerJS to connect browsers. Keep this tab open. Photos and comedy preferences stay on your device.':

@@ -209,3 +209,10 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:20px
 @media(max-width:440px){
   .history-list .double-bill button[data-part=variant]{min-height:38px}
 }
+
+.room-pair{display:flex;align-items:center;justify-content:space-around;gap:6px;margin-top:12px;color:var(--bright)}
+.room-pair>span{display:grid;gap:2px;text-align:center}
+.room-pair b{font-weight:700;color:var(--gold);font-size:.88em}
+@media(max-width:520px){
+  .room-pair{font-size:clamp(12px,3.45vw,14px);margin-top:7px}
+}
