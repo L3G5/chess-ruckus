@@ -6,6 +6,8 @@ const smooth=(x:number)=>x*x*(3-2*x)
 const opening=(clock:number)=>1-smooth(Math.min(1,clock/.48))
 const middle=(a:number,b:number)=>(a+b)*.5
 const ease=(clock:number,from:number,to:number)=>smooth(Math.min(1,Math.max(0,(clock-from)/(to-from))))
+// Let the second actor clear the shot before closing in on the survivor.
+const finish=(clock:number,from:number)=>ease(clock,from,.95)
 const flight=(clock:number)=>ease(clock,.424,.697)*(1-ease(clock,.786,.996))
 
 /** A rehearsal uses the geometry of the two actors and their stage props.
@@ -93,14 +95,47 @@ export function rehearse(stage:Stage,pivot:Vector3,angle:number,tilt:number,
   const end=Math.max(...widths.slice(approach?10:0))
   let extra=0
   if(approach) for(let i=0;i<10;i++) extra=Math.max(extra,(widths[i]-end)/opening(i/intervals))
+  // A tall prop can be long gone by the last gesture. Find a single
+  // gentle push towards the winner that still fits all the exit poses.
+  // Solve the vertical and horizontal bounds separately so rotating a
+  // phone cannot cut the key or the top of a parachute out of the shot.
+  let finalY=y,finalHeight=height,finalWidth=end,begin=.684,shrink=.684
+  if(approach&&!launch){
+    const tail=new Box3()
+    for(const box of boxes.slice(-5))tail.union(box)
+    const center=middle(tail.min.y,tail.max.y)
+    // Some exits last longer than others. Try a later start when the
+    // first move would cut a performer out. A late move covers less ground.
+    for(const start of [.684,.735,.78,.816]){
+      const closest=Math.max(.56,1-(.95-start)*2.37)
+      let high=Math.max(1.7,closest*height),wide=end*closest
+      for(let i=0;i<=intervals;i++){
+        const r=finish(i/intervals,start)
+        if(!r)continue
+        const {min,max}=boxes[i]
+        const aim=y+(center-y)*r
+        const needed=2*distance/-max.z*Math.max(aim-min.y,max.y-aim)
+        // Keep 10% of the 12% padding even during the fastest exit.
+        high=Math.max(high,(needed*.985-height*(1-r))/r)
+        wide=Math.max(wide,(widths[i]*.985-end*(1-r))/r)
+      }
+      if(high<finalHeight*.96&&high<height*.9){
+        finalHeight=high
+        finalY=center
+        begin=start
+      }
+      if(wide<finalWidth*.96&&wide<end*.9){finalWidth=wide;shrink=start}
+    }
+  }
   return (clock:number,aspect:number)=>{
     const step=clock*intervals
     const i=Math.min(intervals-1,Math.floor(step))
     const x=pan[i]+(pan[i+1]-pan[i])*(step-i)
-    const width=end+extra*opening(clock)
+    const close=finish(clock,begin)
+    const width=end+extra*opening(clock)+(finalWidth-end)*finish(clock,shrink)
     const r=launch?flight(clock):1
-    const aim=startY+(y-startY)*r
-    const aperture=startHeight+(height-startHeight)*r
+    const aim=startY+(y-startY)*r+(finalY-y)*close
+    const aperture=startHeight+(height-startHeight)*r+(finalHeight-height)*close
     return {
       focus:pivot.clone().addScaledVector(right,x).addScaledVector(up,aim),
       height:Math.max(aperture*1.12,width*1.12/aspect),

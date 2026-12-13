@@ -1,3 +1,6 @@
+import {drawbridgeProps} from '../ru-drawbridge/props'
+import {flyingLessonProps} from '../ru-flying-lesson/props'
+import {staffPhotoProps} from '../ru-staff-photo/props'
 import {clockworkProps} from '../ru-clockwork/props'
 import {sugarProps} from '../ru-sugar/props'
 import {gatekeeperProps} from '../ru-gatekeeper/props'
@@ -16,62 +19,16 @@ import {
 import {payrollProps} from '../ru-payroll/props'
 
 export const encores:Record<string,Props>={
+  nn:flyingLessonProps, nr:drawbridgeProps,
   kr:twirlProps,
   bp:riverbankProps,
   pp:payrollProps,
-  pn:sugarProps, pb:clockworkProps, pr:gatekeeperProps, pq:{lead:camera},
+  pn:sugarProps, pb:clockworkProps, pr:gatekeeperProps, pq:staffPhotoProps,
   np:marshallerProps, nb:{shared:splash},
   bn:{lead:watch}, br:{shared:exhaust},
   rb:{shared:change}, rr:{lead:bolt}, rq:{shared:carpet},
   qn:perfumeProps, qb:{lead:slate},
   kn:{lead:tooth}, kq:{lead:budget},
-}
-
-function camera(root:Group):Animate {
-  const silver='#d2d6d7', leather='#221e20'
-  const body=make(root,m=>{
-    m.block(leather,[0,0,0],[.405,.228,.143],.029)
-    for(const s of sides) {
-      m.block(silver,[0,.098*s,0],[.412,.047,.145],.015)
-      m.drum(leather,[s*.154,.126,0],.037,.041,.019)
-      m.drum(silver,[s*.154,.139,0],.033,.033,.009)
-      m.block('#393135',[s*.16,-.004,.068],[.069,.15,.028],.013)
-    }
-    m.block(silver,[0,.104,0],[.156,.088,.127],.018)
-    m.block(ink,[0,.119,0],[.074,.052,.15],.008)
-    m.block('#577694',[0,.119,.077],[.056,.03,.007],.003)
-    m.drum(leather,[0,-.006,.102],.102,.114,.077,face)
-    m.ring(silver,[0,-.006,.115],.101,.008,flat)
-    m.drum('#434047',[0,-.006,.155],.094,.095,.05,face)
-    m.ring(silver,[0,-.006,.181],.085,.009,flat)
-    m.drum(ink,[0,-.006,.189],.078,.079,.016,face)
-    m.ball('#193754',[0,-.006,.194],[.065,.065,.027])
-    m.ball('#89d2dd',[-.026,.021,.217],[.011,.022,.004],[0,0,-.56])
-    m.ball(ruby,[.127,.056,.086],.015)
-    m.drum(ink,[0,.168,0],.022,.031,.053)
-    m.drum(silver,[0,.245,.002],.089,.032,.073,face)
-    m.ring('#fffcef',[0,.245,.041],.086,.008,flat)
-    m.ball('#f6f0d9',[0,.245,.049],.039)
-  })
-  const light=make(body,m=>{
-    m.ball('#ffffff',[0,0,0],.089)
-    for(let i=0;i<8;i++){
-      const a=tau*i/8
-      m.ball('#fff8af',[.127*Math.sin(a),.127*Math.cos(a),0],[.016,i%2?.065:.097,.019],[0,0,-a])
-    }
-  },'matte')
-  light.castShadow=false
-  light.position.set(0,.245,.071)
-  light.rotation.y=-.84
-  return c=>{
-    const {t}=c
-    const flash=accent(t,.475,.501,.54)
-    reveal(body,beat(t,.136,.232,.561,.65))
-    body.position.copy(c.between(0,0))
-    body.position.z+=(c.plush?.12:c.human?.07:.09)*body.scale.z
-    body.rotation.set(.064-.106*flash,0,.061*flash)
-    reveal(light,flash)
-  }
 }
 
 function splash(root:Group) {

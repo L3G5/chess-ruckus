@@ -375,3 +375,7 @@ The runway has a [pilot and a ground crew](../ru-marshaller/NOTES.md). A knight 
 ### 13 Dec, 11:58 UTC · С привкусом пальца
 
 In these [three encores](../../docs/fair.jpg) one answer turns on the timing of the bite, one on the wrong turn of a key and one on the height of the person who sets the rules. Follow the [stretched mitten](../ru-sugar/NOTES.md) after the lump has vanished. The [alarm](../ru-clockwork/NOTES.md) and the [gauge](../ru-gatekeeper/NOTES.md) both give the pawn the last gesture.
+
+### 13 Dec, 12:35 UTC · Сними ещё одну
+
+The [pawn photographer](../ru-staff-photo/NOTES.md) takes the queen more literally than she expects. A portrait can blink even when the queen is made of wood. The [flying lesson](../ru-flying-lesson/NOTES.md) tumbles into a second joke when the parachute saves a pair of hooves instead of the rider. The [drawbridge](../ru-drawbridge/NOTES.md) has a musical ear and a very large key. The [stereo tests](../ru-pair-foley/NOTES.md) include the exact note in the Russian and English exchanges. The actors' [last gestures](../close-finish/NOTES.md) are easier to see after an extra camera pass.

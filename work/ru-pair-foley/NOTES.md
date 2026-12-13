@@ -64,3 +64,11 @@ In [One sugar lump](../ru-sugar/NOTES.md) the first sound is a friendly offer. A
 The [wind-up sermon](../ru-clockwork/NOTES.md) takes two half turns, one church bell and a second one that follows the pawn home. On the [height gauge](../ru-gatekeeper/NOTES.md) the jack rises in two stages. After the big thump the rook briefly gets back up. A small thump answers.
 
 Eight [new instruments](fair.ts) have two synthesized takes each. The timing checks now exercise 1,776 mixes. Peak .490, whole-clip RMS .0087 to .0492. Chromium, Firefox and WebKit all played six examples at the expected speed and with the same left and right channels as the test score. Search for “варежка пластырь”, “clockwork alarm” or “seesaw gauge”. Try [the checks](../russian-comedy/fair-browser.mjs) or use `node --import tsx work/ru-pair-foley/fair-proof.mjs` to [make the contact sheet](../../docs/fair.jpg).
+
+## The camera, the canopy and the gate
+
+[Staff photo](../ru-staff-photo/NOTES.md) opens the [bellows](portraits.ts). A mechanical canary sings two notes while the sitter picks her best side. The lens swallows her at .588 and the rubber rollers feed out a square print. Measured the existing shutter again after the timing test flagged an impact five milliseconds away from the flash. Both takes now peak at .500.
+
+[The air show](airshow.ts) has a propeller, a whistle that changes pitch as the wing goes past, a great flap of silk and two stirrups going taut. The two knocks at the end are the knight landing and the instructor slapping his own forehead. On the [drawbridge](fortress.ts) the hinge really is B♭3. Both takes get their own scratch, with random pitch disabled for that note. A regression check compares its energy to A and B on either side. The loose key tinkles again at .854.
+
+All 62 focused checks passed. The two line edits following the first run corrected the shutter and removed redundant words already in the bridge title. The 1,920 stereo mixes peaked at .490. Six [browser plays](../russian-comedy/stunts-browser.mjs) per engine matched the reference mix in Chromium, Firefox and WebKit. They span .25× to 1.5× and use four sets in two languages.

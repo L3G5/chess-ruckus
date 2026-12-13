@@ -1,3 +1,6 @@
+import {drawbridge} from '../ru-drawbridge'
+import {flyingLesson} from '../ru-flying-lesson'
+import {staffPhoto} from '../ru-staff-photo'
 import {clockwork} from '../ru-clockwork'
 import {sugar} from '../ru-sugar'
 import {gatekeeper} from '../ru-gatekeeper'
@@ -25,66 +28,11 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
     n: sugar,
     b: clockwork,
     r: gatekeeper,
-    q: ['Staff photo', ({ p, s, t, offer, meet, reply, victim }) => {
-      const flash = accent(t, .472, .502, .558)
-      if (victim) {
-        const pose = ramp(t, .231, .416)
-        // Lock the head, hands and eye line into the photograph.
-        facePartner(p, pose)
-        p.headYaw = -s * .49 * pose
-        p.headRoll += s * .294 * pose
-        hand(p, s, pose, .088, .512, .087, -.581, 'open')
-        hand(p, opposite(s), pose, -.12, -.015, .142, -.96)
-        p.roll -= s * (.126 * pose + 1.38 * ramp(t, .518, .662))
-        p.lift += .215 * ramp(t, .591, .666)
-        blink(p, flash)
-        emote(p, 'smile', pose)
-        retire(p, t, .568, .747, .27 * s)
-      } else {
-        const shoot = beat(t, .092, .257, .547, .681)
-        facePartner(p, shoot)
-        both(p, shoot, -.123, .19, .26, -.1)
-        p.pitch -= .155 * shoot + .118 * flash
-        p.headPitch -= .199 * meet
-        p.stretch += .186 * flash - .148 * reply
-        p.side -= s * .181 * offer
-        p.headPitch += .545 * reply
-        both(p, reply, -.143, .034, .215, -.63, 'open')
-        blink(p, flash)
-        emote(p, 'oops', reply)
-      }
-    }],
+    q: staffPhoto,
   },
   n: {
     p: marshaller,
-    n: ['Flying lesson', ({ p, s, t, meet, reply, victim }) => {
-      if (victim) {
-        const curl = beat(t, .374, .48, .717, .74)
-        const roll = ramp(t, .451, .622)
-        p.pitch -= .194 * meet
-        p.roll += s * (3.142 * roll - .316 * accent(t, .607, .638, .689))
-        // The second horse has no room to complete its turn.
-        p.lift += .142 * arc(t, .45, .638) + .154 * roll
-        both(p, curl, -.131, -.025, .128, -1.256)
-        p.headYaw += s * .351 * roll
-        emote(p, 'smile', meet)
-        emote(p, 'shock', roll)
-        retire(p, t, .564, .702, -.366 * s)
-      } else {
-        p.roll += s * TAU * ramp(t, .124, .479)
-        const wings = beat(t, .047, .173, .452, .568)
-        both(p, wings, .171, .163, -.014, -1.378, 'open')
-        p.side -= .205 * s * wings
-        p.headPitch += .44 * meet
-        blink(p, accent(t, .137, .296, .474))
-        // Check why the other set of hooves is pointing up.
-        p.roll -= s * .452 * reply
-        p.headRoll -= s * .616 * reply
-        hand(p, s, reply, -.028, .38, .04, -.64, 'open')
-        emote(p, 'smug', wings)
-        emote(p, 'oops', reply)
-      }
-    }],
+    n: flyingLesson,
     b: ['Splash zone', ({ p, s, t, offer, meet, reply, react, victim }) => {
       const shake = wave(phase(t, .345, .538), 2)
       if (victim) {
@@ -114,35 +62,7 @@ export const encores: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
         emote(p, 'smile', meet + reply)
       }
     }],
-    r: ['Drawbridge limbo', ({ p, s, t, offer, meet, reply, victim }) => {
-      const lower = beat(t, .38, .491, .536, .665)
-      if (victim) {
-        const duck = ramp(t, .295, .419)
-        const fold = ramp(t, .489, .588)
-        p.stretch += .157 * offer - .314 * duck - .239 * fold
-        p.pitch -= .147 * duck + .769 * fold
-        p.lift += .044 * fold
-        p.headPitch += .441 * fold - .381 * offer
-        both(p, offer, .034, .421, .077, -.387, 'point')
-        both(p, duck, .144, .054, .099, -1.348, 'open')
-        p.yaw += s * .876 * fold
-        emote(p, 'smug', offer)
-        emote(p, 'scared', lower)
-        blink(p, fold)
-        retire(p, t, .535, .696, -.462 * s)
-      } else {
-        // Make a point of just barely clearing the already lowered tower.
-        p.stretch -= .463 * lower
-        p.pitch -= .739 * lower
-        p.headPitch += .782 * lower
-        both(p, lower, -.039, -.151, .218, -1.386, 'open')
-        p.roll += s * .273 * offer
-        p.stretch += .255 * reply
-        hand(p, s, reply, -.078, .423, .153, -1.571, 'open')
-        emote(p, 'angry', meet)
-        emote(p, 'smug', reply)
-      }
-    }],
+    r: drawbridge,
     q: ['Who’s the pony?', ({ p, s, t, offer, meet, reply, victim }) => {
       // The rider and horse fall into the same rhythm, one beat apart.
       const a = victim ? .352 : .219

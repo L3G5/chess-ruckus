@@ -521,6 +521,7 @@ function assemble(name:string, {lead,partner,shared}:Props) {
 }
 
 // Put the important detail on the side facing the current player.
+const nearEncores=new Set(['np','qn','pn','pr','pb','pq','nr'])
 const nearProps=new Set(['qp','pq','rp','kq','kr','kb','rq','qb','rn','bq','pn','rr','qq','br','bb','nb','pb','np','nr'])
 
 /** One instance per stage. Sampling by clip time keeps seeking and slow motion deterministic. */
@@ -558,7 +559,7 @@ export class StageProps {
     }
     this.root.visible=act.root.visible=true
     const useNear=pair==='bp'&&!spec.interlude||
-      (pair==='np'||pair==='qn'||pair==='pn'||pair==='pr'||pair==='pb')&&spec.encore&&!spec.interlude||
+      pair&&nearEncores.has(pair)&&spec.encore&&!spec.interlude||
       (pair==='pp'?(spec.encore||spec.interlude):pair&&nearProps.has(pair)&&!spec.encore&&!spec.interlude)
     const near=useNear?spec.cameraSide:undefined
     const side=near??spec.propSide??mirror(spec.seed)

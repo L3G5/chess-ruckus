@@ -1,3 +1,4 @@
+import {isFlyingLesson,lessonRoom,lessonShot} from '../../work/ru-flying-lesson/framing'
 import { streetScene,streetDuration,streetQuiet,reading,type StreetScene } from '../../work/russian-comedy/street'
 import { scoreStreet } from '../../work/ru-street-foley'
 import { streetPose } from '../../work/ru-street-acting'
@@ -476,6 +477,7 @@ export class Show {
   private spaceForJump(clip:Motion) {
     const {spec,turn:{result:{piece,move}}}=clip
     const {stage}=this
+    if(!this.mini&&move.from!==null&&isFlyingLesson(spec))return lessonRoom(stage,move.from,move.to)
     if(this.mini||spec.captured||spec.special||spec.role!=='n'||move.from===null||
         this.options.speed!=='normal'||stage.view.zoom!==1||
         Math.abs(stage.view.elevation-playAngle(stage.style))>1e-6)return 0
@@ -587,7 +589,8 @@ export class Show {
     // The rook tips over on its base, then the pawn changes costume on
     // the last rank. Keep both the falling wall and the new crown in shot.
     const padding=move.promotion?.28:0
-    this.lens(focus,height+padding,clip.angle!,weight,clip.dialogue?this.captionBand:0)
+    if(isFlyingLesson(spec))this.lens(...lessonShot(focus,height,clip.angle!,clock,t),clip.dialogue?this.captionBand:0)
+    else this.lens(focus,height+padding,clip.angle!,weight,clip.dialogue?this.captionBand:0)
   }
   private followReaction(shot:Cutaway,now:number){
     const t=normal((now-shot.start)/shot.duration)

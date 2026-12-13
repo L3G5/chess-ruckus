@@ -11,6 +11,9 @@ const marks:Record<string,readonly Mark[]>={
   'pn-encore':[['glove',.188],['noseful',.245],['glint',.335],['sugarBite',.496],['mittenPull',.592],['cork',.618],['soreThumb',.84]],
   'pb-encore':[['latch',.213],['windKey',.327],['windKey',.462],['alarmDome',.514],['launchPad',.545],['air',.594],['alarmDome',.675],['clapper',.708],['clapper',.779],['micSwitch',.853]],
   'pr-encore':[['micSlide',.144],['ruleSnap',.218],['velvetSeat',.288],['jackRise',.396],['latch',.451],['jackRise',.514],['gaugeThud',.515],['ruleJoint',.557],['gaugeThud',.594],['ruleSnap',.656],['micSwitch',.853]],
+  'pq-encore':[['bellows',.22],['canary',.315],['glint',.441],['shutter',.5],['lensVacuum',.588],['cork',.631],['printFeed',.658],['paper',.736],['glint',.857]],
+  'nn-encore':[['biplane',.126],['strutWhistle',.257],['biplane',.365],['seatSpring',.404],['helmet',.5],['latch',.544],['silkChute',.569],['stirrups',.604],['glove',.843]],
+  'nr-encore':[['jackRise',.243],['hingeFlat',.333],['hingeFlat',.431],['wind',.461],['shoeOnOak',.515],['slamGate',.581],['looseKey',.659],['floorFalls',.667],['looseKey',.854]],
   'np-encore':[['micSwitch',.158],['glove',.291],['crossWands',.404],['wind',.499],['velvetSeat',.541],['launchPad',.561],['launchPad',.646],['knuckle',.847]],
   'qn-encore':[['glass',.171],['atomizer',.317],['noseful',.347],['levelBubble',.389],['atomizer',.439],['noseful',.5],['petals',.535],['feltStep',.58],['feltStep',.655],['petals',.708]],
   'bp-encore':[['air',.244],['latch',.394],['tautLine',.474],['wetFin',.537],['wetFin',.618],['glove',.712],['string',.843]],
@@ -161,5 +164,26 @@ test('the payslip and the queue have their own contacts, even when the second li
       const plain=scoreMove({...base,...override},1000)
       assert.ok(!plain.hits.some(h=>h.sound in pairSounds))
     }
+  }
+})
+
+test('the drawbridge really does creak in B flat, including the two seeded takes',()=>{
+  const note=440*2**(-11/12)
+  for(const take of [0,1]){
+    const waveform=sample('hingeFlat',take)
+    const power=(pitch:number)=>{
+      let sine=0,cosine=0
+      for(const [i,v] of waveform.entries()){
+        const phase=i*Math.PI*2*pitch/Hz
+        sine+=v*Math.sin(phase)
+        cosine+=v*Math.cos(phase)
+      }
+      return sine*sine+cosine*cosine
+    }
+    assert.ok(power(note)>10*Math.max(power(220),power(440*2**(-10/12))))
+  }
+  for(let i=0;i<16;i++){
+    const hits=scoreMove(spec('nr-encore',i),3700).hits.filter(h=>h.sound==='hingeFlat')
+    assert.deepEqual(hits.map(h=>h.rate),[1,1])
   }
 })

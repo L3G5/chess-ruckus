@@ -97,3 +97,39 @@ export function heightBar(s:Score,side:number){
   s.accent('ruleSnap',.656,.139,1.19,0)
   s.accent('micSwitch',.853,.117,1.65,-side)
 }
+
+export function portrait(s:Score,side:number){
+  s.accent('bellows',.22,.145,1,-side)
+  s.accent('canary',.315,.116,1,-side)
+  s.accent('glint',.441,.094,1.1,side)
+  s.accent('shutter',.5,.229,1,0)
+  s.accent('lensVacuum',.588,.154,1.07,side)
+  s.accent('cork',.631,.158,1.31,0)
+  s.accent('printFeed',.658,.133,1.04,-side)
+  s.accent('paper',.736,.171,1.15,-side)
+  s.accent('glint',.857,.087,1.37,-side)
+}
+
+export function airshow(s:Score,side:number){
+  s.accent('biplane',.126,.147,1,-side)
+  s.accent('strutWhistle',.257,.112,1,0)
+  s.accent('biplane',.365,.104,1.32,-side)
+  s.accent('seatSpring',.404,.146,1.23,side)
+  s.accent('helmet',.5,.202,.94,side)
+  s.accent('latch',.544,.107,1.39,side)
+  s.accent('silkChute',.569,.184,1,side)
+  s.accent('stirrups',.604,.152,1,0)
+  s.accent('glove',.843,.134,.92,-side)
+}
+
+export function limbo(s:Score,side:number){
+  s.accent('jackRise',.243,.162,.8,side)
+  s.accent('hingeFlat',.333,.119,1,side)
+  s.accent('hingeFlat',.431,.092,1,0)
+  s.accent('wind',.461,.095,1.26,-side)
+  s.accent('shoeOnOak',.515,.192,1,0)
+  s.accent('slamGate',.581,.207,.94,side)
+  s.accent('looseKey',.659,.095,1.3,-side)
+  s.accent('floorFalls',.667,.166,.79,side)
+  s.accent('looseKey',.854,.129,1,-side)
+}

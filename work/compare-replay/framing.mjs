@@ -51,21 +51,22 @@ try{
       }
     }
   }else{
-    const rows=await p.evaluate(async()=>{
+    const rows=await p.evaluate(async({aspect,seed,late})=>{
       const l=game.menu.library,t=l.theatre,s=t.stage
       const {posterPose}=await import('/src/library/pace.ts')
       const Matrix4=s.camera.matrixWorld.constructor,Vector3=s.camera.position.constructor
       const point=new Vector3(),projection=new Matrix4(),matrix=new Matrix4()
       const all=[]
+      if(aspect)s.width=Math.round(s.height*aspect)
       const draw=s.renderArranged
       s.renderArranged=()=>{}
       try{
         for(const style of ['court','festival','medieval','modern']){
-          for(const c of l.clips.filter(c=>c.group==='captures'||c.group==='moves')){
-            t.load(c,style,42)
-            let total=0,cover=0,crop=0,worst=1,h=0
+          for(const c of l.clips.filter(c=>c.group==='captures'||!late&&c.group==='moves')){
+            t.load(c,style,seed)
+            let total=0,cover=0,crop=0,worst=1,h=0,tail=0
             for(let k=-1;k<=40;k++){
-              const time=k<0?posterPose(c):k/40
+              const time=k<0?posterPose(c):late?.7+.3*k/40:k/40
               t.draw(time)
               projection.multiplyMatrices(s.camera.projectionMatrix,s.camera.matrixWorldInverse)
               let x=2,y=2,X=-2,Y=-2,sides=0,actorHeight=0
@@ -92,17 +93,18 @@ try{
               measure(s.props.root,false)
               const pad=Math.min(x+1,1-X,y+1,1-Y)
               if(k<0)h=actorHeight
+              if(k===(late?30:37))tail=actorHeight
               worst=Math.min(worst,pad)
               if(pad<-.01)crop++
               if(sides)cover++
               total++
             }
-            all.push({style,id:c.id,h,worst,crop,cover,total})
+            all.push({style,id:c.id,h,tail,worst,crop,cover,total})
           }
         }
       }finally{s.renderArranged=draw}
       return all
-    })
+    },{aspect:Number(process.env.FRAME_ASPECT),seed:Number(process.env.FRAME_SEED??42),late:mode.startsWith('late')})
     writeFileSync(dir+'/'+mode+'.json',JSON.stringify(rows))
     const report=(rows,label)=>{
       const sum=k=>rows.reduce((n,x)=>n+x[k],0)
@@ -111,9 +113,17 @@ try{
     report(rows,mode)
     report(rows.filter(x=>x.id.includes('x')),'captures')
     report(rows.filter(x=>x.id.startsWith('pxp')),'pxp')
+    const final=(x)=>({...x,h:x.tail})
+    report(rows.filter(x=>x.id.includes('x')).map(final),'captures at .925')
+    report(rows.filter(x=>x.id==='nxn-encore').map(final),'flying lesson at .925')
+    report(rows.filter(x=>x.id==='nxr-encore').map(final),'drawbridge at .925')
     if(mode!=='before'){
       assert.equal(rows.filter(r=>r.crop).length,0,'Some projected boxes leave the picture')
-      assert.ok(rows.filter(r=>r.id==='pxp').every(r=>r.h>.5),'Both hands should be large enough at the high five')
+      if(!mode.startsWith('late')&&!process.env.FRAME_ASPECT){
+        assert.ok(rows.filter(r=>r.id==='nxn-encore').every(r=>r.tail>.37),'Keep the instructor in close-up')
+        assert.ok(rows.filter(r=>r.id==='nxr-encore').every(r=>r.tail>.50),'Keep the key salute in close-up')
+      }
+      if(!mode.startsWith('late'))assert.ok(rows.filter(r=>r.id==='pxp').every(r=>r.h>.5),'Both hands should be large enough at the high five')
     }
     console.log('Worst bounds',rows.sort((a,b)=>a.worst-b.worst).slice(0,6).map(r=>[r.style,r.id,r.worst.toFixed(3)]))
   }

@@ -566,3 +566,11 @@ A [star](docs/favorites.jpg) above the current scene saves the take and public c
 Favorites passed 769 automated checks and 20 browser cases. The first art pass stopped, so I repeated the full sequence starting from the art check. All 16 images decoded. The offline export opened and both bots replied. All 41 published files matched. The live check first expected English after a reload, but the language button updates the URL. The revised check confirmed the Russian setting and the three saved takes persisted. I switched back to English and removed only one of them.
 
 The [history search](work/quote-history/NOTES.md) puts matching game exchanges ahead of the studio programme. In Chromium, Firefox and WebKit an English word on a Russian screen led back to the pancake on board B. A Russian fragment on an English screen found Len's delayed answer on exd5. The results also led back to castling, a reaction and an A-board move. The Bughouse board letter stays in the title while browsing in enlarged view.
+
+### 13 Dec, 12:35 UTC · A picture worth a queen
+
+Quote search passed 772 automated checks, the offline launch and 21 browser cases. The first browser run stopped after 10 so I ran the remaining 11 separately. All 41 public files matched. The live Favorites check also restored a callback and two readings after a fresh page load.
+
+The pawn's camera, the knight's flying lesson and the rook's drawbridge have [27 cues and twelve new sounds](work/ru-pair-foley/NOTES.md). The first check caught a five millisecond shutter error and words already in the title of the drawbridge act. After correcting both, 62 checks passed. Each of the three browser engines matched six stereo mixes at four speeds.
+
+At first the flying instructor barely filled a quarter of the phone preview at the closing gesture. One fixed camera move improved the drawbridge but left the instructor unchanged. [Waiting for each exit](work/close-finish/NOTES.md) brought the instructor to 45% and the drawbridge knight to 59% across the sets. No cropped bounds appeared over 72,576 sampled poses. [See the frames](docs/stunts.jpg).

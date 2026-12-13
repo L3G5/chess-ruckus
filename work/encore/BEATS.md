@@ -1,20 +1,20 @@
 # Second cast of capture duets
 
-The beats below use the shared action clock. The set-up peaks at .25, the turn happens around .5, the loser exits at .56 through .75, and the winner has the final word before .9. Props are optional. Actor hands are identified as lead and spare, with the victim's lead mirroring the mover's lead.
+The beats below use the shared action clock. Finished scores live in [second.ts](../ru-pair-foley/second.ts). The [cue tests](../ru-pair-foley/score.test.ts) measure the peak of each attack. The set-up peaks at .25, the turn happens around .5, the loser exits at .56 through .75, and the winner has the final word before .9. Props are optional. Actor hands are identified as lead and spare, with the victim's lead mirroring the mover's lead.
 
 | Pair | Name | Action | Foley suggestion | Optional prop |
 | --- | --- | --- | --- | --- |
-| pp | Rock, paper, payroll | Both pump fists. Paper wins. The rock rolls sideways. | Hollow ticks .26 .39, paper slap .50, rumble .56 | |
-| pn | One sugar lump | Palm out. Horse rears to beg, dives after treat. Pawn shows empty hand. | Small shake .32, whinny .48, snort .62 | Sugar cube on mover's lead palm |
-| pb | Wind-up sermon | Pawn cranks a key, bishop winds up, then unscrews skyward. | Ratchet .33 to .49, spring .52 | Brass key |
-| pr | You must be this tall | Pawn grows taller than the measuring hand, the tower crumples. | Clicks .29 .4, ascending zip .46, wood fold .57 | |
-| pq | Staff photo | Pawn photographs queen. The frozen pose tips sideways like a cutout. | Shutter .50, hollow flap .64 | Tiny camera |
-| np | Ground crew | Pawn directs a landing, downwash blows it flat, horse signals a late stop. | Air rush .47, flat thud .6 | Bright batons in both victim's hands |
-| nn | Flying lesson | Flyer barrel rolls. Imitator gets stuck upside down. | Rising whistle .28, descending one .5 | |
+| pp | Rock, paper, payroll | Both pump fists. The pay slip tells the winner they get both shifts. | Fists .232 .361, time clock .467, paper .536 .605, rock .648 | Pay slip, pebble |
+| pn | One sugar lump | Horse begs, takes a bite of the mitten and leaves the pawn nursing a thumb. | Bite .496, tug .592, release .618, pulse .84 | Sugar cube, stretched glove, two plasters |
+| pb | Wind-up sermon | Pawn winds up bishop and inherits the alarm and the preaching finger. | Ratchet .327 .462, bells .514 .675, clapper .708 .779 | Winding key and bell pair |
+| pr | You must be this tall | The gauge flattens the tower twice before the pawn claims free admission. | Lift .396, gauge .515 .594, snap .656 | Sliding gauge, ruler and jack |
+| pq | Staff photo | Queen poses, blinks and slides feet first into the camera. The pawn keeps the print. | Bird .315, shutter .5, suction .588, paper .736 | Bellows camera with canary, instant print |
+| np | Ground crew | Pawn waves the knight off, but the landing pad ejects the marshaller. The victor asks for a belated stop. | Wands .404, wind .499, ejection .561 | Two lighted batons, sprung pad |
+| nn | Flying lesson | The instructor rolls a biplane. The pupil lands on his chin and hangs from a parachute by the hooves. | Propeller .126 .365, flyby .257, helmet .5, silk .569, straps .604 | Biplane and striped parachute |
 | nb | Splash zone | Horse shakes wet mane. Bishop shields hat then skates away. | Shakes .4 .47, splat .51 | Droplets |
-| nr | Drawbridge limbo | Tower ducks the horse. Horse crouches even lower. Tower folds. | Creak .38, spring .48, clunk .58 | |
+| nr | Drawbridge limbo | Tower raises the gate and gets the knight to limbo. The gate slams, the tower vanishes and the knight has the key. | B-flat hinge .333 .431, shoe .515, gate .581, cellar .667, key .854 | Seven planks on a hinge, gate, tower and brass key |
 | nq | Who’s the pony? | Queen summons a mount. Horse gets her high-stepping instead. | Triplet hoofbeats .36 .50 .62 | |
-| bp | Fishing for compliments | Bishop casts, reels. Pawn snaps up like a fish and flops twice. Bishop measures its impossible length. | Swish .27, reel .44, plucks .51 .62 | |
+| bp | Fishing for compliments | The pawn bites. The bishop hauls it in and demonstrates the impossible size of the catch. | Line .474, wet fin .537 .618, pluck .843 | Rod, float and riverbank |
 | bn | Count backwards | Bishop swings a finger. Horse follows side to side, sleeps standing up, then sinks snoring. Bishop yawns too. | Tick .31, tock .49, snore .59 | Pocket watch |
 | bb | After you | Two polite bows escalate. Loser gets stuck face down. Winner sidesteps. | Two pitched creaks .29 .5, thunk .62 | |
 | br | Launch window | Bishop counts down, plugs ears. Whole tower launches like a rocket. Bishop peers up. | Tick .29 .4, rumble .47, rocket .52 | Exhaust puff |
@@ -25,25 +25,27 @@ The beats below use the shared action clock. The set-up peaks at .25, the turn h
 | rr | Flat-pack fortress | Rook gives complicated assembly directions. The other folds up like a concertina. Winner has a spare part. | Wood clicks .33 .47 .57, tiny ding .72 | Lone bolt in winner's lead hand |
 | rq | Red carpet inspection | Rook bends low and rolls out the carpet. Queen steps on it. Rook yanks it back. Queen goes feet first. | Roll .34, zip .49, bonk .61 | Red carpet |
 | qp | An audience of one | Queen demands more applause. Pawn claps so fast it takes off like a bird, queen cups ear. | Claps .3 .44 .51 .58, flutter | |
-| qn | Eau de stable | Queen spritzes. Horse recoils, tries fanning smell away with both hands, spins to flee. Queen sniffs wrist. | Hiss .5, cough .55, scurry .62 | Perfume bottle in queen's lead hand |
+| qn | Eau de stable | Queen spritzes a sample. A horse desperate for air makes off with a daisy. | Spray .317 .439, sniff .347 .5, petals .535 .708 | Squeeze bulb and flower |
 | qb | Cut! | Queen snaps a clapperboard with her hands. Bishop freezes mid-report then falls in a deep delayed death scene. Queen calls for another take. | Sharp clack .5, descending strings .58 | Clapperboard |
 | qr | Heavy lifting | Queen limbers up, hoists a big heavy tower one-handed. Rook floats on its side while queen flexes. | Strain .35, plink .5, ascending whistle .56 | |
 | qq | Mirror rehearsal | Queens tilt, tilt back in sync. One blinks. The reflection panics, zigzags and collapses. | Glints .28 .49, glass trill .57 | |
 | kp | I dub thee | Timid king taps both shoulders. Pawn expects a promotion and inflates. Sharp fingertip, pawn deflates and flies off like a balloon. | Pings .32 .46, pop .52, squeal .56 | |
 | kn | Royal dentist | King leans in for an inspection. Horse bares teeth. King yanks, horse whips its head sideways, king checks tiny prize. | Creak .39, suction .5, bright ding .69 | Tiny white tooth on lead glove |
 | kb | Hide and seek | King counts with eyes covered. Bishop hides behind its own hands. King peeks, bishop curls into a tiny ball. | Muffled ticks .27 .38, surprise chord .51 | |
-| kr | Wrong way round | King confidently signals a castle, turns his back. Rook spins like a revolving door and slides off on the wrong side. King looks behind himself. | Hinge .34, ratchet spin .5, puzzled pip .73 | |
+| kr | Wrong way round | The king accepts a dance, and the tower turns into a revolving door. | Sleeve .353, rising floors .459 .522, door .698 | Telescoping tower and door |
 | kq | The royal budget | Queen indicates a huge sum. King offers a tiny pinch. Queen flings hands up and storms away in two stomps. King hides his money. | Cash register .48, stomps .56 .66 | Coin on lead glove |
 
 ## Prop handoffs
 
-Use s = mirror(spec.seed) for the mover's lead hand. For the victim, s = opposite(mirror(spec.seed)). Unless otherwise indicated the grip is a closed fist.
+The camera-facing routines in [StageProps](../props/index.ts) use the near hand. Otherwise use s = mirror(spec.seed) for the mover's lead hand. For the victim, s = opposite(mirror(spec.seed)). Unless otherwise indicated the grip is a closed fist.
 
 | Pair | Anchor | Action time |
 | --- | --- | --- |
 | pn | Mover lead, open palm turned outwards | .17–.48. Take cube at .495 |
-| pb | Mover lead, forward of knuckles | .2–.52. Crank one turn at .286–.501 |
-| pq | Mover, centered on two fists with lens away from face | .18–.635, flash .5 |
+| pb | Mover lead, forward of knuckles | Crank at .327 and .462. Catch bells .675 |
+| pq | Lens centered on sitter's plinth, print into front hand | Flash .5, catch feet .588, catch print .736 |
+| nn | Wings on the instructor. Parachute lines attached to the pupil’s inverted plinth | Inverted .257, silk .569, taut .604 |
+| nr | Hinge on tower, heel to wood, brass key into palm | Kick .515, gate .581, catch key .659 |
 | np | Victim, both fists | .13–.56 |
 | nb | Mover head | Shake .345–.538, spray .398–.544 |
 | bn | Mover lead, hanging below fist | .16–.575 |
@@ -51,7 +53,7 @@ Use s = mirror(spec.seed) for the mover's lead hand. For the victim, s = opposit
 | rb | Victim head to mover lead palm | .53–.675 |
 | rr | Mover lead | .633–.853 |
 | rq | Both hands, gripped low | Roll at .29, pull back .443–.511 |
-| qn | Mover lead, keep bottle clear of muzzle | .22–.78, mist .46–.522 |
+| qn | Mover lead, keep bottle clear of muzzle | .171–.78, mist .317 and .439 |
 | qb | Mover spare holds base, lead closes upper slate | .22–.57. Snap .5 |
 | kn | Mover lead | .511–.852 |
 | kq | Mover lead | .381–.747 |
