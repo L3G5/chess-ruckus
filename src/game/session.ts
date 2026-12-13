@@ -14,7 +14,7 @@ import { BoardInput } from '../ui/input'
 import { readSignal } from '../ui/team'
 import { Hud } from '../ui/hud'
 import { $ } from '../ui/icons'
-import { Bubbles, parcel, endParcel } from '../ui/bubbles'
+import { Bubbles } from '../ui/bubbles'
 import { Dialogs } from '../ui/dialogs'
 import { Room } from '../online/room'
 import { color,optionsFor,where } from '../online/table'
@@ -176,7 +176,7 @@ export class Session {
     this.selection=null
     this.activeMoves.clear()
     this.voice.hide()
-    document.querySelectorAll('.parcel').forEach(n=>n.remove())
+    this.hud.deliveries.clear()
     this.input.reset()
     this.hover=this.focus=-1
   }
@@ -344,7 +344,7 @@ export class Session {
   }
 
   /** Local Bughouse keeps both matches and bot jobs live. Only the main
-   * stage changes, after any in-flight deliveries have left both boards. */
+   * stage changes. In-flight deliveries follow their receiving board. */
   private switchBoard(){
     const m=this.match
     if(!this.partner||!m.local)return
@@ -375,6 +375,7 @@ export class Session {
     this.hud.libraryLabel()
     this.main.resize()
     this.partner?.resize()
+    if(this.partner)this.hud.deliveries.arrange(this.match,true)
   }
 
   takeBack(redo=false) {
@@ -497,7 +498,6 @@ export class Session {
     this.jobs[board]=undefined
     if(move.drop){
       const {piece}=turn.result
-      endParcel(piece.id)
       const other=home?this.partner:this.main
       other?.release(piece,this.time)
     }
@@ -568,9 +568,9 @@ export class Session {
       const recipient=this.match.positions[otherBoard(board)]
       const royal=recipient.board[kingSquare(recipient,captured.color)]!
       const delivered=recipient.pockets[captured.color].find(p=>p.id===captured.id)!
-      this.hud.received(this.match,otherBoard(board),delivered)
+      this.hud.received(this.match,otherBoard(board),delivered,
+        this.options.speed!=='reduced'?{show:here,square:move.capture!}:undefined)
       if(this.options.antics) to.gesture(royal,'parcel',this.time+365)
-      if(this.options.speed!=='reduced') parcel(here,to,move.capture!,delivered)
       this.sound.cue('parcel',delivered.role,home?.62:-.45)
     }
     if(home) {

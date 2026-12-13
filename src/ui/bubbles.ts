@@ -11,7 +11,7 @@ import { beatFor, latest, type Chapter } from '../../work/russian-comedy/serials
 import { prepareExchange, type Performance } from '../game/exchange'
 import { placeSpeech } from './placement'
 import { thumb } from './portraits'
-import { $, icon } from './icons'
+import { $ } from './icons'
 
 type Delivery={line:Line,duet:boolean,remaining:Line[],end:number,silent:boolean,performance?:Performance,chapter?:Chapter,capture?:TakeTiming,interval?:number}
 
@@ -290,38 +290,4 @@ export class Bubbles {
       if(this.waitForSpace)this.arrive(now)
     }
   }
-}
-
-export function endParcel(id:string){
-  for(const token of document.querySelectorAll<HTMLElement>('.parcel')){
-    if(token.dataset.parcel!==id)continue
-    for(const animation of token.getAnimations())animation.cancel()
-    token.remove()
-  }
-}
-
-export function parcel(from:Show,to:Show,source:number,piece:Piece) {
-  const stage=from.stage
-  const origin=stage.where(source,.48)
-  const start=from.canvas.getBoundingClientRect()
-  if(!start.width)return
-  const target=to.mini?to.canvas:$('#pockets > [data-color="'+piece.color+'"]')
-  const end=target.getBoundingClientRect()
-  if(!end.width)return
-  const x=start.left+origin.x,y=start.top+origin.y
-  const dx=end.left+end.width/2-x,dy=end.top+end.height/2-y
-  const token=document.createElement('div')
-  token.dataset.parcel=piece.id
-  token.className='parcel '+piece.color
-  token.innerHTML=icon(piece.promoted?'p':piece.role,26)
-  token.style.left=x+'px'
-  token.style.top=y+'px'
-  $('#game').append(token)
-  const animation=token.animate([
-    {transform:'scale(.3)',opacity:0},
-    {transform:'translate('+(dx*.23)+'px,'+(dy*.23-68)+'px) rotate(-16deg) scale(1.2)',opacity:1,offset:.32},
-    {transform:'translate('+(dx*.69)+'px,'+(dy*.69-54)+'px) rotate(9deg)',opacity:1,offset:.68},
-    {transform:'translate('+dx+'px,'+dy+'px) scale(.46)',opacity:0},
-  ],{duration:810,easing:'ease-in-out'})
-  animation.onfinish=animation.oncancel=()=>token.remove()
 }

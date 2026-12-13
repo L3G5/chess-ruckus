@@ -470,3 +470,9 @@ An [independent viewing](work/critic-final-pairs/REPORT.md) guided ten new captu
 The [writers](work/ru-balcony/NOTES.md) added 60 Russian exchanges with English versions. All 30 first takes now have six readings per pair across the casts, with four to hear in any one set. The [sound rehearsal](work/ru-pair-foley/NOTES.md) passed 1,200 stereo mixes. The [camera checks](work/ru-angle/NOTES.md) caught a second pawn in front of the bishop’s microphone. Adjusting the spectator cue cleared the view in both the full game and crowded Bughouse.
 
 A separate first-time player review found two problems to follow up. A copied game replay can lose its line even when that line exists in the public script. Three consecutive pawn captures can also look surprisingly similar in a full game.
+
+### 13 Dec, 09:44 UTC · Two boards, one delivery
+
+The eleven revised captures and 60 bilingual exchanges reached Pages. All 42 files matched and all five new king and doorman scenes played offline.
+
+A [Bughouse rehearsal](work/critic-bughouse-captain/REPORT.md) completed the four-person and two-against-bots lineups. The same photo pawn crossed the boards twice. The four exports agreed. With the boards sharing a device, switching during a capture could put the delivery cue over the wrong board. The [new receipt](work/room-handoff/NOTES.md) follows its intended reserve through switches and rotations. The phone and desktop tests now land on the right destination three times in one flight. Reduced motion follows with just the outline. A second playtest finding concerns arrivals while watching a replay, which will need a visible return cue.

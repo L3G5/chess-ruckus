@@ -7,6 +7,8 @@ import type { Signals } from '../online/signals'
 import { partnerBrief, signalControl } from './team'
 import { preparePortraits } from './portraits'
 import type { Photos } from '../art/stage'
+import type { Show } from '../art/show'
+import { Deliveries } from '../../work/room-handoff'
 
 const people = (player:boolean) => `
   <section class="person" id="${player?'player':'opponent'}">
@@ -113,11 +115,7 @@ export class Hud {
   }
   init(options:Options,identify:(piece:Piece)=>string,photos:Photos) {
     if(this.rootPopover)this.rootPopover.hidePopover()
-    for(const [spot,time] of this.arrivals){
-      clearTimeout(time)
-      spot.classList.remove('received')
-    }
-    this.arrivals.clear()
+    this.deliveries.clear()
     this.identify=identify
     $('#reserve-live').textContent=''
     this.photos=photos
@@ -271,6 +269,7 @@ export class Hud {
     const near=this.near(match)
     lower.dataset.color=near
     upper.dataset.color=opposite(near)
+    this.deliveries.arrange(match)
     const pocket=side===near?lower:upper
     const other=side===near?upper:lower
     const prev=(document.activeElement as HTMLElement|null)?.dataset.drop
@@ -328,19 +327,17 @@ export class Hud {
   private activePocket?:HTMLElement
   private pocketHTML=''
 
-  received(match:Match,board:0|1,p:Piece){
-    if(match.outcome||(!match.bothSides&&p.color!==match.side(board)))return
+  readonly deliveries=new Deliveries()
+  received(match:Match,board:0|1,p:Piece,origin?:{show:Show,square:number}){
+    const notify=!match.outcome&&(match.bothSides||p.color===match.side(board))
+    this.deliveries.receive(match,board,p,notify,origin)
+    if(!notify)return
     const dest=match.bothSides?t(sideName[p.color]+' reserve'):board===match.view?t('Your reserve'):t('Teammate')
     const text=t(board?'Board B':'Board A')+' · '+dest+' + '+t(roleName[p.role])
     const target=$('#reserve-live')
     // Repeated deliveries of the same role should be announced separately.
     target.replaceChildren(document.createTextNode(text))
-    const spot=board===match.view?$(p.color===this.near(match)?'#my-pocket':'#them-pocket'):$('#partner')
-    spot.classList.add('received')
-    clearTimeout(this.arrivals.get(spot))
-    this.arrivals.set(spot,window.setTimeout(()=>spot.classList.remove('received'),1750))
   }
-  private arrivals=new Map<HTMLElement,number>()
 
   notice(message:string,ms=2400) {
     const output=$('#notice')
