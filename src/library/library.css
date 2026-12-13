@@ -27,8 +27,11 @@
 #cinema [data-film=saved][aria-pressed=true]~[data-film=search] span{display:none}
 #cinema [data-film=saved][aria-pressed=true]{padding-inline:8px}
 #cinema [data-film=saved][data-filled=true] .icon path{fill:currentColor}
-#reel-list [data-saved] small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#reel-list [data-saved] span+span{min-width:0;overflow-wrap:anywhere}
+#reel-list :is([data-saved],[data-quote]) small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#reel-list .search-group{grid-column:1/-1;font:650 .82em var(--body);color:var(--gold);margin:5px 6px}
+#reel-list [data-quote]{background:#d8a2510d}
+#reel-list .search-group+[data-quote]:not(:has(+[data-quote])){grid-column:1/-1}
+#reel-list :is([data-saved],[data-quote]) span+span{min-width:0;overflow-wrap:anywhere}
 #cinema .film-search{width:100%;display:flex;align-items:center}
 #cinema #query{width:100%;min-width:0;padding:6px 10px;background:#1c16128c;color:var(--bright);border:var(--rule);border-radius:6px;font-size:16px}
 #cinema #query::placeholder{color:var(--faint)}

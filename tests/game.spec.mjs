@@ -1,3 +1,4 @@
+import { missedSlap } from '../work/compare-replay/fixture.mjs'
 import { readFile } from 'node:fs/promises'
 import { test as base, expect } from '@playwright/test'
 
@@ -762,4 +763,27 @@ test('Favorites keeps two readings of one take across a fresh visit and a change
   await page.keyboard.press('Escape')
   await expect(page.locator('body')).toHaveAttribute('data-style','court')
   await expect(page.locator('#last')).not.toContainText('e4')
+})
+
+test('a remembered line in either language opens the game, even with an unrelated preview set',async ({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await missedSlap(page)
+  await page.evaluate(()=>game.menu.rehearse(undefined,{id:'pxn',style:'modern',seed:42}))
+  const query=page.locator('#query')
+  await page.keyboard.press('/')
+  await query.fill('А вот ТЕПЕРЬ попало')
+  const hit=page.locator('[data-quote]')
+  await expect(hit).toHaveCount(1)
+  await expect(hit).toContainText('2. exd5 · Len')
+  await query.press('Enter')
+  await expect(page.locator('#exchange')).toHaveText('Len THAT one landed.')
+  await expect(page.locator('#try-style')).toHaveValue('court')
+  await expect(hit).toHaveAttribute('aria-pressed','true')
+  await page.locator('[data-film=locale]').click()
+  await query.fill('summer residence')
+  await hit.click()
+  await expect(page.locator('#billing')).toContainText('O-O')
+  await expect(hit).toHaveAttribute('aria-pressed','true')
+  await page.keyboard.press('Escape')
+  expect(await page.evaluate(()=>game.match.turns.length)).toBe(11)
 })

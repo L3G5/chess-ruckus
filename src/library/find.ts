@@ -18,7 +18,7 @@ export function billing(clip:Clip){
   return roleName[clip.role]+link+roleName[clip.partner]
 }
 
-const fold=(s:string)=>s.toLowerCase().normalize('NFC').replace(/ё/g,'е').replace(/[’']/g,'')
+export const fold=(s:string)=>s.toLowerCase().normalize('NFC').replace(/ё/g,'е').replace(/[’']/g,'')
   .replace(/×/g,'x').replace(/[^a-zа-я0-9]+/g,' ').trim()
 const both=(s:string)=>s+' '+ru(s)
 // People remember “two rooks” and “the whispering bishops” as
