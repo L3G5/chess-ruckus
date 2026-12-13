@@ -14,6 +14,10 @@ export function addressMeeting(p:Pose,s:Side,t:number,shout:number,point:number)
   hand(p,s,hold,-.315+.509*turn+.215*pocket+.166*sweep*turn,
     .093+.061*turn-.236*sweep,.339-.367*turn-.032*sweep+.055*pocket,-.083,'fist')
   hand(p,opposite(s),point,.056,.123+.061*recoil,-.017,-.87,'point',.12)
+  // Keep addressing the crowd until the horn squeals. The eyes are
+  // already on the offending ear when the eyelids reopen.
+  p.lookX=s*(-.51*shout+beat(t,.501,.571,.703,.845))
+  p.lookY=-.26*beat(t,.601,.683,.773,.895)
   p.headYaw+=s*(-.135*shout-.134*recoil)
   p.headPitch-=.186*recoil
   p.headRoll+=s*.29*recoil
@@ -31,6 +35,8 @@ export function liftWeights(p:Pose,s:Side,t:number,hold:number) {
   hand(p,s,grip,.17-.026*press,.141+.244*press,-.072,-.09,'fist')
   hand(p,opposite(s),grip,.166-.079*lower,.266-.315*lower,-.064+.184*lower,-.149,'fist')
   glove(p,s).grasp=glove(p,opposite(s)).grasp=grip
+  p.lookX=s*(.77*beat(t,.057,.113,.357,.437)-beat(t,.414,.471,.834,.925))
+  p.lookY=.26*press-lower*1.19
   p.headYaw=s*(.259*press-.575*beat(t,.375,.553,.794,.943))
   p.headPitch+=.445*lower-.119*press
   p.headRoll+=s*.159*lower

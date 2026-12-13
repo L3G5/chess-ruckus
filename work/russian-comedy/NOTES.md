@@ -279,3 +279,7 @@ A king helpfully paints a path to the door. It starts one square away. Use the t
 The megaphone is the [union rep’s](../ru-pawn-weight/acting.ts) whole audience. He points at the workers and forgets which way he’s holding it. The [dancer](../ru-pawn-rush/props.ts) keeps a straight face long enough to miss the departure of the bow. Keep the bell in the lift scene dignified. The doors are gone but the lift knows what floor this is.
 
 The [browser test](pawns-browser.mjs) reads the actual audio data at four different speeds, enlarges each move and searches by remembered objects. The Russian query `пешка с гирями` works in the English library too.
+
+### 13 December, 04:20 UTC · Глаза выдают
+
+The joke in the weightlifter’s take finally starts before the weight moves. [His eyes](../ru-eyeline/index.ts) leave the big one at the top and go right to the tiny one. The knight watches the cork travel from one hand to the other, then miss. Keep both looks on the same clock as the props and sound. A pause or a backward seek finds the same expression.

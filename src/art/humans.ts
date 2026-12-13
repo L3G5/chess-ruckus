@@ -15,7 +15,8 @@ export interface Portrait {
   root:Group
   /** Palette sRGB hex string for the neck and hands to match. */
   skin:string
-  express(face:Face,blink:number):void
+  /** Iris displacement in thousandths of a square before role scaling. */
+  express(face:Face,blink:number,x?:number,y?:number):void
   mask(covered:boolean):void
   dispose?():void
 }

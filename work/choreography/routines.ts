@@ -323,6 +323,9 @@ const knight: Routine[] = [
   }],
   ['Chasing the cork', 805, ({ p, t, u, air, land }) => {
     const catchIt = accent(u, .302, .576, .831)
+    // Bottle in the right hand. The cork escapes the left at .538.
+    p.lookX = .8 * beat(t,.063,.16,.257,.414) - beat(t,.368,.515,.77,.912)
+    p.lookY = beat(t,.168,.277,.557,.71) - .76 * beat(t,.658,.766,.805,.926)
     // Leave late on the pop, reaching up after the escaping cork.
     p.advance = ramp(t, .245, .779)
     p.lift = vault(t, 1.591, .504, .596, .186)

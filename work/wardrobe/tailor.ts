@@ -1,3 +1,4 @@
+import { neckline, collarSlope } from '../ru-tailoring/fit'
 import { type Clay, type Paint, type Point } from '../../src/art/sculpt'
 import { type Fit, panel, polar, type Row, shape, sides, strip, stud, tint } from './cut'
 
@@ -7,7 +8,7 @@ type Trims = ReturnType<typeof cut>
 // The chest and the overlays share an elliptical dress form. Draft the y
 // coordinates from the shoulder seam so the collar always meets the neck.
 function cut(m:Clay, f:Fit, skin:string) {
-  const { c, role, shoulder:s, eye, feminine, chest:d, reach:w, guard }=f
+  const { c, role, shoulder:s, feminine, chest:d, reach:w, guard }=f
   const queen=role==='q'
   const waist=queen?.144:feminine?.159:.178
   const rows:Row[]=[
@@ -16,11 +17,7 @@ function cut(m:Clay, f:Fit, skin:string) {
     [s+.018,w*1.047,d*.92],[s+.045,w*.972,d*.79],[s+.07,w*.722,d*.666],
     [s+.084,w*.504,d*.604],[s+.087,.063,.053],
   ]
-  const r=feminine?.077:.091
-  shape(m,tint(skin,.88),[
-    [s+.017,r*1.5,r*1.16],[s+.075,r*1.05,r],[s+.111,r*.948,r*.91,.001],
-    [s+.145,r*.95,r*.96,.005],[eye-.084,r*1.2,r*1.17,.009],[eye-.071,0,0,.016],
-  ])
+  neckline(m,f,skin)
   shape(m,guard?c.armor:c.coat,rows,24,([x,y,z],a)=>{
     const crease=Math.max(0,1-(y-.175)*3.8)
     const back=Math.max(0,-Math.cos(a))
@@ -68,7 +65,7 @@ function shirt(m:Clay,f:Fit, t:Trims) {
     for(const y of [-.055,-.101,-.147,-.193]) m.ball(c.seam,front(0,y,.012),.005)
   }
   const color=role==='p'?c.silk:c.linen
-  shape(m,color,[[s+.036,.11,.104],[s+.066,.116,.111],[s+.117,.098,.098],[s+.117,.08,.08]])
+  shape(m,color,[[s+.036,.11,.104],[s+.066,.116,.111],[s+.117,.098,.098],[s+.117,.08,.08]],24,collarSlope)
   for(const side of sides) {
     const collar:Band[]=[[-.027,.055,.056],[.013,.022,.088],[.036,.008,.104],[.067,.046,.106]]
     stripe(color,side,collar,.024)
@@ -172,7 +169,7 @@ function hussar(m:Clay, f:Fit,t:Trims) {
 
 function stole(m:Clay,f:Fit,t:Trims) {
   const { c }=f, { s, stripe, front, bottom, hem }=t
-  shape(m,c.linen,[[s+.034,.105,.114],[s+.097,.105,.102],[s+.115,.096,.094],[s+.115,.086,.081]])
+  shape(m,c.linen,[[s+.034,.105,.114],[s+.097,.105,.102],[s+.115,.096,.094],[s+.115,.086,.081]],24,collarSlope)
   for(const side of sides) {
     const ribbon:Band[]=[[bottom,.063,.122],[-.166,.068,.128],[-.09,.072,.137],
       [-.035,.075,.147],[.018,.071,.147],[.045,.061,.136],[.068,.062,.116]]

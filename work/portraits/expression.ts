@@ -25,17 +25,17 @@ const enamel=new Color('#fce7d5'), oral=new Color('#37151a')
 
 export const jawAmount=(face:Face)=>poses[face].gap/poses.shock.gap
 
-export function expression(model:Surface,h:Likeness,face:Face,blink:number) {
+export function expression(model:Surface,h:Likeness,face:Face,blink:number,gazeX=0,gazeY=0) {
   const mood=poses[face]
   for(const side of sides) {
-    eye(model,h,mood,side,blink)
+    eye(model,h,mood,side,blink,face==='kiss'?0:gazeX,face==='kiss'?0:gazeY)
     eyebrow(model,h,mood,side)
   }
   mouth(model,h,mood)
   return model.bake()
 }
 
-function eye(model:Surface,h:Likeness,m:Muscles,s:Side,blink:number) {
+function eye(model:Surface,h:Likeness,m:Muscles,s:Side,blink:number,gazeX:number,gazeY:number) {
   const height=h.eyeH*(1+m.widen)
   const delta=h.tilt+.11*m.corners+.15*m.smirk*s
   const cx=h.eyeX, w=h.eyeW
@@ -43,12 +43,15 @@ function eye(model:Surface,h:Likeness,m:Muscles,s:Side,blink:number) {
   function lid(t:number,upper:boolean) {
     const curve=sqrt(max(0,1-t*t))
     const y=-1+t*delta
-    const opening=height*(upper?1-.14*t:-.66)
+    // The upper lid follows the cornea in an upward glance. Preserve
+    // the squeeze in a smile and let both lids meet on the same arc.
+    const follow=gazeY*(gazeY>0?(upper?.98:.27):(upper?.54:.74))
+    const opening=height*(upper?1-.14*t:-.66)+follow
     return y+curve*mix(opening,-1.9,blink)
   }
   const inner=h.faceZ(xAt(-1),0)+3.3, outer=h.faceZ(xAt(1),0)+3.3
   const depth=(t:number,y:number) =>
-    mix(inner,outer,(t+1)/2)+(1-t*t)*16.9-.019*y*y
+    mix(inner,outer,(t+1)/2)+(1-t*t)*13.1-.016*y*y
 
   // The cornea bends around the socket. Both iris and catchlight are
   // clipped to the actual eyelid opening, including during partial blinks.
@@ -57,7 +60,9 @@ function eye(model:Surface,h:Likeness,m:Muscles,s:Side,blink:number) {
     return [xAt(t),y,depth(t,y),sclera,(.96-.45*t*t)*(1-.59*v*v)]
   },s<0)
   const radius=h.f?10.5:10.1
-  const irisX=-.8,horizon=2.29
+  // The patch runs from inner to outer corner on both sides. Reverse
+  // only the horizontal offset so the eyes look in the same direction.
+  const irisX=-.8+s*gazeX,horizon=2.29+gazeY
   const underLid=(t:number,y:number)=>min(lid(t,true),max(lid(t,false),y))
   const bands=[1,.85,.62,.48,0]
   model.patch(12,4,(u,_v,_i,j)=>{
@@ -75,8 +80,8 @@ function eye(model:Surface,h:Likeness,m:Muscles,s:Side,blink:number) {
 
   for(const upper of [true,false]) {
     const lash=upper?(h.f?2.5:1.6):.68
-    const offsets=upper?[-.46,lash,lash+.25,5,8.5,10.5,17]:[-.11,.6,2,6.9,13,21]
-    const gaps=upper?[1.4,1.9,2.15,1.8,-1,.5,-2.5]:[1.2,1.5,2,1.62,.3,-2.5]
+    const offsets=upper?[-.46,lash,lash+.25,5,8.5,10.5,17]:[-.11,.6,2,8.9,18,28]
+    const gaps=upper?[1.4,1.9,2.15,1.8,-1,.5,-2.5]:[1.2,1.5,2,1.42,.5,-.62]
     model.patch(12,offsets.length-1,(u,v,_i,j)=>{
       const t=u*2-1, line=lid(t,upper)
       const reach=.4+.6*sqrt(max(0,1-t*t))
@@ -85,13 +90,15 @@ function eye(model:Surface,h:Likeness,m:Muscles,s:Side,blink:number) {
       const y=line+(upper?off:-off)
       const backing=h.faceZ(x,y)
       const d=depth(t,line)
-      const z=mix(d,backing,ease((v-.23)/.77))+gaps[j]-3.8*ease((abs(t)-.79)/.21)*v
+      const fold=ease((abs(t)-.79)/.21)
+      const join=upper?(v-.23)/.77:(v-.18)/.71
+      const z=mix(d,backing,ease(join))+gaps[j]-(upper?3.8:1.1)*fold*v
       const c=h.tint(x,y)
-      if(j<2) c.lerp(h.lash,upper?.98:h.f?.61:.36)
+      if(j<2) c.lerp(h.lash,upper?.98:h.f?.52:.33)
       else if(j===2) c.lerp(upper?h.eyeFold:h.ruddy,upper?.3:.43)
       else if(upper && j===4) c.lerp(h.eyeFold,h.f?.89:.76)
-      else if(!upper && j===4) c.lerp(h.eyeFold,.16+h.age*.34)
-      return [x,y,z,c, j===3?1.19:!upper?1.08:1]
+      else if(!upper && j===4) c.lerp(h.eyeFold,.08+h.age*.32)
+      return [x,y,z,c, j===3?1.19:!upper&&j<4?1.07:1]
     },upper?s<0:s>0)
   }
 }

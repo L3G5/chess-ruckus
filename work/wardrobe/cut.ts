@@ -45,11 +45,12 @@ export function polar(angle:number, y:number, x:number, z=x):Point {
 // Build a panel of arbitrary topology, stitching the seam for circular cloth.
 // Winding depends on whether the tailor drafted from the left or the right.
 export function panel(m:Clay, color:Paint, rows:number, cuts:number,
-                      at:(i:number,j:number)=>Point, loop=false, reverse=false) {
-  const xyz:number[]=[], triangles:number[]=[]
+                      at:(i:number,j:number)=>Point, loop=false, reverse=false, light?:(i:number,j:number)=>number) {
+  const xyz:number[]=[], triangles:number[]=[], shades:number[]=[]
   const stride = loop ? cuts : cuts+1
   for(let i=0;i<rows;i++) for(let j=0;j<stride;j++) {
     xyz.push(...at(i,j))
+    if(light) shades.push(light(i,j))
     if(i && (loop || j<cuts)) {
       const a=(i-1)*stride+j
       const b=(i-1)*stride+(j+1)%stride
@@ -60,20 +61,21 @@ export function panel(m:Clay, color:Paint, rows:number, cuts:number,
   const g = new BufferGeometry()
   g.setIndex(triangles)
   g.setAttribute('position',new Float32BufferAttribute(xyz,3))
+  if(light) g.setAttribute('occlusion',new Float32BufferAttribute(shades,1))
   g.computeVertexNormals()
   m.stamp(g,color,undefined,undefined,undefined,.36)
 }
 
 export type Row = [y:number, x:number, z?:number, shift?:number]
 type Dart = (point:Point, angle:number, row:number)=>Point
-export function shape(m:Clay, color:Paint, rows:Row[], cuts=24, dart?:Dart) {
+export function shape(m:Clay, color:Paint, rows:Row[], cuts=24, dart?:Dart, light?:(a:number,i:number)=>number) {
   panel(m,color,rows.length,cuts,(i,j)=>{
     const [y,x,z=x,shift=0]=rows[i]
     const a=tau*j/cuts
     const pt=polar(a,y,x,z)
     pt[2]+=shift
     return dart? dart(pt,a,i) : pt
-  },true)
+  },true,false,light?(i,j)=>light(tau*j/cuts,i):undefined)
 }
 
 // Tapered wire, piping and bone contours. The frame travels along the path

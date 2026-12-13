@@ -48,6 +48,10 @@ export interface Pose {
   headYaw: number
   headPitch: number
   headRoll: number
+  /** Optional direction within the face, from -1 to 1. Used in a
+   * close-up when the eyes notice something before the head does. */
+  lookX?: number
+  lookY?: number
   /** 0 = open, 1 = shut. */
   blink: number
   face: Face

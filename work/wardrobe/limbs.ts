@@ -1,8 +1,10 @@
+import { fingers, type HandPose } from '../ru-palms/fingers'
+import { crease } from '../ru-tailoring/fit'
 import { type BufferGeometry, Group, MathUtils, Mesh, Quaternion, Vector3 } from 'three'
 import { cast, type Clay, part, type Point } from '../../src/art/sculpt'
 import { complexion, garment } from '../ru-materials/finish'
-import type { Gesture, Glove, Role, Side } from '../choreography/model'
-import { cord, type Fit, shape, tint } from './cut'
+import type { Glove, Role, Side } from '../choreography/model'
+import { type Fit, shape } from './cut'
 
 const down = new Vector3(0,-1,0)
 const up = new Vector3(0,1,0)
@@ -22,7 +24,7 @@ function sleeve(m:Clay, f:Fit) {
     [.041,radius*1.04],[.106,radius*.94],[.139,radius*.97],
     [.151,radius*.94],[.168,radius*.83],[.178,radius*.88],
     [.208,elbow],[.236,elbow*.97],[.262,elbow*.72],[.275,elbow*.4],[.279,.001],
-  ],11,([x,y,z],a,i)=>[x,y+(i>=5&&i<=9?.014*Math.sin(a+i*.59):0),z*1.05])
+  ],11,...crease(f,false))
   if(guard) {
     const r=role==='r'?.112:.098
     const plate=(y:number,s:number)=>shape(m,c.armor,[
@@ -61,7 +63,7 @@ function forearm(m:Clay, f:Fit) {
   shape(m,tone,[[-.047,.003],[-.04,.033],[-.019,r*.93],[.001,r],
     [.045,r*1.05],[.08,r],[.113,r*.9],[.125,r*.957],[.137,r*.902],
     [.144,r*.935],[.155,r*.86],[.204,r*.73],[.212,.012]],11,
-    ([x,y,z],a,i)=>[x,y+(i>=5&&i<=10?.016*Math.sin(a+i*.72):0),z])
+    ...crease(f,true))
   const trim=role==='k' || role==='b' ? c.silk : c.gold
   const cuff=guard?c.belt : modern ? (role==='p'? c.silk : c.coat) : trim
   if(guard) {
@@ -72,86 +74,6 @@ function forearm(m:Clay, f:Fit) {
     [.202,r*.95],[.206,r*.9],[.207,.032]],11)
   shape(m,modern? c.linen : c.gold,[[.196,r*.95],[.2,r*.972],[.21,r*.958],[.213,.028]],11)
   shape(m,modern ? c.linen : c.silk,[[.209,.042],[.222,.042],[.227,.024]],12)
-}
-
-// Palm faces +Z. The curled fingertips meet the palm, with the knuckles
-// staggered across the hand and the thumb folding over the first two fingers.
-type HandPose=Gesture|'relaxed'|'handle'
-function fingers(m:Clay, skin:string, side:Side, pose:HandPose) {
-  const s=side
-  const open=pose==='open', relaxed=pose==='relaxed'
-  const base=tint(skin,.86)
-  const nail=tint(skin,1.1)
-  shape(m,skin,[[-.072,.03,.024],[-.063,.036,.03],[-.044,.037,.03],
-    [-.02,.047,.032],[.008,.056,.033],[.034,.057,.031],[.046,.052,.028],
-    [.054,.032,.02],[.056,.001,.001]],11)
-  m.ball(skin,[-.02*s,-.004,.017],[.029,.045,.025],[.14,0,.2*s])
-  for(let j=0;j<4;j++) {
-    const x=s*(j-1.5)*.027
-    const r=[.014,.015,.0137,.0125][j]
-    const y=[.042,.047,.043,.031][j]
-    if(relaxed) {
-      const l=[.088,.096,.084,.06][j]
-      cord(m,skin,[
-        [x*.83,.02,.0,r],[x,y,0,r*1.08],[x,y+l*.37,.007,r],
-        [x,y+l*.67,.023,r*.91],[x,y+l*.79,.04,r*.79],
-        [x,y+l*.83,.054,r*.67],[x,y+l*.84,.059,.002],
-      ],6)
-    } else if(pose==='handle') {
-      // Curl around the bar, leaving a channel from thumb to little finger.
-      cord(m,skin,[
-        [x*.96,.018,-.009,r*1.06],[x,y+.012,-.005,r*1.09],
-        [x,.079,.015,r*1.08],[x,.085,.048,r],[x*.98,.078,.068,r*.96],
-        [x*.94,.06,.081,r*.91],[x*.88,.037,.083,r*.79],[x*.86,.021,.074,.003],
-      ],8)
-      m.ball(nail,[x*.925,.044,.091],[.008,.012,.003])
-    } else if(open || (pose==='point'&&j===0) || (pose==='rude'&&j===1)) {
-      const l=[.099,.112,.102,.077][j]*(open?1:1.18)
-      const d=open?x*.78:0
-      const end=open?.023:.012
-      cord(m,skin,[
-        [x*.86,.017,0,r*1.1],[x,y,.003,r*1.06],[x+d*.32,y+l*.34,.004,r*.95],
-        [x+d*.46,y+l*.46,.005,r],[x+d*.76,y+l*.74,end*.54,r*.83],
-        [x+d*.93,y+l*.91,end*.86,r*.82],[x+d,y+l,end,.003],
-      ])
-      m.ball(nail,[x+d*.87,y+l*.85,end*.8-r*.68],[.007,.011,.003])
-    } else {
-      cord(m,skin,[
-        [x*.96,.018,-.009,r*1.06],[x,y,-.009,r*1.12],[x,y+.014,.004,r*1.15],
-        [x,y+.021,.028,r*1.03],[x*.96,y+.019,.043,r],
-        [x*.92,y+.009,.05,r],[x*.89,y-.012,.049,r*.954],
-        [x*.86,y-.025,.036,r*.73],
-      ])
-      m.ball(base,[x,y+.017,.044],[r*.74,r*.76,r*.65])
-    }
-  }
-  if(relaxed) {
-    cord(m,skin,[
-      [-.025*s,-.027,.009,.019],[-.04*s,-.01,.024,.02],
-      [-.061*s,.017,.044,.019],[-.063*s,.037,.058,.015],
-      [-.059*s,.055,.068,.011],[-.056*s,.06,.072,.002],
-    ],6)
-  } else if(pose==='handle') {
-    cord(m,skin,[
-      [-.02*s,-.028,.02,.02],[-.039*s,-.017,.034,.024],
-      [-.054*s,-.002,.054,.02],[-.045*s,.003,.073,.016],
-      [-.022*s,.009,.084,.015],[-.004*s,.012,.084,.003],
-    ],8)
-    m.ball(nail,[-.02*s,.009,.093],[.012,.007,.003])
-  } else if(open) {
-    cord(m,skin,[
-      [-.022*s,-.035,.003,.018],[-.039*s,-.016,.016,.023],
-      [-.059*s,.004,.025,.019],[-.084*s,.03,.024,.016],
-      [-.092*s,.048,.023,.014],[-.094*s,.056,.023,.003],
-    ],8)
-  } else {
-    cord(m,skin,[
-      [-.02*s,-.028,.02,.02],[-.039*s,-.01,.034,.024],
-      [-.057*s,.016,.046,.018],[-.048*s,.03,.06,.017],
-      [-.028*s,.038,.068,.016],[-.011*s,.041,.067,.014],[-.005*s,.04,.065,.003],
-    ],8)
-    m.ball(nail,[-.021*s,.039,.081],[.013,.008,.003])
-  }
 }
 
 // Measurements of the relaxed pose. X increases away from the sternum.

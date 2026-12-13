@@ -1,4 +1,5 @@
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial, MeshPhongMaterial } from 'three'
+import { tilt, lookAcross, lookUpOrDown } from '../../work/ru-eyeline'
 import { portrait } from '../../work/portraits/index'
 import { appearanceKey, companyFor, standIn } from '../../work/writers-room/cast'
 import { createPosition } from '../../work/chess/fen'
@@ -75,7 +76,7 @@ export class Player implements Figure {
   private url?:string
   private photo?:Cameo
 
-  constructor(readonly piece:Piece,era:Era,close=false) {
+  constructor(readonly piece:Piece,era:Era,private readonly close=false) {
     const person=appearance(piece,era)
     const {color,role}=piece
     this.seed=person.seed
@@ -141,8 +142,9 @@ export class Player implements Figure {
     this.head.position.set(0,humanEyeY[this.piece.role]*scaleY+sink-tuck*.085,.023*width)
     this.head.scale.setScalar(Math.min(1,scaleY/.6))
     this.shell.rotation.set(p.pitch,p.yaw,p.roll,'YXZ')
-    this.head.rotation.set(-Math.min(this.photo ? .71 : .566,lookUp*(this.photo?1.19:.95))+p.headPitch*.78,this.turn+p.headYaw,p.headRoll*.84,'YXZ')
-    if(!this.photo)this.face.express(p.face,p.blink)
+    const angle=tilt(lookUp,this.piece.role==='p',!!this.photo,this.close)
+    this.head.rotation.set(-angle+p.headPitch*.78,this.turn+p.headYaw,p.headRoll*.84,'YXZ')
+    if(!this.photo)this.face.express(p.face,p.blink,lookAcross(p,bearing),lookUpOrDown(p))
     this.dress.gesture(p)
   }
 

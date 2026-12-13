@@ -38,7 +38,7 @@ export function portrait(person:Casting):Portrait {
   }
   const finish=complexion[person.era]
   const features=new Surface()
-  let lastFace:Face='neutral', lastBlink=0
+  let lastFace:Face='neutral', lastBlink=0, lastX=0, lastY=0
   const face=new Mesh(expression(features,h,lastFace,lastBlink),finish)
   const head=new Mesh(shape,finish)
   head.castShadow=true
@@ -53,9 +53,11 @@ export function portrait(person:Casting):Portrait {
       head.position.z=covered?-.006:0
       head.morphTargetInfluences![0]=covered?0:jawAmount(lastFace)
     },
-    express(face,blink) {
-      if(face===lastFace && blink===lastBlink) return
-      expression(features,h,face,blink)
+    express(face,blink,x=0,y=0) {
+      if(face===lastFace && blink===lastBlink && x===lastX && y===lastY)return
+      expression(features,h,face,blink,x,y)
+      lastX=x
+      lastY=y
       head.morphTargetInfluences![0]=jawAmount(face)
       lastFace=face
       lastBlink=blink
