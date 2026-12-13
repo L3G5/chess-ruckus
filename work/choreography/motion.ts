@@ -105,7 +105,7 @@ export function finish(p: Pose, role: Role) {
   p.aim = clamp(p.aim)
   const cosine = Math.cos(p.pitch) * Math.cos(p.roll)
   const sine = Math.sqrt(Math.max(0, 1 - cosine * cosine))
-  const rocking = Math.max(0, sole[role] * sine / Math.sqrt(p.stretch) - .001 * cosine * p.stretch)
+  const rocking = Math.max(0, (p.sole??sole[role]) * sine / Math.sqrt(p.stretch) - .001 * cosine * p.stretch)
   // Inverted airborne pieces flip around their middle, not around the foot.
   p.lift = Math.max(0, p.lift) + (rocking + Math.max(0, -cosine) * 1.04) * p.scale
   return p

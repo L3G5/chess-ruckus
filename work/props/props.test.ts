@@ -122,7 +122,7 @@ test('encore props follow both anchors in either order and survive a rewind and 
     pn:.362,pb:.414,pq:.502,np:.252,nb:.48,bn:.344,br:.587,rb:.604,
     rr:.731,rq:.413,qn:.501,qb:.369,kn:.661,kq:.489,
   }
-  const original:Record<string,number>={pn:.454,nn:.468,bp:.335,rp:.465,qp:.602}
+  const original:Record<string,number>={pn:.454,nn:.468,bp:.335,rp:.465,qp:.602,kq:.489}
   const props=new StageProps()
   for(const Model of [Puppet,Carved])for(const [encore,cases] of [[true,cues],[false,original]] as const) {
     for(const [pair,t] of Object.entries(cases)) {

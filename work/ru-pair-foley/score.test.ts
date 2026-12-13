@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {actionTime,moveDuration,type MoveSpec,type Role} from '../choreography'
+import {Hz,sample,type Sound} from '../foley/instruments'
+import {scoreMove} from '../foley/score'
+import {stereo,levels} from '../ru-finale-foley/mix'
+import {pairSounds} from './props'
+
+type Mark=readonly [Sound,number]
+const marks:Record<string,readonly Mark[]>={
+  pr:[['knuckle',.293],['knock',.5],['gatePin',.536]],
+  qn:[['tango',.32],['tango',.4],['heel',.5],['hic',.578]],
+  kq:[['nib',.377],['nib',.416],['nib',.449],['nib',.485],['cardFlip',.545],['gasp',.597],['air',.74]],
+}
+function spec(key:string,seed:number):MoveSpec{
+  return {role:key[0] as Role,captured:key[1] as Role,distance:key==='pr'?Math.SQRT2:2,seed}
+}
+
+function attack(signal:Float32Array){
+  const width=Hz*.01
+  let best=0,sum=0,frame=0
+  for(const [i,value] of signal.entries()){
+    sum+=value*value
+    if(i>=width)sum-=signal[i-width]**2
+    if(sum>best){best=sum;frame=i}
+  }
+  return (frame-width/2)/Hz
+}
+
+test('the first rap, tango heel and nib strokes peak on a gesture even when the clock stretches',()=>{
+  const peaks=new Map<Float32Array,number>()
+  for(const [key,expected] of Object.entries(marks))for(const seed of [0,1,11,42,43,200])for(const slow of [true,false]){
+    const cue={...spec(key,seed),slow}
+    const original=moveDuration(cue)
+    for(const ms of [original*.55,original,original*1.35,4700]){
+      const s=scoreMove(cue,ms)
+      let from=0
+      for(const [name,time] of expected){
+        const i=s.hits.findIndex((h,i)=>i>=from&&h.sound===name)
+        assert.ok(i>=0,name)
+        const hit=s.hits[i]
+        const data=sample(name,hit.take)
+        if(!peaks.has(data))peaks.set(data,attack(data))
+        const at=hit.at-(hit.attack??0)+peaks.get(data)!/hit.rate
+        assert.ok(Math.abs(actionTime(at*1000/ms,slow)-time)<.006,name+' '+time)
+        from=i+1
+      }
+      assert.equal(s.hits.some(h=>h.sound==='knock'),key==='pr')
+      assert.equal(s.hits.some(h=>h.sound==='knock'&&h.at===.451*s.seconds),false)
+      assert.equal(scoreMove(cue,ms,false).hits.some(h=>h.sound in pairSounds),false)
+    }
+  }
+})
+
+test('a deep fall has one extra landing, and no wooden impact interrupts a signature',()=>{
+  const rook=spec('pr',42)
+  const floor=(x:MoveSpec)=>scoreMove(x,1000).hits.filter(h=>h.sound==='wood'&&h.at<.75).map(h=>h.at)
+  assert.deepEqual(floor(rook),[.667])
+  assert.deepEqual(floor({...rook,crowded:true}),[])
+  assert.deepEqual(floor({...rook,special:'promotion',promotion:'q'}),[])
+  assert.deepEqual(floor(spec('kq',43)),[])
+  for(const kind of Object.keys(pairSounds) as Sound[]){
+    const a=sample(kind,0),b=sample(kind,1)
+    assert.notDeepEqual(a,b)
+    assert.equal(a,sample(kind,2))
+    assert.ok(a.length<=Hz*.24)
+    assert.ok(!a[0]&&!a.at(-1)&&!b[0]&&!b.at(-1))
+  }
+})
+
+test('mix complete first, faster and longer versions with both seed families and stereo positions',t=>{
+  let peak=0,quietest=1,loudest=0,n=0
+  for(const key of Object.keys(marks))for(const seed of [0,11,42,43]){
+    for(const speed of ['fast','normal','slow','dialogue']){
+      const cue={...spec(key,seed),slow:['slow','dialogue'].includes(speed)}
+      const ms=speed==='dialogue'?4200:moveDuration(cue)*(speed==='fast'?.55:1)
+      for(const pan of [-.9,0,.9]){
+        const m=levels(stereo(scoreMove(cue,ms),pan),ms)
+        peak=Math.max(peak,m.peak)
+        quietest=Math.min(quietest,m.rms)
+        loudest=Math.max(loudest,m.rms)
+        n++
+      }
+    }
+  }
+  t.diagnostic(JSON.stringify({n,peak,quietest,loudest}))
+  assert.ok(peak<.75&&quietest>.005&&loudest<.085)
+})

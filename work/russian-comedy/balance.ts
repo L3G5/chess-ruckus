@@ -1,5 +1,6 @@
 import {bestMove} from '../chess/search'
 import type {Move} from '../chess'
+import { first } from '../ru-pair-lines/first'
 import { moveTranslations } from '../ru-quiet-lines'
 import { clubPair } from '../writers-room/club'
 import { clubTitles } from '../ru-club/titles'
@@ -13,11 +14,12 @@ import { nextGag } from '../../src/game/reactions'
 import { record } from '../../src/game/remarks'
 import { ended, latest } from './serials'
 
+const openingLines=new Set<string>(Object.values(first).flat().map(row=>row[2]))
 const games=Number(process.argv[2]??72)
 const depth=Number(process.argv[3]??1)
 const makeSeed=(seed:number)=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 const freq=['off','rare','normal','often'] as const
-const totals=freq.map(()=>({turns:0,lines:0,scenes:0,personal:0,returns:0,runs:0,second:0,ended:0,long:0,exchanges:0,stunts:0,asides:0}))
+const totals=freq.map(()=>({turns:0,lines:0,scenes:0,personal:0,returns:0,runs:0,second:0,ended:0,long:0,exchanges:0,stunts:0,asides:0,paired:0}))
 const endings:Record<string,number>={}
 const leads:Record<string,number>={}
 const appearances:Record<string,number>={}
@@ -58,6 +60,7 @@ for(let game=1;game<=games;game++){
         character:proposePersonal(match.turns,turn,opts,opts.style,p=>director.actor(p)),
         delivery:proposeDelivery(match.turns,turn,opts),
         routine:turn.routine,
+        actedCapture:!!turn.result.captured,
       })
       data.turns++
       if(!scene)continue
@@ -68,6 +71,7 @@ for(let game=1;game<=games;game++){
       if(!turn.result.status.over&&i-last<[Infinity,5,3,1][index])throw Error('spacing violation')
       last=i
       data.scenes++
+      if(openingLines.has(scene.lines[0].text))data.paired++
       if(Object.hasOwn(moveTranslations,scene.lines[0].text))data.asides++
       data.lines+=scene.lines.length
       if(scene.personal){

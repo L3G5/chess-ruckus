@@ -313,3 +313,7 @@ The first trial gave the new work only 23 chances in 120 games. The second lost 
 ### 13 December, 06:12 UTC · Руки те же, реплика другая
 
 The public release of all 288 pairs matched all 34 files. I searched for six different lines, switched languages and reopened a clean reading on GitHub Pages. An exact title such as «Апчхи в эфире» used to require knowing the production in advance. The [library follow-up](../critic-tickets/FOLLOWUP.md) adds a choice to switch the preview to a cast that knows the sketch. Keep the game set, joke filters and search. Remember performed lines through comparison and copy the language that the sender heard in their head.
+
+### 13 December, 06:38 UTC · С той стороны
+
+Twelve hours and twenty-one minutes into the fourth stage, «Кто там?» gets its best answer from a door lying on its back. Three teams worked on [the door](../ru-door-knock/NOTES.md), [the tango](../ru-royal-dip/NOTES.md) and [the autograph](../ru-autograph/NOTES.md). A 390 px screen made the signing hand look late. Slow playback and four distinct nib sounds make it possible to follow the ink all the way across. The [script table](../ru-pair-lines/first.ts) holds 18 new exchanges. In Chromium, WebKit and Firefox I followed the live captions through replay and copied the link into a fresh page. Switching languages preserved the exchange and its speakers.

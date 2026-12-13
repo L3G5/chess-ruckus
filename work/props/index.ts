@@ -8,6 +8,7 @@ import {
   across, bronze, face, flat, gold, ink, leaf, make, PropFrame, reveal, ruby, sides, silk, straw,
   type Animate, type Builder, type Props,
 } from './frame'
+import {autographProps} from '../ru-autograph/props'
 import { interludeProps } from '../ru-props'
 import { encores, microphone, stamp, wheel } from './captures'
 import { tutu, liftDoors } from '../ru-pawn-rush/props'
@@ -497,6 +498,7 @@ const acts:Record<string,Builder> = {
 
 const captures:Record<string,Props>={
   nn:{lead:toast,partner:toast},
+  kq:autographProps,
   pn:{lead:wheel},
   bp:{lead:microphone},
   rp:{lead:stamp},
@@ -554,7 +556,8 @@ export class StageProps {
       return
     }
     this.root.visible=act.root.visible=true
-    const side=spec.propSide??mirror(spec.seed)
+    const near=pair==='kq'&&!spec.encore&&!spec.interlude?spec.cameraSide:undefined
+    const side=near??spec.propSide??mirror(spec.seed)
     const clock=pair?t:gestureTime(spec.seed,t)
     slot.cue.set(actor,pose,style,clock,victim?opposite(side):side,facing)
     slot.play?.(slot.cue,actor)

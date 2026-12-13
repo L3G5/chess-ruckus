@@ -7,6 +7,9 @@ import {
 
 import { retire, type Act, type Scene } from './duet'
 import { encores } from '../encore'
+import {autograph} from '../ru-autograph'
+import {royalEscort} from '../ru-royal-dip'
+import {anybodyHome} from '../ru-door-knock'
 import { interludeActs } from '../ru-staging'
 
 /** Partners mirror hands, so a pair of lead palms can meet. Each scene
@@ -81,26 +84,7 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
         emote(p, 'angry', meet + reply)
       }
     }],
-    r: ['Is anybody in?', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      const knock = accent(t, .222, .293, .367) + accent(t, .377, .451, .542)
-      if (victim) {
-        p.headPitch += .34 * knock
-        p.stretch += .098 * knock
-        // A solid door. Then the whole house hinges backwards.
-        p.pitch -= 1.29 * ramp(t, .507, .681)
-        p.lift += .031 * ramp(t, .521, .659)
-        both(p, react, .137, .26, .015, -.548, 'open')
-        retire(p, t, .554, .778)
-      } else {
-        hand(p, s, offer + .84 * meet, .01, .221, .076, -.217, 'fist', .17)
-        hand(p, s, knock, -.149, -.058, .245, -.12)
-        p.pitch += .101 * knock - .23 * reply
-        p.headPitch += -.236 * meet + .51 * reply
-        p.roll -= .231 * s * reply
-        hand(p, opposite(s), reply, .058, .106, .128, -1.22, 'open')
-      }
-      emote(p, 'shock', react + reply)
-    }],
+    r: anybodyHome,
     q: ['The understudy', ({ p, s, t, offer, meet, reply, react, victim }) => {
       // The pawn waits, studies the queen, then copies her curtain call.
       const waveAtCrowd = victim ? offer : reply
@@ -472,29 +456,7 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
         emote(p, 'smug', reply)
       }
     }],
-    n: ['Royal escort', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      // Partners lean into the dip. Only one comes back up.
-      const dip = accent(t, .408, .589, .749)
-      if (victim) {
-        hand(p, s, offer, -.099, .337, .143, -.974, 'open')
-        hand(p, s, meet, -.113, .146, .27, -.746, 'open')
-        p.roll -= s * (.265 * dip + .812 * ramp(t, .577, .706))
-        p.pitch -= .136 * dip
-        p.headPitch += .287 * meet
-        hand(p, opposite(s), react, .099, .304, .05, -.676, 'open')
-        blink(p, meet)
-        emote(p, 'shock', react)
-        retire(p, t, .563, .761, -.387 * s)
-      } else {
-        hand(p, s, meet, -.077, .159, .247, -.734, 'open')
-        hand(p, opposite(s), dip, .176, .305, .061, -.968, 'open')
-        p.side += s * .158 * offer
-        p.roll += .251 * s * dip
-        p.headPitch += .17 * meet
-        p.yaw -= s * 1.047 * reply
-        emote(p, 'smug', meet + reply)
-      }
-    }],
+    n: royalEscort,
     b: ['Hold my note', ({ p, s, t, offer, meet, reply, react, victim }) => {
       const note = beat(t, .233, .481, .638, .789)
       if (victim) {
@@ -643,28 +605,7 @@ const duets: Record<Role, Record<Exclude<Role, 'k'>, Act>> = {
         emote(p, 'scared', meet + reply)
       }
     }],
-    q: ['An autograph, please', ({ p, s, t, offer, meet, reply, react, victim }) => {
-      if (victim) {
-        const ink = wave(phase(t, .394, .61), 2)
-        hand(p, s, meet, -.143 + .113 * ink, .109, .252, -.805, 'point')
-        p.headPitch += .243 * meet
-        // A final exaggerated flourish pulls the queen along with it.
-        p.roll -= .144 * s * ink
-        p.side += .163 * s * wave(phase(t, .545, .764))
-        p.lift += .471 * arc(t, .545, .711)
-        p.roll += .139 * s * react
-        hand(p, s, react, .147, .257, -.078, -1.041, 'point')
-        retire(p, t, .556, .749, -.193 * s)
-      } else {
-        both(p, meet, -.152, .097, .251, -1.164, 'open')
-        p.pitch += .179 * offer
-        p.headPitch += .375 * reply
-        p.headRoll -= .24 * s * reply
-        hand(p, s, reply, -.112, .257, .247, -.24, 'open')
-        emote(p, 'smile', meet)
-        emote(p, 'oops', reply)
-      }
-    }],
+    q: autograph,
   },
 }
 
@@ -737,7 +678,7 @@ export const captureName = (spec: MoveSpec) => duet(spec)?.[0]
 function staging(p: Pose, spec: MoveSpec, t: number, victim: boolean): Scene {
   const s = spec.propSide ?? mirror(spec.seed)
   return {
-    p, t, victim, s: victim ? opposite(s) : s,
+    p, t, spec, victim, s: victim ? opposite(s) : s,
     offer: beat(t, .031, .191, .284, .447),
     meet: beat(t, .291, .463, .509, .614),
     react: beat(t, .507, .594, .678, .783),

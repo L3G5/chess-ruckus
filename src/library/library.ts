@@ -646,8 +646,9 @@ export class Library {
     const options={...this.game.options,style:this.style}
     // If the live player heard a clean line from this exact move, copy
     // just its public line index. Leave all match-specific dialogue out.
-    const reading=this.turn&&this.clip.group==='moves'?
-      scriptsFor(this.clip,options).findIndex(s=>s.line===this.turn?.remarks?.[0]?.text):-1
+    const heard=this.turn?.remarks
+    const reading=heard?.length&&(this.clip.group==='moves'||this.clip.group==='captures')?
+      scriptsFor(this.clip,options).findIndex(s=>s.line===heard[0].text&&s.reply===heard[1]?.text):-1
     const staged=!this.turn||this.clip.table||this.theatre.street||group
     const line=staged||reading>=0?cleanLine(this.clip,options,reading>=0?reading:this.lineIndex,this.seed):undefined
     const link=previewLink(location.href,this.clip,this.style,this.seed,line)

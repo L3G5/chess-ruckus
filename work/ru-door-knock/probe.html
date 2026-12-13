@@ -1,0 +1,67 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body {background:#20140e} canvas{display:block}</style>
+<canvas></canvas>
+<script type=module>
+import {Theatre} from '/src/library/theatre'
+import {catalogue} from '/src/library/catalogue'
+import {clockTime,sampleMove,sampleVictim} from '/work/choreography'
+import {createPosition} from '/work/chess'
+import {path,entrance} from '/src/art/show'
+import {center} from '/src/art/stage'
+const canvas=document.querySelector('canvas')
+const initial=createPosition()
+const photos=new Map()
+const fixture=()=> 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#d0eeff"/><circle cx="48" cy="48" r="36" fill="#589"/><circle cx="38" cy="39" r="6" fill="white"/><circle cx="58" cy="39" r="6" fill="white"/><path d="M34 55 Q48 69 62 55" fill="none" stroke="white" stroke-width="5"/></svg>')
+let theatre, clip, actors, stage, scenario
+window.loadClip=({style,seed,phone,scenario:shot})=>{
+ scenario=shot
+ canvas.style.width=(phone?340:632)+'px'
+ canvas.style.height=(phone?201:326)+'px'
+ photos.clear()
+ if(shot.includes('photo'))for(const piece of initial.board)if(piece)photos.set(piece.id,fixture())
+ if(!theatre)theatre=new Theatre(canvas,style,[initial],photos)
+ clip=catalogue().find(clip=>clip.id==='pxr')
+ theatre.load(clip,style,seed)
+ actors=theatre.cast
+ stage=theatre.stage
+ const spec=theatre.spec
+ if(!scenario.includes('theatre')){
+   const crowded=scenario.includes('busy')
+   const dir=scenario.includes('right')?1:-1
+   const from=dir>0?45:27,to=36
+   const yaw=Math.atan2(center(to).x-center(from).x,center(to).z-center(from).z)+dir*Math.PI/2
+   const tilt=crowded?.87:.6
+   stage.poseView={yaw,elevation:tilt}
+   const board=Array(64).fill(null)
+   if(crowded){
+     const behind=dir>0?-1:1
+     board[to+behind]=initial.board[57]
+     board[to+behind*8]=initial.board[3]
+     board[to-behind]=initial.board[6]
+     board[to-behind*8]=initial.board[4]
+     board[to+behind*9]=initial.board[58]
+   }
+   board[from]=actors.lead
+   board[to]=actors.partner
+   stage.sync({board},photos)
+   Object.assign(spec,{style,crowded,cameraSide:dir})
+   const at=center(to).lerp(center(from),.235)
+   at.y+=.63
+   stage.closeup(at,crowded?2.43:2.20,tilt,yaw)
+   window.draw=t=>{
+     stage.draw(0,model=>{
+       if(model.piece.id===actors.lead.id)return path(sampleMove(spec,t),from,to,yaw,entrance(t))
+       if(model.piece.id===actors.partner.id)return path(sampleVictim(spec,t),to,to,yaw,entrance(t),from)
+     },{spec,t,lead:actors.lead.id,victim:actors.partner.id})
+   }
+ }else{
+   window.draw=t=>theatre.draw(clockTime(t,true))
+ }
+ return {spec,actors,width:canvas.width,height:canvas.height}
+}
+window.poseAt=t=>{
+  window.draw(t)
+  return canvas.toDataURL('image/png')
+}
+</script>

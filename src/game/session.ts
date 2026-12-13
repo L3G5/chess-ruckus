@@ -506,6 +506,7 @@ export class Session {
         delivery:proposeDelivery(this.match.turns,turn,this.options),
         ensembleTake:acted?(turn.tie??((turn.seed>>>8)%3!==2?turn.ensemble:undefined)):undefined,
         routine:acted?turn.routine:undefined,
+        actedCapture:acted&&!!turn.result.captured,
       })
       turn.scene=scene
       const offer=turn.result.captured&&liveTake(turn,movement(turn,this.options,scene,true),scene,this.options)

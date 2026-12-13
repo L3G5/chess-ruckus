@@ -20,7 +20,7 @@ import { performance as perform } from '../game/reactions'
 import { productionFor } from '../../work/eras'
 import type { Cue } from '../../work/foley'
 import { Stage, center, type Photos, type FrameSource } from '../art/stage'
-import { entrance, path } from '../art/show'
+import { crowdedCapture, entrance, path } from '../art/show'
 import type { SetStyle } from '../game/options'
 import type { Curtain } from '../game/finale'
 import type { TakeTiming } from '../game/capture'
@@ -126,8 +126,14 @@ export class Theatre {
     stage.table.labels.visible=false
     this.actors=castFor(clip,this.initial,seed,turn,this.curtain)
     this.places=staging(clip,seed,turn)
+    this.places.spec.style=style
+    if(this.places.spec.captured){
+      this.places.spec.crowded=!!turn&&crowdedCapture(turn)
+      this.places.spec.cameraSide=-1
+    }
     const {lead,partner}=this.actors
     const {from,to,other,otherTo,spec}=this.places
+    if(spec.captured&&partner)spec.photo=this.photos.has(lead.id)||this.photos.has(partner.id)
     this.promoted=clip.promotion?{...lead,role:clip.promotion,promoted:true}:undefined
     const board:(Piece|null)[]=Array(64).fill(null)
     board[from]=lead

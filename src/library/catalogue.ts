@@ -16,7 +16,7 @@ import { plays, trioCast, type TrioId } from '../../work/russian-comedy/trios'
 import { tied,ties,type GroupTake } from '../../work/russian-comedy/ties'
 import { chorus, company } from '../../work/russian-comedy/chorus'
 import { frontRow } from '../../work/ru-spectator-reel/lines'
-import { captureDialogue } from '../../work/russian-comedy/pairs'
+import { captureDialogue, pairReadings } from '../../work/russian-comedy/pairs'
 import { encoreScripts } from '../../work/encore-writing'
 import { gagLines } from '../../work/gag-lines'
 import type { Script } from '../../work/writers-room/scripts'
@@ -224,6 +224,15 @@ export function castFor(clip:Clip, initial:Position[], seed:number, turn?:Turn, 
   return {lead,partner}
 }
 
+/** These new readings are appended to keep earlier numbered links stable. */
+export function featuredScripts(clip:Clip,options:Options) {
+  if(clip.group==='moves')return moveAsides(clip.role,clip.variant,options.style)
+  if(clip.group==='captures'&&!clip.interlude&&!clip.encore&&!clip.flirt){
+    return pairReadings(clip.role+clip.partner,options.style)
+  }
+  return []
+}
+
 export function scriptsFor(clip:Clip,options:Options) {
   const {book,captures,flirt,conversation}=productionFor(options.style)
   let pool:Script[]=[]
@@ -237,7 +246,7 @@ export function scriptsFor(clip:Clip,options:Options) {
   else if(clip.flirt&&options.cheeky) pool=flirt[clip.role as 'n'|'q']
   else if(clip.interlude) pool=captureDialogue[clip.role+clip.partner]
   else if(clip.encore) pool=encoreScripts[clip.role][clip.partner as Exclude<Role,'k'>]
-  else if(clip.group==='captures') pool=captures[clip.role][clip.partner as Exclude<Role,'k'>]
+  else if(clip.group==='captures') pool=[...captures[clip.role][clip.partner as Exclude<Role,'k'>],...featuredScripts(clip,options)]
   else if(clip.special==='promotion') pool=book.promotion[clip.promotion as 'q'|'n'|'b'|'r']
   else if(clip.special==='drop') pool=book.drop[clip.role]
   else if(clip.id==='castle960-king') pool=book.standingKing
@@ -253,20 +262,15 @@ export function scriptsFor(clip:Clip,options:Options) {
   else if(clip.react==='cheer') pool=book.mate
   else if(clip.react==='shuffle') pool=book.openings.chess960.k??[]
   else if(clip.react==='parcel') pool=book.transfer
-  else if(clip.group==='moves'){
-    // Keep the old line numbers intact on shared takes.
-    pool=[...book.moves[clip.role],...moveAsides(clip.role,clip.variant,options.style)]
-  }
-  else pool=book.moves[clip.role]
+  else pool=[...book.moves[clip.role],...featuredScripts(clip,options)]
   return pool.filter(s=>(!s.language||options.language)&&(!s.cheeky||options.cheeky)&&(clip.partner||(s.lead==='actor'&&!s.reply)))
 }
 
-/** Open ordinary moves with the common punchline or its period piece.
+/** Open featured moves and captures with the physical joke or a cast line.
  * A quotation, a saved line or an actual replay always takes precedence. */
 export function firstReading(clip:Clip,options:Options,seed:number){
-  if(clip.group!=='moves')return seed
-  const extra=moveAsides(clip.role,clip.variant,options.style).length
-  return extra?scriptsFor(clip,options).length-extra+(seed>>>0)%extra:seed
+  const extra=featuredScripts(clip,options).length
+  return extra?scriptsFor(clip,options).length-extra+((seed>>>0)+2)%extra:seed
 }
 
 export function linesFor(clip:Clip,options:Options,seed:number) {

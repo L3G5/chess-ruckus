@@ -10,7 +10,7 @@ export function camera(options:Options,turn:Turn,yaw:number,mini=false,busy?:str
   const actors=new Map<string,{model:{piece:Piece},square:number}>()
   turn.before.board.forEach((p,square)=>{if(p)actors.set(p.id,{model:{piece:p},square})})
   const shot=Object.assign(Object.create(Show.prototype),{
-    stage:{actors,yaw,style:options.style},mini,bits:new Map(),options,
+    stage:{actors,yaw,style:options.style},mini,bits:new Map(),photos:new Map(),options,
   })
   if(busy)shot.bits.set(busy,{})
   if(solo)shot.solo={chapter:{actor:{id:solo}}}

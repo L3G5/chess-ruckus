@@ -1,7 +1,9 @@
 // Only use public controls. Compare the browser's real stereo source with
 // the score on a 10 ms grid. A single moved or missing hit should stand out.
 import {withReel} from './preview.mjs'
-import {availableClips,staging} from '../../src/library/catalogue.ts'
+import {takeTiming} from '../../src/game/capture.ts'
+import {ru} from '../../src/i18n/index.ts'
+import {availableClips,staging,firstReading,linesFor} from '../../src/library/catalogue.ts'
 import {defaults} from '../../src/game/options.ts'
 import {Hz} from '../foley/instruments.ts'
 import {Score,scoreMove} from '../foley/score.ts'
@@ -35,13 +37,20 @@ export function testMoves(title,list,queries){
       await view(...(phone?[390,844]:[1252,805]))
       const clip=availableClips(defaults()).find(c=>c.id===id)
       const {spec}=staging(clip,seed)
-      const ms=Math.max(1680,Math.round(moveDuration(spec)*2.18))
+      const opts={...defaults(),style}
+      const lines=linesFor(clip,opts,firstReading(clip,opts,seed))
+      const ms=spec.captured?takeTiming(spec,lines).duration:Math.max(1680,Math.round(moveDuration(spec)*2.18))
       const score=scoreMove(spec,ms),adjusted=new Score(seed,ms/1000/Number(rate))
       for(const h of score.hits)adjusted.hits.push({...h,at:h.at/score.seconds*adjusted.seconds})
       const expected=stereo(adjusted,0)
       await p.goto(url+'?clip='+id+'&set='+style+'&take='+seed+'&lang='+lang)
       await el('#watch').waitFor()
       assert.equal(await el('#clip-name').innerText(),lang==='ru'?libraryRu[clip.name]:clip.name)
+      if(spec.captured){
+        assert.equal(lines.length,2)
+        const labels=await el('#exchange p').allTextContents()
+        for(const [i,line] of lines.entries())assert.ok(labels[i].includes(lang==='ru'?ru(line.text):line.text),line.text)
+      }
       await snap(id+'-start')
       await el('#play-rate').selectOption(rate)
       await film('watch')

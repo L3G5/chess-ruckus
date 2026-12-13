@@ -10,7 +10,7 @@ import { companyFor, standIn, type Performer } from './cast'
 import { productionFor, type Era, type Production } from '../eras'
 import { tied,type GroupTake } from '../russian-comedy/ties'
 import { company } from '../russian-comedy/chorus'
-import { captureDialogue } from '../russian-comedy/pairs'
+import { captureDialogue, pairReadings } from '../russian-comedy/pairs'
 import { encoreScripts } from '../encore-writing'
 import { gagLines } from '../gag-lines'
 import { other, say, type Script } from './scripts'
@@ -21,6 +21,7 @@ export type { Actor, BanterSettings, Line, Scene, Stunt, TableAct } from './type
 /** Candidates for a performance. A move often has only one of these. */
 export type Direction = {
   routine?:number
+  actedCapture?:boolean
   encore?:boolean
   draw?:(kind:'slap'|'mock')=>Stunt['variant']
   interlude?:boolean
@@ -38,6 +39,7 @@ type Prompt = {
   other?: CastMember
   scripts: Script[]
   routine?:number
+  duet?:Script[]
   situation?: Situation
   fixedRow?: number
   serial?: Chapter
@@ -227,8 +229,8 @@ export class Director {
       (other || (script.lead === 'actor' && !script.reply)) &&
       !this.heard.has(script.line) && !(script.reply && this.heard.has(script.reply))
     const allowed=pool.filter(playable)
-    const asides=settings.antics&&prompt.routine!==undefined?
-      moveAsides(actor.piece.role,prompt.routine,this.era).filter(playable):[]
+    const asides=settings.antics?
+      (prompt.duet??moveAsides(actor.piece.role,prompt.routine,this.era)).filter(playable):[]
     if(!allowed.length&&!asides.length)return silent
 
     // A new story and the visual joke compete for the same speaking
@@ -361,7 +363,8 @@ export class Director {
       if (!piece.promoted) scripts.push(say(this.performer(piece).takes))
       if (!captured.promoted) scripts.push(other(this.performer(captured).exits))
       const chance = captured.role === 'q' || status.check ? 0.85 : 0.48
-      return { actor, other: target, scripts, chance }
+      const duet=direction.actedCapture&&!move.promotion?pairReadings(role+captured.role,this.era):undefined
+      return { actor, other: target, scripts, chance, duet }
     }
 
     if (move.drop) return { actor, other: royal(true), scripts: book.drop[role], chance: 0.75, situation: 'deliver' }

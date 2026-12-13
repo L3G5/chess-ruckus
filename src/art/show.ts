@@ -59,6 +59,12 @@ export function entrance(t:number) {
   return f*f*(3-2*f)
 }
 
+export function crowdedCapture(turn:Turn){
+  const {position,move:{to}}=turn.result
+  return position.board.some((piece,sq)=>piece&&sq!==to&&
+    Math.abs((sq&7)-(to&7))<=1&&Math.abs((sq>>3)-(to>>3))<=1)
+}
+
 export function movement(turn:Turn,options:Options,scene:Scene|null,main=turn.board===0):MoveSpec {
   const {piece,captured,move}=turn.result
   const distance=center(move.from??move.to).distanceTo(center(move.to))
@@ -69,6 +75,7 @@ export function movement(turn:Turn,options:Options,scene:Scene|null,main=turn.bo
   const stationary=move.castle?(move.from===move.to?'king':move.rookFrom===move.rookTo?'rook':undefined):undefined
   return {
     role:piece.role,seed:turn.seed,variant:turn.routine,distance,special,captured:captured?.role,
+    style:options.style,crowded:captured?crowdedCapture(turn):undefined,
     promotion:choice!=='k'&&choice!=='p'?choice:undefined,stationary,
     encore:!!turn.encore&&!scene?.flirt,interlude:!!turn.interlude&&!scene?.flirt,
     slow:!!captured&&options.slowCaptures&&options.speed==='normal'&&main,
@@ -81,10 +88,11 @@ export function path(pose:Pose,from:number,to:number,view:number,reveal:number,t
   const dir=(toward===undefined?end:center(toward)).clone().sub(at)
   const bearing=dir.lengthSq()===0?0:shortest(Math.atan2(dir.x,dir.z)-view)
   at.lerp(end,pose.advance)
-  if(pose.side) {
+  if(pose.side||pose.forward) {
     const a=bearing+view
-    at.x+=Math.cos(a)*pose.side
-    at.z-=Math.sin(a)*pose.side
+    const along=pose.forward??0
+    at.x+=Math.cos(a)*pose.side+Math.sin(a)*along
+    at.z+=-Math.sin(a)*pose.side+Math.cos(a)*along
   }
   return {pose,at,bearing,reveal}
 }
@@ -201,12 +209,18 @@ export class Show {
     if(turn.result.captured) this.bits.delete(turn.result.captured.id)
     if(move.drop) this.stage.put(piece,move.to,this.photos)
     const spec=movement(turn,this.options,scene,!this.mini)
+    if(turn.result.captured)spec.photo=this.photos.has(piece.id)||this.photos.has(turn.result.captured.id)
     const zoom=!this.mini&&this.options.speed==='normal'&&(spec.captured?this.options.autoZoom:this.options.zoomMoves)
     const duration=timing?timing.duration:zoom&&!spec.captured?Math.max(1630,Math.round(moveDuration(spec)*2.14))
       :Math.round(moveDuration(spec)*(this.options.speed==='fast'?.55:
         this.mini||spec.reduced||spec.slow?1:zoom?1.58:1.28))
     this.motion={turn,start:now+intro,duration,spec,changed:false,scene,zoom,waiting:!!intro,dialogue:!!timing}
     if(zoom) this.motion.angle=this.planView(this.motion)
+    if(spec.captured&&move.from!==null){
+      const dir=center(move.to).sub(center(move.from))
+      const view=this.motion.angle?.yaw??this.stage.yaw
+      spec.cameraSide=shortest(Math.atan2(dir.x,dir.z)-view)>=0?-1:1
+    }
     if(this.options.antics&&move.from!==null&&spec.interlude){
       const side=mopSide(spec,move.from,move.to,this.motion.angle?.yaw??this.stage.yaw)
       if(side)spec.propSide=side

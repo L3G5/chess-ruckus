@@ -1,7 +1,8 @@
-import type { Pose, Side } from './model'
+import type { MoveSpec, Pose, Side } from './model'
 import { ramp } from './motion'
 
 export interface Scene {
+  spec:MoveSpec
   p: Pose
   s: Side
   t: number

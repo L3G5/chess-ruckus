@@ -11,8 +11,9 @@ import { classicRu } from '../ru-classic'
 import { medievalRu } from '../ru-medieval'
 import { modernRu } from '../ru-modern'
 import { libraryRu } from './index'
+import { captureTranslations } from '../russian-comedy/pairs'
 
-const dictionary = { ...classicRu, ...medievalRu, ...modernRu, ...libraryRu }
+const dictionary = { ...classicRu, ...medievalRu, ...modernRu, ...libraryRu, ...captureTranslations }
 const styles = ['court', 'festival', 'medieval', 'modern'] as const
 // This catalogue handles the original releases. New bilingual shows supply their own strings.
 const ids = new Set(readFileSync(new URL('titles.ru', import.meta.url), 'utf8')

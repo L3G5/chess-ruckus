@@ -26,3 +26,6 @@ work/*/vite-*/
 work/critic-result/standalone/
 work/critic-result/*.json
 work/critic-bands/*.json
+
+work/critic-matchups/*.json
+work/critic-matchups/*.jsonl

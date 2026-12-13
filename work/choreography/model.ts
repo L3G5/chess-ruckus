@@ -33,6 +33,10 @@ export interface Pose {
   advance: number
   /** Positive along the local +X of a frame looking along the path. */
   side: number
+  /** Offset toward the other actor in squares, including a hinge on the spot. */
+  forward?:number
+  /** Actual plinth radius when a specific cast leans deeply. */
+  sole?:number
   /** Height above the board. */
   lift: number
   /** Uniform scaling, including arrival from / removal to 0. */
@@ -61,6 +65,14 @@ export interface Pose {
 
 export interface MoveSpec {
   role: Role
+  /** Body proportions for the two performers. */
+  style?: import('../eras').Era
+  /** A neighbouring actor on the board limits a deep lean. */
+  crowded?: boolean
+  /** Near hand chosen at the start of a shot. Kept fixed during an orbit. */
+  cameraSide?: Side
+  /** A portrait on the lead or partner needs extra room. */
+  photo?:boolean
   /** Use the same integer for each track of the move. */
   seed: number
   /** Euclidean length in square units. May be 0 for drops and Chess960. */

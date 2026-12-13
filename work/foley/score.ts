@@ -5,6 +5,7 @@ import type { Sound } from './instruments'
 import { isVoice } from './instruments'
 import { personalLine } from './speech'
 import { scoreInterlude } from '../ru-foley'
+import { duetScore } from '../ru-pair-foley'
 import { doubleToast } from '../ru-toast'
 
 export type Cue = 'select' | 'place' | 'ui' | 'slap' | 'mock' | 'rude' | 'parcel' |
@@ -26,6 +27,8 @@ type Hit = {
 const pitch = { p: 1.22, n: .99, b: 1.08, r: .78, q: .94, k: .87 }
 
 const attacks:Partial<Record<Sound,readonly [number,number]>>={
+  knuckle:[.005,.005],gatePin:[.025,.025],heel:[.005,.005],tango:[.031,.031],
+  nib:[.012,.012],cardFlip:[.084,.085],knock:[.005,.005],air:[.123,.131],
   redReed:[.045,.047], blueReed:[.054,.05], paperCurl:[.067,.064],
   ski:[.091,.106], tips:[.005,.005], binding:[.038,.038],
   snare:[.011,.005], muteDrum:[.005,.005], axle:[.005,.005], cockerel:[.097,.098],
@@ -52,7 +55,7 @@ export class Score {
   add(sound: Sound, t: number, gain: number, rate = 1, offset = 0, variation?: number) {
     if (!this.voices && isVoice(sound)) return
     const index = this.hits.length * 3 + 50
-    const spread = variation ?? (sound === 'string' || sound.endsWith('Course') ? 0 : sound === 'glass' ? .03 : .064)
+    const spread = variation ?? (sound === 'string' || sound === 'tango' || sound.endsWith('Course') ? 0 : sound === 'glass' ? .03 : .064)
     this.hits.push({
       sound, at: clockTime(t, this.slow) * this.seconds, offset,
       take: random(this.seed, index) < .5 ? 0 : 1,
@@ -371,7 +374,7 @@ const duets: Record<Role, Record<Victim, Phrase[]>> = {
     p: [['glove',.305,.116,1.28], ['cork',.538,.173,1.24]],    // very high five
     n: [['glass',.222,.095], ['hic',.543,.139,.91]],
     b: [['whisper',.199,.13], ['glove',.349,.115,1.34]],
-    r: [['knock',.293,.225,.77], ['knock',.451,.231,.82]],    // anybody in?
+    r: [], // Both knocks and the hinge are in the pair score.
     q: [['string',.19,.074,1.5], ['string',.676,.072,1.48]],  // the copycat
   },
   n: {
@@ -397,7 +400,7 @@ const duets: Record<Role, Record<Victim, Phrase[]>> = {
   },
   q: {
     p: [['paper',.307,.137,.83], ['cork',.526,.164,1.09]],
-    n: [['glass',.263,.096], ['hic',.519,.129,1.16]],
+    n: [], // Royal escort has a dance score.
     b: [['aria',.156,.098], ['hum',.503,.118,1.27]],           // hold my note
     r: [['string',.203,.079,1.875], ['stamp',.509,.277,.77]],
     q: [['aria',.09,.085,.922], ['aria',.407,.095,1.097]],     // upstage her
@@ -407,7 +410,7 @@ const duets: Record<Role, Record<Victim, Phrase[]>> = {
     n: [['glass',.212,.106], ['squeak',.472,.124,1.13]],
     b: [['whisper',.166,.145], ['gasp',.385,.136,.86]],
     r: [['squeak',.232,.146], ['stamp',.559,.218,.84]],
-    q: [['paper',.231,.165], ['felt',.45,.169,1.41], ['felt',.552,.105,1.52]],
+    q: [], // Autograph and exit pass.
   },
 }
 
@@ -458,12 +461,13 @@ const encores: Record<Role,Record<Victim,Phrase[]>> = {
   },
 }
 
-function capture(s: Score, spec: MoveSpec, victim: Victim) {
+function capture(s: Score, spec: MoveSpec, victim: Victim, antics:boolean) {
   const { role } = spec
   // The mover's prop is heard on -side. Keep the two taps on the hand
   // the camera selected for the live performance.
   const side = spec.propSide ? -.143 * spec.propSide : random(spec.seed, 23) > .5 ? .143 : -.143
   const pass = spec.special === 'enPassant'
+  const play=duetScore(spec)
   s.add('felt', .035, .067, pitch[role], -side)
   if (pass) {
     s.add('glove', .326, .175, .92, -side)
@@ -473,13 +477,15 @@ function capture(s: Score, spec: MoveSpec, victim: Victim) {
     s.add('glass', .589, .1, 1.175, side)
   } else if (spec.interlude && !spec.special) {
     scoreInterlude(s,role,victim,side)
+  } else if(play){
+    if(antics)play(s,side,spec)
   } else {
     const score=spec.encore&&!spec.special?encores:duets
     score[role][victim].forEach(([sound, t, gain, rate], i) =>
       s.add(sound, t, gain, rate, i % 2 ? side : -side))
   }
-  // The two glass strikes frame a silent rebound. No wood meets here.
-  if (!doubleToast(spec)) s.add('knock', contactAt, pass ? .123 : .277, (pitch[role] + pitch[victim]) / 2, side)
+  // The new duets and the double toast have their own contacts.
+  if (!doubleToast(spec)&&(!play||!antics)) s.add('knock', contactAt, pass ? .123 : .277, (pitch[role] + pitch[victim]) / 2, side)
   if (spec.special !== 'promotion') {
     const t = role === 'q' ? .864 : role === 'n' ? .749 : .795
     s.land(role, t, 1.08)
@@ -537,7 +543,7 @@ export function scoreMove(spec: MoveSpec, durationMs: number, antics = true) {
     s.land('k', .827, spec.stationary==='king'?1.15:.94, .19)
     s.add('glass', .853, .067, .82)
   } else {
-    if (captured && captured !== 'k') capture(s, spec, captured)
+    if (captured && captured !== 'k') capture(s, spec, captured, antics)
     else if (special === 'promotion') {
       s.add('felt', .04, .115)
       s.land('p', .596, .77)
